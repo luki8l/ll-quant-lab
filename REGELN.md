@@ -53,6 +53,8 @@ Jedes Paper bekommt eine Ja-Nein-Frage für die Zeit **nach der Veröffentlichun
 
 Hinweis: HRP wurde am selben Tag schon in einer Vorstudie getestet (schlechter als inverse Varianz über 2007 bis 2026). Dieser Test ist also nicht mehr blind.
 
+Nachtrag vom 19.12.2026: Auch die Trendregeln waren nicht völlig blind. Ergebnisse ähnlicher Trendstrategien aus einem älteren Projekt waren beim Festschreiben bekannt. Wirklich unvoreingenommen ist nur der Vorwärts-Test.
+
 ## Vorwärts-Test
 
 - Start mit dem ersten Eintrag in `journal/`. Einträge werden geschrieben, bevor das Ergebnis bekannt ist, und nie geändert.
