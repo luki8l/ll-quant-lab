@@ -19,7 +19,7 @@ export const artikel: Artikel = {
       <h3>Was darf der Kredit kosten?</h3>
       <Stufen name="Aufschlag auf den Geldmarktzins" stufen={b.regler} start={1} zeig={(r) => pct(r.aufschlag, 1)} kind={(r) => <Zahlen liste={[['Rendite pro Jahr', pct(r.rendite)], ['Aktien brachten', pct(h.aktien.rendite)], ['Vorsprung', `${num((r.rendite - h.aktien.rendite) * 100, 1)} Punkte`]]} />} />
       <h3>Größter Verlust in vier Krisen</h3>
-      <Balken von={-0.6} reihen={b.krisen.flatMap((c) => [{ name: `${c.name}, auf Kredit`, wert: c.kredit, farbe: BLAU }, { name: 'Nur Aktien', wert: c.aktien, farbe: GRAU }]).map((r, i) => ({ ...r, name: i % 2 ? `${r.name}, ${b.krisen[(i - 1) / 2].von.slice(0, 4)}` : r.name }))} zeig={(x) => pct(x, 0)} />
+      <Balken von={-0.6} reihen={b.krisen.flatMap((c) => [{ name: `${c.name}, auf Kredit`, wert: c.kredit, farbe: BLAU }, { name: `Nur Aktien, ${c.name.replace(/^\D*/, '')}`, wert: c.aktien, farbe: GRAU }])} zeig={(x) => pct(x, 0)} />
     </div>
   ),
 }

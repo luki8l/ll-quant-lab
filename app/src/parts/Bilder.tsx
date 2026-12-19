@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { num, pct } from '../lib/fmt'
 import { BOTTOM, drawGlass, type Shape, Slosh } from '../lib/glass'
 import { useGlass } from '../lib/useGlass'
@@ -56,13 +56,14 @@ export function Glaeser({ liste, form = 'becher' }: { liste: { name: string; sta
 
 /** Punktwolke mit zwei Achsen. Diagonale oder Nulllinien als Hilfe. */
 export function Wolke({ punkte, x, y, diagonale, label, hoehe = 300 }: { punkte: { x: number; y: number; farbe?: string; name?: string }[]; x: [number, number, string, (v: number) => string]; y: [number, number, string, (v: number) => string]; diagonale?: boolean; label: string; hoehe?: number }) {
-  const [an, setAn] = useState<number | null>(null), W = 520, L = 46, R = W - 10, T = 12, B = hoehe - 40
+  const [an, setAn] = useState<number | null>(null), svg = useRef<SVGSVGElement>(null), [W, setW] = useState(520), L = 46, R = W - 20, T = 12, B = hoehe - 40
+  useEffect(() => { const ro = new ResizeObserver(() => setW(svg.current?.clientWidth || 520)); ro.observe(svg.current!); return () => ro.disconnect() }, [])
   const X = (v: number) => L + ((Math.max(x[0], Math.min(x[1], v)) - x[0]) / (x[1] - x[0])) * (R - L), Y = (v: number) => B - ((Math.max(y[0], Math.min(y[1], v)) - y[0]) / (y[1] - y[0])) * (B - T)
   const ticks = (a: number, b: number) => [0, 0.25, 0.5, 0.75, 1].map((t) => a + t * (b - a)), p = an == null ? null : punkte[an]
   const naechster = (e: React.PointerEvent<SVGSVGElement>) => { const r = e.currentTarget.getBoundingClientRect(), px = ((e.clientX - r.left) / r.width) * W, py = ((e.clientY - r.top) / r.height) * hoehe; let b = -1, d = 900; punkte.forEach((q, i) => { const s = (X(q.x) - px) ** 2 + (Y(q.y) - py) ** 2; if (s < d) { d = s; b = i } }); setAn(b < 0 ? null : b) }
   return (
     <div className="wolke">
-      <svg viewBox={`0 0 ${W} ${hoehe}`} role="img" aria-label={label} onPointerMove={naechster} onPointerDown={naechster} onPointerLeave={() => setAn(null)}>
+      <svg ref={svg} height={hoehe} role="img" aria-label={label} onPointerMove={naechster} onPointerDown={naechster} onPointerLeave={() => setAn(null)}>
         {ticks(x[0], x[1]).map((t) => <g key={t}><line x1={X(t)} x2={X(t)} y1={T} y2={B} stroke="var(--line)" /><text x={X(t)} y={B + 17} textAnchor="middle" fontSize="13" fill="var(--soft)">{x[3](t)}</text></g>)}
         {ticks(y[0], y[1]).map((t) => <g key={t}><line x1={L} x2={R} y1={Y(t)} y2={Y(t)} stroke="var(--line)" /><text x={L - 6} y={Y(t) + 4} textAnchor="end" fontSize="13" fill="var(--soft)">{y[3](t)}</text></g>)}
         <text x={(L + R) / 2} y={hoehe - 4} textAnchor="middle" fontSize="13" fill="var(--soft)">{x[2]}</text>

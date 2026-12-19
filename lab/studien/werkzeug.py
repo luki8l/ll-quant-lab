@@ -212,4 +212,6 @@ def schreiben(name: str, d: dict) -> None:
     p = ROOT / "app/src/data/studien" / f"{name}.json"
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(rund(d), ensure_ascii=False, separators=(",", ":")) + "\n")
+    alle = {q.stem: json.loads(q.read_text()).get("urteil") for q in sorted(p.parent.glob("*.json"))}  # Verzeichnis für die Übersicht der App
+    (p.parents[1] / "urteile.json").write_text(json.dumps({k: v for k, v in alle.items() if v}, indent=1) + "\n")
     print(json.dumps(rund(d), ensure_ascii=False, indent=1)[:60000], flush=True)
