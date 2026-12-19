@@ -1,0 +1,567 @@
+{
+ "stand": "2026-12-18",
+ "wahl": {
+  "medizin": [
+   "LLY",
+   "ATRC"
+  ],
+  "quanten": [
+   "IBM",
+   "RGTI"
+  ],
+  "ki": [
+   "PLTR",
+   "SOUN"
+  ],
+  "ruestung": [
+   "LMT",
+   "VVX"
+  ],
+  "basis": [
+   "AAPL",
+   "ATEN"
+  ],
+  "chips": [
+   "NVDA",
+   "POWI"
+  ],
+  "cyber": [
+   "CRWD",
+   "RPD"
+  ],
+  "strom": [
+   "GEV",
+   "PLPC"
+  ],
+  "industrie": [
+   "ROK",
+   "KAI"
+  ],
+  "konsum": [
+   "COST",
+   "COCO"
+  ]
+ },
+ "firmen": {
+  "LLY": {
+   "ticker": "LLY",
+   "boersenwert": 1174821000000.0,
+   "umsatz": 86462000000.0,
+   "bilanz": "2026-09-30",
+   "eingepreist": 0.2778661759183013,
+   "geschafft": 0.0,
+   "reif": 0.15,
+   "start": 0.3514940870614739,
+   "szenarien": {
+    "vorsichtig": 220481774787.30188,
+    "mitte": 626281888350.8412,
+    "gut": 1504761514655.8616
+   },
+   "urteil": "ambitioniert",
+   "gegenprobe": {
+    "marge": 0.12711942818810576,
+    "eingepreist": 0.3005764831062735,
+    "urteil": "ambitioniert"
+   },
+   "punkte": 5,
+   "ziel12": [
+    101657440877.75458,
+    116852881755.50914
+   ]
+  },
+  "ATRC": {
+   "ticker": "ATRC",
+   "boersenwert": 3212686842.2401237,
+   "umsatz": 589803000.0,
+   "bilanz": "2026-09-30",
+   "eingepreist": 0.19302694773139317,
+   "geschafft": 0.08451412132619616,
+   "reif": 0.15,
+   "start": 0.1621305312200345,
+   "szenarien": {
+    "vorsichtig": 944367834.2554779,
+    "mitte": 1652819003.3074837,
+    "gut": 2761759470.691801
+   },
+   "urteil": "hoffnung",
+   "gegenprobe": {
+    "marge": 0.0001915893951031107,
+    "eingepreist": 1.3914237287841673,
+    "urteil": "hoffnung"
+   },
+   "punkte": 3,
+   "ziel12": [
+    637615536.852585,
+    685428073.70517
+   ]
+  },
+  "IBM": {
+   "ticker": "IBM",
+   "boersenwert": 263725513230.7999,
+   "umsatz": 69868000000.0,
+   "bilanz": "2026-09-30",
+   "eingepreist": 0.1081701895351409,
+   "geschafft": 0.14918774075905453,
+   "reif": 0.16650996765094897,
+   "start": 0.042224369576290055,
+   "szenarien": {
+    "vorsichtig": 78095217450.48215,
+    "mitte": 130201871153.09515,
+    "gut": 191115021325.81573
+   },
+   "urteil": "hoffnung",
+   "gegenprobe": {
+    "marge": 0.17245376996622203,
+    "eingepreist": 0.10383065417906667,
+    "urteil": "hoffnung"
+   },
+   "punkte": 3,
+   "ziel12": [
+    71343066126.77812,
+    72818132253.55623
+   ]
+  },
+  "RGTI": {
+   "ticker": "RGTI",
+   "boersenwert": 4528163680.856134,
+   "umsatz": 12817000.0,
+   "bilanz": "2026-09-30",
+   "eingepreist": 0.8322333407969416,
+   "geschafft": 0.021,
+   "reif": 0.16650996765094897,
+   "start": 0.0,
+   "szenarien": {
+    "vorsichtig": 288432587.0544449,
+    "mitte": 293067355.9955832,
+    "gut": 297702124.93672144
+   },
+   "urteil": "hoffnung",
+   "gegenprobe": {
+    "marge": 0.08325498382547449,
+    "eingepreist": 0.9668530283922558,
+    "urteil": "hoffnung"
+   },
+   "punkte": 1,
+   "ziel12": [
+    12817000.0,
+    12817000.0
+   ]
+  },
+  "PLTR": {
+   "ticker": "PLTR",
+   "boersenwert": 525750111642.3022,
+   "umsatz": 7288260000.0,
+   "bilanz": "2026-09-30",
+   "eingepreist": 0.5075041270855805,
+   "geschafft": 0.0,
+   "reif": 0.15689823825242794,
+   "start": 0.4,
+   "szenarien": {
+    "vorsichtig": 40935030515.80177,
+    "mitte": 87542749884.50075,
+    "gut": 193847335639.5482
+   },
+   "urteil": "hoffnung",
+   "gegenprobe": {
+    "marge": 0.4,
+    "eingepreist": 0.367633821007194,
+    "urteil": "hoffnung"
+   },
+   "punkte": 4,
+   "ziel12": [
+    8745912000.0,
+    10203564000.0
+   ]
+  },
+  "SOUN": {
+   "ticker": "SOUN",
+   "boersenwert": 1328430086.4530475,
+   "umsatz": 223576000.0,
+   "bilanz": "2026-09-30",
+   "eingepreist": 0.21734568353670902,
+   "geschafft": 0.2069259166564985,
+   "reif": 0.15689823825242794,
+   "start": 0.4,
+   "szenarien": {
+    "vorsichtig": 392806255.34070075,
+    "mitte": 1373079036.4993303,
+    "gut": 3647117379.5201855
+   },
+   "urteil": "fair",
+   "gegenprobe": {
+    "marge": 0.07844911912621397,
+    "eingepreist": 0.3139158736894335,
+    "urteil": "ambitioniert"
+   },
+   "punkte": 2,
+   "ziel12": [
+    268291200.0,
+    313006400.0
+   ]
+  },
+  "LMT": {
+   "ticker": "LMT",
+   "boersenwert": 139168533782.95898,
+   "umsatz": 79116000000.0,
+   "bilanz": "2026-09-30",
+   "eingepreist": 0.07809962272162496,
+   "geschafft": 0.20479248569522948,
+   "reif": 0.0882627162540143,
+   "start": 0.07839751892483893,
+   "szenarien": {
+    "vorsichtig": 71786852395.68918,
+    "mitte": 114689495041.1573,
+    "gut": 170206294785.6926
+   },
+   "urteil": "ambitioniert",
+   "gegenprobe": {
+    "marge": 0.10140805905253046,
+    "eingepreist": 0.06124371345234192,
+    "urteil": "ambitioniert"
+   },
+   "punkte": 4,
+   "ziel12": [
+    82217249053.62878,
+    85318498107.25755
+   ]
+  },
+  "VVX": {
+   "ticker": "VVX",
+   "boersenwert": 2411743751.800537,
+   "umsatz": 5000882000.0,
+   "bilanz": "2026-09-30",
+   "eingepreist": 0.04998747426337802,
+   "geschafft": 0.6174882501538604,
+   "reif": 0.05,
+   "start": 0.12330616509449843,
+   "szenarien": {
+    "vorsichtig": 1603846596.2534165,
+    "mitte": 3182291634.922855,
+    "gut": 5447332336.379946
+   },
+   "urteil": "fair",
+   "gegenprobe": {
+    "marge": 0.028953692568630892,
+    "eingepreist": 0.11954966235970643,
+    "urteil": "ambitioniert"
+   },
+   "punkte": 2,
+   "ziel12": [
+    5309201790.755053,
+    5617521581.510105
+   ]
+  },
+  "AAPL": {
+   "ticker": "AAPL",
+   "boersenwert": 4941536350554.199,
+   "umsatz": 478834000000.0,
+   "bilanz": "2026-09-30",
+   "eingepreist": 0.16341110218278632,
+   "geschafft": 0.017978867014954356,
+   "reif": 0.2483639571905328,
+   "start": 0.09711631767897033,
+   "szenarien": {
+    "vorsichtig": 1556326328785.018,
+    "mitte": 2400339188733.9204,
+    "gut": 3545144926259.5386
+   },
+   "urteil": "hoffnung",
+   "gegenprobe": {
+    "marge": 0.25534318782709664,
+    "eingepreist": 0.15987988858289037,
+    "urteil": "hoffnung"
+   },
+   "punkte": 5,
+   "ziel12": [
+    502085297429.7461,
+    525336594859.4921
+   ]
+  },
+  "ATEN": {
+   "ticker": "ATEN",
+   "boersenwert": 3534012151.35363,
+   "umsatz": 327037000.0,
+   "bilanz": "2026-09-30",
+   "eingepreist": 0.2814662393625894,
+   "geschafft": 0.11882278920529261,
+   "reif": 0.15027963196824823,
+   "start": 0.11890173317947417,
+   "szenarien": {
+    "vorsichtig": 643445895.482359,
+    "mitte": 948183567.2198362,
+    "gut": 1379869410.7841845
+   },
+   "urteil": "hoffnung",
+   "gegenprobe": {
+    "marge": 0.15027963196824823,
+    "eingepreist": 0.2814662393625894,
+    "urteil": "hoffnung"
+   },
+   "punkte": 4,
+   "ziel12": [
+    346479633.05690783,
+    365922266.11381567
+   ]
+  },
+  "NVDA": {
+   "ticker": "NVDA",
+   "boersenwert": 3415546949523.926,
+   "umsatz": 361808000000.0,
+   "bilanz": "2026-07-31",
+   "eingepreist": 0.10047741220116102,
+   "geschafft": 0.1296904410029328,
+   "reif": 0.35,
+   "start": 0.4,
+   "szenarien": {
+    "vorsichtig": 3053548872253.821,
+    "mitte": 8071764300537.337,
+    "gut": 18049151800769.82
+   },
+   "urteil": "fair",
+   "gegenprobe": {
+    "marge": 0.4,
+    "eingepreist": 0.08414290467902952,
+    "urteil": "guenstig"
+   },
+   "punkte": 5,
+   "ziel12": [
+    434169600000.0,
+    506531199999.99994
+   ]
+  },
+  "POWI": {
+   "ticker": "POWI",
+   "boersenwert": 2559813829.1015625,
+   "umsatz": 455927000.0,
+   "bilanz": "2026-09-30",
+   "eingepreist": 0.22259747160616483,
+   "geschafft": 0.05451085807764741,
+   "reif": 0.10694830260831921,
+   "start": 0.0,
+   "szenarien": {
+    "vorsichtig": 710909878.113478,
+    "mitte": 816803712.7552612,
+    "gut": 922697547.3970443
+   },
+   "urteil": "hoffnung",
+   "gegenprobe": {
+    "marge": 0.1419679027563623,
+    "eingepreist": 0.18486725359091338,
+    "urteil": "hoffnung"
+   },
+   "punkte": 3,
+   "ziel12": [
+    455927000.0,
+    455927000.0
+   ]
+  },
+  "CRWD": {
+   "ticker": "CRWD",
+   "boersenwert": 268455500817.7948,
+   "umsatz": 5745320000.0,
+   "bilanz": "2026-07-31",
+   "eingepreist": 0.618668255505151,
+   "geschafft": 0.0,
+   "reif": 0.05223435511318224,
+   "start": 0.2864873192904642,
+   "szenarien": {
+    "vorsichtig": 9702876108.34562,
+    "mitte": 16521836078.646545,
+    "gut": 29849037167.522137
+   },
+   "urteil": "hoffnung",
+   "gegenprobe": {
+    "marge": 0.05191168880747274,
+    "eingepreist": 0.6196994856715226,
+    "urteil": "hoffnung"
+   },
+   "punkte": 3,
+   "ziel12": [
+    6568300662.632946,
+    7391281325.26589
+   ]
+  },
+  "RPD": {
+   "ticker": "RPD",
+   "boersenwert": 1427311813.4074974,
+   "umsatz": 850366000.0,
+   "bilanz": "2026-09-30",
+   "eingepreist": 0.10407095367607944,
+   "geschafft": 0.3947458316093359,
+   "reif": 0.1,
+   "start": 0.02658350602051046,
+   "szenarien": {
+    "vorsichtig": 486645106.45129704,
+    "mitte": 730691006.0655636,
+    "gut": 1001212188.8460128
+   },
+   "urteil": "hoffnung",
+   "gegenprobe": {
+    "marge": 0.04454082124638097,
+    "eingepreist": 0.21031274825857926,
+    "urteil": "hoffnung"
+   },
+   "punkte": 3,
+   "ziel12": [
+    861668854.8403187,
+    872971709.6806374
+   ]
+  },
+  "GEV": {
+   "ticker": "GEV",
+   "boersenwert": 219132872802.73438,
+   "umsatz": 44040000000.0,
+   "bilanz": "2026-09-30",
+   "eingepreist": 0.2476257480065197,
+   "geschafft": 0.0013121659314528872,
+   "reif": 0.05,
+   "start": 0.17747723495456336,
+   "szenarien": {
+    "vorsichtig": 74467999444.01714,
+    "mitte": 106088575684.1521,
+    "gut": 154736328505.33997
+   },
+   "urteil": "hoffnung",
+   "gegenprobe": {
+    "marge": 0.38862397820163486,
+    "eingepreist": -0.0014975883747542773,
+    "urteil": "guenstig"
+   },
+   "punkte": 5,
+   "ziel12": [
+    47948048713.699486,
+    51856097427.39897
+   ]
+  },
+  "PLPC": {
+   "ticker": "PLPC",
+   "boersenwert": 1383286615.7226562,
+   "umsatz": 771569000.0,
+   "bilanz": "2026-09-30",
+   "eingepreist": 0.18592021524060065,
+   "geschafft": 0.0917248547802684,
+   "reif": 0.05,
+   "start": 0.09651462290556467,
+   "szenarien": {
+    "vorsichtig": 402767157.1739863,
+    "mitte": 604449232.4019294,
+    "gut": 876371271.3664405
+   },
+   "urteil": "hoffnung",
+   "gegenprobe": {
+    "marge": 0.03622488721034671,
+    "eingepreist": 0.22911454732170833,
+    "urteil": "hoffnung"
+   },
+   "punkte": 4,
+   "ziel12": [
+    808802845.5403117,
+    846036691.0806236
+   ]
+  },
+  "ROK": {
+   "ticker": "ROK",
+   "boersenwert": 44234464321.899414,
+   "umsatz": 8989000000.0,
+   "bilanz": "2026-09-30",
+   "eingepreist": 0.13796662075358868,
+   "geschafft": 0.10327454052631574,
+   "reif": 0.1526012946535603,
+   "start": 0.002181398035995541,
+   "szenarien": {
+    "vorsichtig": 11769605615.338367,
+    "mitte": 15822773958.237968,
+    "gut": 19915583862.807693
+   },
+   "urteil": "hoffnung",
+   "gegenprobe": {
+    "marge": 0.1789965513405273,
+    "eingepreist": 0.11802395864394011,
+    "urteil": "hoffnung"
+   },
+   "punkte": 5,
+   "ziel12": [
+    8998804293.472782,
+    9008608586.945564
+   ]
+  },
+  "KAI": {
+   "ticker": "KAI",
+   "boersenwert": 3230736422.241211,
+   "umsatz": 1193744000.0,
+   "bilanz": "2026-09-30",
+   "eingepreist": 0.1250020573050835,
+   "geschafft": 0.24764565083059736,
+   "reif": 0.12940756334110218,
+   "start": 0.10239700850929168,
+   "szenarien": {
+    "vorsichtig": 1213574308.119828,
+    "mitte": 2065276366.491222,
+    "gut": 3227182695.578423
+   },
+   "urteil": "hoffnung",
+   "gegenprobe": {
+    "marge": 0.13623775281802464,
+    "eingepreist": 0.11840282319592121,
+    "urteil": "ambitioniert"
+   },
+   "punkte": 3,
+   "ziel12": [
+    1254861907.262958,
+    1315979814.525916
+   ]
+  },
+  "COST": {
+   "ticker": "COST",
+   "boersenwert": 462396108195.3125,
+   "umsatz": 311614000000.0,
+   "bilanz": "2026-08-31",
+   "eingepreist": 0.11984344995175145,
+   "geschafft": 0.064696128942415,
+   "reif": 0.05,
+   "start": 0.09604857434016179,
+   "szenarien": {
+    "vorsichtig": 197356939198.80994,
+    "mitte": 305867482401.68835,
+    "gut": 453018308865.78394
+   },
+   "urteil": "hoffnung",
+   "gegenprobe": {
+    "marge": 0.027142554570718902,
+    "eingepreist": 0.19787783369266088,
+    "urteil": "hoffnung"
+   },
+   "punkte": 5,
+   "ziel12": [
+    326579040222.2176,
+    341544080444.4352
+   ]
+  },
+  "COCO": {
+   "ticker": "COCO",
+   "boersenwert": 3831176155.513489,
+   "umsatz": 767531000.0,
+   "bilanz": "2026-09-30",
+   "eingepreist": 0.2845391239061711,
+   "geschafft": 0.02129404169818765,
+   "reif": 0.06395769098840533,
+   "start": 0.23140962318273417,
+   "szenarien": {
+    "vorsichtig": 933674142.0102327,
+    "mitte": 1577888973.0557685,
+    "gut": 2693024548.0475755
+   },
+   "urteil": "hoffnung",
+   "gegenprobe": {
+    "marge": 0.1693195453994692,
+    "eingepreist": 0.1545408875741,
+    "urteil": "ambitioniert"
+   },
+   "punkte": 4,
+   "ziel12": [
+    856338029.7455336,
+    945145059.491067
+   ]
+  }
+ }
+}
