@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/home/claude/wt/kurse')
+"""Nullprobe zu Studie 11: 150 erfundene Märkte ohne jedes Muster. Wie oft verliert das Warten trotzdem? Aufruf: python -m research.dip.zufall"""
 import numpy as np, pandas as pd
 from lab.studien import dip
 i=pd.bdate_range("1997-01-01",periods=7500); c=pd.Series(.02/252,i); out=[]
