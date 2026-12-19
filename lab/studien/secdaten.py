@@ -15,7 +15,7 @@ cash       Kasse plus kurzfristige Anlagen. eigenkapital: ohne Minderheiten, wen
 eingereicht  Datum des Berichts, aus dem der Umsatz stammt.
 sic        Branchencode aus der letzten Quartalsdatei vor der Einreichung, sonst aus der ersten danach.
 Nachfolger Bekommt eine Firma eine neue SEC-Nummer (Google, Alphabet), wird sie verbunden: erster Bericht der neuen 0 bis 550 Tage nach dem letzten der alten, und mindestens
-           ein gemeinsames Jahr ab 100 Mio. Dollar mit demselben Ende, Umsatz und Gewinn auf den Dollar. cik ist dann die neue Nummer.
+           ein gemeinsames Jahr ab 100 Mio. Dollar mit demselben Ende, demselben Umsatz und demselben Gewinn oder op auf den Dollar. cik ist dann die neue Nummer.
 Doppelte   Zwei Nummern mit gleichem Ende, Umsatz und op in mindestens drei Jahren (Mutter und Tochter): Die mit mehr Jahren bleibt.
 Datenfehler  Weicht ein Umsatz um mehr als Faktor 20 je Jahr vom Nachbarjahr ab und ist einer von beiden ab 100 Mio. Dollar, gilt er als Sprung. Ein Wert, der von allen
            Nachbarn in dieselbe Richtung abspringt, wird samt op gelöscht (ab drei Jahren Historie, erst innen, dann am Rand). Bleibt danach ein Sprung, steht sprung = True im späteren Jahr:
@@ -163,9 +163,11 @@ def _nachfolger(r: pd.DataFrame) -> dict[int, int]:
     """Alte SEC-Nummer -> neue SEC-Nummer, wenn Vergleichszahlen im ersten Bericht der neuen genau zum letzten Bericht der alten passen."""
     def seite(datum, wert, erster):
         t = _tabelle(r, wert)
-        return _umsatz(r, datum, wert, erster)[["umsatz"]].assign(gewinn=t[GEWINN[0]].fillna(t[GEWINN[1]])).dropna().query("umsatz >= @AB").reset_index()
+        x = _umsatz(r, datum, wert, erster)[["umsatz"]].assign(gewinn=t[GEWINN[0]].fillna(t[GEWINN[1]]), op=t[OP])
+        return x[x.umsatz >= AB].reset_index()
 
-    m = seite("letzt", "wert_letzt", False).merge(seite("erst", "wert", True), on=["ende", "umsatz", "gewinn"], suffixes=("_alt", "_neu"))
+    alt, neu = seite("letzt", "wert_letzt", False), seite("erst", "wert", True)
+    m = pd.concat([alt.dropna(subset=[p]).merge(neu, on=["ende", "umsatz", p], suffixes=("_alt", "_neu"))[["cik_alt", "cik_neu"]] for p in ("gewinn", "op")]).drop_duplicates()
     beginn = r.groupby("cik").erst.min()
     m["letzter"], m["erster"] = m.cik_alt.map(r.groupby("cik").letzt.max()), m.cik_neu.map(beginn)
     tage = (m.erster - m.letzter).dt.days
@@ -231,6 +233,13 @@ def aufbereiten(roh: pd.DataFrame, sub: pd.DataFrame) -> pd.DataFrame:
     d = d[~d.cik.isin(weg)].reset_index(drop=True)
     fehler, d["sprung"] = spruenge(d)
     bericht |= {"doppelte": len(weg), "ausreisser_geloescht": int(fehler.sum())}
+    v = d.assign(vor=d.groupby("cik").umsatz.shift(), nach=d.groupby("cik").umsatz.shift(-1), art=np.where(fehler, "gelöscht", "Sprung"))[fehler | d.sprung]
+    for z in v.assign(m=v[["vor", "umsatz", "nach"]].max(axis=1)).nlargest(40, "m").itertuples():
+        print(f"{z.art} {namen[z.cik]} {z.jahr}: davor {z.vor / 1e6:.1f}, Jahr {z.umsatz / 1e6:.1f}, danach {z.nach / 1e6:.1f} Mio.")
+    for j in range(2011, 2025):
+        a, b = (d[(d.jahr == j + k) & (d.umsatz >= AB)].cik for k in (-1, 1))
+        z = d[(d.jahr == j) & d.cik.isin(set(a) & set(b))]
+        print(f"{j}: {len(set(a) & set(b))} Firmen mit Vor- und Folgejahr, ohne Zeile {len(set(a) & set(b)) - len(z)}, ohne Umsatz {int(z.umsatz.isna().sum())}")
     d.loc[fehler, ["umsatz", "op"]] = np.nan
     bericht["sprung_bleibt"] = int(d.sprung.sum())
     # Branche
