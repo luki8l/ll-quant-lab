@@ -194,6 +194,37 @@ Geprüft vom 02.11.1992 bis 29.12.2006, einmal gelaufen, danach nichts geändert
 
 Das Urteil gilt trotzdem, weil es vorher feststand. **Die Endversion bleibt bis mindestens 31.12.2027 unverändert.** Alle anderen Versionen laufen im Journal weiter mit.
 
+## Aktien-Duelle (festgeschrieben am 19.12.2026, vor der ersten Bewertung)
+
+**Frage:** Wie viel Wachstum steckt im Preis, und wie oft haben Firmen dieser Größe das geschafft?
+
+**Auswahl.** Zehn Kategorien, je ein Großer gegen einen Kleinen. Fünf Kategorien hat Lukas genannt (Medizin, Quantencomputer, KI, Rüstung, Basis-Tech), fünf kamen dazu: Chips, Cybersecurity, Strom und Netze, Industrie und Robotik, Konsum. Die Großen sind von Hand gewählte Marktführer. Die Kleinen wählt eine Regel: Aus drei bis fünf Kandidaten gewinnt der größte Börsenwert zwischen 0,3 und 5 Mrd. Dollar, sofern vier Geschäftsjahre vorliegen. Kandidaten stehen in `lab/aktien.py`. Das ist keine Aktienauswahl für einen Fonds und kein Backtest.
+
+**Zahlen.** Umsatz, Cashflow und Bilanz der letzten zwölf Monate von Yahoo Finance, abgeglichen mit den Originalberichten der SEC, sobald die Kontaktadresse hinterlegt ist. Freier Cashflow = Cashflow aus dem Betrieb minus Investitionen minus Aktienlöhne. Aktienlöhne sind echte Kosten, weil sie die Aktionäre verwässern. Börsenwert mit verwässerter Aktienzahl. Firmenwert = Börsenwert plus Finanzschulden minus Cash und Wertpapiere. Pensionslasten fehlen.
+
+**Eingepreistes Wachstum.** Gesucht wird das gleichbleibende Umsatzwachstum über zehn Jahre, bei dem der Barwert genau dem Firmenwert entspricht.
+
+- Verlangte Rendite: Große 9,5 %, Kleine 11,5 %. Die 9,5 % entsprechen etwa dem zehnjährigen US-Zins plus der Risikoprämie von Damodaran (4,62 % am 1.12.2026). Der Aufschlag für Kleine ist unsere Setzung.
+- Danach wächst die Firma ewig mit 2,5 %.
+- Reife Marge: Median der eigenen Cashflow-Margen aus vier Jahren und den letzten zwölf Monaten, zwischen 5 und 35 %. Wer in weniger als drei von vier Jahren Geld verdient hat, bekommt die Marge des Großen seiner Kategorie, zwischen 10 und 20 %. Das ist wohlwollend.
+- Die Marge gleitet in fünf Jahren vom heutigen auf den reifen Wert. Bei Verlusten läuft der heutige Verlust in Dollar über fünf Jahre aus.
+
+**Grundrate.** Anteil der Firmen ähnlicher Größe, die zehn Jahre lang real mindestens so schnell gewachsen sind. Quelle: Mauboussin, Callahan, Majd (2016), The Base Rate Book, tausend größte Firmen der Welt je Jahr, 1950 bis 2015. Umsatz auf Dollar von 2015 umgerechnet (geteilt durch 1,4), Inflation 2,5 %. Innerhalb eines Bereichs gleichmäßig verteilt. Die Quelle enthält nur Firmen, die zehn Jahre überlebt haben. Für Kleine ist die Rate deshalb eher zu freundlich.
+
+**Drei Szenarien.** Startwachstum ist der Schnitt aus drei Jahren und dem letzten Quartal gegen das Vorjahr, zwischen 0 und 40 %. Es sinkt gleichmäßig auf 2,5 % im zehnten Jahr.
+
+- Vorsichtig: halbes Startwachstum, drei Viertel der reifen Marge.
+- Mitte: Startwachstum und reife Marge.
+- Gut: anderthalbfaches Startwachstum (höchstens 60 %), fünf Viertel der reifen Marge (höchstens 40 %).
+
+**Urteil.** Börsenwert unter dem vorsichtigen Wert: günstig. Bis zur Mitte: fair. Bis zum guten Wert: ambitioniert. Darüber: viel Hoffnung.
+
+**Qualität, fünf Ja-Nein-Fragen.** Freier Cashflow nach Aktienlöhnen positiv. Rendite aufs eingesetzte Kapital über der verlangten Rendite. Operative Marge nicht schlechter als vor drei Jahren. Nettoschulden höchstens zweimal EBITDA. Aktienzahl wächst höchstens 1 % pro Jahr.
+
+**Nachkontrolle.** Die Bewertung vom Starttag wird in `thesen/` eingefroren und nie geändert. Nach sechs und zwölf Monaten vergleichen wir: Liegt der Umsatz unter dem vorsichtigen Pfad, ist die These widerlegt.
+
+**Was schon bekannt war:** Welche Branchen gerade teuer sind und dass Quantenfirmen kaum Umsatz haben. Keine einzige dieser Bewertungen wurde vorher gerechnet.
+
 ## Papers
 
 Jedes Paper bekommt eine Ja-Nein-Frage für die Zeit **nach der Veröffentlichung**:

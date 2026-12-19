@@ -170,3 +170,32 @@ def test_kennzahlen():
     nav = pd.Series(np.linspace(1, 2, len(idx)), idx)
     s = stats(nav, pd.Series(1.0, idx))
     assert s["maxdd"] == 0 and s["rendite"] == pytest.approx(2 ** (1 / ((idx[-1] - idx[0]).days / 365.25)) - 1)
+
+
+def test_aktien_barwert_von_hand():
+    from lab import aktien as a
+    assert a.barwert([100.0] * 10, .10) == pytest.approx(100 * (1 - 1.1**-10) / .1 + 100 * 1.025 / .075 / 1.1**10)
+    assert a.zufluss(100, 10, .20, [0.0] * 10)[:6] == pytest.approx([12, 14, 16, 18, 20, 20])  # Marge 10 % gleitet auf 20 %
+    assert a.zufluss(100, -50, .20, [0.0] * 10)[:6] == pytest.approx([-36, -22, -8, 6, 20, 20])  # Verlust läuft in Dollar aus
+
+
+def test_aktien_rueckwaerts_trifft_vorwaerts():
+    from lab import aktien as a
+    for g in (-.05, .03, .12, .45):
+        for fcf in (12.0, -30.0):
+            ev = a.barwert(a.zufluss(100, fcf, .18, [g] * 10), .095)
+            if ev > 0:
+                assert a.eingepreist(ev, 100, fcf, .18, .095) == pytest.approx(g, abs=1e-9)
+
+
+def test_aktien_grundrate_und_urteil():
+    from lab import aktien as a
+    nominal = lambda real: (1 + real) * 1.025 - 1
+    assert a.geschafft(100e6, nominal(.20)) == pytest.approx(.181)  # 18,1 % wie in der Quelle
+    assert a.geschafft(1.5e9 * 1.4, nominal(.20)) == pytest.approx(.030)
+    assert a.geschafft(80e9 * 1.4, nominal(.20)) == pytest.approx(0, abs=1e-9)
+    assert a.geschafft(100e6, nominal(.225)) == pytest.approx(.181 - .031)
+    s = {"vorsichtig": 50, "mitte": 100, "gut": 200}
+    assert [a.urteil(x, s) for x in (40, 70, 150, 250)] == ["guenstig", "fair", "ambitioniert", "hoffnung"]
+    w = a.szenarien(100, 15, .15, .10, .095, 0)
+    assert w["vorsichtig"] < w["mitte"] < w["gut"]
