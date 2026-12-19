@@ -179,3 +179,77 @@ def test_taschenrechner_und_winkler(e):
     assert [u[4], o[4]] == pytest.approx(np.quantile(punkte[:-1] - punkte[1:], [.1, .9]).tolist())
     assert z.winkler(np.array([.0, .2, -.15]), np.full(3, -.1), np.full(3, .1)).tolist() == pytest.approx([.2, 1.2, .7])
     assert z.qlike(np.array([1.0, 2.0]), np.array([1.0, 1.0])).tolist() == pytest.approx([0, 1 - np.log(2)])
+
+
+# --- Daten und Urteil ---------------------------------------------------------------------------------------------------
+
+from lab.studien import zone as s  # noqa: E402
+
+
+def test_mitgliederliste_und_namen(monkeypatch):
+    text = """x {| class
+|-
+| Closing || 11,967.03
+|}
+{| class="wikitable sortable"
+|-
+! [[Ticker symbol]] !! Security
+|-
+|\t{{NyseSymbol|MMM}}\t||\t[[3M|3M Company]]\t||\t[https://www.sec.gov/cgi-bin/browse-edgar?CIK=MMM&action=getcompany reports]\t||\tIndustrials || || 0000066740 || 1902
+|-
+| {{NasdaqSymbol|BRK.B}}
+| Foo Inc
+|-
+| {NyseSymbol |ADC}} || Agree Realty Corp || [https://www.sec.gov/cgi-bin/browse-edgar?CIK=0000917251&action=getcompany view]
+|}"""
+    assert s.mitglieder(text) == {"MMM": ("3M Company", 66740), "BRK.B": ("Foo Inc", None), "ADC": ("Agree Realty Corp", 917251)}
+    assert s.gleich("Walt Disney Co.", "Walt Disney Co") and s.gleich("BB&T", "BB&T CORP") and not s.gleich("BB&T", "Beacon Financial Corp") and not s.gleich("First Horizon", "First Solar")
+    akten = {1: {"name": "ALT CORP", "tickers": ["NEU"], "formerNames": []}, 2: {"name": "WEG INC", "tickers": [], "formerNames": []}, 3: {"name": "ANDERE CO", "tickers": ["WEG"], "formerNames": []}, 4: {"name": "DACH INC", "tickers": [], "formerNames": []}}
+    monkeypatch.setattr(s, "akte", lambda c: akten[c])
+    boerse = {"NEU": {"cik_str": 1, "title": "Alt Corp"}, "WEG": {"cik_str": 3, "title": "Andere Co"}, "DCH": {"cik_str": 5, "title": "Dach Inc."}}
+    assert s.firma("ALT", "Alt", 1, boerse) | {} == {"ticker": "NEU", "cik": [1], "art": "umbenannt", "name": "Alt", "sec_name": "ALT CORP"}
+    assert s.firma("WEG", "Weg Inc", 2, boerse)["art"].startswith("Ticker gehört") and s.firma("WEG", "Weg Inc", None, boerse)["art"].startswith("Ticker gehört")
+    assert s.firma("WEG", "Andere", None, boerse)["cik"] == [3] and s.firma("DCH", "Dach", 4, boerse)["cik"] == [4, 5]
+
+
+def test_ziehung_ist_fest_und_ohne_unsere():
+    g, k = {f"G{i}": 0 for i in range(500)} | {"AAPL": 0}, {f"K{i}": 0 for i in range(600)} | {"POWI": 0}
+    a = s.ziehen(g, k)
+    assert a == s.ziehen(dict(reversed(g.items())), k) and len(set(a)) == 120 and [x for x, _ in a].count("gross") == 60 and not {t for _, t in a} & set(s.ZWANZIG)
+
+
+def test_urteil():
+    gut = {n: {"zone": 1.0, "taschenrechner": 1.1, "historie": 1.2} for n in z.HORIZONTE}
+    t = {5: .8, 21: .8, 63: .8}
+    assert s.urteilen(t, .99, gut) == "haelt" and s.urteilen(t, .94, gut) == "teils" and s.urteilen(t | {63: .74}, 1, gut) == "teils" and s.urteilen(t | {21: .765}, 1, gut) == "kippt"
+    assert s.urteilen(t, 1, gut | {5: {"zone": 1.15, "taschenrechner": 1.1, "historie": 1.2}}) == "teils" and s.urteilen(t, 1, gut | {21: {"zone": 1.15, "taschenrechner": 1.1, "historie": 1.2}}) == "kippt"
+    assert [s.urteilen_paper({"gemeinsam": .3, "je_aktie": a, "tage63": b}) for a, b in ((.4, .4), (.2, .4), (.2, .2))] == ["haelt", "teils", "kippt"]
+
+
+@pytest.mark.parametrize("wechsel,sprung", [(1.0, 3.0), (0.0, 0.0)])
+def test_ganze_studie_mit_erfundenen_kursen(wechsel, sprung):
+    """Eingebaute Schwankungswechsel und Quartalssprünge werden gefunden, bei immer gleicher Schwankung bleibt kaum Vorsprung."""
+    r = s.auswerten(welt(5, T=4600, N=46, test=40, wechsel=wechsel, sprung=sprung, schritte=13), ["gross"] * 20 + ["klein"] * 20 + ["zwanzig"] * 6)
+    t, v = r["bild"]["treffer"], {n: 1 - x["zone"] / x["taschenrechner"] for n, x in r["bild"]["winkler"].items()}
+    assert all(abs(t[n]["zone"] + t[n]["unten"] + t[n]["oben"] - 1) < 1e-9 for n in t) and .77 < t["5"]["zone"] < .83
+    q = r["bild"]["quartal"]
+    if wechsel:
+        assert v["5"] > .04 and v["21"] > .02 and q["mit"]["zone"] > q["mit"]["taschenrechner"] + .05
+    else:
+        assert -.01 < v["5"] < .02 and abs(q["mit"]["zone"] - q["ohne"]["zone"]) < .03 and r["kennzahlen"]["paper"]["r2_bis_2014"]["gemeinsam"] < .1
+    live = r["live"]["aktien"]["A45"]
+    assert live["zone"]["21"][0] < 0 < live["zone"]["21"][1] and live["gruppe"] in ("ruhig", "mittel", "wild")
+
+
+def test_messen_ohne_zukunft():
+    """Trefferquote und Winkler-Score einer Woche von Hand."""
+    d = welt(7, T=3700, N=20, test=18, schritte=13)
+    e = z.rechnen(d, (5,))
+    m = s.messen(e, 5)
+    i, a = 12, 4
+    t = m["t"][i]
+    u, o = z.zone(e, 5, t)
+    x = np.log(d.kurs[t + 5, a] / d.kurs[t, a])
+    assert d.tage[t].dayofweek == 4 and m["zone_treffer"][i, a] == (u[a] <= x <= o[a])
+    assert m["zone_winkler"][i, a] == pytest.approx((o[a] - u[a] + 10 * max(0, u[a] - x, x - o[a])) / (e.lr[t, a] * 5) ** .5)
+    assert m["t"][-1] + 5 < len(d.tage)

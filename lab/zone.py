@@ -191,6 +191,13 @@ def dritteln(s: np.ndarray, n_test: int) -> np.ndarray:
     return g
 
 
+def ziel(e: Zonen, n: int) -> np.ndarray:
+    """Was die Formel treffen soll: Log(Mittel der Tagesvarianz über t+1 bis t+n / langes Mittel am Tag t)."""
+    with np.errstate(invalid="ignore", divide="ignore"):
+        x = np.log(vorwaerts(np.nan_to_num(e.v), n) / vorwaerts(np.isfinite(e.v).astype(float), n) / e.lr)
+    return np.where(np.isfinite(e.y[n]) & np.isfinite(x), x, np.nan)
+
+
 def rechnen(d: Daten, horizonte: tuple[int, ...] = HORIZONTE, eigene: tuple[int, ...] = ()) -> Zonen:
     """Schwankung vorhersagen. eigene: Horizonte, für die auch die Formel je Aktie geschätzt wird (Frage des Papers)."""
     e = merkmale(d)
@@ -198,15 +205,11 @@ def rechnen(d: Daten, horizonte: tuple[int, ...] = HORIZONTE, eigene: tuple[int,
     start = 2 * MINDEST + max(HORIZONTE)
     cum = np.vstack([np.zeros((1, e.erwartet.shape[1])), np.cumsum(e.erwartet, 0)])
     for n in horizonte:
-        zahl = vorwaerts(np.isfinite(e.v).astype(float), n)
         e.y[n] = np.full(e.lp.shape, np.nan)
         e.y[n][:-n] = e.lp[n:] - e.lp[:-n]
-        with np.errstate(invalid="ignore", divide="ignore"):
-            ziel = np.log(vorwaerts(np.nan_to_num(e.v), n) / zahl / e.lr)
-        ziel[~np.isfinite(e.y[n]) | ~np.isfinite(ziel)] = np.nan
-        e.prognose[n] = schaetzen(e.x, ziel, n, start, False, d.n_test)
+        e.prognose[n] = schaetzen(e.x, ziel(e, n), n, start, False, d.n_test)
         if n in eigene:
-            e.eigene[n] = schaetzen(e.x, ziel, n, start, True, d.n_test)
+            e.eigene[n] = schaetzen(e.x, ziel(e, n), n, start, True, d.n_test)
         e.n_e[n] = cum[n + 1:][:T] - cum[1:][:T]
         e.s[n] = np.sqrt(np.exp(e.prognose[n]) * fenster(e, n))
         e.s[n][~np.isfinite(e.lp)] = np.nan
