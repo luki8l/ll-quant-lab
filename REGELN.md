@@ -215,6 +215,9 @@ Das Urteil gilt trotzdem, weil es vorher feststand. **Die Endversion bleibt bis 
 - Lücke in der Regel geschlossen: Ein Großer ohne drei gute Jahre bekommt 15 % als reife Marge. Das betrifft Eli Lilly.
 - Gegenprobe ergänzt, weil die Margenannahme viel entscheidet: dasselbe Urteil noch einmal mit der heutigen Cashflow-Marge (höchstens 40 %), bei Verlusten mit der halben angenommenen Marge. Kippt das Urteil, zeigen wir das. Das Haupturteil bleibt das nach der ursprünglichen Regel.
 - Nach dieser ersten Auswahl bleiben die zehn Paare fest.
+- Datenfehler behoben: Fehlt bei Yahoo das operative Ergebnis der letzten zwölf Monate, zählt die operative Marge des letzten Geschäftsjahres. Vorher stand dort still eine Null (Costco, Qualität 4 statt 5). Das Urteil blieb gleich.
+
+**Ergänzt nach dem Einfrieren, nur Darstellung:** „Im Duell vorn“ ist, wer im mittleren Fall mehr Wert pro Dollar Börsenwert hat. Die Regler in der App ändern nur die Ansicht. Eingefroren sind die Werte in `thesen/`.
 
 **Grundrate.** Anteil der Firmen ähnlicher Größe, die zehn Jahre lang real mindestens so schnell gewachsen sind. Quelle: Mauboussin, Callahan, Majd (2016), The Base Rate Book, tausend größte Firmen der Welt je Jahr, 1950 bis 2015. Umsatz auf Dollar von 2015 umgerechnet (geteilt durch 1,4), Inflation 2,5 %. Innerhalb eines Bereichs gleichmäßig verteilt. Die Quelle enthält nur Firmen, die zehn Jahre überlebt haben. Für Kleine ist die Rate deshalb eher zu freundlich.
 

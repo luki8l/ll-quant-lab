@@ -1,0 +1,285 @@
+{
+ "stand": "2026-12-18",
+ "firmen": {
+  "LLY": {
+   "boersenwert": 1174821000000.0,
+   "umsatz": 86462000000.0,
+   "fcf": 10991000000.0,
+   "fcf_teile": {
+    "betrieb": 30645000000.0,
+    "investiert": -18956000000.0,
+    "aktienloehne": 698000000.0
+   },
+   "wachstum3": 0.31687374880620434,
+   "wachstum_quartal": 0.38611442531674345,
+   "eingepreist": 0.2778661759183013,
+   "reif": 0.15
+  },
+  "ATRC": {
+   "boersenwert": 3212686842.2401237,
+   "umsatz": 589803000.0,
+   "fcf": 113000.0,
+   "fcf_teile": {
+    "betrieb": 68545000.0,
+    "investiert": -21108000.0,
+    "aktienloehne": 47324000.0
+   },
+   "wachstum3": 0.17395831199134304,
+   "wachstum_quartal": 0.15030275044872599,
+   "eingepreist": 0.19302694773139317,
+   "reif": 0.15
+  },
+  "IBM": {
+   "boersenwert": 263725513230.7999,
+   "umsatz": 69868000000.0,
+   "fcf": 12049000000.0,
+   "fcf_teile": {
+    "betrieb": 15831000000.0,
+    "investiert": -1813000000.0,
+    "aktienloehne": 1969000000.0
+   },
+   "wachstum3": 0.03717667987880624,
+   "wachstum_quartal": 0.04727205927377387,
+   "eingepreist": 0.1081701895351409,
+   "reif": 0.16650996765094897
+  },
+  "RGTI": {
+   "boersenwert": 4528163680.856134,
+   "umsatz": 12817000.0,
+   "fcf": -137581000.0,
+   "fcf_teile": {
+    "betrieb": -63962000.0,
+    "investiert": -47171000.0,
+    "aktienloehne": 26448000.0
+   },
+   "wachstum3": -0.18517932910877144,
+   "wachstum_quartal": -0.27529532614278374,
+   "eingepreist": 0.8322333407969416,
+   "reif": 0.16650996765094897
+  },
+  "PLTR": {
+   "boersenwert": 525750111642.3022,
+   "umsatz": 7288260000.0,
+   "fcf": 3071861000.0,
+   "fcf_teile": {
+    "betrieb": 4097197000.0,
+    "investiert": -43241000.0,
+    "aktienloehne": 982095000.0
+   },
+   "wachstum3": 0.32917125287657845,
+   "wachstum_quartal": 0.9587051643733087,
+   "eingepreist": 0.5075041270855805,
+   "reif": 0.15689823825242794
+  },
+  "SOUN": {
+   "boersenwert": 1328430086.4530475,
+   "umsatz": 223576000.0,
+   "fcf": -209938000.0,
+   "fcf_teile": {
+    "betrieb": -117872000.0,
+    "investiert": -11382000.0,
+    "aktienloehne": 80684000.0
+   },
+   "wachstum3": 0.7572705647837659,
+   "wachstum_quartal": 0.48457751670669924,
+   "eingepreist": 0.21734568353670902,
+   "reif": 0.15689823825242794
+  },
+  "LMT": {
+   "boersenwert": 139168533782.95898,
+   "umsatz": 79116000000.0,
+   "fcf": 8023000000.0,
+   "fcf_teile": {
+    "betrieb": 10112000000.0,
+    "investiert": -1731000000.0,
+    "aktienloehne": 358000000.0
+   },
+   "wachstum3": 0.043838941337237536,
+   "wachstum_quartal": 0.11295609651244032,
+   "eingepreist": 0.07809962272162496,
+   "reif": 0.0882627162540143
+  },
+  "VVX": {
+   "boersenwert": 2411743751.800537,
+   "umsatz": 5000882000.0,
+   "fcf": 144794000.0,
+   "fcf_teile": {
+    "betrieb": 168435000.0,
+    "investiert": -9000000.0,
+    "aktienloehne": 14641000.0
+   },
+   "wachstum3": 0.15722607990304072,
+   "wachstum_quartal": 0.08938625028595615,
+   "eingepreist": 0.04998747426337802,
+   "reif": 0.05
+  },
+  "AAPL": {
+   "boersenwert": 4941536350554.199,
+   "umsatz": 478834000000.0,
+   "fcf": 122267000000.0,
+   "fcf_teile": {
+    "betrieb": 145097000000.0,
+    "investiert": -9041000000.0,
+    "aktienloehne": 13789000000.0
+   },
+   "wachstum3": 0.07701326503022221,
+   "wachstum_quartal": 0.11721937032771845,
+   "eingepreist": 0.16341110218278632,
+   "reif": 0.2483639571905328
+  },
+  "ATEN": {
+   "boersenwert": 3534012151.35363,
+   "umsatz": 327037000.0,
+   "fcf": 49146999.99999999,
+   "fcf_teile": {
+    "betrieb": 88020000.0,
+    "investiert": -14479000.0,
+    "aktienloehne": 24394000.0
+   },
+   "wachstum3": 0.012006085463953653,
+   "wachstum_quartal": 0.22579738089499468,
+   "eingepreist": 0.2814662393625894,
+   "reif": 0.15027963196824823
+  },
+  "NVDA": {
+   "boersenwert": 3415546949523.926,
+   "umsatz": 361808000000.0,
+   "fcf": 168440648330.35724,
+   "fcf_teile": {
+    "betrieb": 158863000000.0,
+    "investiert": -10140000000.0,
+    "aktienloehne": 7675000000.0
+   },
+   "wachstum3": 1.0004509499443963,
+   "wachstum_quartal": 1.032136968038452,
+   "eingepreist": 0.10047741220116102,
+   "reif": 0.35
+  },
+  "POWI": {
+   "boersenwert": 2559813829.1015625,
+   "umsatz": 455927000.0,
+   "fcf": 64727000.0,
+   "fcf_teile": {
+    "betrieb": 110800000.0,
+    "investiert": -19420000.0,
+    "aktienloehne": 26653000.0
+   },
+   "wachstum3": -0.12015095571680057,
+   "wachstum_quartal": 0.055138371496564975,
+   "eingepreist": 0.22259747160616483,
+   "reif": 0.10694830260831921
+  },
+  "CRWD": {
+   "boersenwert": 268455500817.7948,
+   "umsatz": 5745320000.0,
+   "fcf": 298249263.9393493,
+   "fcf_teile": {
+    "betrieb": 2284250000.0,
+    "investiert": -705464000.0,
+    "aktienloehne": 1298663000.0
+   },
+   "wachstum3": 0.2900686653697968,
+   "wachstum_quartal": 0.28290597321113164,
+   "eingepreist": 0.618668255505151,
+   "reif": 0.05223435511318224
+  },
+  "RPD": {
+   "boersenwert": 1427311813.4074974,
+   "umsatz": 850366000.0,
+   "fcf": 37876000.0,
+   "fcf_teile": {
+    "betrieb": 144503000.0,
+    "investiert": -20390000.0,
+    "aktienloehne": 86237000.0
+   },
+   "wachstum3": 0.07865792780538139,
+   "wachstum_quartal": -0.025490915764360467,
+   "eingepreist": 0.10407095367607944,
+   "reif": 0.1
+  },
+  "GEV": {
+   "boersenwert": 219132872802.73438,
+   "umsatz": 44040000000.0,
+   "fcf": 17115000000.0,
+   "fcf_teile": {
+    "betrieb": 19216000000.0,
+    "investiert": -2101000000.0,
+    "aktienloehne": 0.0
+   },
+   "wachstum3": 0.08682326316822997,
+   "wachstum_quartal": 0.26813120674089674,
+   "eingepreist": 0.2476257480065197,
+   "reif": 0.05
+  },
+  "PLPC": {
+   "boersenwert": 1383286615.7226562,
+   "umsatz": 771569000.0,
+   "fcf": 27950000.0,
+   "fcf_teile": {
+    "betrieb": 90038000.0,
+    "investiert": -53807000.0,
+    "aktienloehne": 8281000.0
+   },
+   "wachstum3": 0.01663231622053596,
+   "wachstum_quartal": 0.1763969295905934,
+   "eingepreist": 0.18592021524060065,
+   "reif": 0.05
+  },
+  "ROK": {
+   "boersenwert": 44234464321.899414,
+   "umsatz": 8989000000.0,
+   "fcf": 1609000000.0,
+   "fcf_teile": {
+    "betrieb": 1958000000.0,
+    "investiert": -257000000.0,
+    "aktienloehne": 92000000.0
+   },
+   "wachstum3": -0.0025456667950211065,
+   "wachstum_quartal": 0.006908462867012188,
+   "eingepreist": 0.13796662075358868,
+   "reif": 0.1526012946535603
+  },
+  "KAI": {
+   "boersenwert": 3230736422.241211,
+   "umsatz": 1193744000.0,
+   "fcf": 162633000.0,
+   "fcf_teile": {
+    "betrieb": 199086000.0,
+    "investiert": -25022000.0,
+    "aktienloehne": 11431000.0
+   },
+   "wachstum3": 0.05163475981870258,
+   "wachstum_quartal": 0.15315925719988077,
+   "eingepreist": 0.1250020573050835,
+   "reif": 0.12940756334110218
+  },
+  "COST": {
+   "boersenwert": 462396108195.3125,
+   "umsatz": 311614000000.0,
+   "fcf": 8458000000.0,
+   "fcf_teile": {
+    "betrieb": 15817000000.0,
+    "investiert": -6435000000.0,
+    "aktienloehne": 924000000.0
+   },
+   "wachstum3": 0.06640442726947482,
+   "wachstum_quartal": 0.12569272141084875,
+   "eingepreist": 0.11984344995175145,
+   "reif": 0.05
+  },
+  "COCO": {
+   "boersenwert": 3831176155.513489,
+   "umsatz": 767531000.0,
+   "fcf": 129957999.99999999,
+   "fcf_teile": {
+    "betrieb": 148047000.0,
+    "investiert": -4031000.0,
+    "aktienloehne": 14058000.0
+   },
+   "wachstum3": 0.12542147440186735,
+   "wachstum_quartal": 0.337397771963601,
+   "eingepreist": 0.2845391239061711,
+   "reif": 0.06395769098840533
+  }
+ }
+}

@@ -203,7 +203,6 @@ def test_aktien_grundrate_und_urteil():
 
 def test_aktien_ergebnis_und_umsatz_aus_derselben_spalte():
     """Fehlt das operative Ergebnis der letzten zwölf Monate, zählt die Marge des letzten Jahres und nie eine stille Null."""
-    import pytest
     from lab.aktien import anteil
 
     jetzt = pd.DataFrame({"a": {"Total Revenue": 300.0, "Operating Income": float("nan")}})
@@ -211,3 +210,15 @@ def test_aktien_ergebnis_und_umsatz_aus_derselben_spalte():
     assert anteil(["Operating Income"], jetzt, None, jahr) == 8 / 200
     with pytest.raises(ValueError):
         anteil(["Operating Income"], jetzt)
+
+
+def test_aktien_these_bleibt_eingefroren():
+    from lab import aktien as a
+
+    fest, app = a.these(), json.loads((ROOT / "app/src/data/aktien.json").read_text())
+    with pytest.raises(RuntimeError):
+        a.einfrieren()
+    for d in app["duelle"]:
+        assert fest["wahl"][d["id"]] == [d["gross"]["ticker"], d["klein"]["ticker"]]
+        for x in (d["gross"], d["klein"]):
+            assert x["these"]["urteil"] == fest["firmen"][x["ticker"]]["urteil"] and x["these"]["ziel12"] == fest["firmen"][x["ticker"]]["ziel12"]

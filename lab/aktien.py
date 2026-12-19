@@ -225,6 +225,13 @@ def einfrieren() -> None:
     p.write_text(json.dumps({"stand": d["stand"], "wahl": {x["id"]: [x["gross"]["ticker"], x["klein"]["ticker"]] for x in d["duelle"]}, "firmen": {x[s]["ticker"]: {k: x[s][k] for k in felder} for x in d["duelle"] for s in ("gross", "klein")}}, indent=1, ensure_ascii=False) + "\n")
 
 
+def notizen() -> None:
+    """Zahlen für die Notiztexte, Stand jetzt. Die Texte bleiben so, auch wenn sich Kurse und Bilanzen später ändern."""
+    felder = ("boersenwert", "umsatz", "fcf", "fcf_teile", "wachstum3", "wachstum_quartal", "eingepreist", "reif")
+    d = rechnen()
+    (ROOT / "app/src/data/aktien-notizen.json").write_text(json.dumps({"stand": d["stand"], "firmen": {x[s]["ticker"]: {k: x[s][k] for k in felder} for x in d["duelle"] for s in ("gross", "klein")}}, indent=1) + "\n")
+
+
 def laden() -> None:
     roh, caps, fest = {}, {}, these()
     for kat, (_, gross, kleine) in KATEGORIEN.items():
@@ -276,13 +283,15 @@ def laden() -> None:
 
 def rechnen() -> dict:
     d = json.loads((ROOT / "research/aktien/eingaben.json").read_text())
-    out = {"stand": max(x["stand"] for x in d["firmen"].values()), "duelle": []}
+    fest = these()
+    start = lambda t: {"these": {k: fest["firmen"][t][k] for k in ("boersenwert", "umsatz", "urteil", "ziel12")}} if fest else {}
+    out = {"stand": max(x["stand"] for x in d["firmen"].values()), "these": fest and fest["stand"], "grundrate": {"kanten": KANTEN, "groessen": GROESSEN, "anteile": ANTEILE, "preise": PREISE_SEIT_2015, "inflation": INFLATION}, "duelle": []}
     for kat, (gross, klein) in d["wahl"].items():
         a, b = d["firmen"][gross], d["firmen"][klein]
         ra = bewerten(a, "gross", None)
         rb = bewerten(b, "klein", ra["reif"])
-        felder = ("name", "boersenwert", "umsatz", "umsatz_jahre", "geschaeftsjahre", "bilanz", "fcf", "fcf_teile", "fcf_margen", "sec", "wachstum3", "wachstum_quartal", "ebit", "ebitda", "cash", "schulden", "aktien_wachstum")
-        out["duelle"].append({"id": kat, "name": KATEGORIEN[kat][0], "gross": {"ticker": gross} | {k: a.get(k) for k in felder} | ra, "klein": {"ticker": klein} | {k: b.get(k) for k in felder} | rb})
+        felder = ("name", "boersenwert", "umsatz", "umsatz_jahre", "geschaeftsjahre", "bilanz", "fcf", "fcf_teile", "fcf_margen", "sec", "wachstum3", "wachstum_quartal", "ebit", "ebitda", "cash", "schulden", "aktien_wachstum", "eigenkapital", "ebit_marge_vor3")
+        out["duelle"].append({"id": kat, "name": KATEGORIEN[kat][0], "gross": {"ticker": gross} | {k: a.get(k) for k in felder} | ra | start(gross), "klein": {"ticker": klein} | {k: b.get(k) for k in felder} | rb | start(klein)})
     (ROOT / "app/src/data/aktien.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     return out
 
@@ -292,6 +301,8 @@ def main() -> None:
         laden()
     if "--einfrieren" in sys.argv:
         einfrieren()
+    if "--notizen" in sys.argv:
+        notizen()
     for d in rechnen()["duelle"]:
         for seite in ("gross", "klein"):
             x = d[seite]

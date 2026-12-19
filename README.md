@@ -7,7 +7,7 @@ Ein Labor für Anlagestrategien: Modellfonds mit festen Verlustgrenzen, nachgeba
 - **Fonds:** Vier Gläser, deren Füllstand zeigt, wie viel Verlust ein Fonds noch verträgt. Mit Zeitregler durch 2008, 2018, 2020 und 2022.
 - **Mischen:** Eigenes Gesamtportfolio aus den Fonds, dazu 1.000 simulierte Zukünfte.
 - **Papers:** Erst tippen, dann auflösen: Was blieb nach der Veröffentlichung übrig?
-- **Aktien:** Welches Wachstum steckt schon im Preis? (Reverse DCF)
+- **Aktien:** Zehn Duelle, je ein Großer gegen einen Kleinen. Wie viel Wachstum steckt im Preis, und wie oft haben Firmen das geschafft? Mit Reglern für Marge und Rendite und einem Rechner für eigene Firmen.
 
 ## Wie wir arbeiten
 
@@ -23,6 +23,7 @@ Ein Labor für Anlagestrategien: Modellfonds mit festen Verlustgrenzen, nachgeba
 | `lab/` | Engine in Python: Daten, Simulator, Fondsregeln, Paper-Tests, Journal |
 | `tests/` | Tests für Engine und Journal |
 | `journal/` | Eingefrorene Entscheidungen des Vorwärts-Tests |
+| `thesen/` | Eingefrorene Aktienbewertungen vom Starttag |
 | `research/` | Nachgebaute Experimente aus Papers |
 | `app/` | Webapp: React, TypeScript, Vite, ohne Server |
 
@@ -36,11 +37,12 @@ python -m lab.papers    # Paper-Tests, schreibt app/src/data/papers.json
 python -m lab.build     # Fonds, schreibt app/public/live.json
 python -m lab.auswahl   # Auswahl und Prüfung der Fonds 2.0 und 2.1
 python -m lab.pruefung --laden   # Prüfung der Endversion auf Daten vor 2007 und fremden Coins
+python -m lab.aktien    # Aktien-Duelle, schreibt app/src/data/aktien.json
 
 cd app && npm install && npm run dev
 ```
 
-Die Nachtroutine (`.github/workflows/nacht.yml`) lädt jede Nacht Kurse, testet, schreibt fällige Entscheidungen ins Journal und aktualisiert die App-Daten.
+Die Nachtroutine (`.github/workflows/nacht.yml`) lädt jede Nacht Kurse, testet, schreibt fällige Entscheidungen ins Journal und aktualisiert die App-Daten. Jeden Samstag holt `aktien.yml` neue Bilanzen und gleicht sie mit der SEC ab (Secret `SEC_KONTAKT`).
 
 **Veröffentlichen:** Repo in Vercel importieren, Root Directory `app`. Jeder Push baut die App neu.
 

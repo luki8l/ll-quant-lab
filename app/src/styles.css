@@ -231,3 +231,47 @@ td em { font-style: normal; font-weight: 650 }
 .vers { margin-top: 16px }
 .fund .vers { margin-bottom: 0 }
 .fund details + p { margin-top: 10px }
+
+.band { margin-top: clamp(18px, 2.6vw, 30px) }
+@media (max-width: 700px) { .band { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding: 3px 16px 6px; scrollbar-width: none; overscroll-behavior-x: contain; position: relative } .band::-webkit-scrollbar { display: none } .band button { flex: none } }
+.buehne { margin-top: 14px }
+.buehne canvas { display: block; width: 100%; height: clamp(220px, 34vw, 340px) }
+.cells.zwei { grid-template-columns: 1fr 1fr }
+.cells .marke { margin-top: 5px; border: 1.5px solid currentColor; border-radius: 99px; padding: 3px 11px; font-weight: 600; opacity: 1 }
+.siegel { font: 800 clamp(38px, 6vw, 62px)/.95 'Gabarito Variable', sans-serif; letter-spacing: -.02em; margin-top: 22px }
+.fund .siegel + .result { margin: 8px 0 16px }
+.spanne { position: relative; height: 26px; margin-top: 12px; background: color-mix(in srgb, currentColor 14%, transparent); border-radius: 3px }
+.spanne i { position: absolute; top: 5px; bottom: 5px; min-width: 4px; background: currentColor; border-radius: 3px; transition: left .25s, right .25s }
+.spanne i.weit { border-radius: 3px 0 0 3px }
+.spanne b { position: absolute; top: 5px; bottom: 5px; width: 3px; margin-left: -1.5px; background: var(--c, var(--bg)) }
+.spanne em { position: absolute; top: -6px; bottom: -6px; width: 3px; margin-left: -1.5px; background: currentColor; outline: 2px solid var(--c, var(--bg)) }
+.faelle { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; margin-top: 14px; font-size: 14px; line-height: 1.35 }
+.faelle b { display: block; font-size: 15px; font-variant-numeric: tabular-nums }
+.fund .taps { gap: 6px }
+.fund .taps input { --c: #0d0d0f }
+.fund input[type='range']::-webkit-slider-thumb { background: var(--amber); border-color: #0d0d0f }
+.fund input[type='range']::-moz-range-thumb { background: var(--amber); border-color: #0d0d0f }
+.hundert { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 5px; margin: 16px 0 14px; max-width: 440px }
+.hundert i { aspect-ratio: 1; border-radius: 50%; border: 1.5px solid var(--past) }
+.hundert .da { background: var(--amber); border-color: var(--ink) }
+.fragen { margin-top: 10px }
+.fragen li { display: flex; gap: 13px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); line-height: 1.35 }
+.fragen li:first-child { border: 0 }
+.fragen i { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--ink); display: grid; place-items: center; font: 700 16px/1 'Onest Variable', sans-serif }
+.fragen .ja { background: var(--ink); color: var(--bg) }
+.fragen small { display: block; font-size: 14px; color: var(--soft) }
+.these { margin-top: 30px; padding: 16px 18px; background: var(--wash); border-radius: 14px; max-width: 78ch }
+.alle { border-top: 1.5px solid var(--ink) }
+.gruppe { margin-top: 28px }
+.gruppe h3 small { font: 400 15px/1 'Onest Variable', sans-serif; color: var(--soft); margin-left: 6px }
+.gruppe ul { margin-top: 6px }
+.gruppe li { border-top: 1px solid var(--line) }
+.gruppe button { width: 100%; border: 0; border-radius: 0; padding: 10px 0 12px; display: grid; gap: 2px 28px; text-align: left; justify-content: stretch }
+.gruppe button:active { transform: none }
+.gruppe span { display: flex; justify-content: space-between; gap: 12px; align-items: baseline }
+.gruppe span small { font-weight: 400; font-size: 13px; color: var(--soft); text-align: right }
+.gruppe .spanne { margin-top: 8px; height: 20px; background: var(--wash) }
+.gruppe .spanne i { background: var(--amber) }
+.gruppe .spanne b { background: var(--ink); width: 2px }
+.gruppe .spanne em { outline-color: var(--bg) }
+@media (min-width: 860px) { .gruppe button { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); align-items: center } .gruppe .spanne { margin: 0 } .gruppe span { flex-direction: column; gap: 2px } .gruppe span small { text-align: left } }

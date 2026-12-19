@@ -18,6 +18,13 @@ Das Projekt wächst wie ein Blog: Lukas bringt ein Paper oder eine Idee, wir tes
 - Endversion seit 19.12.2026: Preserve 1.0, Core 1.0, Equity Alpha 3.0, Digital Assets 1.0. Entschieden durch eine einmalige Prüfung auf ungesehenen Daten (`lab/pruefung.py`). Bis mindestens 31.12.2027 nichts ändern, nur Fehler beheben. Alle Versionen laufen im Journal mit, verglichen wird dann nur mit Journal-Einträgen.
 - Nächste Arbeit: Papers nachbauen und Aktien bewerten. Neue Methoden sind eigene Studien, kein Umbau der Fonds.
 
+## Aktien bewerten
+
+- Regeln in `REGELN.md`, Abschnitt Aktien-Duelle. Rechenkern in `lab/aktien.py`, derselbe noch einmal in `app/src/lib/bewertung.ts` für die Regler. Wer einen ändert, ändert beide und vergleicht alle Aktien.
+- `thesen/` nie ändern oder löschen. Nachkontrolle am 18.06.2027 und 18.12.2027: Umsatz gegen `ziel12`.
+- Notiztexte in `app/src/content/aktien.ts` rechnen mit `aktien-notizen.json` (Stand vom 18.12.2026). Nur zusammen mit neuen Texten neu schreiben: `python -m lab.aktien --notizen`.
+- Bilanzen lädt nur GitHub Actions (`aktien.yml`). Die Kontaktadresse für die SEC steht nur im Secret, nie im Code.
+
 ## Stil der App
 
 - Gläser sind das durchgehende Bild: Füllstand heißt immer verbleibender Spielraum oder Menge.
