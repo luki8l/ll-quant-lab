@@ -4,20 +4,18 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["werkzeug/quellencheck.py"]
+    paths: [".github/workflows/studien.yml"]
 
 permissions:
   contents: read
 
 jobs:
-  quellen:
+  probe:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - run: date > hallo.txt
+      - uses: actions/upload-artifact@v4
         with:
-          python-version: "3.12"
-      - run: pip install -q requests pandas pyarrow yfinance
-      - env:
-          SEC_KONTAKT: ${{ secrets.SEC_KONTAKT }}
-        run: python werkzeug/quellencheck.py
+          name: probe
+          path: hallo.txt
+          retention-days: 1
