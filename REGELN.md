@@ -118,6 +118,36 @@ Danach nachgeschaut, woran es liegt (Nachuntersuchung, kein Test): Die Glas-Rege
 
 Zur Einordnung: Auch Preserve 1.0 (11,2 %) und Digital Assets 1.0 (40,5 %) liegen im Rückblick knapp über ihrer Grenze. Für sie gab es diese Hürde beim Start noch nicht.
 
+## Endversion der Fonds (Ablauf festgeschrieben am 19.12.2026, vor der Entwicklung von 3.0)
+
+**Regeländerung, offen gesagt:** Nach 2.1 stand hier, dass es auf diesen Daten keine dritte Runde gibt. Lukas hat am selben Tag entschieden, noch eine letzte Runde zu machen. Damit sie trotzdem etwas beweist, trennen wir Bauen und Prüfen nach Jahren:
+
+- **Bauen:** 2007 bis 2026. Diese Jahre kennen wir. Hier darf frei probiert werden, jeder Versuch wird gezählt und veröffentlicht.
+- **Prüfen:** Alles vor 2007. Diese Jahre hat das Lab noch nie gerechnet: Anleihencrash 1994, LTCM 1998, Dotcom-Crash 2000 bis 2002. Geprüft wird genau einmal, nachdem Version 3.0 hier vollständig festgeschrieben und gepusht ist.
+
+**Was daran nicht blind ist:** Die Vorbild-Papers nutzen zum Teil dieselben Jahre, und ein älteres Privatprojekt hat ähnliche Kurse ab 1996 mit anderen Strategien gerechnet. Wer Börsengeschichte kennt, weiß, dass Trendfolge damals gut lief. Der einzige völlig saubere Test bleibt das Journal.
+
+**Ersatzkurse vor 2007:** ältere Indexfonds statt ETFs. SPY: VFINX. EFA: VGTSX, davor VEURX. VWO: VEIEX. VNQ: VGSIX. IEF: VFITX. TLT: VUSTX. LQD: VBMFX. TIP: VIPSX. GLD: Gold-Future GC=F. Rohstoffe (DBC) fehlen. Länder- und Sektor-ETFs gibt es ab 1996 und Ende 1998. Cash: dreimonatige T-Bills (^IRX). Ein Markt zählt, sobald er 252 Handelstage Historie hat. Vorher verteilt sich sein Anteil auf die anderen.
+
+**Urteil, je Fonds (Preserve, Core, Equity Alpha):**
+
+1. 3.0 wird Endversion, wenn ihre Sharpe Ratio in der Prüfung höher ist als bei 2.1, 1.0 und beim Vergleich **und** sie ihre Verlustgrenze sowohl in der Prüfung als auch 2007 bis 2026 hält.
+2. Sonst entscheidet die Prüfung zwischen 2.1 und 1.0: Die höhere Sharpe Ratio gewinnt, sofern die Verlustgrenze in der Prüfung hält. Bei Equity Alpha muss 2.1 den Vergleich schlagen, sonst bleibt das Glas leer.
+
+**Digital Assets:** Krypto gab es vor 2007 nicht. Geprüft wird an Coins, die das Lab noch nie gerechnet hat: LTC, XRP, BCH, ADA, BNB, DOGE, LINK, XLM, TRX. Jeder Coin einzeln mit derselben Regel, dann der Mittelwert der Sharpe Ratios. 3.0 gewinnt, wenn ihr Mittelwert höher ist als bei 1.0 und die Verlustgrenze bei BTC und ETH seit 2015 hält. Achtung: Das sind nur Coins, die überlebt haben.
+
+**Danach ist Schluss.** Die Endversion bleibt bis mindestens 31.12.2027 unverändert, nur Fehler werden behoben. Neue Papers laufen als eigene Studien.
+
+**Was wir uns abschauen:**
+
+- **Renaissance (Simons):** viele kleine, unabhängige Wetten in einem einzigen Modell, niedrige Handelskosten, dann erst Kredit. Medallion lag laut eigener Aussage nur in gut 50 % der Trades richtig. Ihre Daten, ihr Tempo und ihre Kosten haben wir nicht, nur das Prinzip.
+- **JP Morgan:** 60/40 bleibt die Basis, 30 % breit gestreute Alternativen heben laut ihren Annahmen für 2027 die Sharpe Ratio um 21 %.
+- **Goldman Sachs:** von der Basis aus maßvoll verschieben statt alles neu bauen.
+- **AQR:** Momentum, Value, Carry und Defensive, long und short, über viele Märkte kombiniert.
+- **Man AHL:** Schwankung steuern hilft vor allem bei Aktien. Schnelle und langsame Trends mischen.
+- **Millennium:** Risiko je Team kappen, nicht erst beim ganzen Haus. 
+- **Gârleanu, Pedersen (2013):** nur teilweise zum Ziel handeln, weil Handeln kostet.
+
 ## Papers
 
 Jedes Paper bekommt eine Ja-Nein-Frage für die Zeit **nach der Veröffentlichung**:
