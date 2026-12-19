@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "10 2 * * *"   # 02:10 UTC: US-Schluss und Krypto-Tageskerze sind fertig
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["lab/**", "tests/**", "requirements.txt", ".github/workflows/nacht.yml"]
 
 permissions:
   contents: write

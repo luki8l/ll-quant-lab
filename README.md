@@ -1,0 +1,45 @@
+# LL Quant Lab
+
+Ein Labor für Anlagestrategien: Modellfonds mit festen Verlustgrenzen, nachgebaute Finanzpapers und Aktienbewertung. Alles simuliert, alles nachrechenbar.
+
+## Was drin ist
+
+- **Fonds:** Vier Gläser, deren Füllstand zeigt, wie viel Verlust ein Fonds noch verträgt. Mit Zeitregler durch 2008, 2018, 2020 und 2022.
+- **Mischen:** Eigenes Gesamtportfolio aus den Fonds, dazu 1.000 simulierte Zukünfte.
+- **Papers:** Erst tippen, dann auflösen: Was blieb nach der Veröffentlichung übrig?
+- **Aktien:** Welches Wachstum steckt schon im Preis? (Reverse DCF)
+
+## Wie wir arbeiten
+
+1. Die [Regeln](REGELN.md) stehen vor dem ersten Ergebnis im Repo. Die Git-Historie belegt die Reihenfolge.
+2. Signale sehen nur Daten bis zum Signaltag. Ein Test verfälscht die Zukunft und prüft, dass sich keine Entscheidung ändert.
+3. Entscheidungen werden in `journal/` eingefroren und nie überschrieben. Die Vorwärts-Kurve entsteht nur daraus.
+4. Auch ein Nein wird veröffentlicht.
+
+## Aufbau
+
+| Ordner | Inhalt |
+| --- | --- |
+| `lab/` | Engine in Python: Daten, Simulator, Fondsregeln, Paper-Tests, Journal |
+| `tests/` | Tests für Engine und Journal |
+| `journal/` | Eingefrorene Entscheidungen des Vorwärts-Tests |
+| `research/` | Nachgebaute Experimente aus Papers |
+| `app/` | Webapp: React, TypeScript, Vite, ohne Server |
+
+## Starten
+
+```bash
+pip install -r requirements.txt
+python -c "from lab.data import download; download()"   # Kurse laden (liegen nicht im Repo)
+python -m pytest -q
+python -m lab.papers    # Paper-Tests, schreibt app/src/data/papers.json
+python -m lab.build     # Fonds, schreibt app/public/live.json
+
+cd app && npm install && npm run dev
+```
+
+Die Nachtroutine (`.github/workflows/nacht.yml`) lädt jede Nacht Kurse, testet, schreibt fällige Entscheidungen ins Journal und aktualisiert die App-Daten.
+
+**Veröffentlichen:** Repo in Vercel importieren, Root Directory `app`. Jeder Push baut die App neu.
+
+Simuliert, in US-Dollar, nach Handelskosten, vor Steuern. Kurse von Yahoo Finance, nur für private Nutzung. Keine Anlageberatung.

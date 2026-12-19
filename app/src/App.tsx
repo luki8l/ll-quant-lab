@@ -1,0 +1,37 @@
+import { useEffect, useState } from 'react'
+import { PAPERS } from './content/papers'
+import { type Live, loadLive } from './lib/data'
+import { day } from './lib/fmt'
+import { Aktien } from './pages/Aktien'
+import { Fonds } from './pages/Fonds'
+import { Mischen } from './pages/Mischen'
+import { Papers } from './pages/Papers'
+
+const TABS = [['fonds', 'Fonds', 'M9 3v6L4 19q-1 2 1 2h14q2 0 1-2L15 9V3M7 3h10M6.5 15h11'], ['mischen', 'Mischen', 'M5 3v15q0 3 3 3h8q3 0 3-3V3M3.5 3h17M5 11h14M5 16h14'], ['papers', 'Papers', 'M6 3h9l4 4v14H6zM9 11h7M9 15h5'], ['aktien', 'Aktien', 'M8 3v16q0 2 2 2h4q2 0 2-2V3M6 3h12M16 8h-3M16 12h-4M16 16h-3']] as const
+type Tab = (typeof TABS)[number][0]
+const read = (): [Tab, string | null] => {
+  const h = location.hash.slice(1)
+  if (PAPERS.some((p) => p.id === h) || h === 'warteschlange') return ['papers', h]
+  return [TABS.some((t) => t[0] === h) ? (h as Tab) : 'fonds', null]
+}
+
+export function App() {
+  const [[tab, target], setRoute] = useState(read), [live, setLive] = useState<Live | null>(null), [err, setErr] = useState(false)
+  useEffect(() => { const f = () => setRoute(read()); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
+  useEffect(() => { loadLive().then(setLive, () => setErr(true)) }, [])
+  useEffect(() => { if (target) document.getElementById(target)?.scrollIntoView(); else scrollTo(0, 0) }, [tab, target])
+  const needs = tab === 'fonds' || tab === 'mischen'
+  return (
+    <>
+      <header><a className="brand" href="#fonds">LL Quant Lab</a><nav aria-label="Bereiche">{TABS.map(([id, n, p]) => <a key={id} href={`#${id}`} aria-current={tab === id ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={p} /></svg>{n}</a>)}</nav></header>
+      <main>
+        {needs && !live && <section className="pad"><h1>{err ? 'Die Fondsdaten fehlen gerade' : 'Das Labor wird aufgebaut'}</h1><p className="lead">{err ? 'Bitte lade die Seite neu.' : 'Einen Moment, die Fondsdaten werden geladen.'}</p></section>}
+        {live && tab === 'fonds' && <Fonds live={live} />}
+        {live && tab === 'mischen' && <Mischen live={live} />}
+        {tab === 'papers' && <Papers />}
+        {tab === 'aktien' && <Aktien />}
+      </main>
+      <footer className="pad"><p>Alles simuliert, in US-Dollar, nach Handelskosten und vor Steuern. Kurse von Yahoo Finance{live ? `, Stand ${day(live.stand)}` : ''}. Keine Anlageberatung.</p></footer>
+    </>
+  )
+}

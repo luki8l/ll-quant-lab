@@ -1,6 +1,7 @@
 """Kurse laden und auf saubere Kalender bringen. Quelle: Yahoo Finance (dividendenbereinigt)."""
 from __future__ import annotations
 
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -21,7 +22,17 @@ def download() -> None:
     CACHE.mkdir(parents=True, exist_ok=True)
     today = pd.Timestamp(datetime.now(timezone.utc).date())
     for t in ETFS + COINS:
-        df = yf.Ticker(t).history(start="1993-01-01", auto_adjust=True)
+        for wait in (0, 10, 30):  # Yahoo drosselt Server manchmal
+            time.sleep(wait)
+            try:
+                df = yf.Ticker(t).history(start="1993-01-01", auto_adjust=True)
+            except Exception as e:  # noqa: BLE001
+                print(f"{t}: {e}")
+                continue
+            if len(df):
+                break
+        else:
+            raise RuntimeError(f"{t}: Yahoo liefert keine Daten")
         s = df["Close"].dropna()
         s.index = pd.DatetimeIndex(s.index.tz_localize(None)).normalize()
         s = s[~s.index.duplicated(keep="last")]
