@@ -10,7 +10,7 @@ export const artikel: Artikel = {
   titel: 'Cao, Chong, Villalon, AQR (2025): Hold the Dip', url: 'https://www.aqr.com/-/media/AQR/Documents/Alternative-Thinking/AQR-Alternative-Thinking---Hold-the-Dip.pdf?sc_lang=en',
   gegen: { label: 'Kein starkes gefunden. Estrada (2026) kommt unabhängig zum gleichen Schluss', url: 'https://blog.iese.edu/jestrada/files/2026/06/BTD-USA.pdf' },
   antwort: `Ja. In ${k.laender_unter_null} von ${k.laender} Ländern war die typische Warte-Regel pro Risiko schlechter als einfaches Halten. Auf den Rücksetzer zu warten hat sich also nicht gelohnt.`,
-  haken: 'Die Regel ist fast nicht zu verfehlen, und das gehört dazugesagt. Wir haben sie auf erfundenen Märkten ohne jedes Muster laufen lassen. Auch dort verlor das Warten in 93 % der Fälle, einfach weil das Geld länger herumliegt. Der Test sagt also nicht, dass Rücksetzer schlechte Einstiege sind. Er sagt, dass Warten Zeit im Markt kostet.',
+  haken: 'Die Regel ist fast nicht zu verfehlen, und das gehört dazugesagt. Wir haben sie auf erfundenen Märkten ohne jedes Muster laufen lassen. Auch dort verlor das Warten in 83 bis 93 % der Fälle, je nach Annahme, einfach weil das Geld länger herumliegt. Der Test sagt also nicht, dass Rücksetzer schlechte Einstiege sind. Er sagt, dass Warten Zeit im Markt kostet.',
   folge: 'Auf der Aktienseite heißt keine Zone „Kaufzone“. Wir zeigen, wie weit ein Kurs schwanken kann, und nicht, wo man einsteigen soll.', mehr: { label: 'Zu den Zielzonen', url: '#aktien' },
   kriterien: d.kriterien, zeigt: (x) => `${x.wert} Länder, nötig ${x.grenze}`, hinweise: d.hinweise,
   Bild: () => (
@@ -26,7 +26,7 @@ export const artikel: Artikel = {
         <div className="kopf" role="row"><span role="columnheader">Minus</span>{R.map((r) => <span key={r} role="columnheader">{r}</span>)}</div>
         {b.gitter.werte.map((z, i) => <div key={i} role="row"><span role="rowheader">{pct(b.gitter.tiefe[i], 0)}</span>{z.map((v, n) => <span key={n} role="cell" style={{ background: ton(v) }}>{num(v, 2)}</span>)}</div>)}
       </div>
-      <p className="note">Keine einzige Kombination aus Tiefe und Tempo lag im Schnitt der Länder vor dem Halten.</p>
+      <p className="note">Keine einzige Kombination aus Tiefe und Tempo lag im Schnitt der Länder und Haltedauern vor dem Halten. Nur wer danach fünf Jahre hielt, lag hauchdünn vorne.</p>
     </div>
   ),
 }

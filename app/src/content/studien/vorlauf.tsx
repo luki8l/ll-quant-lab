@@ -9,7 +9,7 @@ export const artikel: Artikel = {
   titel: 'Harvey, Mazzoleni, Melone (2025): The Unintended Consequences of Rebalancing', url: 'https://www.nber.org/papers/w33554',
   gegen: { label: 'Keines gefunden. Das Paper selbst nennt den stärksten Einwand: Vor 1997 gab es den Effekt nicht.' },
   antwort: `Teils. Vor Kosten bleibt seit April 2025 ein kleines Plus von ${pct(t.rendite_vor)} pro Jahr, das auch Zufall sein kann. Nach unseren Handelskosten (0,1 % je Seite) wird daraus ein Minus von ${pct(-t.rendite_nach)}.`,
-  haken: `Die Strategie handelt fast jeden Tag. Schon bei ${num(b.grenzkosten, 1)} Basispunkten je Trade, also ${num(b.grenzkosten / 100, 3)} %, ist seit 2023 der ganze Gewinn weg. Auch von 2002 bis 2023 blieb bei unseren Kosten nichts übrig. Dazu kommt: Ein einziger Monat, der März 2020, macht einen großen Teil des Papiergewinns aus.`,
+  haken: `Die Strategie handelt fast jeden Tag. Schon bei ${num(b.grenzkosten, 1)} Basispunkten je Trade, also ${num(b.grenzkosten / 100, 3)} %, ist seit 2023 der ganze Gewinn weg. Auch von 2002 bis 2023 blieb bei unseren Kosten nichts übrig. Das Paper rechnet mit Futures, die viel billiger zu handeln sind, und behält auch danach etwas übrig. Dazu kommt: Knapp ein Viertel des Gewinns bis 2023 stammt aus einem einzigen Monat, dem März 2020.`,
   folge: 'Als Strategie nichts für uns. Nützlich ist die andere Seite: Auch unsere Fonds handeln am Monatsende. Für 2028 lohnt ein Test mit einem anderen Handelstag.',
   kriterien: d.kriterien, zeigt: (x) => (x.grenze ? `${num(x.wert)}, nötig ${num(x.grenze, 1)}` : pct(x.wert)), hinweise: d.hinweise,
   Bild: () => (
@@ -19,7 +19,7 @@ export const artikel: Artikel = {
       <h3>Papier gegen Wirklichkeit</h3>
       <Kurve k={b.kurve} linien={[['vor_kosten', 'Vor Kosten', BLAU], ['nach_kosten', 'Nach 10 Basispunkten', GRAU]]} label="Strategie vor und nach Kosten seit 2002" ab={['2025-04', 'seit dem Paper']} />
       <Zahlen liste={[['Sharpe Ratio im Nachbau', num(n.sharpe_vor_tag)], ['im Paper', num(d.kennzahlen.nachbau.paper.sharpe)], ['seit April 2025', num(t.sharpe_vor_tag)]]} />
-      <p className="note">Der Nachbau trifft das Paper gut. Sharpe Ratio heißt Rendite pro Risiko. Diese drei sind aus Tagesrenditen gerechnet wie im Paper, unser Urteil nutzt wie immer Monatsrenditen.</p>
+      <p className="note">Der Nachbau kommt dem Paper nahe, erreicht es aber nicht ganz. Sharpe Ratio heißt Rendite pro Risiko. Diese drei sind aus Tagesrenditen gerechnet wie im Paper, unser Urteil nutzt wie immer Monatsrenditen.</p>
     </div>
   ),
 }

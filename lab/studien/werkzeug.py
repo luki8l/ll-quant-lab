@@ -7,6 +7,7 @@ import os
 import re
 import time
 import zipfile
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -23,9 +24,14 @@ CBOE = "https://cdn.cboe.com/api/global/us_indices/daily_prices/"
 
 # --- Laden (nur auf GitHub, Rohdaten bleiben im Zwischenspeicher und kommen nie ins Repo) ------------------------------
 
-def holen(url: str, name: str, kopf: dict | None = None) -> bytes:
+def frisch(p: Path, tage: float) -> bool:
+    """Zwischenspeicher gilt nur begrenzt, sonst rechnen spätere Läufe still mit alten Daten."""
+    return p.exists() and time.time() - p.stat().st_mtime < tage * 86400
+
+
+def holen(url: str, name: str, kopf: dict | None = None, tage: float = 7) -> bytes:
     p = ORT / name
-    if p.exists():
+    if frisch(p, tage):
         return p.read_bytes()
     import requests
 
@@ -49,7 +55,7 @@ def sec_kopf() -> dict:
 def yahoo(ticker: str, bereinigt: bool = True) -> pd.DataFrame:
     """Tageskurse mit Open, High, Low, Close. bereinigt=True: Dividenden und Splits eingerechnet, sonst nur Splits. Der laufende Tag fehlt."""
     p = ORT / f"yahoo_{re.sub('[^A-Za-z0-9-]', '_', ticker)}_{'b' if bereinigt else 'r'}.csv"
-    if not p.exists():
+    if not frisch(p, .75):
         import yfinance as yf
 
         for warten in (0, 8, 30):
