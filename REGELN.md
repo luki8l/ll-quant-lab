@@ -81,6 +81,30 @@ Jede spätere Änderung ist eine neue Version mit eigenem Commit. Die alte Versi
 
 **Was schon bekannt war:** Die Ergebnisse von 1.0 und der grobe Verlauf der Märkte. Ganz blind ist auch diese Auswahl nicht. Unvoreingenommen ist nur der Vorwärts-Test.
 
+## Ergebnis Fonds 2.0 (19.12.2026)
+
+**Durchgefallen, alle vier.** Nach der Auswahlregel gewählt: P1, K4, Q3, D2. Alle halten die Verlustgrenze, aber keine schlägt im Prüfzeitraum die Sharpe Ratio von 1.0 (Equity Alpha: die des Vergleichs). Damit bleibt 1.0, und das Glas von Equity Alpha bleibt nach dieser Regel leer. Zahlen aller zwölf Varianten: `app/src/data/varianten.json`.
+
+Danach nachgeschaut, woran es liegt (Nachuntersuchung, kein Test): Die Glas-Regel kostet bei Preserve, Core und Q1 0,6 bis 1,7 Prozentpunkte Rendite pro Jahr, weil sie nach Einbrüchen zu lange klein bleibt. Der Trend-Motor verliert gut die Hälfte seiner Sharpe Ratio an Handelskosten. Das Allwetter-Depot war seit 2007 schwächer als ein einfaches 60/40. Sektor- und Länderrotation hat gegenüber Weltaktien nichts gebracht.
+
+## Fonds 2.1 (festgeschrieben am 19.12.2026, vor der Rechnung von 2.1)
+
+**Ehrlich vorweg:** Diese Runde kennt die Daten schon. Sie ist aus den Fehlern von 2.0 gebaut. Ein guter Rücktest ist hier deshalb kein Beweis, sondern nur eine Eintrittskarte in den Vorwärts-Test. Nach dieser Runde gibt es auf diesen Daten keine dritte. Mitgezählt wird alles: 12 + 3 = 15 Varianten.
+
+**Idee:** Erst den Markt voll halten, dann eine zweite Renditequelle obendrauf, statt den Markt zu ersetzen (Beta und Alpha getrennt, wie bei Bridgewater). Weniger Regeln, weniger Handel.
+
+- **Beta:** Preserve SPY 25, IEF 75. Core SPY 60, IEF 40. Equity Alpha ACWI 100.
+- **Alpha:** Trend-Motor mit den zehn Märkten aus 2.0, aber nur dem 12-Monats-Signal des Originalpapiers (Vorzeichen der Überrendite über 252 Tage, geteilt durch Schwankung). Long und short.
+- **Mischung:** Risiko Beta zu Alpha wie 70 zu 30. Trend-Schwankung = geschätzte Beta-Schwankung × 30/70.
+- **Größe:** Beta zu 100 %, bei zu hoher Schwankung kleiner: Faktor = höchstens 1, Obergrenze ÷ geschätzte Gesamtschwankung. Obergrenzen: Preserve 5 %, Core 10 %, Equity Alpha 18 %. Schätzung wie in 2.0.
+- **Bremse aus 1.0** statt der Glas-Regel. Verlustgrenzen unverändert 10, 20 und 35 %.
+- Handel nur am Monatsende. Positionen zusammen höchstens 300 %. Kosten und Kreditaufschlag wie in 2.0.
+- **Digital Assets:** keine zweite Runde. 1.0 bleibt.
+
+**Urteil:** 2.1 wird Hauptversion, wenn die Sharpe Ratio über die ganze Zeit höher ist als bei 1.0 **und** beim Vergleich, und die Verlustgrenze über die ganze Zeit hält. Sonst bleibt 1.0 (Equity Alpha: leer). Dazu zeigen wir per Bootstrap (Blöcke im Mittel 12 Monate, 10.000 Züge), wie sicher der Vorsprung vor dem Vergleich ist.
+
+**Nachprüfung:** Am 31.12.2027 vergleichen wir 2.1, 1.0 und den Vergleich nur mit den Einträgen im Journal.
+
 ## Papers
 
 Jedes Paper bekommt eine Ja-Nein-Frage für die Zeit **nach der Veröffentlichung**:
