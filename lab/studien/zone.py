@@ -22,14 +22,19 @@ FUELLWORT = set("THE INC INCORPORATED CORP CORPORATION CO COMPANY COMPANIES COS 
 # --- Mitgliederlisten ---------------------------------------------------------------------------------------------------
 
 def mitglieder(text: str) -> dict[str, tuple[str, int | None]]:
-    """Ticker -> (Name, CIK) aus der ersten großen Tabelle im Wikitext."""
+    """Ticker -> (Name, CIK) aus der Tabelle mit den meisten Tickern im Wikitext."""
+    return max((_tabelle(t.split("\n|}")[0]) for t in text.split("{|")[1:]), key=len, default={})
+
+
+def _tabelle(text: str) -> dict[str, tuple[str, int | None]]:
     aus = {}
-    for zeile in re.split(r"\n\s*\|-", text[text.find("{|"):].split("\n|}")[0])[1:]:
+    for zeile in re.split(r"\n\s*\|-", text):
         m = re.search(r"\{\{\s*(?:nyse|nasdaq|amex|bats)[^|{}]*\|\s*([A-Z][A-Z.\-]*)\s*(?:\|[^{}]*)?\}\}", zeile, re.I)
         if not m:
             continue
-        links = re.findall(r"\[\[(?:[^\]|]*\|)?([^\]|]+)\]\]", zeile.replace(m.group(0), ""))
-        feld = [f.strip() for f in re.split(r"\|\|?|\n\|", zeile.replace(m.group(0), "")) if f.strip()]
+        rest = zeile.replace(m.group(0), "")
+        links = re.findall(r"\[\[(?:[^\]|]*\|)?([^\]|]+)\]\]", rest)
+        feld = [f.strip() for f in re.split(r"\|\|?|\n\|", rest) if f.strip()]
         cik = re.search(r"CIK=0*(\d{4,10})\b", zeile) or re.search(r"\b0(\d{9})\b", zeile)
         aus.setdefault(m.group(1).upper(), ((links or feld or [""])[0], int(cik.group(1)) if cik else None))
     return aus

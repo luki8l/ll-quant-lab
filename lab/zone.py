@@ -32,7 +32,7 @@ class _Nyse(AbstractHolidayCalendar):
 
 def kommende_tage(letzter: pd.Timestamp, n: int) -> pd.DatetimeIndex:
     """Die nächsten n Handelstage in New York nach den festen Feiertagsregeln."""
-    return pd.date_range(letzter, periods=n + 1, freq=CustomBusinessDay(calendar=_Nyse()))[1:] if letzter.dayofweek < 5 else pd.date_range(letzter, periods=n, freq=CustomBusinessDay(calendar=_Nyse()))
+    return pd.date_range(letzter + pd.Timedelta(days=1), periods=n, freq=CustomBusinessDay(calendar=_Nyse()))
 
 
 @dataclass
