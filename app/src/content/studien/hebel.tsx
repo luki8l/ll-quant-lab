@@ -25,11 +25,11 @@ function Bild() {
   )
 }
 export const artikel: Artikel = {
-  idee: 'Ein 2x-ETF verdoppelt die Bewegung jedes Tages. Auf vielen Warnhinweisen steht: nichts zum Liegenlassen. Der Grund ist Rechnen. Fällt ein Index um 10 % und steigt dann um 10 %, fehlt 1 %. Mit doppeltem Hebel fehlen 4 %. Das Paper liefert die Formel dazu.',
+  idee: 'Ein 2x-ETF verdoppelt die Bewegung jedes Tages. Die Autoren halten ihn zum Liegenlassen für womöglich ungeeignet. Der Grund ist Rechnen. Fällt ein Index um 10 % und steigt dann um 10 %, fehlt 1 %. Mit doppeltem Hebel fehlen 4 %. Das Paper liefert die Formel dazu.',
   titel: 'Avellaneda, Zhang (2009): Path-dependence of Leveraged ETF Returns', url: 'https://math.nyu.edu/~avellane/LeveragedETF20090515.pdf',
   gegen: { label: 'Murray, Sammon (2026): Measuring Longer-Horizon Leveraged ETF Performance', url: 'https://arxiv.org/pdf/2610.39097' },
-  antwort: `Nein, jedenfalls nicht seit 2009. Im mittleren der fünf Index-Paare war der zweifache ETF nur in ${pct(k.median, 0)} der Fünf-Jahres-Zeiträume schlechter. Beim S&P 500 kein einziges Mal. Die Formel selbst stimmt erstaunlich genau.`,
-  haken: `Seit 2009 ging es fast nur bergauf. Bauen wir den Hebel bis 1926 nach, war er in ${pct(j.schlechter, 0)} der Zeiträume schlechter, bei Starts in den 2000ern in ${pct(j.jahrzehnte['2000'].schlechter, 0)}. „Kippt“ heißt also nicht „gefahrlos“. Pro Risiko war der einfache ETF bei allen fünf Paaren besser.`,
+  antwort: `Nein, jedenfalls nicht seit 2009. Im mittleren der fünf Index-Paare war der zweifache ETF nur in ${pct(k.median, 0)} der Fünf-Jahres-Zeiträume schlechter. Beim S&P 500 kein einziges Mal, bei kleinen Firmen aber in ${pct(b.paare.UWM.schlechter, 0)}. Die Formel selbst stimmt erstaunlich genau.`,
+  haken: `Seit 2009 sind US-Aktien stark gestiegen. Bauen wir den Hebel bis 1926 nach, war er in ${pct(j.schlechter, 0)} der Zeiträume schlechter, bei Starts in den 2000ern in ${pct(j.jahrzehnte['2000'].schlechter, 0)}. „Kippt“ heißt also nicht „gefahrlos“. Pro Risiko war der einfache ETF bei allen fünf Paaren besser.`,
   folge: 'Die Formel kommt auf jede Aktienseite: So stark müsste die Aktie steigen, damit sich ein 2x-ETF lohnt. Bei wilden Aktien ist diese Hürde absurd hoch.', mehr: { label: 'Zu den Aktien', url: '#aktien' },
   kriterien: d.kriterien, zeigt: (x) => `${pct(x.wert, 0)}, Grenze ${pct(x.grenze!, 0)}`, hinweise: [...d.hinweise, `Unsere Annahme „Kredit kostet 0,5 % über dem Geldmarkt“ passt: Aus dem echten ETF ergeben sich ${num(b.finanzierung.aufschlag * 100)} %, mit großer Unsicherheit.`], Bild,
 }

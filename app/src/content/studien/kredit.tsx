@@ -9,7 +9,7 @@ export const artikel: Artikel = {
   titel: 'Cliff Asness (1996): Why Not 100 % Equities, nachgerechnet von WisdomTree (2021)', url: 'https://www.wisdomtree.com/us/insights/blog/an-update-to-cliff-asness-s-study-on-the-benefits-of-a-levered-60-40',
   gegen: { label: 'Anarkulova, Cederburg, O’Doherty: 100 % Aktien fürs ganze Leben', url: 'https://www.aeaweb.org/conference/2025/program/paper/EFddaa8b' },
   antwort: `Teils. Seit 1997 brachte das Depot auf Kredit ${pct(h.kredit.rendite)} pro Jahr, reine Aktien ${pct(h.aktien.rendite)}. Auch der größte Verlust war kleiner: ${pct(-h.kredit.maxdd, 0)} statt ${pct(-h.aktien.maxdd, 0)}. Seit Juni 2021 ist es umgekehrt: ${pct(z.kredit.rendite)} gegen ${pct(z.aktien.rendite)}.`,
-  haken: `Die Idee lebt davon, dass Anleihen steigen, wenn Aktien fallen. 2022 fielen beide. Dann verliert das Depot auf Kredit mehr: ${pct(-b.krisen[3].kredit, 0)} statt ${pct(-b.krisen[3].aktien, 0)}. Und der Vorteil ist dünn. Kostet der Kredit 2 % über dem Geldmarktzins, ist er weg. Privatleute zahlen oft mehr.`,
+  haken: `Die Idee lebt davon, dass Anleihen steigen, wenn Aktien fallen. 2022 fielen beide. Dann verliert das Depot auf Kredit mehr: ${pct(-b.krisen[3].kredit, 0)} statt ${pct(-b.krisen[3].aktien, 0)}. Und der Vorteil ist dünn. Kostet der Kredit 2 % über dem Geldmarktzins, ist er weg.`,
   folge: 'Für unsere Fonds ändert sich nichts. Die Frage an Core für 2028 bleibt offen: Mischung vergrößern oder mehr Aktien?', mehr: { label: 'Zu den Fonds', url: '#fonds' },
   kriterien: d.kriterien, zeigt: (x) => `${pct(x.wert)} gegen ${pct(x.grenze!)}`, hinweise: d.hinweise,
   Bild: () => (

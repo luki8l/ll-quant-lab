@@ -13,17 +13,17 @@ export interface Artikel {
 
 const ALT: Record<string, [string, Art]> = { endversion: ['Renaissance, Jim Simons', 'Handwerk'], umbau: ['Bridgewater (2012)', 'Depot'], faber: ['Faber (2007)', 'Depot'], tsmom: ['Moskowitz, Ooi, Pedersen (2012)', 'Depot'], volmanaged: ['Moreira, Muir (2017)', 'Depot'], hrp: ['López de Prado (2016)', 'Handwerk'] }
 const NEU: Eintrag[] = ([
-  ['verfall', 'Verschwinden Börsentricks, sobald sie im Lehrbuch stehen?', 'McLean, Pontiff (2016)', 'Handwerk'],
+  ['verfall', 'Verliert ein Börsentrick mehr als die Hälfte, sobald ihn alle kennen?', 'McLean, Pontiff (2016)', 'Handwerk'],
   ['nacht', 'Verdient man mit Aktien nur, wenn die Börse zu ist?', 'Haghani, Ragulin, Dewey (2022)', 'Depot'],
-  ['zone', 'Kann man sagen, wo eine Aktie in einem Monat steht?', 'Bollerslev und andere (2018)', 'Aktien'],
-  ['hebel', 'Ist ein 2x-ETF über fünf Jahre meistens die schlechtere Wahl?', 'Avellaneda, Zhang (2009)', 'Aktien'],
+  ['zone', 'Stimmt eine 80-Prozent-Zone für den Kurs in einem Monat?', 'Bollerslev und andere (2018)', 'Aktien'],
+  ['hebel', 'Bringt ein 2x-ETF über fünf Jahre meistens weniger als der einfache?', 'Avellaneda, Zhang (2009)', 'Aktien'],
   ['dip', 'Schlägt Halten das Warten auf einen Rücksetzer?', 'AQR (2025)', 'Depot'],
   ['bitcoin', 'Macht eine Prise Bitcoin ein normales Depot besser?', 'Brière, Oosterlinck, Szafarz (2015)', 'Krypto'],
   ['kredit', 'Schlägt ein gemischtes Depot auf Kredit 100 % Aktien?', 'Asness (1996)', 'Depot'],
   ['ausdauer', 'Wächst kaum eine Firma lange schneller als die anderen?', 'Chan, Karceski, Lakonishok (2003)', 'Aktien'],
   ['margen', 'Frisst der Wettbewerb hohe Gewinnmargen in fünf Jahren auf?', 'Fama, French (2000)', 'Aktien'],
-  ['langfrist', 'Können 20.000 simulierte Zukünfte sagen, was eine Firma wert ist?', 'Mauboussin und andere (2016)', 'Aktien'],
-  ['versicherung', 'Schützt weniger Aktien besser als eine Börsenversicherung?', 'Israelov (2019)', 'Depot'],
+  ['langfrist', 'Treffen 20.000 simulierte Zukünfte Umsatz und Marge in zehn Jahren?', 'Mauboussin und andere (2016)', 'Aktien'],
+  ['versicherung', 'Fährt man mit weniger Aktien besser als mit einer Börsenversicherung?', 'Israelov (2019)', 'Depot'],
   ['vorlauf', 'Kann man den großen Fonds beim Umschichten vorauslaufen?', 'Harvey, Mazzoleni, Melone (2025)', 'Depot'],
   ['lotterie', 'Enttäuschen Aktien nach einem riesigen Tagessprung?', 'Bali, Cakici, Whitelaw (2011)', 'Aktien'],
   ['verwaesserung', 'Laufen Firmen mit Rückkäufen besser als Firmen, die ständig Aktien ausgeben?', 'Pontiff, Woodgate (2008)', 'Aktien'],

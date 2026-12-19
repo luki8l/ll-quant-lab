@@ -5,11 +5,11 @@ import type { Artikel } from '../blog'
 
 const k = d.kennzahlen, b = d.bild
 export const artikel: Artikel = {
-  idee: `Forscher haben Hunderte Regeln gefunden, mit denen man den Markt schlägt: billige Aktien, Gewinner vom Vorjahr, Firmen mit wenig Schulden. Wir nehmen ${k.signale} davon und schauen, was übrig blieb, als sie längst im Lehrbuch standen.`,
+  idee: `Forscher haben Hunderte Regeln gefunden, mit denen man den Markt schlägt: billige Aktien, Gewinner vom Vorjahr, Firmen, die kaum neue Schulden machen. Wir nehmen ${k.signale} davon und schauen, was übrig blieb, als sie längst im Lehrbuch standen.`,
   titel: 'McLean, Pontiff (2016): Does Academic Research Destroy Stock Return Predictability?', url: 'https://econpapers.repec.org/RePEc:bla:jfinan:v:71:y:2016:i:1:p:5-32',
   gegen: { label: 'Jacobs, Müller (2020): Den Rückgang gibt es verlässlich nur in den USA', url: 'https://econpapers.repec.org/RePEc:eee:jfinec:v:135:y:2020:i:1:p:213-230' },
   antwort: `Ja. Im Schnitt sind ${pct(k.rueckgang, 0)} der Rendite weg. In der Zeit der Originalstudien brachten die Tricks ${num(k.original)} % pro Monat, seit März 2016 noch ${num(k.test)} %, und das vor Handelskosten.`,
-  haken: `Schon zwischen dem Ende der Daten und der Veröffentlichung verschwinden ${pct(1 - b.glaeser[1], 0)}. Da kannte die Regel noch kaum jemand. Ein Teil war also nie echt, sondern eine zu schöne Rückrechnung. Ganz sicher ist „mehr als die Hälfte“ nicht: Der wahre Rückgang liegt mit 95 % Wahrscheinlichkeit zwischen ${pct(k.intervall[0], 0)} und ${pct(k.intervall[1], 0)}.`,
+  haken: `Schon zwischen dem Ende der Daten und der Veröffentlichung verschwinden ${pct(1 - b.glaeser[1], 0)}. Das spricht dafür, dass ein Teil nie echt war, sondern eine zu schöne Rückrechnung. Ganz sicher ist „mehr als die Hälfte“ nicht: Die Spanne reicht von ${pct(k.intervall[0], 0)} bis ${pct(k.intervall[1], 0)} (95-%-Intervall).`,
   folge: 'Das wird unsere Hausregel: Jede Rückrechnung wird im Kopf halbiert, auch die eigene. In einen Fonds kommt davon nichts.',
   kriterien: d.kriterien, zeigt: (x) => pct(x.wert, 0), hinweise: d.hinweise,
   Bild: () => (

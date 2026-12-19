@@ -10,7 +10,7 @@ export const artikel: Artikel = {
   titel: 'Cao, Chong, Villalon, AQR (2025): Hold the Dip', url: 'https://www.aqr.com/-/media/AQR/Documents/Alternative-Thinking/AQR-Alternative-Thinking---Hold-the-Dip.pdf?sc_lang=en',
   gegen: { label: 'Kein starkes gefunden. Estrada (2026) kommt unabhängig zum gleichen Schluss', url: 'https://blog.iese.edu/jestrada/files/2026/06/BTD-USA.pdf' },
   antwort: `Ja. In ${k.laender_unter_null} von ${k.laender} Ländern war die typische Warte-Regel pro Risiko schlechter als einfaches Halten. Auf den Rücksetzer zu warten hat sich also nicht gelohnt.`,
-  haken: 'Die Regel ist fast nicht zu verfehlen, und das gehört dazugesagt. Wir haben sie auf erfundenen Märkten ohne jedes Muster laufen lassen. Auch dort verlor das Warten in 93 % der Fälle, einfach weil das Geld länger herumliegt. Rücksetzer sind also keine schlechten Einstiege. Das Warten davor ist teuer.',
+  haken: 'Die Regel ist fast nicht zu verfehlen, und das gehört dazugesagt. Wir haben sie auf erfundenen Märkten ohne jedes Muster laufen lassen. Auch dort verlor das Warten in 93 % der Fälle, einfach weil das Geld länger herumliegt. Der Test sagt also nicht, dass Rücksetzer schlechte Einstiege sind. Er sagt, dass Warten Zeit im Markt kostet.',
   folge: 'Auf der Aktienseite heißt keine Zone „Kaufzone“. Wir zeigen, wie weit ein Kurs schwanken kann, und nicht, wo man einsteigen soll.', mehr: { label: 'Zu den Zielzonen', url: '#aktien' },
   kriterien: d.kriterien, zeigt: (x) => `${x.wert} Länder, nötig ${x.grenze}`, hinweise: d.hinweise,
   Bild: () => (

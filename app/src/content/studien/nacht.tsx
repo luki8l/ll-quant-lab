@@ -26,8 +26,8 @@ export const artikel: Artikel = {
   idee: 'Die Börse in New York ist sechseinhalb Stunden am Tag offen. Trotzdem soll fast der ganze Gewinn von Aktien in der Nacht entstehen, zwischen Schluss und Eröffnung. Das wäre eine der seltsamsten Regeln am Markt.',
   titel: 'Haghani, Ragulin, Dewey (2022): Night Moves', url: 'https://elmwealth.com/?p=5383',
   gegen: { label: 'Zwei Nacht-ETFs schlossen nach gut einem Jahr', url: 'https://www.wealthmanagement.com/etfs/night-effect-etfs-shut-down-overnight-stock-returns-elusive' },
-  antwort: `Teils. Von 1993 bis Juni 2022 wurden aus 1 Dollar nachts ${num(v.nacht.endwert, 1)}, tagsüber ${num(v.tag.endwert)}. Seit dem Paper liegt die Nacht noch vorne, aber knapp. Geld verdienen lässt sich damit nicht: Wer einfach hält, hat mehr, auch ohne jede Gebühr.`,
-  haken: `Der Vorsprung seit 2022 kann gut Zufall sein. Würfeln wir die Wochen neu zusammen, liegt die Nacht in ${pct(b.bootstrap.p, 0)} der Fälle vorne. Ein Münzwurf hätte 50 %. Und wer nur nachts dabei ist, handelt 500-mal im Jahr. Ab ${num(k.kosten_bis_null_bp / 100, 2)} % je Trade ist alles weg.`,
-  folge: 'Schöne Geschichte, keine Strategie. Wie deine Aktie tickt, siehst du im Bild. Bei SoundHound kam der Gewinn fast nur nachts, bei Apple fast nur tagsüber.',
+  antwort: `Teils. Von 1993 bis Juni 2022 wurden aus 1 Dollar nachts ${num(v.nacht.endwert, 1)}, tagsüber ${num(v.tag.endwert)}. Seit dem Paper liegt die Nacht noch vorne, aber knapp. Als Strategie taugt es nicht: Wer einfach hält, hat mehr, auch ohne jede Gebühr.`,
+  haken: `Der Vorsprung seit 2022 kann gut Zufall sein. Würfeln wir die Monate neu zusammen, liegt die Nacht in ${pct(b.bootstrap.p, 0)} der Fälle vorne. Ein Münzwurf hätte 50 %. Und wer nur nachts dabei ist, handelt 500-mal im Jahr. Ab ${num(k.kosten_bis_null_bp / 100, 2)} % je Trade ist alles weg.`,
+  folge: `Schöne Geschichte, keine Strategie. Im Bild siehst du, wie unterschiedlich unsere zwanzig Aktien ticken. SoundHound stieg nachts um ${pct(b.aktien.SOUN.nacht, 0)} pro Jahr und verlor tagsüber ${pct(-b.aktien.SOUN.tag, 0)}. Zusammen blieb fast nichts. Bei Apple kam der ganze Gewinn tagsüber.`,
   kriterien: d.kriterien, zeigt: (x) => (Math.abs(x.wert) < 0.01 ? `${num(x.wert * 100, 3)} % je Handelstag` : num(x.wert)), hinweise: d.hinweise, Bild,
 }
