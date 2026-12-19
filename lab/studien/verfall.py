@@ -149,7 +149,7 @@ def auswerten(r: pd.DataFrame, doc: pd.DataFrame, vw: pd.DataFrame, zuege: int =
             *(f"Nicht dabei, {grund}: {', '.join(namen)}." for grund, namen in weg.items() if namen),
             f"{len(frueh)} Signale enden vor Dezember 2025: " + ", ".join(f"{s} ({e})" for s, e in frueh.items()) + "." if len(frueh) else "Alle Signale laufen bis Dezember 2025.",
             f"Wertgewichtete Zehntel: {len(dv)} von {len(d)} Signalen. {len(set(d.index) - set(vw.columns))} haben nur wenige Stufen, etwa Ja und Nein, und lassen sich nicht in Zehntel teilen.",
-            f"Ausreißer: {top} bringt im Testfenster {komma(mn[top], 1)} % pro Monat. Ohne dieses Signal wäre der Rückgang {100 * (1 - mn.drop(top).mean() / ma.drop(top).mean()):.0f} %." + (" Dort stehen im Mittel nur 4 Firmen auf jeder Seite." if top == "IO_ShortInterest" else ""),
+            f"Ausreißer: {top} bringt im Testfenster {komma(mn[top], 1)} % pro Monat. Ohne dieses Signal wäre der Rückgang {100 * (1 - mn.drop(top).mean() / ma.drop(top).mean()):.0f} %." + (" Dort stehen im typischen Monat nur 4 Firmen auf jeder Seite." if top == "IO_ShortInterest" else ""),
             "Alles Papierrenditen: Kauf und Leerverkauf ohne Handelskosten und ohne Leihgebühr.",
             "Die Kurve startet Ende Februar 2016 bei 100. Der erste Testmonat ist März 2016."]}
 
