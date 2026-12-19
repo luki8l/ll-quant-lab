@@ -10,6 +10,7 @@ Wachstum       Pro Jahr vom Umsatz im Startjahr zum Umsatz zehn Jahre später, i
 Vergleich A    Drei-Jahres-Wachstum, wie in der App zwischen 0 und 40 %, läuft auf 2,5 % aus. Darum herum die Streuung der Grundrate, so verschoben, dass ihr Mittelwert passt.
 Vergleich B    Dieselbe Methode mit rho = 0.
 CRPS           Mittel über die Firmen je Startjahr, dann Mittel der beiden Startjahre. Das entscheidet.
+Gegenprobe     Dieselben Zahlen ohne Firmen, deren Umsatz im Startjahr, in den drei Jahren davor oder im Zieljahr ein Ausreißer um mehr als Faktor 2 ist (zacken). Nur zur Ansicht.
 Branche        Nur für Firmen ab 5 Mrd. Dollar Umsatz nötig, aus dem SIC-Code nach der Tabelle unten. Was nirgends passt, zählt zur Industrie.
 """
 from __future__ import annotations
@@ -19,7 +20,7 @@ import pandas as pd
 
 from ..aktien import ausklingen
 from ..langfrist import GROSS_AB, KLEIN_NORMAL, NORMAL, RHO, STEUER, jahre, margen, schnitt, wachstum, ziehungen
-from .secdaten import auswahl, jahresdaten, ohne_bruch
+from .secdaten import auswahl, jahresdaten, ohne_bruch, zacken
 
 STARTS, NACH, PREISE = (2010, 2015), 10, {2010: .92, 2015: 1.0}
 UNTEN, OBEN, ZUEGE = .72, .88, 2000
@@ -55,6 +56,8 @@ def firmen(d: pd.DataFrame, s: int) -> tuple[pd.DataFrame, dict]:
         w3 = ((u[s] / u[s - n]) ** (1 / n) - 1).where(u[s - n].notna(), w3)
     x = pd.DataFrame({"umsatz": u[s], "w3": w3, "m0": STEUER * m[list(range(s - 3, s + 1))].median(axis=1), "branche": sic.map(branche),
                       "g10": (u[s + NACH] / u[s]) ** (1 / NACH) - 1, "m10": STEUER * m[s + NACH]})
+    spitz = d[zacken(d) & d.jahr.isin([*range(s - 3, s + 1), s + NACH])].cik
+    x["zacke"] = x.index.isin(spitz)
     glatt = x.index.isin(ohne_bruch(d, alle, s - 3, s + NACH))
     stufen = {"ohne_operatives_ergebnis": m[s].isna(), "marge_nicht_positiv": ~(m[s] > 0) | ~(x.m0 > 0), "ohne_vorjahr": w3.isna(), "umsatzsprung": pd.Series(~glatt, alle)}
     zahl, bleibt = {"ab_100_mio": len(x)}, pd.Series(True, alle)
@@ -95,6 +98,12 @@ def treffer(p: pd.DataFrame, k: str) -> dict:
     return {"im_band": float(((y >= lo) & (y <= hi)).mean()), "unten": float((y < lo).mean()), "oben": float((y > hi).mean()), "firmen": len(q)}
 
 
+def messen(p: dict[int, pd.DataFrame]) -> tuple[dict, dict]:
+    """Trefferquoten und CRPS je Startjahr."""
+    return ({s: {"umsatz": treffer(x, "g"), "marge": treffer(x, "m")} for s, x in p.items()},
+            {s: {"methode": float(x.crps.mean()), "a": float(x.crps_a.mean()), "b": float(x.crps_b.mean())} for s, x in p.items()})
+
+
 def gruppen(p: pd.DataFrame) -> list[dict]:
     q = p[p.g10.notna()]
     t = q.groupby((q.w3.rank(method="first") - 1) * 5 // len(q))[["w3", "g_mitte", "mitte_a", "g10"]].median()
@@ -115,8 +124,8 @@ def auswerten(d: pd.DataFrame) -> dict:
     for s in STARTS:
         x, zahl[s] = firmen(d, s)
         p[s] = vorhersagen(x, PREISE[s])
-    tr = {s: {"umsatz": treffer(x, "g"), "marge": treffer(x, "m")} for s, x in p.items()}
-    c = {s: {"methode": float(x.crps.mean()), "a": float(x.crps_a.mean()), "b": float(x.crps_b.mean())} for s, x in p.items()}
+    tr, c = messen(p)
+    tr2, c2 = messen({s: x[~x.zacke] for s, x in p.items()})
     mittel = {k: float(np.mean([c[s][k] for s in STARTS])) for k in ("methode", "a", "b")}
     band = all(UNTEN <= t["im_band"] <= OBEN for z in tr.values() for t in z.values())
     gegen_a, gegen_b = mittel["methode"] < mittel["a"], mittel["methode"] < mittel["b"]
@@ -130,10 +139,11 @@ def auswerten(d: pd.DataFrame) -> dict:
         "kriterien": [{"text": f"{name[k]} ab {s}: 72 bis 88 % der echten Werte liegen in der Spanne, die 80 % treffen soll", "wert": tr[s][k]["im_band"], "grenze": UNTEN if tr[s][k]["im_band"] < .8 else OBEN, "erfuellt": UNTEN <= tr[s][k]["im_band"] <= OBEN} for s in STARTS for k in name]
         + [{"text": "Prognosefehler beim Umsatz kleiner als bei „eigenes Wachstum läuft aus“", "wert": mittel["methode"], "grenze": mittel["a"], "erfuellt": gegen_a},
            {"text": "Prognosefehler beim Umsatz kleiner als bei der reinen Grundrate", "wert": mittel["methode"], "grenze": mittel["b"], "erfuellt": gegen_b}],
-        "kennzahlen": {"crps": mittel, "crps_minus_a_spanne": vorteil(p, "crps_a"), "crps_minus_b_spanne": vorteil(p, "crps_b"), "auswahl": zahl, "mitte_wachstum": mitte("g"), "mitte_marge": mitte("m")},
+        "kennzahlen": {"crps": mittel, "crps_minus_a_spanne": vorteil(p, "crps_a"), "crps_minus_b_spanne": vorteil(p, "crps_b"), "auswahl": zahl, "mitte_wachstum": mitte("g"), "mitte_marge": mitte("m"),
+                       "gegenprobe_ohne_zacken": {s: {"umsatz": tr2[s]["umsatz"]["im_band"], "marge": tr2[s]["marge"]["im_band"], "firmen": tr2[s]["umsatz"]["firmen"], "crps": c2[s]} for s in STARTS}},
         "bild": {"treffer": tr, "pit": {"umsatz": lage("g"), "marge": lage("m")}, "crps": c,
                  "firmen": {s: {"start": len(x), "verschwunden": int(x.g10.isna().sum()), "anteil_verschwunden": float(x.g10.isna().mean())} for s, x in p.items()},
-                 "groesse": {n: {s: {"umsatz": treffer(x, "g"), "marge": treffer(x, "m")} for s, x in t.items()} for n, t in teile.items()},
+                 "groesse": {n: messen(t)[0] for n, t in teile.items()},
                  "gruppen": {s: gruppen(x) for s, x in p.items()}},
         "hinweise": ["Geprüft werden nur Firmen, die nach zehn Jahren noch berichten. Übernahmen und Pleiten lassen sich mit diesen Daten nicht trennen.",
                      "Die beiden Zeiträume 2010 bis 2020 und 2015 bis 2025 überlappen zur Hälfte. Es sind eher anderthalb Versuche als zwei.",
