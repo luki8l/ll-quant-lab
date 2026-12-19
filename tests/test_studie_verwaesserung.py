@@ -65,3 +65,10 @@ def test_fehlender_monat_bricht_ab():
     e, g, f = daten()
     with pytest.raises(RuntimeError):
         v.auswerten(e.drop(e.index[-5]), g, f)
+
+
+def test_aufbau_rechnet_prozent_in_anteile_um():
+    jahre, monate = [str(j) for j in range(2006, 2027)], pd.date_range("2008-01-31", "2026-10-31", freq="ME")
+    ni = pd.DataFrame({s: [99.0, 99.0] + [2.0 * k] * 19 for k, s in enumerate(v.GRUPPEN)}, jahre)
+    a = v.aufbau({"Value-Weighted Average of NI": ni, "Number of Firms in Portfolios": pd.DataFrame({s: 50.0 for s in v.GRUPPEN}, monate)})
+    assert a["aktienwachstum"]["Fünftel 5"] == pytest.approx(.12) and a["firmen"]["NI < 0"] == 50

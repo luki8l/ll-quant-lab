@@ -59,7 +59,7 @@ def urteil(diff: float, t: float, gross: float, klein: float) -> str:
 
 def aufbau(tabellen: dict[str, pd.DataFrame]) -> dict:
     """Was in den Gruppen steckt: mittleres Wachstum der Aktienzahl je Sortierjahr und Zahl der Firmen, im Testfenster."""
-    ni, n = tabellen["Value-Weighted Average of NI"].loc[TEST[0][:4]:TEST[1][:4]], tabellen["Number of Firms in Portfolios"].loc[TEST[0]:TEST[1]]
+    ni, n = tabellen["Value-Weighted Average of NI"].loc[TEST[0][:4]:TEST[1][:4]] / 100, tabellen["Number of Firms in Portfolios"].loc[TEST[0]:TEST[1]]
     return {"aktienwachstum": {g: float(ni[s].mean()) for s, g in GRUPPEN.items()}, "kleinstes_wachstum_fuenftel_1": float(ni["Lo 20"].min()), "firmen": {g: float(n[s].mean()) for s, g in GRUPPEN.items()}}
 
 
