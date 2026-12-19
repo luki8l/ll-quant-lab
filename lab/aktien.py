@@ -188,6 +188,7 @@ def lesen(t: str) -> dict:
         "wachstum3": (jahre[0] / jahre[n]) ** (1 / n) - 1 if n else 0.0, "wachstum_quartal": _zeile(iq, "Total Revenue", 0) / _zeile(iq, "Total Revenue", vorjahr) - 1 if vorjahr else None,
         "ebit": op_marge * umsatz, "ebitda": max(op_marge, anteil(["Normalized EBITDA", "EBITDA"], it, vier, ij)) * umsatz, "gewinn": _zeile(it, ["Net Income Common Stockholders", "Net Income"], 0, 0.0),
         "ebit_marge_vor3": op_jahre[-1],  # ältestes der vier Jahre mit Angabe
+        "op_marge": op_marge, "op_jahre": op_jahre, "branche": info.get("sector"),  # für die Langfrist-Zone
         "cash": _zeile(bq, ["Cash Cash Equivalents And Short Term Investments", "Cash And Cash Equivalents"], 0, 0.0) + _zeile(bq, ["Investmentin Financial Assets", "Available For Sale Securities"], 0, 0.0),
         "schulden": _zeile(bq, "Current Debt", 0, 0.0) + _zeile(bq, "Long Term Debt", 0, 0.0) + _zeile(bq, "Preferred Stock Equity", 0, 0.0) + _zeile(bq, "Minority Interest", 0, 0.0),
         "eigenkapital": _zeile(bq, "Stockholders Equity", 0, 0.0), "aktien": aktien, "aktien_wachstum": (alt[0] / alt[n]) ** (1 / n) - 1 if n and alt[0] and alt[n] else 0.0,
