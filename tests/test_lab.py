@@ -199,3 +199,15 @@ def test_aktien_grundrate_und_urteil():
     assert [a.urteil(x, s) for x in (40, 70, 150, 250)] == ["guenstig", "fair", "ambitioniert", "hoffnung"]
     w = a.szenarien(100, 15, .15, .10, .095, 0)
     assert w["vorsichtig"] < w["mitte"] < w["gut"]
+
+
+def test_aktien_ergebnis_und_umsatz_aus_derselben_spalte():
+    """Fehlt das operative Ergebnis der letzten zwölf Monate, zählt die Marge des letzten Jahres und nie eine stille Null."""
+    import pytest
+    from lab.aktien import anteil
+
+    jetzt = pd.DataFrame({"a": {"Total Revenue": 300.0, "Operating Income": float("nan")}})
+    jahr = pd.DataFrame({"a": {"Total Revenue": 200.0, "Operating Income": 8.0}})
+    assert anteil(["Operating Income"], jetzt, None, jahr) == 8 / 200
+    with pytest.raises(ValueError):
+        anteil(["Operating Income"], jetzt)
