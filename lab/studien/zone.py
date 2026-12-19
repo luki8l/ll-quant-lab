@@ -29,16 +29,19 @@ def mitglieder(text: str) -> dict[str, tuple[str, int | None]]:
 
 
 def _tabelle(text: str) -> dict[str, tuple[str, int | None]]:
+    """Der Name steht in der Zelle nach dem Ticker, in neueren Ständen davor. Anfangs ließen die Autoren ihn oft leer."""
     aus = {}
     for zeile in re.split(r"\n\s*\|-", text):
         m = re.search(r"\{+\s*(?:nyse|nasdaq|amex|bats)[^|{}]*\|\s*([A-Z][A-Z.\-]*)\s*(?:\|[^{}]*)?\}+", zeile, re.I)  # auch mit fehlender Klammer
         if not m:
             continue
-        rest = zeile.replace(m.group(0), "")
-        links = re.findall(r"\[\[(?:[^\]|]*\|)?([^\]|]+)\]\]", rest)
-        feld = [f.strip() for f in re.split(r"\|\|?|\n\|", rest) if f.strip()]
         cik = re.search(r"CIK=0*(\d{4,10})\b", zeile) or re.search(r"\b0(\d{9})\b", zeile)
-        aus.setdefault(m.group(1).upper(), ((links or feld or [""])[0], int(cik.group(1)) if cik else None))
+        rest = re.sub(r"\[https?://[^\]]*\]|<ref.*?(?:/>|</ref>)", "", zeile.replace(m.group(0), "@TICKER@"), flags=re.S)
+        rest = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]|]+)\]\]", r"\1", rest)
+        zellen = [c.strip() for c in re.split(r"\|\||\n\s*\|", "\n" + rest.strip())[1:]]
+        i = next((j for j, c in enumerate(zellen) if "@TICKER@" in c), 0)
+        name = zellen[i - 1] if i else (zellen + ["", ""])[i + 1]
+        aus.setdefault(m.group(1).upper(), (name, int(cik.group(1)) if cik else None))
     return aus
 
 
@@ -133,8 +136,8 @@ def firma(ticker: str, name: str, cik: int | None, boerse: dict[str, dict]) -> d
     f = {"ticker": y, "cik": [cik], "art": "gleich", "name": name, "sec_name": a["name"]}
     if y in a["tickers"]:
         return f
-    if a["tickers"]:
-        return f | {"ticker": a["tickers"][0], "art": "umbenannt"}
+    if stamm := [t for t in a["tickers"] if "-P" not in t]:  # Vorzugsaktien einer gekauften Firma zählen nicht
+        return f | {"ticker": stamm[0], "art": "umbenannt"}
     if heute and any(gleich(name, n) for n in [heute["title"]]):  # neue Dachfirma, gleicher Name und Ticker
         return f | {"cik": [cik, heute["cik_str"]], "art": "neue Dachfirma", "sec_name": heute["title"]}
     return f | {"art": "nicht mehr notiert" if not heute else f"Ticker gehört heute {heute['title']}"}

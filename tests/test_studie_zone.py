@@ -201,10 +201,24 @@ def test_mitgliederliste_und_namen(monkeypatch):
 | Foo Inc
 |-
 | {NyseSymbol |ADC}} || Agree Realty Corp || [https://www.sec.gov/cgi-bin/browse-edgar?CIK=0000917251&action=getcompany view]
+|-
+| {{NasdaqSymbol|ACHC}} || [[Acadia Healthcare]] || Health Care || Health Care Facilities ||  [https://www.sec.gov/cgi-bin/browse-edgar?CIK=ACHC&action=getcompany view]
+|-
+|{{NyseSymbol|AVA}}
+|-
+|{{NyseSymbol|ATU}} || || || || [https://www.sec.gov/cgi-bin/browse-edgar?CIK=ATU&action=getcompany view]
+|-
+|[[Atlas Air|Atlas Air Worldwide Holdings]]
+| {{NasdaqSymbol|AAWW}}
+|Industrials
+|Air Freight & Logistics
+|[https://www.sec.gov/cgi-bin/browse-edgar?CIK=AAWW&action=getcompany view]
+|0001135185
 |}"""
-    assert s.mitglieder(text) == {"MMM": ("3M Company", 66740), "BRK.B": ("Foo Inc", None), "ADC": ("Agree Realty Corp", 917251)}
+    assert s.mitglieder(text) == {"MMM": ("3M Company", 66740), "BRK.B": ("Foo Inc", None), "ADC": ("Agree Realty Corp", 917251), "ACHC": ("Acadia Healthcare", None), "AVA": ("", None), "ATU": ("", None),
+                                  "AAWW": ("Atlas Air Worldwide Holdings", 1135185)}
     assert s.gleich("Walt Disney Co.", "Walt Disney Co") and s.gleich("BB&T", "BB&T CORP") and not s.gleich("BB&T", "Beacon Financial Corp") and not s.gleich("First Horizon", "First Solar")
-    akten = {1: {"name": "ALT CORP", "tickers": ["NEU"], "formerNames": []}, 2: {"name": "WEG INC", "tickers": [], "formerNames": []}, 3: {"name": "ANDERE CO", "tickers": ["WEG"], "formerNames": []}, 4: {"name": "DACH INC", "tickers": [], "formerNames": []}}
+    akten = {1: {"name": "ALT CORP", "tickers": ["NEU-PA", "NEU"], "formerNames": []}, 2: {"name": "WEG INC", "tickers": [], "formerNames": []}, 3: {"name": "ANDERE CO", "tickers": ["WEG"], "formerNames": []}, 4: {"name": "DACH INC", "tickers": [], "formerNames": []}}
     monkeypatch.setattr(s, "akte", lambda c: akten[c])
     boerse = {"NEU": {"cik_str": 1, "title": "Alt Corp"}, "WEG": {"cik_str": 3, "title": "Andere Co"}, "DCH": {"cik_str": 5, "title": "Dach Inc."}}
     assert s.firma("ALT", "Alt", 1, boerse) | {} == {"ticker": "NEU", "cik": [1], "art": "umbenannt", "name": "Alt", "sec_name": "ALT CORP"}
