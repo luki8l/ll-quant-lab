@@ -1,7 +1,7 @@
 name: Studien
 
 # Rechnet Paper-Studien auf GitHub, weil nur dort die offenen Datenquellen erreichbar sind.
-# Zweig studie/<name>: rechnet diese eine Studie und zeigt das Ergebnis im Protokoll.
+# Zweig studie/...: rechnet die dort geänderten Studien und zeigt das Ergebnis im Protokoll.
 # main: rechnet geänderte Studien neu und sichert die Ergebnisse (nur Ergebnisse, keine Rohdaten).
 on:
   workflow_dispatch:
@@ -38,8 +38,10 @@ jobs:
           NAMEN: ${{ inputs.namen }}
         run: |
           if [ -n "$NAMEN" ]; then n="$NAMEN"
-          elif [ "$GITHUB_REF_NAME" != "main" ]; then n="${GITHUB_REF_NAME#studie/}"
-          else n=$(git diff --name-only "${{ github.event.before }}" HEAD -- lab/studien | sed -n 's#^lab/studien/\([a-z0-9]*\)\.py$#\1#p' | grep -v werkzeug | tr '\n' ' ' || true); fi
+          else
+            if [ "$GITHUB_REF_NAME" = "main" ]; then basis="${{ github.event.before }}"; else basis=$(git merge-base origin/main HEAD); fi
+            n=""; for f in $(git diff --name-only "$basis" HEAD -- lab/studien); do if [ -f "$f" ] && grep -q "^def rechnen" "$f"; then n="$n $(basename "$f" .py)"; fi; done
+          fi
           echo "namen=$n" >> "$GITHUB_OUTPUT"; echo "Studien: $n"
       - uses: actions/cache@v4
         with:
@@ -47,6 +49,7 @@ jobs:
           key: studien-${{ github.ref_name }}-${{ github.run_id }}
           restore-keys: |
             studien-${{ github.ref_name }}-
+            studien-main-
       - if: steps.was.outputs.namen != ''
         env:
           SEC_KONTAKT: ${{ secrets.SEC_KONTAKT }}
