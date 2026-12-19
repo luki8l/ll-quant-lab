@@ -148,6 +148,30 @@ Zur Einordnung: Auch Preserve 1.0 (11,2 %) und Digital Assets 1.0 (40,5 %) liege
 - **Millennium:** Risiko je Team kappen, nicht erst beim ganzen Haus. 
 - **Gârleanu, Pedersen (2013):** nur teilweise zum Ziel handeln, weil Handeln kostet.
 
+## Fonds 3.0 (festgeschrieben am 19.12.2026, vor der Prüfung auf den Jahren vor 2007)
+
+**Idee:** Halb Markt, halb vier kleine Motoren, die wenig miteinander zu tun haben. Alles in einem Modell, auf eine feste Schwankung gebracht.
+
+| Motor | Was er tut | Vorbild |
+| --- | --- | --- |
+| Markt | Quoten wie im Vergleich: Preserve 25/75, Core 60/40, Equity Alpha Weltaktien | JP Morgan, Goldman: von der Basis aus denken |
+| Trend | Zehn Märkte. Trendstärke über 63, 126 und 252 Tage: Überrendite geteilt durch übliche Schwankung, gekappt bei ±1, gemittelt. Größe geteilt durch Schwankung. Aktien und Immobilien nur short, long hält sie schon der Markt-Teil | AQR, Man AHL |
+| Defensiv | Neun US-Sektoren. Long die ruhigen (niedrige Beta), short die wilden, beide Seiten mit gleicher Beta | AQR, Goldman (ruhige Aktien) |
+| Zinskurve | Long Staatsanleihen (IEF 1, TLT 0,5), wenn der zehnjährige Zins über dem dreimonatigen liegt, sonst short | AQR (Carry) |
+| Gold | Immer long GLD | Goldman (Aktien, Anleihen, Gold) |
+
+- **Mischung:** Jeder Motor wird auf gleiche Schwankung gebracht. Die vier Motoren zählen gleich viel. Zusammen bekommen sie das halbe Risiko, der Markt die andere Hälfte. Fehlt ein Motor, teilen sich die übrigen den Platz.
+- **Langsam handeln:** Jeder Motor ist ein Mittel der letzten sechs Monatssignale, jedes ältere zählt halb so viel (Gârleanu, Pedersen 2013).
+- **Größe:** Zielschwankung Preserve 4 %, Core 8 %, Equity Alpha 12 %. Schätzung wie in 2.0. Positionen zusammen höchstens 300 %.
+- **Bremse** aus 1.0 als Sicherheitsnetz. Verlustgrenzen unverändert 10, 20, 35 %. Handel nur am Monatsende. Kosten wie bisher.
+- **Digital Assets:** Bitcoin 75, Ether 25. Trendstärke je Coin über 14, 28, 56 und 112 Tage, gekappt zwischen 0 und 1, gemittelt. Größe: höchstens 1, sonst 40 % geteilt durch die Schwankung von 60 Tagen. Wöchentlich am Sonntag, nur long, kein Kredit.
+
+**Entwicklung:** 118 verschiedene Versuche für die drei ETF-Fonds und 21 für Krypto, alle auf 2007 bis 2026. Verworfen, weil nach Kosten negativ oder zu schwach: Momentum und Value über Länder und Sektoren, kurzfristige Umkehr, Monatswechsel-Effekt, Ausbruchssignale, Trend über 36 Märkte, wöchentliche Risikoprüfung. Dass Gold seit 2007 stark gestiegen ist, wussten wir. Dieser Motor profitiert vom Rückblick.
+
+**Ergebnis auf den bekannten Jahren (kein Beweis):** Preserve 5,0 % Rendite, Sharpe Ratio 0,76, größter Verlust 8,8 %. Core 9,5 %, 0,89, 16,9 %. Equity Alpha 10,3 %, 0,73, 29,5 %. Digital Assets 34,9 %, 1,12, 27,6 %.
+
+**Details der Prüfung:** Code in `lab/pruefung.py`, mit diesem Eintrag zusammen gepusht. Start am ersten Monatsende, an dem SPY, EFA, IEF, TLT und LQD 252 Tage Historie haben, Ende 29.12.2006. Weltaktien: halb USA, halb Rest. Auf den bekannten Jahren liefert der Prüfcode für alle drei Versionen dieselben Kurven wie die Fonds selbst.
+
 ## Papers
 
 Jedes Paper bekommt eine Ja-Nein-Frage für die Zeit **nach der Veröffentlichung**:

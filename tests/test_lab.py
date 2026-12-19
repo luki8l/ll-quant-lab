@@ -5,9 +5,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lab import journal, v1, v2, v21
+from lab import journal, pruefung, v1, v2, v21, v3
 from lab.build import sources
-from lab.data import ROOT, coin_prices, etf_prices
+from lab.data import ROOT, SECTORS, TEN, coin_prices, etf_prices, panel, raw
 from lab.funds import FUNDS, MAIN
 from lab.sim import FEE, month_ends, same_risk, simulate, stats
 from lab.weights import equal, hrp, inverse_variance, min_variance
@@ -28,7 +28,7 @@ def test_gewichte_gueltig(funds):
             assert w.min() >= -1e-9
 
 
-RULES = [(v1, v1.preserve), (v1, v1.core), (v1, v1.digital), *[(v21, lambda k=k: v21.make(k)) for k in v21.SPEC], *[(v2, lambda v=v: v2.make(v)) for v in ("P1", "K4", "Q3", "D2")]]
+RULES = [(v1, v1.preserve), (v1, v1.core), (v1, v1.digital), *[(v21, lambda k=k: v21.make(k)) for k in v21.SPEC], *[(v2, lambda v=v: v2.make(v)) for v in ("P1", "K4", "Q3", "D2")], *[(v3, lambda k=k: v3.make(k)) for k in v3.SPEC], (v3, v3.digital)]
 
 
 @pytest.mark.parametrize("module,make", RULES)
@@ -46,7 +46,14 @@ def test_kein_blick_in_die_zukunft(module, make, monkeypatch):
             return px
         return fake
 
-    for name, real in (("etf_prices", etf_prices), ("coin_prices", coin_prices)):
+    def spoil_rate(t):
+        y = raw(t).copy()
+        y[y.index > cut] = rng.normal(3, 3, (y.index > cut).sum())
+        return y
+
+    if hasattr(module, "raw"):
+        monkeypatch.setattr(module, "raw", spoil_rate)
+    for name, real in (("etf_prices", etf_prices), ("coin_prices", coin_prices), ("panel", panel)):
         if hasattr(module, name):
             monkeypatch.setattr(module, name, spoil(real))
     b = make().run().weights
@@ -129,6 +136,28 @@ def test_vorwaerts_kurve_kommt_nur_aus_dem_journal(tmp_path, monkeypatch, funds)
     nav = journal.forward(f)
     assert nav.index[0] == d
     assert nav.iloc[-1] == pytest.approx((1 - f.cost) * f.px["SPY"].iloc[-1] / f.px["SPY"].loc[d])
+
+
+def test_pruefcode_gleicht_den_fonds():
+    """Der Prüfcode muss auf bekannten Jahren dieselben Kurven liefern wie die Fonds."""
+    px = panel(["ACWI"] + TEN + SECTORS)
+    slope = (raw("^TNX").reindex(px.index).ffill() - raw("^IRX").reindex(px.index).ffill()).to_numpy()
+    for k, spec in v3.SPEC.items():
+        sig = [i for i in month_ends(px.index) if px.index[i] >= spec[4]]
+        pairs = [(v21.make(k).run().nav, pruefung.stack(k, px, sig, 200).run().nav), (v3.make(k).run().nav, pruefung.house(k, px, slope, sig, 200).run().nav)]
+        if k != "equity":
+            pairs.append((getattr(v1, k)().run().nav, pruefung.first_version(k, px, sig, 200).nav))
+        for a, b in pairs:
+            assert float((a / b - 1).abs().max()) < 2e-4
+
+
+def test_urteil_der_pruefung():
+    z = lambda s, d: {"sharpe": s, "maxdd": d}
+    base = {"vergleich": z(.5, -.3), "1.0": z(.6, -.1), "2.1": z(.7, -.15)}
+    assert pruefung.verdict("core", base | {"3.0": z(.8, -.1)}, .2, -.1) == "3.0"
+    assert pruefung.verdict("core", base | {"3.0": z(.8, -.25)}, .2, -.1) == "2.1"
+    assert pruefung.verdict("core", base | {"3.0": z(.65, -.1), "2.1": z(.7, -.3)}, .2, -.1) == "1.0"
+    assert pruefung.verdict("equity", {"vergleich": z(.5, -.3), "2.1": z(.4, -.1), "3.0": z(.45, -.1)}, .35, -.1) is None
 
 
 def test_signaltage():
