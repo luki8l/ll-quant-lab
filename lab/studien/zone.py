@@ -304,6 +304,8 @@ def auswerten(d: z.Daten, seite: list[str]) -> dict:
     gross = np.array([s == "gross" for s in seite[:k]])
     spanne = {n: np.quantile(ziehungen(test(n, "zone_treffer"), n), [.05, .95]) for n in z.HORIZONTE}
     prozent = lambda x: f"{100 * x:.0f}"
+    ab = d.tage.searchsorted(pd.Timestamp(STICHTAG))
+    echte = d.quartal[ab:, :k]
     return {
         "urteil": urteilen(treffer, anteil[21]["taschenrechner"], score), "urteil_paper": urteilen_paper(q), "von": str(d.tage[m[5]["t"][0]].date()), "bis": str(d.tage[-1].date()),
         "kriterien": [{"text": f"Trefferquote bei {n} Tagen zwischen {prozent(BAND[n][0])} und {prozent(BAND[n][1])} %", "wert": treffer[n], "grenze": None, "band": BAND[n], "erfuellt": BAND[n][0] <= treffer[n] <= BAND[n][1]} for n in z.HORIZONTE]
@@ -311,7 +313,7 @@ def auswerten(d: z.Daten, seite: list[str]) -> dict:
            {"text": "Kleinster Vorsprung beim Winkler-Score gegen beide Vergleiche über alle drei Horizonte", "wert": vorsprung, "grenze": 0, "erfuellt": vorsprung >= 0},
            {"text": "Paper: Gemeinsame Formel schlägt die Formel je Aktie (QLIKE, Vorsprung)", "wert": 1 - q["gemeinsam"] / q["je_aktie"], "grenze": 0, "erfuellt": q["gemeinsam"] < q["je_aktie"]},
            {"text": "Paper: Gemeinsame Formel schlägt die Schwankung der letzten 63 Tage (QLIKE, Vorsprung)", "wert": 1 - q["gemeinsam"] / q["tage63"], "grenze": 0, "erfuellt": q["gemeinsam"] < q["tage63"]}],
-        "kennzahlen": {str(n): {"fenster": int(np.isfinite(test(n, "zone_treffer")).sum()), "wochen": len(m[n]["t"]), "treffer_spanne90": spanne[n], "breite": {a: float(np.nanmedian(test(n, f"{a}_breite"))) for a in WEGE}} for n in z.HORIZONTE} | {"paper": pap},
+        "kennzahlen": {str(n): {"fenster": int(np.isfinite(test(n, "zone_treffer")).sum()), "wochen": len(m[n]["t"]), "treffer_spanne90": spanne[n], "breite": {a: float(np.nanmedian(test(n, f"{a}_breite"))) for a in WEGE}} for n in z.HORIZONTE} | {"paper": pap, "termin_im_erwarteten_fenster": float((e.erwartet[ab:len(d.tage), :k][echte] > 0).mean())},
         "bild": {
             "treffer": {str(n): {a: mittel(test(n, f"{a}_treffer")) for a in WEGE} | {"unten": mittel(test(n, "unten")), "oben": mittel(test(n, "oben"))} for n in z.HORIZONTE}, "jahre": jahr,
             "winkler": {str(n): score[n] | {"besser_als_taschenrechner": anteil[n]["taschenrechner"], "besser_als_historie": anteil[n]["historie"]} for n in z.HORIZONTE},
@@ -322,10 +324,12 @@ def auswerten(d: z.Daten, seite: list[str]) -> dict:
         "live": heute(e, pap["faktor"]["gemeinsam"]), "hinweise": []}
 
 
-def gesperrt() -> dict:  # heißt erst "rechnen", wenn die Datenprüfung durch ist
+def rechnen() -> dict:
     d, info = laden()
     k, akt, fehlt = d.n_test, info["aktien"], info["fehlend"]
-    print(f"Bekannte Reaktionstage ab {d.tage[-1].date()}, Aktien mit letzter Zeile davor:", [t for i, t in enumerate(d.namen) if i >= k and not np.isfinite(d.c[-1, i])])
+    r = np.abs(np.diff(np.log(pd.DataFrame(d.c).ffill().to_numpy()), axis=0))[:, :k]
+    print("Größte Tagessprünge der Testaktien:", [(str(d.tage[i + 1].date()), d.namen[j], round(float(r[i, j]), 2)) for i, j in (divmod(x, k) for x in np.argsort(-np.nan_to_num(r).ravel())[:20])])
+    print("Letzter Tag fehlt bei:", [t for i, t in enumerate(d.namen) if not np.isfinite(d.c[-1, i])], "nie gemeldet:", [t for i, t in enumerate(d.namen) if not d.quartal[:, i].any()])
     aus = auswerten(d, info["seite"])
     test = {t: v for t, v in akt.items() if "zwanzig" not in t}
     seite = dict((t, s) for s, t in info["gezogen"])
@@ -335,9 +339,10 @@ def gesperrt() -> dict:  # heißt erst "rechnen", wenn die Datenprüfung durch i
     ende = [t for t, v in test.items() if v["bis"] < str(d.tage[-5].date())]
     aus["hinweise"] = [
         f"Die Liste der Kleinen gibt es bei Wikipedia erst seit dem {info['listen']['klein']['zeit'][:10]}, nicht vor dem 01.06.2018. Sie entstand aus einer Liste aller 1.000 mittleren und kleinen Firmen ohne die 400 mittleren.",
-        f"{len(fehlt)} der {len(info['gezogen'])} gezogenen Firmen haben bei Yahoo keine Kurse mehr, meist nach Übernahme oder Pleite. Die Ränder wirken deshalb etwas zu brav.",
+        f"{len(fehlt)} der {len(info['gezogen'])} gezogenen Firmen fehlen bei Yahoo, meist nach Übernahme oder Pleite. Getestet wird also an {k} Firmen, die fast alle überlebt haben. Die Ränder wirken deshalb zu brav.",
         f"{len(umbenannt)} Firmen laufen heute unter neuem Ticker: {', '.join(umbenannt)}." if umbenannt else "", f"{len(ohne)} Firmen ohne SEC-Nummer, dort ohne Quartalstage gerechnet: {', '.join(ohne)}." if ohne else "",
         f"Bei {', '.join(ende)} enden die Kurse vorzeitig." if ende else "",
-        f"{sum(v['gestrichen'] for v in test.values())} Tageszeilen mit unmöglichen Spannen gestrichen.", "Künftige Quartalstermine werden auch heute nur aus dem Vorjahr geschätzt, wie im Test."]
+        f"{sum(v['gestrichen'] for v in test.values())} Tageszeilen mit unmöglichen Spannen gestrichen.", "Künftige Quartalstermine werden auch heute nur aus dem Vorjahr geschätzt, wie im Test.",
+        "Börsenmantel: SoundHound ab 26.04.2022, so auch in der SEC-Meldung. Rigetti ab 02.03.2022, die SEC-Meldung nennt als erstes Ereignis den 01.03.2022."]
     aus["hinweise"] = [h for h in aus["hinweise"] if h]
     return aus
