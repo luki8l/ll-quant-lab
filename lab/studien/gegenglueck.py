@@ -42,6 +42,7 @@ def regeln(p: pd.Series, verzug: int = 1, kalender_verzug: int = 0) -> pd.DataFr
     tag = pd.Series(1, p.index).groupby(p.index.to_period("M")).cumsum()
     kal = pd.DataFrame({f"kalender_{k}": (tag == k).astype(float) for k in range(1, 22)})
     pos = pd.concat([pos, kal.shift(kalender_verzug)], axis=1)
+    pos = pos.fillna(0)  # vor dem ersten Ausbruch noch keine Position
     um = pos.diff().abs()  # Handel zum Schluss vor dem ersten Tag der neuen Position
     if len(pos.columns) != 57:
         raise ValueError(len(pos.columns))
