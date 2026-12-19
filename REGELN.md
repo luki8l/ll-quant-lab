@@ -170,7 +170,7 @@ Zur Einordnung: Auch Preserve 1.0 (11,2 %) und Digital Assets 1.0 (40,5 %) liege
 
 **Ergebnis auf den bekannten Jahren (kein Beweis):** Preserve 5,0 % Rendite, Sharpe Ratio 0,76, größter Verlust 8,8 %. Core 9,5 %, 0,89, 16,9 %. Equity Alpha 10,3 %, 0,73, 29,5 %. Digital Assets 34,9 %, 1,12, 27,6 %.
 
-**Korrektur am selben Abend:** In der Entwicklung endeten Sektor- und Zinsdaten am 27.11.2026. Mit vollständigen Kursen bis 18.12.2026 sind es bei Core 9,4 % und 0,88, bei Equity Alpha 10,2 % und 0,72. Die größten Verluste bleiben gleich. Auf die Prüfung vor 2007 hat das keinen Einfluss.
+**Korrektur am selben Abend:** In der Entwicklung endeten Sektor- und Zinsdaten am 27.11.2026. Mit vollständigen Kursen bis 18.12.2026 sind es bei Core 9,4 % und 0,88, bei Equity Alpha 10,3 % und 0,72. Die größten Verluste bleiben gleich. Auf die Prüfung vor 2007 hat das keinen Einfluss.
 
 **Details der Prüfung:** Code in `lab/pruefung.py`, mit diesem Eintrag zusammen gepusht. Start am ersten Monatsende, an dem SPY, EFA, IEF, TLT und LQD 252 Tage Historie haben, Ende 29.12.2006. Weltaktien: halb USA, halb Rest. Auf den bekannten Jahren liefert der Prüfcode für alle drei Versionen dieselben Kurven wie die Fonds selbst.
 
