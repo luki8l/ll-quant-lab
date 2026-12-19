@@ -142,6 +142,15 @@ def letzte_zwoelf(ttm, quartale, jahr, pflicht: str):
     return jahr, "Geschäftsjahr"
 
 
+def posten(namen, *tabellen) -> float:
+    """Erster vorhandener Wert: zwölf Monate, sonst vier Quartale, sonst letztes Jahr. Fehlt alles, fällt die Firma raus."""
+    for df in tabellen:
+        v = _zeile(df, namen)
+        if v is not None:
+            return v
+    raise ValueError(f"{namen} fehlt")
+
+
 def lesen(t: str) -> dict:
     """Ein Unternehmen von Yahoo. Alles in der Berichtswährung, nur Firmen mit Dollar-Bilanz."""
     import yfinance as yf
@@ -155,6 +164,8 @@ def lesen(t: str) -> dict:
     cq = voll(y.quarterly_cashflow, "Operating Cash Flow")
     (it, art_i), (ct, art_c) = letzte_zwoelf(y.ttm_income_stmt, iq, ij, "Total Revenue"), letzte_zwoelf(y.ttm_cashflow, cq, cj, "Operating Cash Flow")
     cj = cj.reindex(columns=ij.columns)  # gleiche Geschäftsjahre nebeneinander, auch wenn Yahoo eines erst halb führt
+    vier = iq.iloc[:, :4].sum(axis=1, min_count=4).to_frame() if iq.shape[1] >= 4 else None
+    ebit = posten(["Operating Income", "Total Operating Income As Reported"], it, vier, ij)
     if info.get("financialCurrency", "USD") != "USD":
         raise ValueError(f"{t}: Bilanz nicht in Dollar")
     umsatz, jahre = _zeile(it, "Total Revenue"), [_zeile(ij, "Total Revenue", k) for k in range(4)]
@@ -171,8 +182,8 @@ def lesen(t: str) -> dict:
         "jahr0": {"umsatz": jahre[0], "betrieb": _zeile(cj, "Operating Cash Flow"), "aktienloehne": _zeile(cj, "Stock Based Compensation")},
         "fcf_margen": [fcf(cj, k) / jahre[k] if jahre[k] and _zeile(cj, "Operating Cash Flow", k) is not None else None for k in range(4)],
         "wachstum3": (jahre[0] / jahre[n]) ** (1 / n) - 1 if n else 0.0, "wachstum_quartal": _zeile(iq, "Total Revenue", 0) / _zeile(iq, "Total Revenue", vorjahr) - 1 if vorjahr else None,
-        "ebit": _zeile(it, ["Operating Income", "Total Operating Income As Reported"], 0, 0.0), "ebitda": _zeile(it, ["Normalized EBITDA", "EBITDA"], 0, 0.0), "gewinn": _zeile(it, ["Net Income Common Stockholders", "Net Income"], 0, 0.0),
-        "ebit_marge_vor3": _zeile(ij, ["Operating Income", "Total Operating Income As Reported"], n, 0.0) / jahre[n],
+        "ebit": ebit, "ebitda": max(ebit, posten(["Normalized EBITDA", "EBITDA"], it, vier, ij)), "gewinn": _zeile(it, ["Net Income Common Stockholders", "Net Income"], 0, 0.0),
+        "ebit_marge_vor3": (_zeile(ij, ["Operating Income", "Total Operating Income As Reported"], n) or 0.0) / jahre[n],
         "cash": _zeile(bq, ["Cash Cash Equivalents And Short Term Investments", "Cash And Cash Equivalents"], 0, 0.0) + _zeile(bq, ["Investmentin Financial Assets", "Available For Sale Securities"], 0, 0.0),
         "schulden": _zeile(bq, "Current Debt", 0, 0.0) + _zeile(bq, "Long Term Debt", 0, 0.0) + _zeile(bq, "Preferred Stock Equity", 0, 0.0) + _zeile(bq, "Minority Interest", 0, 0.0),
         "eigenkapital": _zeile(bq, "Stockholders Equity", 0, 0.0), "aktien": aktien, "aktien_wachstum": (alt[0] / alt[n]) ** (1 / n) - 1 if n and alt[0] and alt[n] else 0.0,
