@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { PAPERS } from './content/papers'
+import { EINTRAEGE } from './content/blog'
 import { type Live, loadLive } from './lib/data'
 import { day } from './lib/fmt'
 import { Aktien } from './pages/Aktien'
@@ -11,7 +11,7 @@ const TABS = [['fonds', 'Fonds', 'M9 3v6L4 19q-1 2 1 2h14q2 0 1-2L15 9V3M7 3h10M
 type Tab = (typeof TABS)[number][0]
 const read = (): [Tab, string | null] => {
   const h = location.hash.slice(1)
-  if (PAPERS.some((p) => p.id === h) || h === 'warteschlange') return ['papers', h]
+  if (EINTRAEGE.some((p) => p.id === h) || h === 'warteschlange') return ['papers', h]
   return [TABS.some((t) => t[0] === h) ? (h as Tab) : 'fonds', null]
 }
 
@@ -19,7 +19,7 @@ export function App() {
   const [[tab, target], setRoute] = useState(read), [live, setLive] = useState<Live | null>(null), [err, setErr] = useState(false)
   useEffect(() => { const f = () => setRoute(read()); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
   useEffect(() => { loadLive().then(setLive, () => setErr(true)) }, [])
-  useEffect(() => { if (target) document.getElementById(target)?.scrollIntoView(); else scrollTo(0, 0) }, [tab, target])
+  useEffect(() => { if (target === 'warteschlange') document.getElementById(target)?.scrollIntoView(); else scrollTo(0, 0) }, [tab, target])
   const needs = tab === 'fonds' || tab === 'mischen'
   return (
     <>
@@ -28,7 +28,7 @@ export function App() {
         {needs && !live && <section className="pad"><h1>{err ? 'Die Fondsdaten fehlen gerade' : 'Das Labor wird aufgebaut'}</h1><p className="lead">{err ? 'Bitte lade die Seite neu.' : 'Einen Moment, die Fondsdaten werden geladen.'}</p></section>}
         {live && tab === 'fonds' && <Fonds live={live} />}
         {live && tab === 'mischen' && <Mischen live={live} />}
-        {tab === 'papers' && <Papers />}
+        {tab === 'papers' && <Papers ziel={target} />}
         {tab === 'aktien' && <Aktien />}
       </main>
       <footer className="pad"><p>Alles simuliert, in US-Dollar, nach Handelskosten und vor Steuern. Kurse von Yahoo Finance{live ? `, Stand ${day(live.stand)}` : ''}. Keine Anlageberatung.</p></footer>

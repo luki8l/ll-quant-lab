@@ -1,25 +1,37 @@
-import { useState } from 'react'
-import { PAPERS, type PaperText, QUEUE, VERDICT, type Verdict, verdictOf } from '../content/papers'
+import { useEffect, useState } from 'react'
+import { type Art, type Artikel, type Eintrag, EINTRAEGE, laden, urteilVon } from '../content/blog'
+import { PAPERS, type PaperText, QUEUE, VERDICT, type Verdict } from '../content/papers'
 import { papers, store } from '../lib/data'
-import { num, pct } from '../lib/fmt'
+import { day, num, pct } from '../lib/fmt'
 import { LineChart } from '../parts/LineChart'
+import { Rohr } from '../parts/Rohr'
 import { Pruefung, Umbau } from '../parts/Umbau'
 
 type Guess = 'ja' | 'nein' | 'offen'
 const points = (g: Guess, v: Verdict) => (g === 'offen' ? 0 : v === 'teils' ? 0.5 : (g === 'ja') === (v === 'haelt') ? 1 : 0)
+const ARTEN: Art[] = ['Depot', 'Aktien', 'Krypto', 'Handwerk']
 
-export function Papers() {
+export function Papers({ ziel }: { ziel: string | null }) {
   const [tips, setTips] = useState<Record<string, Guess>>(() => store.get('tipps', {}))
   const tip = (id: string, g: Guess) => { const n = { ...tips, [id]: g }; setTips(n); store.set('tipps', n) }
-  const played = PAPERS.filter((p) => tips[p.id] && tips[p.id] !== 'offen'), score = played.reduce((a, p) => a + points(tips[p.id], verdictOf(p.id)), 0)
+  const e = EINTRAEGE.find((x) => x.id === ziel)
+  return e ? <Beitrag key={e.id} e={e} tip={tips[e.id]} onTip={(g) => tip(e.id, g)} offen={EINTRAEGE.filter((x) => !tips[x.id] && x.id !== e.id)} /> : <Uebersicht tips={tips} neu={() => { setTips({}); store.set('tipps', {}) }} />
+}
+
+function Uebersicht({ tips, neu }: { tips: Record<string, Guess>; neu: () => void }) {
+  const [art, setArt] = useState<Art | null>(null)
+  const played = EINTRAEGE.filter((p) => tips[p.id] && tips[p.id] !== 'offen'), score = played.reduce((a, p) => a + points(tips[p.id], urteilVon(p.id)), 0)
+  const liste = EINTRAEGE.filter((e) => !art || e.art === art)
   return (
     <>
       <section className="pad">
         <h1>Hält die Idee?</h1>
-        <p className="lead">Wir bauen bekannte Finanzpapers und eigene Ideen nach und prüfen sie mit Daten, die sie nicht kannten. Tipp zuerst, dann lösen wir auf.</p>
-        <div className="score">{played.length ? <><strong>{num(score, score % 1 ? 1 : 0)}</strong><span>von {played.length} {played.length === 1 ? 'Tipp' : 'Tipps'} richtig<br />{PAPERS.length} Fragen im Labor</span></> : <><strong>{PAPERS.length}</strong><span>Fragen warten<br />auf deinen Tipp</span></>}{Object.keys(tips).length > 0 && <button onClick={() => { setTips({}); store.set('tipps', {}) }}>Neu starten</button>}</div>
+        <p className="lead">Wir bauen bekannte Finanzpapers und eigene Ideen nach und prüfen sie mit Daten, die sie nicht kannten. Such dir eine Frage aus, tipp zuerst, dann lösen wir auf.</p>
+        <div className="score">{played.length ? <><strong>{num(score, score % 1 ? 1 : 0)}</strong><span>von {played.length} {played.length === 1 ? 'Tipp' : 'Tipps'} richtig<br />{EINTRAEGE.length} Fragen im Labor</span></> : <><strong>{EINTRAEGE.length}</strong><span>Fragen warten<br />auf deinen Tipp</span></>}{Object.keys(tips).length > 0 && <button onClick={neu}>Neu starten</button>}</div>
+        <div className="chips band" role="group" aria-label="Thema"><button aria-pressed={!art} onClick={() => setArt(null)}>Alle</button>{ARTEN.filter((a) => EINTRAEGE.some((e) => e.art === a)).map((a) => <button key={a} aria-pressed={a === art} onClick={() => setArt(a)}>{a}</button>)}</div>
+        <ol className="fragenliste">{liste.map((e) => { const v = tips[e.id] ? urteilVon(e.id) : undefined; return <li key={e.id}><a href={`#${e.id}`}><Rohr urteil={v} /><span><b>{e.frage}</b><small>{e.wer}</small></span><em className={v}>{v ? VERDICT[v] : 'Tippen'}</em></a></li> })}</ol>
+        <p className="note">Volles Glas: Die Idee hält. Halb voll: Teils. Fast leer: Sie kippt. Gestrichelt: noch offen.</p>
       </section>
-      {PAPERS.map((p) => <Card key={p.id} p={p} tip={tips[p.id]} onTip={(g) => tip(p.id, g)} />)}
       <section className="pad dark" id="warteschlange">
         <h2>Als Nächstes im Labor</h2>
         <ol className="queue">{QUEUE.map(([t, a, u]) => <li key={t}><b>{t}</b><a href={u}>{a}</a></li>)}</ol>
@@ -28,30 +40,45 @@ export function Papers() {
   )
 }
 
-function Card({ p, tip, onTip }: { p: PaperText; tip?: Guess; onTip: (g: Guess) => void }) {
-  const v = verdictOf(p.id), pt = tip ? points(tip, v) : 0
+const ausPaper = (p: PaperText): Artikel => ({ ...p, titel: `${p.autoren}: ${p.titel}`, Bild: () => (p.id === 'endversion' ? <Pruefung /> : p.id === 'umbau' ? <Umbau /> : p.id === 'hrp' ? <Hrp /> : <PaperChart id={p.id} p={p} />) })
+
+function Beitrag({ e, tip, onTip, offen }: { e: Eintrag; tip?: Guess; onTip: (g: Guess) => void; offen: Eintrag[] }) {
+  const alt = PAPERS.find((p) => p.id === e.id), [a, setA] = useState<Artikel | null>(() => (alt ? ausPaper(alt) : null)), [fehler, setFehler] = useState(false)
+  useEffect(() => { if (!alt) (laden(e.id) ?? Promise.reject()).then(setA, () => setFehler(true)) }, [alt, e.id])
+  const v = urteilVon(e.id), pt = tip ? points(tip, v) : 0, weiter = offen[0] ?? EINTRAEGE[(EINTRAEGE.findIndex((x) => x.id === e.id) + 1) % EINTRAEGE.length]
   return (
-    <article className="pad paper" id={p.id}>
-      <div className="two">
-        <div>
-          <h2>{p.frage}</h2>
-          <p>{p.idee}</p>
-          <p className="src"><a href={p.url}>{p.autoren}</a>: {p.titel}</p>
-        </div>
-        {!tip ? (
-          <div className="guess"><p>Was glaubst du?</p><div><button className="solid" onClick={() => onTip('ja')}>Ja</button><button className="solid" onClick={() => onTip('nein')}>Nein</button></div><button className="plain" onClick={() => onTip('offen')}>Ohne Tipp auflösen</button></div>
-        ) : (
-          <div className="reveal" aria-live="polite">
-            <p className={`stamp ${v}`}>{VERDICT[v]}</p>
-            {tip !== 'offen' && <p className="pt">{pt === 1 ? 'Richtig getippt.' : pt ? 'Halber Punkt: Beides stimmt ein bisschen.' : 'Daneben. Genau deshalb testen wir.'}</p>}
-            <p>{p.antwort}</p>
+    <article className="paper offen">
+      <div className="pad">
+        <p className="krume"><a href="#papers">Alle Fragen</a><span>{e.art}, {day(e.datum)}</span></p>
+        <div className="two">
+          <div>
+            <h1>{e.frage}</h1>
+            {a && <p className="idee">{a.idee}</p>}
+            {a && <p className="src"><a href={a.url} target="_blank" rel="noreferrer">{a.titel}</a></p>}
+            {fehler && <p className="idee">Dieser Beitrag lädt gerade nicht. Bitte versuch es noch einmal.</p>}
           </div>
-        )}
+          {!tip ? (
+            <div className="guess"><p>Was glaubst du?</p><div><button className="solid" onClick={() => onTip('ja')}>Ja</button><button className="solid" onClick={() => onTip('nein')}>Nein</button></div><button className="plain" onClick={() => onTip('offen')}>Ohne Tipp auflösen</button></div>
+          ) : (
+            <div className="reveal" aria-live="polite">
+              <p className={`stamp ${v}`}>{VERDICT[v]}</p>
+              {tip !== 'offen' && <p className="pt">{pt === 1 ? 'Richtig getippt.' : pt ? 'Halber Punkt: Beides stimmt ein bisschen.' : 'Daneben. Genau deshalb testen wir.'}</p>}
+              {a && <p>{a.antwort}</p>}
+            </div>
+          )}
+        </div>
+        {tip && a && <div className="two proof">
+          <a.Bild />
+          <div>
+            <h3>Der Haken</h3><p>{a.haken}</p>
+            <h3 className="gap">Was daraus wird</h3><p>{a.folge}</p>{a.mehr && <a className="btn" href={a.mehr.url}>{a.mehr.label}</a>}
+            {a.kriterien && <><h3 className="gap">Unsere Messlatte, vorher festgelegt</h3><ul className="fragen">{a.kriterien.map((k) => <li key={k.text}><i className={k.erfuellt ? 'ja' : undefined} role="img" aria-label={k.erfuellt ? 'Erfüllt' : 'Nicht erfüllt'}>{k.erfuellt ? '✓' : '×'}</i><span>{k.text}{a.zeigt && <small>{a.zeigt(k)}</small>}</span></li>)}</ul></>}
+            {a.hinweise?.length ? <details><summary>Zu den Daten</summary><ul className="punkte">{a.hinweise.map((h) => <li key={h}>{h}</li>)}</ul></details> : null}
+            {a.gegen && <p className="src">Gegenpaper: {a.gegen.url ? <a href={a.gegen.url} target="_blank" rel="noreferrer">{a.gegen.label}</a> : a.gegen.label}</p>}
+          </div>
+        </div>}
+        {tip && <p className="weiter"><a className="btn" href={`#${weiter.id}`}>Nächste Frage</a><span>{weiter.frage}</span></p>}
       </div>
-      {tip && <div className="two proof">
-        {p.id === 'endversion' ? <Pruefung /> : p.id === 'umbau' ? <Umbau /> : p.id === 'hrp' ? <Hrp /> : <PaperChart id={p.id} p={p} />}
-        <div><h3>Der Haken</h3><p>{p.haken}</p><h3 className="gap">Was daraus wird</h3><p>{p.folge}</p>{p.mehr && <a className="btn" href={p.mehr.url}>{p.mehr.label}</a>}{p.gegen && <p className="src">Gegenpaper: <a href={p.gegen.url}>{p.gegen.label}</a></p>}</div>
-      </div>}
     </article>
   )
 }

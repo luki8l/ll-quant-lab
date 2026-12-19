@@ -275,3 +275,22 @@ td em { font-style: normal; font-weight: 650 }
 .gruppe .spanne b { background: var(--ink); width: 2px }
 .gruppe .spanne em { outline-color: var(--bg) }
 @media (min-width: 860px) { .gruppe button { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); align-items: center } .gruppe .spanne { margin: 0 } .gruppe span { flex-direction: column; gap: 2px } .gruppe span small { text-align: left } }
+
+.rohr { flex: none; width: 24px; height: 50px }
+.fragenliste { margin-top: 18px }
+.fragenliste a { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 13px 0; border-top: 1px solid var(--line); text-decoration: none }
+.fragenliste b { display: block; font: 650 18px/1.28 'Gabarito Variable', sans-serif; text-wrap: pretty }
+.fragenliste small { display: block; color: var(--soft); font-size: 14px; margin-top: 3px; line-height: 1.3 }
+.fragenliste em { font-style: normal; font-weight: 600; font-size: 14px; border: 1.5px solid currentColor; border-radius: 99px; padding: 5px 12px; color: var(--soft) }
+.fragenliste em.haelt, .fragenliste em.teils, .fragenliste em.kippt { color: #0d0d0f; border-color: transparent }
+.fragenliste em.haelt { background: var(--green) } .fragenliste em.teils { background: var(--amber) } .fragenliste em.kippt { background: var(--pink) }
+.fragenliste a:hover b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px }
+@media (min-width: 860px) { .fragenliste b { font-size: 21px } }
+.paper.offen { border: 0 }
+.paper h1 { font-size: clamp(30px, 4.6vw, 50px); line-height: 1.05; max-width: 20ch }
+.krume { display: flex; justify-content: space-between; gap: 16px; align-items: center; margin-bottom: 18px; font-size: 14px; color: var(--soft); max-width: none }
+.krume a { font-weight: 600; min-height: 44px; display: flex; align-items: center; color: var(--ink) }
+.idee { margin-top: 16px; font-size: 17px }
+.punkte { font-size: 14px; line-height: 1.5; color: var(--soft); display: grid; gap: 6px }
+.weiter { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); max-width: none; color: var(--soft) }
+.weiter .btn { margin: 0; color: var(--ink) }
