@@ -75,8 +75,8 @@ def liste_klein() -> tuple[dict, dict]:
     k = next(i for i, (nr, _, m) in enumerate(tafeln) if nr > MITTEL and len(set(m) - set(mittel)) >= 500)
     aus = {}
     for t in set(tafeln[k][2]) - set(mittel):
-        name = next((m[t][0] for _, _, m in tafeln[k:] if t in m and m[t][0]), "")
-        aus[t] = name, next((m[t][1] for _, _, m in tafeln[k:] if t in m and m[t][1] and gleich(name, m[t][0])), None)
+        stellen = [m[t] for _, _, m in tafeln[k:] if t in m]
+        aus[t] = next((x for x in stellen if x[1]), None) or next((x for x in stellen if x[0]), ("", None))  # Stände mit SEC-Nummer zuerst: davor waren Namen zeitweise um eine Zeile verrutscht
     return aus, {"revision": tafeln[k][0], "zeit": tafeln[k][1], "mitglieder": len(aus), "ohne_400_aus": MITTEL}
 
 
