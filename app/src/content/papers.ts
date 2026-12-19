@@ -30,11 +30,14 @@ export const PAPERS: PaperText[] = [
 ]
 export const VERDICT: Record<Verdict, string> = { haelt: 'Hält', teils: 'Teils', kippt: 'Kippt' }
 export const QUEUE = [
-  ['Vola-Steuerung über mehrere Faktoren', 'DeMiguel, Martín-Utrera, Uppal (2024)', 'https://doi.org/10.1111/jofi.13395'],
-  ['Kosten schon im Optimierer', 'Ledoit, Wolf (2025)', 'https://doi.org/10.1016/j.qref.2025.101962'],
-  ['153 Aktienfaktoren auf dem Prüfstand', 'Jensen, Kelly, Pedersen (2023)', 'https://jkpfactors.com/'],
-  ['Machine Learning nach Handelskosten', 'Jensen, Kelly, Malamud, Pedersen (im Druck)', 'https://papers.ssrn.com/abstract=4187217'],
-  ['Reinforcement Learning für Portfolios', 'Masoudy, Pourkhanali, Khezr (2026)', 'https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7383934'],
+  ['Was half, als 2021 die Inflation kam?', 'Neville, Draaisma, Funnell, Harvey, Van Hemert (2021)', 'https://www.evidenceinvestor.com/wp-content/uploads/2021/12/SSRN-id3813202.pdf'],
+  ['Soll man verkaufen, wenn die Zinskurve kippt?', 'Fama, French (2019)', 'https://www.pwlcapital.com/wp-content/uploads/2023/11/inverted-yield-curves-and-expected-stock-returns-july-28-2019.pdf'],
+  ['Private Equity zum Selberbauen', 'Stafford (2022)', 'https://conference.nber.org/conf_papers/f88021/f88021.pdf'],
+  ['Eine Auszahlung, die nie gekürzt wird', 'Dybvig (1999)', 'https://phildybvig.com/research/papers/ratchet2p.pdf'],
+  ['12 % Ausschüttung, aber zu welchem Preis?', 'Israelov, Ndong (2023)', 'https://alphaarchitect.com/covered-calls/'],
+  ['Laufen Kurse nach Quartalszahlen noch wochenlang weiter?', 'Martineau (2022)', 'https://cfr.ivo-welch.org/forthcoming/papers/martineau2021rest.pdf'],
+  ['Schätzt eine KI die Schwankung besser als eine alte Formel?', 'Brini (2026)', 'https://arxiv.org/pdf/2607.05291'],
+  ['Stock-to-Flow gegen Power Law bei Bitcoin', 'Baquero, Menezes (2026)', 'https://arxiv.org/abs/2605.21316'],
   ['Mehr Parameter als Daten', 'Kelly, Malamud, Zhou (2024) gegen Nagel (2025)', 'https://www.nber.org/papers/w34104'],
-  ['Signale aus Sprachmodellen', 'Gao, Jiang, Yan (2025)', 'https://arxiv.org/abs/2512.23847'],
+  ['Kosten schon im Optimierer', 'Ledoit, Wolf (2025)', 'https://doi.org/10.1016/j.qref.2025.101962'],
 ]
