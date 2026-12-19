@@ -233,13 +233,6 @@ def aufbereiten(roh: pd.DataFrame, sub: pd.DataFrame) -> pd.DataFrame:
     d = d[~d.cik.isin(weg)].reset_index(drop=True)
     fehler, d["sprung"] = spruenge(d)
     bericht |= {"doppelte": len(weg), "ausreisser_geloescht": int(fehler.sum())}
-    v = d.assign(vor=d.groupby("cik").umsatz.shift(), nach=d.groupby("cik").umsatz.shift(-1), art=np.where(fehler, "gelöscht", "Sprung"))[fehler | d.sprung]
-    for z in v.assign(m=v[["vor", "umsatz", "nach"]].max(axis=1)).nlargest(40, "m").itertuples():
-        print(f"{z.art} {namen[z.cik]} {z.jahr}: davor {z.vor / 1e6:.1f}, Jahr {z.umsatz / 1e6:.1f}, danach {z.nach / 1e6:.1f} Mio.")
-    for j in range(2011, 2025):
-        a, b = (d[(d.jahr == j + k) & (d.umsatz >= AB)].cik for k in (-1, 1))
-        z = d[(d.jahr == j) & d.cik.isin(set(a) & set(b))]
-        print(f"{j}: {len(set(a) & set(b))} Firmen mit Vor- und Folgejahr, ohne Zeile {len(set(a) & set(b)) - len(z)}, ohne Umsatz {int(z.umsatz.isna().sum())}")
     d.loc[fehler, ["umsatz", "op"]] = np.nan
     bericht["sprung_bleibt"] = int(d.sprung.sum())
     # Branche
@@ -248,8 +241,6 @@ def aufbereiten(roh: pd.DataFrame, sub: pd.DataFrame) -> pd.DataFrame:
     d["sic"] = d.sic.fillna(d.cik.map(s.groupby("cik").sic.first()))
     d["name"] = d.cik.map(namen)
     d = d[["cik", "name", "sic", "jahr", "ende", "umsatz", "op", "eigenkapital", "schulden", "cash", "eingereicht", "sprung"]].sort_values(["cik", "jahr"], ignore_index=True)
-    alt = d[d.umsatz.notna()].groupby("cik").umsatz.max()
-    bericht["nachfolger_groesste"] = [[namen[a], namen[b]] for a, b in sorted(kette.items(), key=lambda x: -alt.get(x[1], 0))[:25]]
     da = set(d.cik[d.umsatz.notna()])
     bericht["abdeckung_jahresberichte"] = {int(j): float(g.cik.replace(kette).isin(da | weg).mean()) for j, g in sub[sub.jahresbericht & ~sub.sic.between(6000, 6999)].groupby("quartal")}
     d.attrs["bericht"] = bericht
@@ -274,8 +265,15 @@ def breit(d: pd.DataFrame, posten: str) -> pd.DataFrame:
     return d.pivot(index="cik", columns="jahr", values=posten).reindex(columns=range(2009, 2026))
 
 
+def zacken(d: pd.DataFrame, faktor: float = 2) -> pd.Series:
+    """Werte, die um mehr als diesen Faktor je Jahr von beiden Nachbarjahren in dieselbe Richtung abweichen. Oft falsch gemeldete Posten, manchmal echt. Nur für Gegenproben."""
+    x = d[d.umsatz.notna()]
+    v, n, g = _abstand(x, 1), _abstand(x, -1), np.log(faktor)
+    return ((v > g) & (n > g) | (v < -g) & (n < -g)).reindex(d.index, fill_value=False)
+
+
 def pruefen(d: pd.DataFrame) -> dict:
-    """Plausibilität ohne Blick auf Wachstum und Margen: Zahl der Firmen, bekannte Werte, Abdeckung."""
+    """Plausibilität ohne Blick auf Wachstum und Margen: Zahl der Firmen, bekannte Werte, Abdeckung. Bricht ab, wenn ein bekannter Wert nicht stimmt."""
     x = d[d.jahr.between(2009, 2025)]
     gross, frei = x[x.umsatz >= AB], {j: auswahl(d, j) for j in range(2009, 2026)}
     op = x[x.op.notna()].groupby("jahr").cik.agg(set)
@@ -286,11 +284,8 @@ def pruefen(d: pd.DataFrame) -> dict:
         ist = [None if z.empty or v != v else v / 1e9 for v in (z[["umsatz", "op"]].iloc[0] if len(z) else (0, 0))]
         werte.append({"name": name, "jahr": jahr, "umsatz": ist[0], "soll": u, "op": ist[1], "op_soll": o, "letztes_jahr": None if d[d.cik == cik].empty else int(d.jahr[d.cik == cik].max()),
                       "stimmt": all(b is None or a is not None and abs(a / b - 1) < .01 for a, b in zip(ist, (u, o)))})
+    if not all(w["stimmt"] for w in werte):
+        raise RuntimeError(f"SEC-Daten passen nicht zu bekannten Werten: {[w for w in werte if not w['stimmt']]}")
     return {"je_jahr": {int(j): {"mit_umsatz": int((x.umsatz.notna() & (x.jahr == j)).sum()), "ab_100_mio": int((gross.jahr == j).sum()), "auswahl": len(f), "davon_mit_op": float(np.mean([c in op.get(j, ()) for c in f])) if len(f) else None,
                                  "erst_im_folgebericht": float(spaet.get(j, np.nan))} for j, f in frei.items()},
             "ohne_branche": float(gross.sic.isna().mean()), "op_ueber_umsatz": int((gross.op > gross.umsatz).sum()), "bekannt": werte} | d.attrs["bericht"]
-
-
-def rechnen() -> dict:
-    """Nur für die Datenprüfung auf dem Zweig, verschwindet mit den Studien wieder."""
-    return pruefen(jahresdaten())

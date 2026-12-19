@@ -89,7 +89,12 @@ def test_nachfolger_doppelte_und_spruenge(daten):
     assert (b["nachfolger"], b["doppelte"], b["ausreisser_geloescht"], b["sprung_bleibt"]) == (1, 1, 1, 1)
 
 
-def test_auswahl(daten):
+def test_auswahl(daten, monkeypatch):
+    monkeypatch.setattr(s, "BEKANNT", [(1, "Viele Posten", 2015, .51, -.005)])
     assert set(s.auswahl(daten, 2015)) == {1} and set(s.auswahl(daten, 2012)) == {3, 5, 6, 200}
     assert set(s.ohne_bruch(daten, s.auswahl(daten, 2012), 2011, 2016)) == {3, 5, 200}
     assert s.pruefen(daten)["je_jahr"][2012]["auswahl"] == 4
+    assert daten[s.zacken(daten)].empty
+    monkeypatch.setattr(s, "BEKANNT", [(1, "Viele Posten", 2015, .9, None)])
+    with pytest.raises(RuntimeError):
+        s.pruefen(daten)
