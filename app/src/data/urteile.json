@@ -1,1 +1,12 @@
-{}
+{
+ "bitcoin": "teils",
+ "dip": "haelt",
+ "hebel": "kippt",
+ "kredit": "teils",
+ "lotterie": "kippt",
+ "nacht": "teils",
+ "verfall": "haelt",
+ "versicherung": "kippt",
+ "verwaesserung": "teils",
+ "vorlauf": "teils"
+}
