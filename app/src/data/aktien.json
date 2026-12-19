@@ -283,7 +283,7 @@
     "wachstum3": -0.18517932910877144,
     "wachstum_quartal": -0.27529532614278374,
     "ebit": -109796000.0,
-    "ebitda": -277750000.0,
+    "ebitda": -109796000.0,
     "cash": 497143000.0,
     "schulden": 0.0,
     "aktien_wachstum": 0.4467157878834991,
@@ -1176,7 +1176,7 @@
     "wachstum3": 0.08682326316822997,
     "wachstum_quartal": 0.26813120674089674,
     "ebit": 2829000000.0,
-    "ebitda": -344000000.0,
+    "ebitda": 2829000000.0,
     "cash": 16764000000.0,
     "schulden": 3951000000.0,
     "aktien_wachstum": 0.004775225861500587,
@@ -1499,8 +1499,8 @@
     },
     "wachstum3": 0.06640442726947482,
     "wachstum_quartal": 0.12569272141084875,
-    "ebit": 0.0,
-    "ebitda": 0.0,
+    "ebit": 10383000000.0,
+    "ebitda": 13314000000.0,
     "cash": 21301000000.0,
     "schulden": 6162000000.0,
     "aktien_wachstum": 3.447456641603175e-05,
@@ -1523,12 +1523,12 @@
     },
     "qualitaet": {
      "verdient": true,
-     "rendite": false,
+     "rendite": true,
      "marge": true,
      "schulden": true,
      "aktien": true
     },
-    "punkte": 4,
+    "punkte": 5,
     "ziel12": [
      326579040222.2176,
      341544080444.4352
