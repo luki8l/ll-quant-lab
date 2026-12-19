@@ -3,3 +3,5 @@ pandas
 scipy
 yfinance
 pytest
+requests
+pyarrow

@@ -235,6 +235,190 @@ Das Urteil gilt trotzdem, weil es vorher feststand. **Die Endversion bleibt bis 
 
 **Was schon bekannt war:** Welche Branchen gerade teuer sind und dass Quantenfirmen kaum Umsatz haben. Keine einzige dieser Bewertungen wurde vorher gerechnet.
 
+## Zweite Paper-Runde (festgeschrieben in der Nacht auf den 20.12.2026, vor der ersten Rechnung)
+
+Elf Such-Agents haben rund 60 Papers gesichtet, fünfzehn Fragen kommen ins Labor. Für alle gilt:
+
+- Rechnung auf GitHub (`lab/studien/`), Rohdaten bleiben draußen. Kurse von Yahoo bis zum letzten Handelstag vor der Rechnung.
+- Wo nichts anderes steht: Signal zum Monatsschluss, Handel zum Schluss des nächsten Handelstags, 10 bp Kosten je Seite, Kredit kostet T-Bills plus 0,5 % pro Jahr, Cash bringt T-Bills.
+- „Hält“, „Teils“ und „Kippt“ beziehen sich auf die Aussage des Papers, nicht darauf, ob uns das Ergebnis gefällt.
+- Nach dem ersten Lauf mit echten Daten werden nur Fehler behoben. Jede solche Änderung steht unten bei „Nachträge“.
+- Die Fonds bleiben unverändert. Ein „Hält“ macht eine Methode höchstens zum Kandidaten für 2028.
+
+### 1. Verfall: Verschwinden Börsentricks nach der Veröffentlichung? (`verfall`)
+
+McLean, Pontiff (2016). Daten: Open Source Asset Pricing, Ausgabe Oktober 2026, Long-Short-Renditen der Originalbauweise.
+
+- Nur Signale der Klasse „Predictor“, bis Ende 2015 veröffentlicht, mit mindestens 60 Monaten in der Originalstichprobe und 60 im Testfenster.
+- Originalzeit: `SampleStartYear` bis `SampleEndYear`. Testfenster: März 2016 bis Dezember 2025.
+- Rückgang = 1 − Mittel der Testrenditen ÷ Mittel der Originalrenditen, jedes Signal zählt gleich.
+- Unsicherheit: 10.000 Block-Bootstraps über Kalendermonate (Blöcke im Mittel 12 Monate), Originalzeit und Testfenster getrennt gezogen.
+- **Hält:** Rückgang mindestens 50 % und 95-%-Intervall ganz über null. **Kippt:** Rückgang unter 25 %. **Teils:** dazwischen.
+- Nur zur Ansicht: Zeit zwischen Stichprobe und Veröffentlichung, Verteilung über die Signale, wertgewichtete Dezile.
+- Schon bekannt: Faktoren sind seit 2005 insgesamt schwach. Nicht blind.
+
+### 2. Kredit: Schlägt ein gemischtes Depot auf Kredit 100 % Aktien? (`kredit`)
+
+Asness (1996) gegen Anarkulova, Cederburg, O'Doherty (2023).
+
+- K: 93 % VFINX, 62 % VFITX, −55 % Cash, monatlich zurück auf Quote. A: 100 % VFINX. Die 155 % stammen aus dem alten Paper und werden nie angepasst.
+- Hauptfenster 1997 bis heute. Zweites Fenster ab 01.06.2021, nach dem letzten gelesenen Update.
+- **Hält:** K hat im Hauptfenster mehr Rendite **und** den kleineren größten Verlust **und** im zweiten Fenster mehr Rendite. **Kippt:** K hat im Hauptfenster weniger Rendite. **Teils:** dazwischen.
+- Nur zur Ansicht: andere Kreditzinsen, 60/40 ohne Kredit, Bootstrap.
+- Schon bekannt: Bis 2021 lag K vorne. 2022 fielen Aktien und Anleihen zusammen.
+
+### 3. Nacht: Verdient man mit US-Aktien nur nachts? (`nacht`)
+
+Haghani, Ragulin, Dewey (2022).
+
+- SPY, bereinigte Eröffnung und Schluss. Nacht = Schluss bis Eröffnung, Tag = Eröffnung bis Schluss.
+- Testfenster ab 01.07.2022. A: Mittlere Nachtrendite höher als mittlere Tagrendite? B: Hat „nur nachts“ nach 1 bp je Trade eine höhere Sharpe Ratio als Halten?
+- **Hält:** A und B. **Teils:** nur A. **Kippt:** A nein.
+- Nur zur Ansicht: 0 und 10 bp, dieselbe Frage für QQQ, IWM, DIA und neun Sektoren, die Zeit 1993 bis Juni 2022.
+- Schon bekannt: Zwei Nacht-ETFs haben 2023 nach schwachem Ergebnis geschlossen. Das erste Testjahr ist nicht blind.
+
+### 4. Hebel: Bringt ein 2x-ETF über fünf Jahre meist weniger als der einfache? (`hebel`)
+
+Avellaneda, Zhang (2009).
+
+- Paare SSO/SPY, QLD/QQQ, DDM/DIA, MVV/MDY, UWM/IWM. Alle Fünf-Jahres-Fenster mit Start am Monatsende ab Juni 2009.
+- Maß: Anteil der Fenster, in denen der 2x-ETF weniger brachte. Entscheidend ist der Median der fünf Paare.
+- **Hält** (Warnung stimmt): ab 50 %. **Teils:** 25 bis 50 %. **Kippt:** unter 25 %.
+- Nur zur Ansicht: Trefferfehler der Formel aus dem Paper, größter Verlust, seit 1926 nachgebaut mit dem US-Markt von Ken French.
+- Für die Aktienseite: Hürde = Geldmarktzins + Gebühr ÷ (Hebel − 1) + Hebel ÷ 2 × Schwankung², als Log-Rendite. Gebühr 0,9 %.
+- Schon bekannt: US-Aktien sind seit 2009 stark gestiegen. „Kippt“ heißt deshalb nicht „gefahrlos“.
+
+### 5. Bitcoin: Macht eine Prise Bitcoin das 60/40-Depot besser? (`bitcoin`)
+
+Brière, Oosterlinck, Szafarz (2015).
+
+- Basis: 60 % SPY, 40 % IEF. Mischung: 97 % Basis, 3 % Bitcoin (Zahl aus dem Paper). Monatlich zurück auf Quote, Bitcoin kostet 25 bp je Seite.
+- Testfenster 04.01.2016 bis heute, zweite Hälfte ab 01.01.2021.
+- **Hält:** Sharpe Ratio mit 3 % höher über alles **und** ab 2021, und der größte Verlust höchstens 1 Prozentpunkt tiefer. **Kippt:** Sharpe Ratio über alles nicht höher. **Teils:** dazwischen.
+- Nur zur Ansicht: 1, 5 und 10 %, Risikoanteil, Korrelation, nötige Mindestrendite von Bitcoin, Anteil der Drei-Jahres-Fenster mit Gewinn.
+- Schon bekannt: Bitcoin ist seit 2016 stark gestiegen. Offen ist vor allem die Zeit ab 2021.
+
+### 6. Vorlauf: Kann man den Umschichtungen der großen Fonds vorauslaufen? (`vorlauf`)
+
+Harvey, Mazzoleni, Melone (2025). Formeln am Original geprüft. T ist der letzte Handelstag des Monats, Rs und Rb sind die Tagesrenditen von Aktien und Anleihen, D(w) = w(1+Rs) ÷ [w(1+Rs) + (1−w)(1+Rb)].
+
+- Schwelle: Für δ = 0 bis 2,5 % in Schritten von 0,1 % je ein Depot. Start jeden Tag bei 60 %, wenn das Vortagesgewicht mindestens δ daneben lag, sonst beim Vortagesgewicht. Signal S = Mittel aller 26 Gewichte nach der Tagesbewegung minus 60 %. Bein 1 = −S ÷ 1,5 %.
+- Kalender: Zurück auf 60 % nur nach dem letzten Handelstag des Monats. Signal C = Gewicht minus 60 %. Bein 2 = −Vorzeichen(C) an den Tagen T−4 bis T, am ersten Handelstag des neuen Monats +Vorzeichen(C an T−4), sonst null.
+- Position = Mittel beider Beine. Gewinn am nächsten Tag = Position × (Rs − Rb).
+
+- SPY und IEF. Zwei Ausführungen: (a) zum Schluss des Signaltags wie im Paper, (b) einen Tag später. Das Urteil zählt für (a), weil der Effekt nur Tage lebt.
+- Testfenster ab 01.04.2025. Nebenfenster ab 20.03.2023, nach dem Datenende des Papers.
+- **Hält:** Sharpe Ratio vor Kosten über 0,5 **und** Rendite nach Kosten (10 bp je Seite auf beiden Beinen) über null. **Teils:** vor Kosten über null, aber eine Hürde gerissen. **Kippt:** vor Kosten null oder weniger.
+- Schwäche: 1,7 Jahre beweisen wenig, selbst bei einem echten Effekt.
+- Schon bekannt: eine Überschlagsrechnung zu den Kosten (rund 9 % pro Jahr). Und das Paper selbst schreibt in einer Fußnote, der Effekt sei bis 2025 eher stärker geworden.
+
+### 7. Versicherung: Schützen Put-Optionen besser als weniger Aktien? (`versicherung`)
+
+Israelov (2019).
+
+- Versichert: PPUT-Index der Cboe (S&P 500 plus monatlicher Put 5 % unter dem Kurs). Gegenseite: feste Quote S&P 500 mit Dividenden, Rest Cash, monatlich.
+- Die Quote ist das Beta von PPUT aus den Tagesrenditen 2016 bis 2018 und bleibt fest.
+- Testfenster ab 01.01.2019.
+- **Hält** (weniger Aktien ist besser): mehr Rendite **und** kleinerer größter Verlust als PPUT. **Teils:** nur eines. **Kippt:** keines.
+- Nur zur Ansicht: Anteil der Fenster von 21, 63, 126 und 252 Tagen mit kleinerem Verlust, die Krisen 2020 und 2022 einzeln.
+
+### 8. Verwässerung: Schlagen Firmen mit Rückkäufen die, die ständig Aktien ausgeben? (`verwaesserung`)
+
+Pontiff, Woodgate (2008). Daten: „Portfolios Formed on Net Share Issues“ und die 25 Portfolios nach Größe und NI von Ken French, wertgewichtet, monatlich. Die Seite wird nur als Ergebnis gezeigt, nie als Datenreihe.
+
+- Juli 2008 bis Oktober 2026. Differenz: Firmen mit schrumpfender Aktienzahl (NI < 0) minus oberstes NI-Fünftel. t-Wert nach Newey-West mit 6 Lags.
+- Groß = oberstes Größenfünftel, Klein = Mittel aus Größenfünftel 2 und 3.
+- **Hält:** Differenz positiv mit t ≥ 2 und positiv bei Groß und Klein. **Kippt:** Differenz nicht positiv oder t unter 1. **Teils:** dazwischen.
+- Folge für die Aktienseite: Bei „Kippt“ steht neben der fünften Qualitätsfrage, dass sie keinen Beleg mehr hat. Die Frage selbst bleibt, weil die Bewertungen eingefroren sind.
+- Schon bekannt: Linnainmaa und Roberts fanden nach der Entdeckung fast nichts mehr.
+
+### 9. Lotterie: Enttäuschen Aktien nach einem riesigen Tagessprung? (`lotterie`)
+
+Bali, Cakici, Whitelaw (2011). Daten: Open Source Asset Pricing, Signal `MaxRet`.
+
+- Januar 2012 bis Dezember 2025. A: ruhigstes minus wildestes Zehntel, wertgewichtet, alle Aktien. B: dasselbe ohne Kleinstfirmen (Börsenwert über dem 20-%-Punkt der NYSE). Positiv heißt: Das Paper hat recht.
+- Vorab am Originalzeitraum bis 2005 prüfen, dass das Vorzeichen stimmt.
+- **Hält:** A und B mit t ≥ 2. **Teils:** nur eines. **Kippt:** keines.
+- Für die Aktienseite nur bei „Hält“ oder „Teils“: Hinweis bei Aktien im wildesten Zehntel. Nie eine Verschiebung der Zone.
+
+### 10. Glück: Kann eine Formel vorher warnen, dass ein Rücktest nur Glück war? (`glueck`)
+
+Bailey, Borwein, López de Prado, Zhu (2017).
+
+- 36 Märkte des Labs (10 ETFs, 9 Sektoren, 17 Länder), je 57 einfache Regeln: 20 Schnitt-Regeln (1, 5, 10, 20 gegen 50, 100, 150, 200, 250 Tage), 6 Momentum-Regeln (21, 42, 63, 126, 189, 252), 4 Ausbruchsregeln (20, 55, 100, 200: über dem höchsten Schluss der letzten n Tage +1, unter dem tiefsten −1, sonst Position behalten), 6 Umkehr-Regeln (1, 2, 3, 5, 10, 21: gegen die letzte Bewegung), 21 Kalender-Regeln (nur am k-ten Handelstag des Monats investiert).
+- Position +1 oder −1, Kalender 1 oder 0. Handel am nächsten Schluss, 10 bp je Seite. Kein Zins.
+- Rückblick bis 31.12.2016, Test ab 01.01.2017. Je Markt: PBO nach CSCV mit 16 Blöcken im Rückblick. Sieger ist die Regel mit der höchsten Sharpe Ratio im Rückblick. Danach ihr Rang unter den 57 im Test (1 = beste, als Anteil 0 bis 1, hoch = gut).
+- Maß: Rangkorrelation zwischen PBO und Rang im Test über die 36 Märkte. Vergleich: Rangkorrelation zwischen Sharpe Ratio des Siegers im Rückblick und Rang im Test.
+- **Hält:** PBO-Korrelation höchstens −0,30 und im Betrag größer als beim Vergleich. **Teils:** nur eines davon. **Kippt:** keines.
+- Teil B, das Lab selbst: Equity Alpha 3.0 mit allen 15 Kombinationen der vier Motoren und 1, 3 oder 6 Monaten Gedächtnis, also 45 Varianten. PBO bis 20 % heißt „unauffällig“, bis 40 % „unklar“, darüber „Warnlampe“. An der Endversion ändert das nichts.
+- Schwäche: Von den 118 echten Versuchen zu 3.0 sind keine Renditereihen gespeichert. Das Gitter ist nachgebaut.
+
+### 11. Rücksetzer: Lohnt es sich, mit dem Kaufen auf einen Rücksetzer zu warten? (`dip`)
+
+Cao, Chong, Villalon, AQR (2025): „Hold the Dip“. Das Paper sagt Nein.
+
+- 196 Varianten: Rücksetzer um 5, 10, 15 oder 20 % über 5, 10, 15, 21, 63, 126 oder 252 Handelstage, danach 21, 42, 63, 126, 252, 756 oder 1.260 Handelstage investiert, sonst T-Bills. Ein neues Signal startet die Uhr neu. Handel am nächsten Schluss, 10 bp.
+- Neu ist hier der Markt, nicht die Zeit: 17 Länder-ETFs, die das Paper nicht rechnet, je ab Datenbeginn (Yahoo, frühestens 1996) bis heute.
+- Je Land: Median der Differenz zur Sharpe Ratio von Halten, über alle Varianten mit mindestens einem Signal. Beide Seiten starten am 253. Handelstag.
+- **Hält** (Warten lohnt nicht): Median unter null in mindestens 12 von 17 Ländern. **Teils:** 9 bis 11. **Kippt:** höchstens 8.
+- Folge für die Aktienseite: Bei „Hält“ heißt keine Zone „Kaufzone“.
+
+### 12. Ausdauer: Wächst eine Firma, die fünf Jahre schnell gewachsen ist, auch weiter schneller? (`ausdauer`)
+
+Chan, Karceski, Lakonishok (2003). Daten: SEC, alle Firmen mit Jahresbericht (10-K), je Geschäftsjahr die zuerst eingereichte Zahl.
+
+- Firmen mit mindestens 100 Mio. Dollar Umsatz im Startjahr, ohne Finanz, Immobilien und Versorger (SIC 4900 bis 4999, 6000 bis 6999).
+- (a) Rangkorrelation des jährlichen Umsatzwachstums zwischen zwei benachbarten Fünf-Jahres-Fenstern: 2010–2015 gegen 2015–2020 und 2015–2020 gegen 2020–2025. Beide unter 0,30?
+- (b) Anteil der Firmen, deren operatives Ergebnis fünf Jahre in Folge schneller wächst als der Median aller Firmen. Höchstens 4,7 % (Zufall 3,1 % mal 1,5)? Startjahre 2010 bis 2020 zusammen. Nur Firmen mit positivem Ergebnis im jeweiligen Vorjahr, sonst zählt das Jahr als „nicht darüber“.
+- **Hält** (kaum Ausdauer): beides. **Teils:** eines. **Kippt:** keines.
+- Verschwundene Firmen werden gezählt und gezeigt.
+
+### 13. Margen: Verliert eine Firma mit sehr hoher Marge ihren Vorsprung in fünf Jahren? (`margen`)
+
+Fama, French (2000) gegen Mauboussin, Callahan, Majd (2016). Gleiche Firmen und Daten wie bei 12.
+
+- Marge = operatives Ergebnis ÷ Umsatz, gekappt beim 1. und 99. Perzentil. Startjahre 2010, 2015, 2020. Fünf gleich große Gruppen nach Marge.
+- Restvorsprung = (Median der obersten Gruppe minus Median aller, fünf Jahre später) ÷ (dasselbe im Startjahr), Mittel der drei Startjahre.
+- **Hält** (Wettbewerb frisst den Vorsprung): höchstens 35 %. **Teils:** 35 bis 65 %. **Kippt:** über 65 %.
+
+### 14. Zone kurz: Stimmt eine 80-Prozent-Zone für einzelne Aktien? (`zone`)
+
+Vorlage: Bollerslev, Hood, Huss, Pedersen (2018). Frage des Papers: Schätzt eine gemeinsame Formel für alle Aktien die Schwankung besser als eine eigene je Aktie?
+
+**Daten.** Yahoo, Tageskurse ab 2005. Schwankung aus bereinigten Kursen, Zone für den nur um Splits bereinigten Schlusskurs. Zeilen mit unmöglichen Spannen fallen weg. Mindestens 250 Tage Historie. Firmen, die über einen Börsenmantel kamen, erst ab dem Zusammenschluss.
+
+**Testaktien.** 60 Große und 60 Kleine, per Zufall (Startwert 20261219) aus den Mitgliederlisten von S&P 500 und S&P 600 nach dem letzten Wikipedia-Stand vor dem 01.06.2018. Fehlende Firmen werden gezählt, nicht ersetzt. Unsere 20 laufen mit, zählen aber nicht.
+
+**Tagesvarianz.** Nachtsprung² + 0,5 × (Hoch − Tief)² − 0,3863 × (Schluss − Eröffnung)², logarithmiert, mindestens 1e-8. Je Aktie mal (bisherige Summe der quadrierten Tagesrenditen ÷ bisherige Summe dieser Varianz), ohne Quartalstage.
+
+**Quartalstage.** Reaktionstag = erster Handelstag, an dem der Markt die Zahlen kennt (SEC-Meldung 8-K mit Punkt 2.02, nach 16 Uhr New York zählt der nächste Tag). An diesen Tagen ersetzt der Schnitt der fünf Tage davor die Tagesvarianz. Faktor je Aktie: (n × eigenes Mittel + 8 × Mittel aller Aktien) ÷ (n + 8) aus quadrierter Rendite am Reaktionstag ÷ Tagesvarianz vom Vortag (Schnitt fünf Tage), gekappt bei 50, nur vergangene Termine. Künftige Termine kennt der Test nicht: Er nimmt den Reaktionstag aus dem Vorjahr plus 364 Tage, gleich verteilt auf ±3 Handelstage. n_E ist der Anteil davon im Fenster.
+
+**Formel.** LR = Mittel aller bisherigen Varianzen. Vier gleitende Mittel mit Schwerpunkt 1, 5, 25 und 125 Tagen (Glättung 1 ÷ (1 + Schwerpunkt)), dazu als Marktfaktor das Fünf-Tage-Mittel des Medians von Varianz ÷ LR über alle Aktien. Alles als Logarithmus des Verhältnisses zu LR. Kleinste Quadrate über alle Aktien gemeinsam, je Horizont (5, 21, 63 Tage), alle 21 Handelstage neu, nur abgeschlossene Fenster. Fensterschwankung S = Wurzel aus Prognose × LR × (Tage − n_E + n_E × Faktor).
+
+**Grenzen.** Vergangene Fehler z = Log-Rendite ÷ S über alle Aktien, höchstens die letzten 2.520 Tage, nur beendete Fenster, in drei gleich großen Gruppen nach S je Tag (ruhig, mittel, wild). Zone = Kurs × exp(10-%- und 90-%-Quantil von z × S). Keine Richtungsannahme.
+
+**Vergleich.** Taschenrechner: Kurs × exp(±1,2816 × Standardabweichung der letzten 63 Tagesrenditen × Wurzel der Tage). Eigene Historie: 10-%- und 90-%-Quantil der nicht überlappenden Renditen aus 1.250 Tagen.
+
+**Messung.** Jeden Freitag vom 01.06.2018 bis zum letzten beendeten Fenster. Trefferquote und Winkler-Score (Breite + 10 × Abstand zur Zone, in Log-Renditen, geteilt durch Wurzel aus LR × Tage). Block-Bootstrap über Wochen, alle Aktien einer Woche zusammen, Blöcke im Mittel 13 Wochen (63 Tage: 26).
+
+**Urteil zur Zone.**
+- Erlaubte Trefferquote: 78 bis 82 % bei 5 Tagen, 77 bis 83 % bei 21, 75 bis 85 % bei 63.
+- **Hält:** alle drei im Band **und** Winkler-Score bei 21 Tagen in mindestens 95 % der Bootstraps besser als der Taschenrechner **und** im Mittel nie schlechter als beide Vergleiche. **Kippt:** Trefferquote bei 21 Tagen außerhalb **oder** Winkler-Score bei 21 Tagen schlechter als der Taschenrechner. **Teils:** dazwischen.
+- Folge: Bei „Kippt“ zeigt die App die Taschenrechner-Zone und sagt das dazu. Bei „Teils“ nur Horizonte im Band.
+
+**Urteil zum Paper** (21 Tage, Verlustmaß QLIKE): **Hält:** gemeinsame Formel besser als die Formel je Aktie **und** als die Schwankung der letzten 63 Tage. **Teils:** nur eines. **Kippt:** keines.
+
+### 15. Zone lang: Eine Werte-Spanne aus 20.000 Zukünften (`langfrist`)
+
+Vorlagen: Base Rate Book (2016), Nissim (2023), Bottazzi und andere (2020). Alle Einzelheiten stehen in `research/langfrist/METHODE.md`, im selben Commit festgeschrieben.
+
+- Wachstum kommt aus der Grundrate der Größenklasse, die eigene Vergangenheit verschiebt nur wenig (ρ = 0,25). Margen laufen zum Normalwert zurück. Wachstum kostet Kapital.
+- **Eichtest** an allen Firmen aus Studie 12 mit positiver Marge, Startjahre 2010 und 2015, Blick zehn Jahre (2015: bis 2025). Maß 1: Anteil der echten Werte zwischen 10. und 90. Perzentil, Soll 80 %, für Umsatz und Marge. Maß 2: CRPS beim Umsatz gegen A (eigenes Wachstum läuft aus, wie im mittleren Fall der App) und B (reine Grundrate).
+- **Hält:** Trefferquote 72 bis 88 % bei Umsatz und Marge in beiden Startjahren **und** CRPS besser als A und B. **Kippt:** CRPS nicht besser als A. **Teils:** dazwischen.
+- Bei „Kippt“ kommt die Zone nicht in die App. Bei „Teils“ kommt sie mit dem Hinweis, was nicht stimmt. Die Bewertungen in `thesen/` bleiben unberührt.
+- Nicht testbar: ob die Zonen Rendite vorhersagen. Dafür gibt es seit 2009 höchstens anderthalb unabhängige Jahrzehnte.
+- Schon bekannt: die heutigen Bewertungen der 20 Aktien. Die neue Methode lief vorher nur auf erfundenen Firmen.
+
 ## Papers
 
 Jedes Paper bekommt eine Ja-Nein-Frage für die Zeit **nach der Veröffentlichung**:
