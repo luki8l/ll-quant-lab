@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+*.so
+data/cache/
+node_modules/
+app/dist/
+.DS_Store

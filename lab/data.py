@@ -1,0 +1,55 @@
+"""Kurse laden und auf saubere Kalender bringen. Quelle: Yahoo Finance (dividendenbereinigt)."""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+CACHE = ROOT / "data" / "cache"
+ETFS = ["SPY", "EFA", "VWO", "VNQ", "DBC", "GLD", "IEF", "TLT", "LQD", "TIP", "BIL", "SHY"]
+COINS = ["BTC-USD", "ETH-USD"]
+NAMES = {"SPY": "US-Aktien", "EFA": "Industrieländer", "VWO": "Schwellenländer", "VNQ": "Immobilien", "DBC": "Rohstoffe", "GLD": "Gold", "IEF": "US-Staatsanleihen", "TLT": "Lange US-Staatsanleihen",
+         "LQD": "Firmenanleihen", "TIP": "Inflationsanleihen", "BTC-USD": "Bitcoin", "ETH-USD": "Ether", "CASH": "Cash"}
+
+
+def download() -> None:
+    """Lädt alles neu. Bricht ab, wenn etwas fehlt oder veraltet ist: lieber kein Lauf als ein falscher."""
+    import yfinance as yf
+
+    CACHE.mkdir(parents=True, exist_ok=True)
+    today = pd.Timestamp(datetime.now(timezone.utc).date())
+    for t in ETFS + COINS:
+        df = yf.Ticker(t).history(start="1993-01-01", auto_adjust=True)
+        s = df["Close"].dropna()
+        s.index = pd.DatetimeIndex(s.index.tz_localize(None)).normalize()
+        s = s[~s.index.duplicated(keep="last")]
+        s = s[s.index < today]  # angefangene Tageskerze nie verwenden
+        if len(s) < 1000 or (today - s.index[-1]).days > 6:
+            raise RuntimeError(f"{t}: Daten unvollständig ({len(s)} Kurse, zuletzt {s.index[-1] if len(s) else 'nie'})")
+        s.rename("Close").rename_axis("Date").to_csv(CACHE / f"{t}.csv")
+
+
+def _read(t: str) -> pd.Series:
+    return pd.read_csv(CACHE / f"{t}.csv", parse_dates=["Date"], index_col="Date")["Close"].rename(t)
+
+
+def cash_index(idx: pd.DatetimeIndex) -> pd.Series:
+    bil, shy = _read("BIL").reindex(idx).ffill().pct_change(), _read("SHY").reindex(idx).ffill().pct_change()
+    return (1 + bil.fillna(shy).fillna(0)).cumprod().rename("CASH")
+
+
+def etf_prices(tickers: list[str]) -> pd.DataFrame:
+    """Handelstage der US-Börse, ab dem Tag, an dem alle Ticker Kurse haben."""
+    idx = _read("SPY").index
+    px = pd.concat([_read(t).reindex(idx).ffill() for t in tickers], axis=1).dropna()
+    return px.join(cash_index(idx))
+
+
+def coin_prices() -> pd.DataFrame:
+    """Sieben-Tage-Kalender. ETH ist vor seinem ersten Kurs leer."""
+    btc = _read("BTC-USD")
+    idx = pd.date_range(btc.index[0], btc.index[-1], freq="D")
+    px = pd.concat([btc.reindex(idx).ffill(), _read("ETH-USD").reindex(idx).ffill()], axis=1)
+    return px.join(cash_index(idx))

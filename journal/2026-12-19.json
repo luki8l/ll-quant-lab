@@ -1,0 +1,52 @@
+{
+ "fonds": [
+  {
+   "fonds": "preserve",
+   "version": "1.0",
+   "signal": "2026-12-18",
+   "geschrieben": "2026-12-19T20:09:49+00:00",
+   "start": true,
+   "bremse": false,
+   "gewichte": {
+    "SPY": 0.080693,
+    "EFA": 0.07381,
+    "IEF": 0.0,
+    "TIP": 0.0,
+    "LQD": 0.0,
+    "GLD": 0.0,
+    "CASH": 0.845497
+   }
+  },
+  {
+   "fonds": "core",
+   "version": "1.0",
+   "signal": "2026-12-18",
+   "geschrieben": "2026-12-19T20:09:49+00:00",
+   "start": true,
+   "bremse": false,
+   "gewichte": {
+    "SPY": 0.0,
+    "EFA": 0.0,
+    "VWO": 0.0,
+    "IEF": 0.0,
+    "GLD": 0.0,
+    "VNQ": 0.05,
+    "DBC": 0.0,
+    "CASH": 0.95
+   }
+  },
+  {
+   "fonds": "digital",
+   "version": "1.0",
+   "signal": "2026-12-17",
+   "geschrieben": "2026-12-19T20:09:49+00:00",
+   "start": true,
+   "bremse": false,
+   "gewichte": {
+    "BTC-USD": 0.0,
+    "ETH-USD": 0.0,
+    "CASH": 1.0
+   }
+  }
+ ]
+}
