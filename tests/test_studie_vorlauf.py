@@ -95,4 +95,5 @@ def test_rechnen_mit_erfundenem_yahoo(monkeypatch):
     monkeypatch.setattr(v, "yahoo", lambda t: pd.DataFrame({"Close": reihen[t]}))
     d = v.rechnen()
     assert d["von"] == "2025-04-01" and d["bis"] == "2026-12-18" and d["hinweise"][0].startswith("IEF: 1 ")
+    assert d["kennzahlen"]["nachbau"]["sharpe_tag"] == pytest.approx(d["bild"]["balken"][0]["sharpe_vor_tag"]) and np.isfinite(d["kennzahlen"]["nachbau"]["sharpe_tag_ohne_krisen"])
     assert len(d["bild"]["balken"]) == 6 and d["bild"]["kurve"]["start"] == "2002-08" and d["bild"]["kurve"]["reihen"]["vor_kosten"][0] == 100

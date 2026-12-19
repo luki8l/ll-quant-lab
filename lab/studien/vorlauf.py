@@ -81,11 +81,12 @@ def nachbau(d: pd.DataFrame, p: pd.DataFrame) -> dict:
     von, bis = FENSTER["nachbau"]
     x, q = d["brutto"][von:bis], p[von:bis]
     m = (1 + x).groupby(x.index.to_period("M")).prod() - 1
-    ruhig = m[~(((m.index >= "2008-09") & (m.index <= "2009-03")) | (m.index == "2020-03"))]
+    krise = lambda i: ((i >= "2008-09") & (i <= "2009-03")) | (i == "2020-03")
+    ruhig, ruhig_tag = m[~krise(m.index)], x[~krise(x.index.to_period("M"))]
     sr = lambda y, n: float(y.mean() / y.std(ddof=1) * n**.5)
     sig = {k: {"ar1": float(q[k].autocorr(1)), "streuung_jahr": float(q[k].std() * 252**.5), "schiefe": float(q[k].skew()), "kurtosis": float(q[k].kurt())} for k in ("schwelle", "kalender")}
     return {"mittel_tag": float(x.mean() * 252), "vola_tag": float(x.std(ddof=1) * 252**.5), "sharpe_tag": sr(x, 252), "mittel_monat": float(m.mean() * 12), "vola_monat": float(m.std(ddof=1) * 12**.5), "sharpe_monat": sr(m, 12),
-            "sharpe_ohne_krisen": sr(ruhig, 12), "schiefe_tag": float(x.skew()), "schiefe_monat": float(m.skew()), "signal": sig, "paper": {"mittel": .102, "vola": .0917, "sharpe": 1.11, "sharpe_ohne_krisen": .90, "schiefe": 5.23}}
+            "sharpe_ohne_krisen": sr(ruhig, 12), "sharpe_tag_ohne_krisen": sr(ruhig_tag, 252), "schiefe_tag": float(x.skew()), "schiefe_monat": float(m.skew()), "signal": sig, "paper": {"mittel": .102, "vola": .0917, "sharpe": 1.11, "sharpe_ohne_krisen": .90, "schiefe": 5.23}}
 
 
 def auswerten(r: pd.DataFrame) -> dict:
@@ -96,8 +97,9 @@ def auswerten(r: pd.DataFrame) -> dict:
         umsatz[f] = float(d["a"]["umsatz"][von:bis].mean())
         for a, x in d.items():
             vor, nach = (kennzahlen(x[s][von:bis], null) for s in ("brutto", "netto"))
+            tag = x["brutto"][von:bis]
             balken.append({"fenster": f, "ausfuehrung": a, "von": vor["von"], "bis": vor["bis"], "rendite_vor": vor["rendite"], "sharpe_vor": vor["sharpe"], "rendite_nach": nach["rendite"], "sharpe_nach": nach["sharpe"],
-                           "vola_vor": vor["vola"], "maxdd_vor": vor["maxdd"], "maxdd_nach": nach["maxdd"], "t_vor": vor["sharpe"] * (len(x[von:bis]) / 252) ** .5})
+                           "vola_vor": vor["vola"], "maxdd_vor": vor["maxdd"], "maxdd_nach": nach["maxdd"], "t_vor": vor["sharpe"] * (len(tag) / 252) ** .5, "sharpe_vor_tag": float(tag.mean() / tag.std(ddof=1) * 252**.5)})
     test = next(b for b in balken if b["fenster"] == "test" and b["ausfuehrung"] == "a")
     u, kriterien = urteil(test)
     ganz = d["a"][FENSTER["nachbau"][0]:]
@@ -115,4 +117,4 @@ def rechnen() -> dict:
     px = pd.DataFrame({"SPY": spy, "IEF": ief.reindex(spy.index).ffill()})[start:ende]
     r = px.pct_change(fill_method=None).fillna(0)
     hinweise = [f"IEF: {fehlt} Handelstage ohne Kurs, dort gilt der Kurs vom Vortag."] if fehlt else []
-    return auswerten(r) | {"hinweise": hinweise + ["ETFs statt Futures. Die Leihgebühr für den Leerverkauf ist nicht abgezogen.", "Das Testfenster ist kurz. Ein echter Effekt könnte darin untergehen, und ein Zufall könnte wie einer aussehen."]}
+    return auswerten(r) | {"hinweise": hinweise + ["Schwankung und Sharpe Ratio kommen wie überall im Lab aus Monatsrenditen. Die Zahlen im Paper passen besser zu Tagesrenditen, deshalb stehen beide da.", "ETFs statt Futures. Die Leihgebühr für den Leerverkauf ist nicht abgezogen.", "Das Testfenster ist kurz. Ein echter Effekt könnte darin untergehen, und ein Zufall könnte wie einer aussehen."]}

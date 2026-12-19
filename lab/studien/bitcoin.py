@@ -84,4 +84,4 @@ def auswerten(r: pd.DataFrame, cash: pd.Series) -> dict:
 
 def rechnen() -> dict:
     r, cash, hinweise = laden()
-    return auswerten(r, cash) | {"hinweise": hinweise + ["Yahoo schließt den Bitcoin-Tag um Mitternacht UTC, also einige Stunden nach der US-Börse am selben Tag.", "Die Originalzeit 2010 bis 2013 lässt sich nicht nachrechnen. Yahoo hat Bitcoin erst ab September 2014."]}
+    return auswerten(r, cash) | {"hinweise": hinweise + ["Yahoo schließt den Bitcoin-Tag um Mitternacht UTC, also einige Stunden nach der US-Börse am selben Tag.", "Die nötige Jahresrendite ist der Mittelwert der Monate mal zwölf, kein Zinseszins. Vergleichen darf man sie nur mit dem Mittelwert von Bitcoin daneben.", "Die Originalzeit 2010 bis 2013 lässt sich nicht nachrechnen. Yahoo hat Bitcoin erst ab September 2014."]}
