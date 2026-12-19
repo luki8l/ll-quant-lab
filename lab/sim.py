@@ -46,8 +46,7 @@ def simulate(px: pd.DataFrame, signals: list[int], rule: Callable, cost: float, 
     navs, targets, traded, braked, dd_at = [], {}, 0.0, 0, {}
     book, parts, names = None, [], None  # book: Gewicht je Motor und Anlage, driftet mit
     for t in range(start, len(px)):
-        fee = 0.0
-        day = None
+        fee, tot, day = 0.0, 1.0, None
         if t > start:
             fee = FEE / 252 * (max(0.0, -w[-1]) + np.maximum(0, -w[:-1]).sum())
             g = w * (1 + r[t])
@@ -84,7 +83,7 @@ def simulate(px: pd.DataFrame, signals: list[int], rule: Callable, cost: float, 
         if aware:
             if day is None:
                 day = np.zeros(len(book) + 2)
-            day[-1] -= paid
+            day[-1] -= paid * tot  # Handel kostet auf das Kapital nach der Tagesbewegung
             parts.append(day)
         peak = max(peak, nav)
         dd_at[t] = nav / peak - 1

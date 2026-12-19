@@ -73,6 +73,7 @@ def test_quellen_ergeben_die_rendite(funds):
     for f in funds.values():
         if f.version != "1.0":
             r = f.run()
+            assert (1 + r.parts.sum(axis=1)).cumprod().iloc[-1] == pytest.approx(r.nav.iloc[-1], rel=1e-9)  # Tagesteile ergeben exakt den Fondswert
             assert sum(q["beitrag"] for q in sources(r)) == pytest.approx(stats(r.nav, f.px["CASH"])["rendite"], abs=5e-5)
 
 
