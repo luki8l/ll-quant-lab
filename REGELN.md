@@ -37,6 +37,50 @@ Jede spätere Änderung ist eine neue Version mit eigenem Commit. Die alte Versi
 ### Equity Alpha: Einzelaktien
 - Noch leer. Ohne delistete Titel und Bilanzen mit Einreichdatum wäre jeder Backtest geschönt.
 
+## Fonds 2.0 (festgeschrieben am 19.12.2026, vor der ersten Rechnung)
+
+**Warum:** Version 1.0 schützt gut, bringt aber weniger Rendite als die Vergleiche. Core ist auch pro Risiko schwächer als 60/40. Version 2.0 übernimmt Bauprinzipien großer Häuser:
+
+- **Bridgewater, All Weather:** Risiko statt Geld verteilen, zu gleichen Teilen auf vier Wirtschaftslagen (Wachstum steigt oder fällt, Inflation steigt oder fällt). Moderater Kredit hebt ruhige Anlagen auf das gewünschte Risiko. Rendite = Cash + Beta + Alpha, getrennt gebaut.
+- **LGT Endowment:** Wachstumsorientiert, aber mindestens die Hälfte in alternativen Quellen. Dazu eine Schutzschicht. Private Anlagen können wir mit ETFs nicht nachbauen, ihre Rolle als zweite Renditequelle übernimmt der Trend-Motor.
+- **AQR:** Zeitreihen-Trend über viele Märkte und mehrere Zeithorizonte, long und short.
+
+### Motoren
+
+- **Aktien:** SPY 55, EFA 35, VWO 10.
+- **Allwetter:** Vier Töpfe mit gleichem Risiko. Wachstum steigt: Aktien-Motor, DBC, LQD. Wachstum fällt: IEF, TLT, TIP. Inflation steigt: TIP, DBC, GLD. Inflation fällt: Aktien-Motor, IEF, TLT. Im Topf Gewicht nach inverser Schwankung.
+- **Trend:** SPY, EFA, VWO, VNQ, DBC, GLD, IEF, TLT, LQD, TIP. Signal je Markt: Mittel der Vorzeichen der Überrendite über 21, 63 und 252 Handelstage. Größe: Signal geteilt durch Schwankung. Long und short.
+- **Auswahl (nur Equity Alpha):** Neun US-Sektoren (XLB, XLE, XLF, XLI, XLK, XLP, XLU, XLV, XLY), die besten drei. 17 Länder-ETFs (EWA, EWC, EWG, EWH, EWI, EWJ, EWK, EWL, EWN, EWP, EWQ, EWS, EWT, EWU, EWW, EWY, EWZ), die besten fünf. Rangfolge nach Rendite der Monate 12 bis 2. Sektoren 60 %, Länder 40 %.
+- **Krypto-Ensemble:** Neun Ausbruchsmodelle (höchster Schluss der letzten 5, 10, 20, 30, 60, 90, 150, 250, 360 Tage). Ausstieg je Modell, wenn der Kurs unter die nachgezogene Mitte des Kanals fällt. Gewicht ist der Anteil aktiver Modelle.
+
+### Gemeinsame Technik
+
+- Jeder Motor wird auf gleiche Schwankung gebracht (Kovarianz der letzten 252 Tage, mindestens 200) und nach Risikoanteil gemischt. Motoren werden am Monatsende neu berechnet.
+- Zielgröße: Zielschwankung geteilt durch geschätzte Schwankung (Wurzel aus dem Mittel der Varianzen über 20 und 252 Tage).
+- **Glas-Regel:** Je leerer das Glas, desto weniger Risiko. Faktor = 2 × (1 − Drawdown ÷ Grenze), mindestens 0,25, höchstens 1. Ersetzt die Bremse aus 1.0. Vorlage: Grossman, Zhou (1993).
+- Prüfung wöchentlich (letzter Handelstag der Woche, Krypto sonntags). Gehandelt wird am Monatsende oder wenn sich die Größe um mehr als 15 % ändert.
+- Summe der Positionen höchstens 200 % (Preserve, Core), sonst 100 %. Kredit und Leerverkauf kosten 0,5 % pro Jahr über T-Bills. Handelskosten wie in 1.0.
+
+### Varianten
+
+| Fonds | Ziel-Schwankung | Varianten (Risikoanteile) |
+| --- | --- | --- |
+| Preserve | 4,5 % | P1 Allwetter 100 · P2 Allwetter 70, Trend 30 · P3 Allwetter 50, Trend 50 |
+| Core | 9,5 % | K1 Allwetter 100 · K2 Aktien 40, Allwetter 30, Trend 30 · K3 Aktien 50, Allwetter 25, Trend 25 · K4 60/40 (SPY, IEF) plus Trend mit 5 % Schwankung obendrauf |
+| Equity Alpha | höchstens 18 % | Q1 gleich gewichtet · Q2 nach inverser Schwankung · Q3 wie Q1, aber nur mit positiver Überrendite über 12 Monate, sonst Cash |
+| Digital Assets | 25 % je Coin (90 Tage) | D1 nur BTC · D2 BTC 75, ETH 25 |
+
+### Auswahl und Prüfung
+
+1. Auswahl nur mit Daten bis Ende 2016 (Digital Assets bis Ende 2020): höchste Sharpe Ratio unter den Varianten, die ihre Verlustgrenze in dieser Zeit halten. Hält keine, die mit der kleinsten Überschreitung.
+2. Prüfung mit den Jahren danach. Version 2.0 löst 1.0 ab, wenn ihre Sharpe Ratio im Prüfzeitraum höher ist **und** sie die Verlustgrenze über die ganze Zeit hält.
+3. Equity Alpha hat keine Version 1.0. Das Glas wird gefüllt, wenn die Sharpe Ratio im Prüfzeitraum mindestens so hoch ist wie beim Vergleich ACWI und die Verlustgrenze hält. Sonst bleibt es leer.
+4. Alle zwölf Varianten werden mit Ergebnis veröffentlicht, auch die Verlierer.
+
+**Vergleich bei gleichem Risiko:** Zusätzlich zeigen wir jeden Vergleich so weit mit Cash gemischt oder mit Kredit vergrößert, dass er gleich stark schwankt wie der Fonds.
+
+**Was schon bekannt war:** Die Ergebnisse von 1.0 und der grobe Verlauf der Märkte. Ganz blind ist auch diese Auswahl nicht. Unvoreingenommen ist nur der Vorwärts-Test.
+
 ## Papers
 
 Jedes Paper bekommt eine Ja-Nein-Frage für die Zeit **nach der Veröffentlichung**:
