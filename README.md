@@ -35,6 +35,7 @@ python -m pytest -q
 python -m lab.papers    # Paper-Tests, schreibt app/src/data/papers.json
 python -m lab.build     # Fonds, schreibt app/public/live.json
 python -m lab.auswahl   # Auswahl und Prüfung der Fonds 2.0 und 2.1
+python -m lab.pruefung --laden   # Prüfung der Endversion auf Daten vor 2007 und fremden Coins
 
 cd app && npm install && npm run dev
 ```

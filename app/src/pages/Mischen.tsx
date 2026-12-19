@@ -6,16 +6,16 @@ import { BOTTOM, drawGlass, Slosh } from '../lib/glass'
 import { commonReturns, futures, mix, summary } from '../lib/math'
 import { useGlass } from '../lib/useGlass'
 
-const PRESETS: [string, number[]][] = [['Vorsichtig', [75, 20, 5]], ['Ausgewogen', [35, 50, 15]], ['Mutig', [10, 45, 45]]]
+const PRESETS: [string, number[]][] = [['Vorsichtig', [65, 20, 10, 5]], ['Ausgewogen', [25, 35, 30, 10]], ['Mutig', [5, 25, 45, 25]]]
 const TX = FUND_IDS.map((id) => FUNDS.find((f) => f.id === id)!)
 const YEARS = 10, PATHS = 1000
 
 export function Mischen({ live }: { live: Live }) {
-  const [raw, setRaw] = useState<number[]>(() => store.get('mix', PRESETS[1][1])), [cut, setCut] = useState(() => store.get('abschlag', 50)), [seed, setSeed] = useState(1)
-  useEffect(() => store.set('mix', raw), [raw])
+  const [raw, setRaw] = useState<number[]>(() => store.get('mix4', PRESETS[1][1])), [cut, setCut] = useState(() => store.get('abschlag', 50)), [seed, setSeed] = useState(1)
+  useEffect(() => store.set('mix4', raw), [raw])
   useEffect(() => store.set('abschlag', cut), [cut])
   const total = raw.reduce((a, b) => a + b, 0), w = raw.map((x) => (total ? x / total : 0))
-  const funds = FUND_IDS.map((id) => pick(live, id)!)
+  const funds = FUND_IDS.map((id) => pick(live, id))
   const { rows, start } = useMemo(() => commonReturns(funds), [live])
   const r = useMemo(() => mix(rows, w), [rows, raw.join()])
   const s = useMemo(() => summary(r), [r])
@@ -26,7 +26,7 @@ export function Mischen({ live }: { live: Live }) {
   const glass = useGlass((c, W, H, phase, calm, css) => {
     const k = Math.min((H - 14) / 146, W / 104)
     sl.current.step(total ? 0.93 : 0, calm)
-    const order = [2, 1, 0]
+    const order = [3, 2, 1, 0]
     drawGlass(c, 'becher', sl.current.level, order.map((i) => ({ color: css(TX[i].color), share: w[i] })), { x: W / 2, y: H - 7 - BOTTOM * k, scale: k, ink: css('--ink'), soft: css('--soft'), phase, amp: sl.current.amp, bubbles: 0, ticks: true })
     c.fillStyle = css('--ink'); c.fillRect(0, H - 6, W, 6)
   })
@@ -35,7 +35,7 @@ export function Mischen({ live }: { live: Live }) {
     <>
       <section className="pad">
         <h1>Misch dein Familienportfolio</h1>
-        <p className="lead">Drei Fonds, ein Becher. Schieb die Anteile und sieh sofort, was mit Rendite und Risiko passiert.</p>
+        <p className="lead">Vier Fonds, ein Becher. Schieb die Anteile und sieh sofort, was mit Rendite und Risiko passiert.</p>
         <div className="mixer">
           <canvas ref={glass} role="img" aria-label={`Mischung: ${TX.map((t, i) => `${t.name} ${pct(w[i], 0)}`).join(', ')}`} />
           <div className="taps">

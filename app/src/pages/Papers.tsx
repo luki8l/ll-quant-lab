@@ -3,7 +3,7 @@ import { PAPERS, type PaperText, QUEUE, VERDICT, type Verdict, verdictOf } from 
 import { papers, store } from '../lib/data'
 import { num, pct } from '../lib/fmt'
 import { LineChart } from '../parts/LineChart'
-import { Umbau } from '../parts/Umbau'
+import { Pruefung, Umbau } from '../parts/Umbau'
 
 type Guess = 'ja' | 'nein' | 'offen'
 const points = (g: Guess, v: Verdict) => (g === 'offen' ? 0 : v === 'teils' ? 0.5 : (g === 'ja') === (v === 'haelt') ? 1 : 0)
@@ -49,7 +49,7 @@ function Card({ p, tip, onTip }: { p: PaperText; tip?: Guess; onTip: (g: Guess) 
         )}
       </div>
       {tip && <div className="two proof">
-        {p.id === 'umbau' ? <Umbau /> : p.id === 'hrp' ? <Hrp /> : <PaperChart id={p.id} p={p} />}
+        {p.id === 'endversion' ? <Pruefung /> : p.id === 'umbau' ? <Umbau /> : p.id === 'hrp' ? <Hrp /> : <PaperChart id={p.id} p={p} />}
         <div><h3>Der Haken</h3><p>{p.haken}</p><h3 className="gap">Was daraus wird</h3><p>{p.folge}</p>{p.mehr && <a className="btn" href={p.mehr.url}>{p.mehr.label}</a>}{p.gegen && <p className="src">Gegenpaper: <a href={p.gegen.url}>{p.gegen.label}</a></p>}</div>
       </div>}
     </article>

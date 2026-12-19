@@ -3,7 +3,7 @@
   --bg: light-dark(#ffffff, #111113); --ink: light-dark(#0d0d0f, #f5f5f6); --soft: light-dark(#5c5f66, #a3a6ad); --line: light-dark(#dcdde0, #34363b); --wash: light-dark(#f2f2f3, #1d1e21);
   --past: light-dark(#8d9199, #858992); --under: var(--bg);
   --blue: light-dark(#2a5bff, #4d78ff); --green: light-dark(#0a9d6c, #12a877); --amber: light-dark(#f2a200, #e09600); --pink: light-dark(#f0367a, #f2498a);
-  --t1: light-dark(#0d0d0f, #f5f5f6); --t2: light-dark(#6a6d75, #a9acb3); --t3: light-dark(#b1b4ba, #696c73); --t4: light-dark(#dfe0e3, #3b3d42);
+  --t1: light-dark(#0d0d0f, #f5f5f6); --t2: light-dark(#5f626a, #b4b7be); --t3: light-dark(#a3a6ad, #777a82); --t4: light-dark(#dfe0e3, #3b3d42); --t5: light-dark(#f7f7f8, #232428);
 }
 :root[data-theme='light'] { color-scheme: light }
 :root[data-theme='dark'] { color-scheme: dark }
@@ -210,3 +210,24 @@ td:first-child, th:first-child { text-align: left; padding-left: 0 }
 thead th { border: 0; color: var(--soft); font-size: 13px }
 tbody th { font: 700 16px/1.2 'Gabarito Variable', sans-serif; padding-top: 18px; border: 0 }
 td em { font-style: normal; font-weight: 650 }
+.strips.duo { gap: 20px }
+.strips.duo section { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center }
+.strips.duo small { font-size: 13px; color: var(--soft) }
+.axis.duo { margin-left: 90px }
+.seg { flex-wrap: wrap }
+.seg.slim button { padding: 0 11px; font-size: 14px }
+.lessons { margin-top: 44px }
+.lessons li { display: grid; gap: 4px 32px; padding: 16px 0; border-top: 1px solid var(--line) }
+.lessons b { font: 650 18px/1.3 'Gabarito Variable', sans-serif }
+.lessons p { font-size: 15px; line-height: 1.5 }
+.lessons p + p { color: var(--soft) }
+@media (min-width: 900px) { .lessons li { grid-template-columns: 210px minmax(0, 1fr) minmax(0, 1fr) } }
+.crises { margin-top: 14px }
+.crises div { display: grid; grid-template-columns: minmax(0, 1fr) 66px 76px; gap: 8px }
+.crises dd { text-align: right }
+.crises dd + dd { font-weight: 400 }
+.crises .head { border: 0; font-size: 13px; padding-bottom: 4px }
+.crises .head dd { font-weight: 400 }
+.vers { margin-top: 16px }
+.fund .vers { margin-bottom: 0 }
+.fund details + p { margin-top: 10px }

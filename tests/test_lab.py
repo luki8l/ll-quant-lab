@@ -71,7 +71,7 @@ def test_kredit_und_leerverkauf_von_hand():
 
 def test_quellen_ergeben_die_rendite(funds):
     for f in funds.values():
-        if f.version == "2.1":
+        if f.version != "1.0":
             r = f.run()
             assert sum(q["beitrag"] for q in sources(r)) == pytest.approx(stats(r.nav, f.px["CASH"])["rendite"], abs=5e-5)
 
@@ -82,11 +82,9 @@ def test_gleiches_risiko(funds):
     assert stats(same_risk(b, cash, .08), cash)["vola"] == pytest.approx(.08, abs=.002)
 
 
-def test_hauptversion_folgt_dem_urteil():
-    v = json.loads((ROOT / "app/src/data/varianten.json").read_text())
-    for k, main in MAIN.items():
-        won = v["runde1"][k]["ersetzt"] or v["runde2"].get(k, {}).get("ersetzt", False)
-        assert won == (main not in ("1.0", None))
+def test_endversion_folgt_dem_urteil():
+    v = json.loads((ROOT / "app/src/data/pruefung.json").read_text())
+    assert MAIN == {k: v[k]["endversion"] for k in MAIN}
 
 
 def test_simulator_von_hand():

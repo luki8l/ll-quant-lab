@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from . import data, v1, v21, v3
+from .auswahl import edge
 from .data import ROOT, SECTORS, TEN, cash_index, raw
 from .sim import month_ends, simulate, stats, sundays
 
@@ -119,10 +120,14 @@ def funds() -> dict:
         cash = px["CASH"]
         s = {k: stats(n, cash) for k, n in runs.items()}
         f = v3.make(fid)
-        dev = stats(f.run().nav, f.px["CASH"])["maxdd"]
+        dev = stats(f.run().nav, f.px["CASH"])
+        known = {"3.0": dev["sharpe"], "2.1": stats(v21.make(fid).run().nav, f.px["CASH"])["sharpe"], "vergleich": stats(f.run_bench().nav, f.px["CASH"])["sharpe"]}
+        if fid != "equity":
+            g = getattr(v1, fid)()
+            known["1.0"] = stats(g.run().nav, g.px["CASH"])["sharpe"]
         crises = {c: {k: float(n[b] / n[a] - 1) for k, n in runs.items()} for c, (a, b) in CRISES.items()}
         month = {k: [round(float(x), 2) for x in 100 * n.resample("ME").last()] for k, n in runs.items()}
-        out[fid] = {"grenze": h.max_dd, "zahlen": s, "krisen": crises, "start": str(runs["3.0"].index[0].date()), "kurve": month, "endversion": verdict(fid, s, h.max_dd, dev)}
+        out[fid] = {"grenze": h.max_dd, "zahlen": s, "krisen": crises, "start": str(runs["3.0"].index[0].date()), "bekannt": known, "vorsprung": {k: edge(n, runs["vergleich"], cash)["vorne"] for k, n in runs.items() if k != "vergleich"}, "kurve": month, "endversion": verdict(fid, s, h.max_dd, dev["maxdd"])}
     return out
 
 
@@ -143,8 +148,10 @@ def coins() -> dict:
         out[c.split("-")[0]] = row
     mean = {k: float(np.mean([r[k]["sharpe"] for r in out.values()])) for k in ("1.0", "3.0", "halten")}
     f = v3.digital()
-    dev = stats(f.run().nav, f.px["CASH"])["maxdd"]
-    return {"coins": out, "mittel": mean, "grenze": f.max_dd, "endversion": "3.0" if mean["3.0"] > mean["1.0"] and dev >= -f.max_dd else "1.0"}
+    g = v1.digital()
+    known = {"3.0": stats(f.run().nav, f.px["CASH"]), "1.0": stats(g.run().nav, g.px["CASH"]), "halten": stats(f.run_bench().nav, f.px["CASH"])}
+    dev = known["3.0"]["maxdd"]
+    return {"coins": out, "mittel": mean, "bekannt": {k: x["sharpe"] for k, x in known.items()}, "grenze": f.max_dd, "endversion": "3.0" if mean["3.0"] > mean["1.0"] and dev >= -f.max_dd else "1.0"}
 
 
 def main() -> None:

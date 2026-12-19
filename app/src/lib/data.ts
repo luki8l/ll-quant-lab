@@ -1,9 +1,9 @@
 import papersJson from '../data/papers.json'
+import examJson from '../data/pruefung.json'
 import variantsJson from '../data/varianten.json'
 
-export type FundId = 'preserve' | 'core' | 'digital'
-export type SlotId = FundId | 'equity'
-export type Version = '1.0' | '2.1'
+export type FundId = 'preserve' | 'core' | 'equity' | 'digital'
+export type Version = '1.0' | '2.1' | '3.0'
 export interface Stats { von: string; bis: string; rendite: number; vola: number; sharpe: number; maxdd: number; tief: string }
 export interface Fund {
   version: Version; maxVola: number; maxDd: number; anlagen: string[]
@@ -11,17 +11,15 @@ export interface Fund {
   gewichte: [number, number[]][]; zahlen: Stats; vergleich: Stats; gleichesRisiko: Stats; umschlag: number; quellen: { name: string; beitrag: number }[]
   live: { eintraege: number; seit: string | null; signal: string | null; gewichte: number[] | null; tage: string[]; nav: number[] }
 }
-export interface Live { stand: string; wochen: string[]; haupt: Record<SlotId, Version | null>; fonds: Record<SlotId, Partial<Record<Version, Fund>>> }
+export interface Live { stand: string; wochen: string[]; haupt: Record<FundId, Version>; fonds: Record<FundId, Partial<Record<Version, Fund>>> }
 
 export const papers = papersJson
 export const variants = variantsJson
-export const FUND_IDS: FundId[] = ['preserve', 'core', 'digital']
+export const exam = examJson
+export const FUND_IDS: FundId[] = ['preserve', 'core', 'equity', 'digital']
 
-/** Hauptversion, oder auf Wunsch der Herausforderer. Digital Assets hat keinen und bleibt gleich. */
-export const pick = (live: Live, id: SlotId, test = false): Fund | null => {
-  const main = live.haupt[id]
-  return (test && live.fonds[id]['2.1']) || (main && live.fonds[id][main]) || null
-}
+/** Die gewünschte Version, sonst die Endversion. */
+export const pick = (live: Live, id: FundId, v?: Version): Fund => ((v && live.fonds[id][v]) || live.fonds[id][live.haupt[id]])!
 
 export const loadLive = async (): Promise<Live> => {
   const r = await fetch('live.json')

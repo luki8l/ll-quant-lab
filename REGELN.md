@@ -166,11 +166,31 @@ Zur Einordnung: Auch Preserve 1.0 (11,2 %) und Digital Assets 1.0 (40,5 %) liege
 - **Bremse** aus 1.0 als Sicherheitsnetz. Verlustgrenzen unverändert 10, 20, 35 %. Handel nur am Monatsende. Kosten wie bisher.
 - **Digital Assets:** Bitcoin 75, Ether 25. Trendstärke je Coin über 14, 28, 56 und 112 Tage, gekappt zwischen 0 und 1, gemittelt. Größe: höchstens 1, sonst 40 % geteilt durch die Schwankung von 60 Tagen. Wöchentlich am Sonntag, nur long, kein Kredit.
 
-**Entwicklung:** 118 verschiedene Versuche für die drei ETF-Fonds und 21 für Krypto, alle auf 2007 bis 2026. Verworfen, weil nach Kosten negativ oder zu schwach: Momentum und Value über Länder und Sektoren, kurzfristige Umkehr, Monatswechsel-Effekt, Ausbruchssignale, Trend über 36 Märkte, wöchentliche Risikoprüfung. Dass Gold seit 2007 stark gestiegen ist, wussten wir. Dieser Motor profitiert vom Rückblick.
+**Entwicklung:** 118 verschiedene Versuche für die drei ETF-Fonds und 19 für Krypto, alle auf 2007 bis 2026. Verworfen, weil nach Kosten negativ oder zu schwach: Momentum und Value über Länder und Sektoren, kurzfristige Umkehr, Monatswechsel-Effekt, Ausbruchssignale, Trend über 36 Märkte, wöchentliche Risikoprüfung. Dass Gold seit 2007 stark gestiegen ist, wussten wir. Dieser Motor profitiert vom Rückblick.
 
 **Ergebnis auf den bekannten Jahren (kein Beweis):** Preserve 5,0 % Rendite, Sharpe Ratio 0,76, größter Verlust 8,8 %. Core 9,5 %, 0,89, 16,9 %. Equity Alpha 10,3 %, 0,73, 29,5 %. Digital Assets 34,9 %, 1,12, 27,6 %.
 
 **Details der Prüfung:** Code in `lab/pruefung.py`, mit diesem Eintrag zusammen gepusht. Start am ersten Monatsende, an dem SPY, EFA, IEF, TLT und LQD 252 Tage Historie haben, Ende 29.12.2006. Weltaktien: halb USA, halb Rest. Auf den bekannten Jahren liefert der Prüfcode für alle drei Versionen dieselben Kurven wie die Fonds selbst.
+
+## Ergebnis der Prüfung und Endversion (19.12.2026)
+
+Geprüft vom 02.11.1992 bis 29.12.2006, einmal gelaufen, danach nichts geändert. Equity Alpha 3.0 und Core 1.0 wurden ohne Lab-Code unabhängig nachgerechnet und stimmen überein.
+
+| Fonds | Sharpe Ratio 3.0 | 2.1 | 1.0 | Vergleich | Größter Verlust 3.0 | Endversion |
+| --- | --- | --- | --- | --- | --- | --- |
+| Preserve | 0,64 | 0,82 | 0,89 | 0,74 | 7,8 % | **1.0** |
+| Core | 0,71 | 0,81 | 0,92 | 0,64 | 14,3 % | **1.0** |
+| Equity Alpha | 0,72 | 0,63 | gibt es nicht | 0,55 | 30,8 % | **3.0** |
+| Digital Assets (Mittel über neun fremde Coins) | 0,54 | gibt es nicht | 0,65 | 0,53 | nicht Teil des Urteils | **1.0** |
+
+**Was das heißt:**
+
+- In den bekannten Jahren lag 3.0 überall vorne oder gleichauf. In den ungesehenen Jahren gilt das nur noch für Equity Alpha. Bei den anderen dreien war ein Teil des Vorsprungs Überanpassung.
+- Equity Alpha 3.0 brachte in der Prüfung 12,3 % pro Jahr, Weltaktien 10,7 %. Im Bootstrap liegt die Sharpe Ratio in 75 % der Verläufe vorne. Das ist ein gutes Zeichen, kein Beweis.
+
+**Was gegen die Prüfung spricht:** Die Regeln von 1.0 stammen aus Papers, die diese alten Jahre zum Teil selbst genutzt haben. Das hilft 1.0. Von den vier Motoren in 3.0 fehlten anfangs zwei: Sektoren gibt es erst ab Ende 1999, Gold ab August 2001. Alte Indexfonds sind nur ein Ersatz, leerverkaufen konnte man sie nicht.
+
+Das Urteil gilt trotzdem, weil es vorher feststand. **Die Endversion bleibt bis mindestens 31.12.2027 unverändert.** Alle anderen Versionen laufen im Journal weiter mit.
 
 ## Papers
 
