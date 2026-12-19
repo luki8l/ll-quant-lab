@@ -1,0 +1,23 @@
+name: Studien
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["werkzeug/quellencheck.py"]
+
+permissions:
+  contents: read
+
+jobs:
+  quellen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests pandas pyarrow yfinance
+      - env:
+          SEC_KONTAKT: ${{ secrets.SEC_KONTAKT }}
+        run: python werkzeug/quellencheck.py
