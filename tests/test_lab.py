@@ -5,10 +5,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lab import journal
-from lab.data import coin_prices, etf_prices
-from lab.funds import FUNDS
-from lab.sim import month_ends, simulate, stats
+from lab import journal, v1, v2, v21
+from lab.build import sources
+from lab.data import ROOT, coin_prices, etf_prices
+from lab.funds import FUNDS, MAIN
+from lab.sim import FEE, month_ends, same_risk, simulate, stats
 from lab.weights import equal, hrp, inverse_variance, min_variance
 
 rng = np.random.default_rng(0)
@@ -16,33 +17,69 @@ rng = np.random.default_rng(0)
 
 @pytest.fixture(scope="module")
 def funds():
-    return {k: f() for k, f in FUNDS.items()}
+    return {(k, v): make() for k, versions in FUNDS.items() for v, make in versions.items()}
 
 
 def test_gewichte_gueltig(funds):
     for f in funds.values():
         w = f.run().weights.to_numpy()
-        assert w.min() >= -1e-9 and np.allclose(w.sum(1), 1)
+        assert np.allclose(w.sum(1), 1) and np.abs(w[:, :-1]).sum(1).max() <= f.gross + 1e-9
+        if f.version == "1.0":
+            assert w.min() >= -1e-9
 
 
-def test_kein_blick_in_die_zukunft(funds, monkeypatch):
+RULES = [(v1, v1.preserve), (v1, v1.core), (v1, v1.digital), *[(v21, lambda k=k: v21.make(k)) for k in v21.SPEC], *[(v2, lambda v=v: v2.make(v)) for v in ("P1", "K4", "Q3", "D2")]]
+
+
+@pytest.mark.parametrize("module,make", RULES)
+def test_kein_blick_in_die_zukunft(module, make, monkeypatch):
     """Zukünftige Kurse verfälschen: Entscheidungen davor dürfen sich nicht ändern."""
-    for k, f in funds.items():
-        cut = f.px.index[f.signals[len(f.signals) // 2]]
-        a = f.run().weights.loc[:cut]
-        import lab.funds as m
-        make = coin_prices if k == "digital" else etf_prices
+    f = make()
+    cut = f.px.index[f.signals[len(f.signals) // 2]]
+    a = f.run().weights
+
+    def spoil(real):
         def fake(*args):
-            px = make(*args).copy()
+            px = real(*args).copy()
             fut = px.index > cut
             px.loc[fut] = px.loc[fut] * np.exp(rng.normal(0, .05, (fut.sum(), px.shape[1])).cumsum(0))
             return px
-        monkeypatch.setattr(m, "coin_prices" if k == "digital" else "etf_prices", fake)
-        g = FUNDS[k]()
-        monkeypatch.undo()
-        res = g.run().weights
-        pd.testing.assert_frame_equal(a, res.loc[:cut])
-        assert not np.allclose(res.iloc[-1], f.run().weights.iloc[-1]) or not np.allclose(res.loc[cut:], f.run().weights.loc[cut:])
+        return fake
+
+    for name, real in (("etf_prices", etf_prices), ("coin_prices", coin_prices)):
+        if hasattr(module, name):
+            monkeypatch.setattr(module, name, spoil(real))
+    b = make().run().weights
+    pd.testing.assert_frame_equal(a.loc[:cut], b.loc[:cut])
+    assert not a.loc[a.index > cut].equals(b.loc[b.index > cut])
+
+
+def test_kredit_und_leerverkauf_von_hand():
+    """150 % long, 20 % short, also 30 % Kredit. Aufschlag auf Kredit und Leerverkauf."""
+    idx = pd.bdate_range("2024-01-30", periods=4)
+    px = pd.DataFrame({"A": [100, 100, 110, 110.0], "B": [100, 100, 90, 90.0], "CASH": [1, 1, 1.01, 1.01]}, idx)
+    r = simulate(px, [0], lambda i: np.array([1.5, -.2]), 0, gross=2)
+    assert r.nav.iloc[1] == pytest.approx(1 + 1.5 * .1 + .2 * .1 - .3 * .01 - FEE / 252 * (.3 + .2))
+
+
+def test_quellen_ergeben_die_rendite(funds):
+    for f in funds.values():
+        if f.version == "2.1":
+            r = f.run()
+            assert sum(q["beitrag"] for q in sources(r)) == pytest.approx(stats(r.nav, f.px["CASH"])["rendite"], abs=5e-5)
+
+
+def test_gleiches_risiko(funds):
+    f = funds["core", "2.1"]
+    b, cash = f.run_bench().nav, f.px["CASH"]
+    assert stats(same_risk(b, cash, .08), cash)["vola"] == pytest.approx(.08, abs=.002)
+
+
+def test_hauptversion_folgt_dem_urteil():
+    v = json.loads((ROOT / "app/src/data/varianten.json").read_text())
+    for k, main in MAIN.items():
+        won = v["runde1"][k]["ersetzt"] or v["runde2"].get(k, {}).get("ersetzt", False)
+        assert won == (main not in ("1.0", None))
 
 
 def test_simulator_von_hand():
@@ -72,24 +109,23 @@ def test_minvar_ist_minimal_und_hrp_gueltig():
 
 def test_journal_ueberschreibt_nie(tmp_path, monkeypatch, funds):
     monkeypatch.setattr(journal, "DIR", tmp_path)
-    now = datetime.combine(funds["core"].px.index[-1] + pd.Timedelta(days=1), datetime.min.time(), timezone.utc)
+    now = datetime.combine(funds["core", "1.0"].px.index[-1] + pd.Timedelta(days=1), datetime.min.time(), timezone.utc)
     name = journal.write(now)
     before = (tmp_path / name).read_text()
-    assert {e["fonds"] for e in json.loads(before)["fonds"]} == set(FUNDS)
-    journal_second = None
-    try:
-        journal_second = journal.write(now)
-    except RuntimeError:
-        pass
-    assert journal_second in (None,) and (tmp_path / name).read_text() == before
+    assert {(e["fonds"], e["version"]) for e in json.loads(before)["fonds"]} == set(funds)
+    assert journal.write(now) is None
+    (tmp_path / name).write_text(json.dumps({"fonds": [e for e in json.loads(before)["fonds"] if e["version"] == "1.0"]}))
+    half = (tmp_path / name).read_text()
+    second = journal.write(now)  # eine neue Version startet am selben Tag: eigene Datei, alte bleibt
+    assert second != name and (tmp_path / name).read_text() == half
 
 
 def test_vorwaerts_kurve_kommt_nur_aus_dem_journal(tmp_path, monkeypatch, funds):
     monkeypatch.setattr(journal, "DIR", tmp_path)
-    f = funds["core"]
+    f = funds["core", "1.0"]
     d = f.px.index[-40]
     g = {c: 0.0 for c in f.px.columns} | {"SPY": 1.0}
-    (tmp_path / "a.json").write_text(json.dumps({"fonds": [{"fonds": "core", "signal": "x", "geschrieben": f"{d.date()}T01:30:00+00:00", "bremse": False, "gewichte": g}]}))
+    (tmp_path / "a.json").write_text(json.dumps({"fonds": [{"fonds": "core", "version": "1.0", "signal": "x", "geschrieben": f"{d.date()}T01:30:00+00:00", "bremse": False, "gewichte": g}]}))
     nav = journal.forward(f)
     assert nav.index[0] == d
     assert nav.iloc[-1] == pytest.approx((1 - f.cost) * f.px["SPY"].iloc[-1] / f.px["SPY"].loc[d])

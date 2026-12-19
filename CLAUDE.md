@@ -14,6 +14,8 @@ Das Projekt wächst wie ein Blog: Lukas bringt ein Paper oder eine Idee, wir tes
 
 - Neue Version in `REGELN.md` und `lab/funds.py`. Die alte Version läuft zum Vergleich weiter.
 - `journal/` nie ändern oder löschen.
+- Versionen und Hauptversion stehen in `lab/funds.py`. Jede Version hat im Journal ihre eigene Reihe.
+- Stand: 1.0 ist Hauptversion, 2.1 läuft als Herausforderer mit, 2.0 ist durchgefallen. Auf diesen Daten gibt es keine dritte Runde. Vergleich nur mit Journal-Einträgen am 31.12.2027.
 
 ## Stil der App
 

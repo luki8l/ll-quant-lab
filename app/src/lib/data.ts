@@ -1,18 +1,27 @@
 import papersJson from '../data/papers.json'
+import variantsJson from '../data/varianten.json'
 
 export type FundId = 'preserve' | 'core' | 'digital'
 export type SlotId = FundId | 'equity'
+export type Version = '1.0' | '2.1'
 export interface Stats { von: string; bis: string; rendite: number; vola: number; sharpe: number; maxdd: number; tief: string }
 export interface Fund {
-  version: string; maxVola: number; maxDd: number; anlagen: string[]
-  nav: (number | null)[]; dd: (number | null)[]; vergleichNav: (number | null)[]; vergleichDd: (number | null)[]
-  gewichte: [number, number[]][]; zahlen: Stats; vergleich: Stats; umschlag: number
+  version: Version; maxVola: number; maxDd: number; anlagen: string[]
+  nav: (number | null)[]; dd: (number | null)[]; vergleichNav: (number | null)[]; vergleichDd: (number | null)[]; gleichNav: (number | null)[]
+  gewichte: [number, number[]][]; zahlen: Stats; vergleich: Stats; gleichesRisiko: Stats; umschlag: number; quellen: { name: string; beitrag: number }[]
   live: { eintraege: number; seit: string | null; signal: string | null; gewichte: number[] | null; tage: string[]; nav: number[] }
 }
-export interface Live { stand: string; wochen: string[]; fonds: Record<FundId, Fund> }
+export interface Live { stand: string; wochen: string[]; haupt: Record<SlotId, Version | null>; fonds: Record<SlotId, Partial<Record<Version, Fund>>> }
 
 export const papers = papersJson
+export const variants = variantsJson
 export const FUND_IDS: FundId[] = ['preserve', 'core', 'digital']
+
+/** Hauptversion, oder auf Wunsch der Herausforderer. Digital Assets hat keinen und bleibt gleich. */
+export const pick = (live: Live, id: SlotId, test = false): Fund | null => {
+  const main = live.haupt[id]
+  return (test && live.fonds[id]['2.1']) || (main && live.fonds[id][main]) || null
+}
 
 export const loadLive = async (): Promise<Live> => {
   const r = await fetch('live.json')

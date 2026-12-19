@@ -34,6 +34,7 @@ python -c "from lab.data import download; download()"   # Kurse laden (liegen ni
 python -m pytest -q
 python -m lab.papers    # Paper-Tests, schreibt app/src/data/papers.json
 python -m lab.build     # Fonds, schreibt app/public/live.json
+python -m lab.auswahl   # Auswahl und Prüfung der Fonds 2.0 und 2.1
 
 cd app && npm install && npm run dev
 ```

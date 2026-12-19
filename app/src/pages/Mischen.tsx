@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FUNDS } from '../content/funds'
-import { FUND_IDS, type Live, store } from '../lib/data'
+import { FUND_IDS, type Live, pick, store } from '../lib/data'
 import { num, pct } from '../lib/fmt'
 import { BOTTOM, drawGlass, Slosh } from '../lib/glass'
 import { commonReturns, futures, mix, summary } from '../lib/math'
@@ -15,7 +15,7 @@ export function Mischen({ live }: { live: Live }) {
   useEffect(() => store.set('mix', raw), [raw])
   useEffect(() => store.set('abschlag', cut), [cut])
   const total = raw.reduce((a, b) => a + b, 0), w = raw.map((x) => (total ? x / total : 0))
-  const funds = FUND_IDS.map((id) => live.fonds[id])
+  const funds = FUND_IDS.map((id) => pick(live, id)!)
   const { rows, start } = useMemo(() => commonReturns(funds), [live])
   const r = useMemo(() => mix(rows, w), [rows, raw.join()])
   const s = useMemo(() => summary(r), [r])

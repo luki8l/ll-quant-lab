@@ -6,12 +6,11 @@ import json
 import numpy as np
 import pandas as pd
 
-from .data import NAMES, ROOT, etf_prices
-from .funds import FROM
+from .data import NAMES, ROOT, TEN, etf_prices
 from .sim import month_ends, simulate, stats
+from .v1 import FROM
 from .weights import equal, hrp, inverse_variance, min_variance
 
-TEN = ["SPY", "EFA", "VWO", "VNQ", "DBC", "GLD", "IEF", "TLT", "LQD", "TIP"]
 COST = .0010
 
 

@@ -10,9 +10,14 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "data" / "cache"
 ETFS = ["SPY", "EFA", "VWO", "VNQ", "DBC", "GLD", "IEF", "TLT", "LQD", "TIP", "BIL", "SHY"]
+SECTORS = ["XLB", "XLE", "XLF", "XLI", "XLK", "XLP", "XLU", "XLV", "XLY"]
+COUNTRIES = ["EWA", "EWC", "EWG", "EWH", "EWI", "EWJ", "EWK", "EWL", "EWN", "EWP", "EWQ", "EWS", "EWT", "EWU", "EWW", "EWY", "EWZ"]
 COINS = ["BTC-USD", "ETH-USD"]
+TEN = ["SPY", "EFA", "VWO", "VNQ", "DBC", "GLD", "IEF", "TLT", "LQD", "TIP"]
 NAMES = {"SPY": "US-Aktien", "EFA": "Industrieländer", "VWO": "Schwellenländer", "VNQ": "Immobilien", "DBC": "Rohstoffe", "GLD": "Gold", "IEF": "US-Staatsanleihen", "TLT": "Lange US-Staatsanleihen",
-         "LQD": "Firmenanleihen", "TIP": "Inflationsanleihen", "BTC-USD": "Bitcoin", "ETH-USD": "Ether", "CASH": "Cash"}
+         "LQD": "Firmenanleihen", "TIP": "Inflationsanleihen", "BTC-USD": "Bitcoin", "ETH-USD": "Ether", "CASH": "Cash", "ACWI": "Weltaktien",
+         "XLB": "Rohstofffirmen", "XLE": "Energie", "XLF": "Finanz", "XLI": "Industrie", "XLK": "Technologie", "XLP": "Basiskonsum", "XLU": "Versorger", "XLV": "Gesundheit", "XLY": "Konsum",
+         "EWA": "Australien", "EWC": "Kanada", "EWG": "Deutschland", "EWH": "Hongkong", "EWI": "Italien", "EWJ": "Japan", "EWK": "Belgien", "EWL": "Schweiz", "EWN": "Niederlande", "EWP": "Spanien", "EWQ": "Frankreich", "EWS": "Singapur", "EWT": "Taiwan", "EWU": "Großbritannien", "EWW": "Mexiko", "EWY": "Südkorea", "EWZ": "Brasilien"}
 
 
 def download() -> None:
@@ -21,7 +26,7 @@ def download() -> None:
 
     CACHE.mkdir(parents=True, exist_ok=True)
     today = pd.Timestamp(datetime.now(timezone.utc).date())
-    for t in ETFS + COINS:
+    for t in ETFS + ["ACWI"] + SECTORS + COUNTRIES + COINS:
         for wait in (0, 10, 30):  # Yahoo drosselt Server manchmal
             time.sleep(wait)
             try:

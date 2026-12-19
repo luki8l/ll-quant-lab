@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { PAPERS, type PaperText, QUEUE, VERDICT, type Verdict } from '../content/papers'
+import { PAPERS, type PaperText, QUEUE, VERDICT, type Verdict, verdictOf } from '../content/papers'
 import { papers, store } from '../lib/data'
 import { num, pct } from '../lib/fmt'
 import { LineChart } from '../parts/LineChart'
+import { Umbau } from '../parts/Umbau'
 
 type Guess = 'ja' | 'nein' | 'offen'
 const points = (g: Guess, v: Verdict) => (g === 'offen' ? 0 : v === 'teils' ? 0.5 : (g === 'ja') === (v === 'haelt') ? 1 : 0)
@@ -10,13 +11,13 @@ const points = (g: Guess, v: Verdict) => (g === 'offen' ? 0 : v === 'teils' ? 0.
 export function Papers() {
   const [tips, setTips] = useState<Record<string, Guess>>(() => store.get('tipps', {}))
   const tip = (id: string, g: Guess) => { const n = { ...tips, [id]: g }; setTips(n); store.set('tipps', n) }
-  const played = PAPERS.filter((p) => tips[p.id] && tips[p.id] !== 'offen'), score = played.reduce((a, p) => a + points(tips[p.id], papers[p.id].urteil as Verdict), 0)
+  const played = PAPERS.filter((p) => tips[p.id] && tips[p.id] !== 'offen'), score = played.reduce((a, p) => a + points(tips[p.id], verdictOf(p.id)), 0)
   return (
     <>
       <section className="pad">
-        <h1>Hält das Paper?</h1>
-        <p className="lead">Wir bauen bekannte Finanzpapers nach und prüfen nur die Zeit nach der Veröffentlichung. Tipp zuerst, dann lösen wir auf.</p>
-        <div className="score">{played.length ? <><strong>{num(score, score % 1 ? 1 : 0)}</strong><span>von {played.length} {played.length === 1 ? 'Tipp' : 'Tipps'} richtig<br />{PAPERS.length} Papers im Labor</span></> : <><strong>{PAPERS.length}</strong><span>Papers warten<br />auf deinen Tipp</span></>}{Object.keys(tips).length > 0 && <button onClick={() => { setTips({}); store.set('tipps', {}) }}>Neu starten</button>}</div>
+        <h1>Hält die Idee?</h1>
+        <p className="lead">Wir bauen bekannte Finanzpapers und eigene Ideen nach und prüfen sie mit Daten, die sie nicht kannten. Tipp zuerst, dann lösen wir auf.</p>
+        <div className="score">{played.length ? <><strong>{num(score, score % 1 ? 1 : 0)}</strong><span>von {played.length} {played.length === 1 ? 'Tipp' : 'Tipps'} richtig<br />{PAPERS.length} Fragen im Labor</span></> : <><strong>{PAPERS.length}</strong><span>Fragen warten<br />auf deinen Tipp</span></>}{Object.keys(tips).length > 0 && <button onClick={() => { setTips({}); store.set('tipps', {}) }}>Neu starten</button>}</div>
       </section>
       {PAPERS.map((p) => <Card key={p.id} p={p} tip={tips[p.id]} onTip={(g) => tip(p.id, g)} />)}
       <section className="pad dark" id="warteschlange">
@@ -28,7 +29,7 @@ export function Papers() {
 }
 
 function Card({ p, tip, onTip }: { p: PaperText; tip?: Guess; onTip: (g: Guess) => void }) {
-  const v = papers[p.id].urteil as Verdict, pt = tip ? points(tip, v) : 0
+  const v = verdictOf(p.id), pt = tip ? points(tip, v) : 0
   return (
     <article className="pad paper" id={p.id}>
       <div className="two">
@@ -48,8 +49,8 @@ function Card({ p, tip, onTip }: { p: PaperText; tip?: Guess; onTip: (g: Guess) 
         )}
       </div>
       {tip && <div className="two proof">
-        {p.id === 'hrp' ? <Hrp /> : <PaperChart id={p.id} p={p} />}
-        <div><h3>Der Haken</h3><p>{p.haken}</p><h3 className="gap">Was daraus wird</h3><p>{p.folge}</p>{p.gegen && <p className="src">Gegenpaper: <a href={p.gegen.url}>{p.gegen.label}</a></p>}</div>
+        {p.id === 'umbau' ? <Umbau /> : p.id === 'hrp' ? <Hrp /> : <PaperChart id={p.id} p={p} />}
+        <div><h3>Der Haken</h3><p>{p.haken}</p><h3 className="gap">Was daraus wird</h3><p>{p.folge}</p>{p.mehr && <a className="btn" href={p.mehr.url}>{p.mehr.label}</a>}{p.gegen && <p className="src">Gegenpaper: <a href={p.gegen.url}>{p.gegen.label}</a></p>}</div>
       </div>}
     </article>
   )

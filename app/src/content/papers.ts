@@ -1,11 +1,20 @@
-import { papers } from '../lib/data'
+import { papers, variants } from '../lib/data'
 import { num, pct } from '../lib/fmt'
 
 export type Verdict = 'haelt' | 'teils' | 'kippt'
-export interface PaperText { id: 'faber' | 'tsmom' | 'volmanaged' | 'hrp'; frage: string; idee: string; autoren: string; titel: string; url: string; gegen?: { label: string; url: string }; antwort: string; haken: string; folge: string; regel?: string; halten?: string }
+export type PaperId = 'faber' | 'tsmom' | 'volmanaged' | 'hrp' | 'umbau'
+export interface PaperText { id: PaperId; frage: string; idee: string; autoren: string; titel: string; url: string; gegen?: { label: string; url: string }; antwort: string; haken: string; folge: string; mehr?: { label: string; url: string }; regel?: string; halten?: string }
 const f = papers.faber, t = papers.tsmom, v = papers.volmanaged, h = papers.hrp
+const r1 = variants.runde1, r2 = variants.runde2, won = Object.values(r1).filter((x) => x.ersetzt).length
+const sure = (['preserve', 'core', 'equity'] as const).map((k) => pct(r2[k].vorsprung.vorne, 0))
+
+export const verdictOf = (id: PaperId): Verdict => (id === 'umbau' ? (won === 4 ? 'haelt' : won ? 'teils' : 'kippt') : (papers[id].urteil as Verdict))
 
 export const PAPERS: PaperText[] = [
+  { id: 'umbau', frage: 'Schlagen komplexe Fonds nach Art der großen Häuser unsere einfachen?', idee: 'Zwölf neue Bauweisen: Risiko auf vier Wirtschaftslagen verteilt, Trend auf steigende und fallende Kurse, die stärksten Branchen und Länder, neun Krypto-Signale im Team. Ausgewählt auf alten Daten, geprüft auf neuen.', autoren: 'Bridgewater (2012)', titel: 'The All Weather Story, dazu Ideen von LGT und AQR', url: 'https://www.bridgewater.com/resources/all-weather-story.pdf',
+    antwort: `Nein, bei keinem der vier Fonds. Bei Core kam die ausgewählte neue Bauweise in den Prüfjahren auf eine Sharpe Ratio von ${num(r1.core.varianten.K4.neu.sharpe)}, unsere einfache Version 1.0 auf ${num(r1.core.v1!.neu.sharpe)}.`,
+    haken: 'Wer nach jedem Verlust das Risiko senkt, verpasst die Erholung. Das kurzfristige Trend-Signal verlor gut die Hälfte seiner Sharpe Ratio an Handelskosten. Und ein simples Depot aus US-Aktien und Staatsanleihen war seit 2007 schwer zu schlagen.',
+    folge: `Eine zweite Runde mit weniger Regeln: Version 2.1 hält den Markt und legt den Trend obendrauf. Pro Risiko liegt sie im Rückblick bei Preserve und Core vorne, bei Equity Alpha gleichauf. Sicher ist das nicht: Vorne liegt sie in ${sure[0]}, ${sure[1]} und ${sure[2]} der neu gewürfelten Verläufe. Weil sie ihre Verlustgrenzen reißt, läuft sie nur im Vorwärts-Test mit.`, mehr: { label: 'Zu den Fonds', url: '#fonds' } },
   { id: 'faber', frage: 'Schützt ein simpler Zehn-Monats-Trend besser als Kaufen und Halten?', idee: 'Fünf Anlageklassen zu gleichen Teilen. Jede wird nur gehalten, solange sie über dem Schnitt ihrer letzten zehn Monatskurse liegt.', autoren: 'Mebane Faber (2007)', titel: 'A Quantitative Approach to Tactical Asset Allocation', url: 'https://ssrn.com/abstract=962461',
     antwort: `Ja. Der größte Verlust war ${pct(-f.regel.maxdd, 0)} statt ${pct(-f.halten.maxdd, 0)}. Das Verhältnis aus Rendite und Risiko ist ein wenig besser.`, haken: `Der Schutz kostet Rendite: ${pct(f.regel.rendite)} statt ${pct(f.halten.rendite)} pro Jahr. Wer Kursstürze aussitzt, hatte am Ende mehr.`, folge: 'Steckt im Fonds Core.', regel: 'Mit Trendfilter', halten: 'Kaufen und halten' },
   { id: 'tsmom', frage: 'Hilft es, nur zu halten, was im letzten Jahr gestiegen ist?', idee: 'Zehn ETFs zu gleichen Teilen. Jeder wird nur gehalten, wenn er über zwölf Monate mehr brachte als Cash.', autoren: 'Tobias Moskowitz, Yao Hua Ooi, Lasse Pedersen (2012)', titel: 'Time Series Momentum', url: 'https://doi.org/10.1016/j.jfineco.2011.11.003',

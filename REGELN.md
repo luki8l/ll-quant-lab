@@ -106,6 +106,18 @@ Danach nachgeschaut, woran es liegt (Nachuntersuchung, kein Test): Die Glas-Rege
 
 **Nachprüfung:** Am 31.12.2027 vergleichen wir 2.1, 1.0 und den Vergleich nur mit den Einträgen im Journal.
 
+## Ergebnis Fonds 2.1 (19.12.2026)
+
+| Fonds | Rendite | Sharpe Ratio | Größter Verlust | Grenze | Vergleich: Rendite bei gleichem Risiko | Vorsprung im Bootstrap |
+| --- | --- | --- | --- | --- | --- | --- |
+| Preserve | 5,1 % | 0,74 (1.0: 0,67, Vergleich: 0,64) | 11,4 % | 10 % | 4,5 % | 79 % |
+| Core | 7,7 % | 0,75 (1.0: 0,59, Vergleich: 0,71) | 21,1 % | 20 % | 7,3 % | 62 % |
+| Equity Alpha | 6,6 % | 0,46 (Vergleich: 0,45) | 40,2 % | 35 % | 6,7 % | 50 % |
+
+**Urteil nach der Regel:** Die Sharpe Ratio reicht bei allen dreien, die Verlustgrenze reißt bei allen dreien. 2.1 wird damit nicht Hauptversion. Sie läuft im Journal neben 1.0 mit. Die Grenzen werden nicht nachträglich verschoben. Der Vorsprung ist statistisch nicht gesichert.
+
+Zur Einordnung: Auch Preserve 1.0 (11,2 %) und Digital Assets 1.0 (40,5 %) liegen im Rückblick knapp über ihrer Grenze. Für sie gab es diese Hürde beim Start noch nicht.
+
 ## Papers
 
 Jedes Paper bekommt eine Ja-Nein-Frage für die Zeit **nach der Veröffentlichung**:
