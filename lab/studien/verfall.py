@@ -16,6 +16,7 @@ import pandas as pd
 from . import werkzeug as w
 
 VON, BIS, MIN, ZWISCHEN, BLOCK, ZUEGE = "2016-03", "2025-12", 60, 12, 12, 10_000
+NAMEN = {"Asquith Pathak": "Asquith, Pathak", "Gou,": "Guo,", "Hirschleifer": "Hirshleifer"}  # Tippfehler in SignalDoc.csv
 QUELLE = "Chen, Zimmermann (2022), Open Source Asset Pricing, Ausgabe Oktober 2026, CC BY 4.0"
 
 
@@ -92,7 +93,13 @@ def wie_im_paper(r: pd.DataFrame, d: pd.DataFrame, bis: str = "2013-12") -> dict
             "paper": {"signale": 97, "original": .582, "rueckgang_nach_stichprobe": .26, "rueckgang_nach_veroeffentlichung": .58}}
 
 
+def komma(x: float, stellen: int) -> str:
+    return f"{x:.{stellen}f}".replace(".", ",")
+
+
 def kurz(autoren: str) -> str:
+    for falsch, richtig in NAMEN.items():
+        autoren = autoren.replace(falsch, richtig)
     n = [a for a in re.split(r",\s*and\s+|,\s*|\s+and\s+", re.sub(r"\s+et al\.?", ", et al", autoren.strip())) if a]
     return n[0] if len(n) == 1 else f"{n[0]}, {n[1]}" if len(n) == 2 and n[1] != "et al" else f"{n[0]} u. a."
 
@@ -115,6 +122,7 @@ def auswerten(r: pd.DataFrame, doc: pd.DataFrame, vw: pd.DataFrame, zuege: int =
     va, vn = teil(vw[dv.index], jan(dv["SampleStartYear"]), jan(dv["SampleEndYear"]) + 11), teil(vw[dv.index], nr(VON), nr(BIS))
     endet = neu.apply(lambda s: s.last_valid_index())
     frueh = endet[endet < pd.Period(BIS, "M")]
+    top = mn.idxmax()
     stufen = [.1, .25, .5, .75, .9]
     return {
         "urteil": urteil(k["rueckgang"], k["intervall"][0]), "von": VON, "bis": BIS, "quelle": QUELLE,
@@ -140,7 +148,8 @@ def auswerten(r: pd.DataFrame, doc: pd.DataFrame, vw: pd.DataFrame, zuege: int =
             f"Zwischenfenster: nur Signale mit mindestens {ZWISCHEN} Monaten darin ({g[0]['signale']} und {g[1]['signale']} von {len(d)}), verglichen mit ihrer eigenen Originalrendite.",
             *(f"Nicht dabei, {grund}: {', '.join(namen)}." for grund, namen in weg.items() if namen),
             f"{len(frueh)} Signale enden vor Dezember 2025: " + ", ".join(f"{s} ({e})" for s, e in frueh.items()) + "." if len(frueh) else "Alle Signale laufen bis Dezember 2025.",
-            f"Wertgewichtete Zehntel gibt es nur für {len(dv)} der {len(d)} Signale, weil sich Ja-Nein-Signale nicht in Zehntel teilen lassen.",
+            f"Wertgewichtete Zehntel: {len(dv)} von {len(d)} Signalen. {len(set(d.index) - set(vw.columns))} stehen nicht in der Datei, die übrigen haben dort zu wenige Monate.",
+            f"Ausreißer: {top} bringt im Testfenster {komma(mn[top], 1)} % pro Monat. Ohne dieses Signal wäre der Rückgang {100 * (1 - mn.drop(top).mean() / ma.drop(top).mean()):.0f} %.",
             "Alles Papierrenditen: Kauf und Leerverkauf ohne Handelskosten und ohne Leihgebühr.",
             "Die Kurve startet Ende Februar 2016 bei 100. Der erste Testmonat ist März 2016."]}
 

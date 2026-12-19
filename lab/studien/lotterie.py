@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from . import werkzeug as w
-from .verfall import QUELLE
+from .verfall import QUELLE, komma
 
 VON, BIS = "2012-01", "2025-12"
 ALT = ("1962-07", "2005-12")  # Zeitraum des Papers
@@ -54,6 +54,7 @@ def auswerten(alle: pd.DataFrame, ohne: pd.DataFrame, doc: pd.DataFrame) -> dict
         raise RuntimeError("Vorzeichen im Originalzeitraum stimmt nicht")
     a, b = abstand(ra, VON, BIS), abstand(rb, VON, BIS)
     ta, tb = ra.loc[VON:BIS], rb.loc[VON:BIS]
+    noetig = 200 * abs(a["pro_monat"] / a["t"])
     wert = lambda x: 100 * (1 + x).cumprod()
     je_jahr = lambda x: float((1 + x).prod() ** (12 / len(x)) - 1)
     return {
@@ -73,6 +74,7 @@ def auswerten(alle: pd.DataFrame, ohne: pd.DataFrame, doc: pd.DataFrame) -> dict
         "hinweise": [
             "Zehntel 1 ist das ruhigste, Zehntel 10 das wildeste. Die Höhe ist das Monatsmittel mal 12, nicht die Rendite mit Zinseszins.",
             "Ohne Kleinstfirmen heißt: Die Zehntel werden neu gebildet, nur aus Firmen über dem 20-%-Punkt der NYSE beim Börsenwert.",
+            f"Geringe Trennschärfe: Für t = 2 müsste der Abstand über alle Aktien {komma(noetig, 2)} % pro Monat betragen. Im Originalzeitraum waren es {komma(100 * alt['A']['pro_monat'], 2)} %.",
             "Der Gesamtmarkt steht nicht in den Daten von Open Source Asset Pricing.",
             "Renditen mit Dividenden, vor Handelskosten und Leihgebühr. Die Zehntel werden jeden Monat neu gebildet.",
             "Die Kurve startet Ende Dezember 2011 bei 100. Der erste Testmonat ist Januar 2012."]}

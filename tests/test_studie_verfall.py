@@ -68,7 +68,7 @@ def test_intervall_trifft():
 
 def test_urteil_und_namen():
     assert [v.urteil(*x) for x in ((.5, .01), (.5, -.01), (.49, .2), (.25, .1), (.249, .1), (-.3, -1))] == ["haelt", "teils", "teils", "teils", "kippt", "kippt"]
-    assert [v.kurz(a) for a in ("Xie", "Fama and French", "Bali, Cakici, and Whitelaw", "Ang et al.", "Avramov et al", "Hirshleifer, Hou, Teoh, Zhang", "Anderson and Garcia-Feijoo")] == [
-        "Xie", "Fama, French", "Bali u. a.", "Ang u. a.", "Avramov u. a.", "Hirshleifer u. a.", "Anderson, Garcia-Feijoo"]
+    assert [v.kurz(a) for a in ("Xie", "Fama and French", "Bali, Cakici, and Whitelaw", "Ang et al.", "Avramov et al", "Hirshleifer, Hou, Teoh, Zhang", "Anderson and Garcia-Feijoo", "Asquith Pathak and Ritter")] == [
+        "Xie", "Fama, French", "Bali u. a.", "Ang u. a.", "Avramov u. a.", "Hirshleifer u. a.", "Anderson, Garcia-Feijoo", "Asquith u. a."]
     with pytest.raises(RuntimeError):
         v.monatlich(pd.DataFrame({"date": ["2020-01-31", "2020-03-31"], "a": [1.0, 2.0]}))
