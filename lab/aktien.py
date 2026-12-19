@@ -137,7 +137,9 @@ def lesen(t: str) -> dict:
     y = yf.Ticker(t)
     info, kurs = y.info, y.history(period="10d", auto_adjust=False)["Close"].dropna()
     kurs = kurs[[d.date() < datetime.now(timezone.utc).date() for d in kurs.index]]
-    ij, iq, cj, bq = y.income_stmt, y.quarterly_income_stmt, y.cashflow, y.quarterly_balance_sheet
+    voll = lambda df, zeile: df.loc[:, df.loc[zeile].notna()]  # Yahoo führt frische Berichte manchmal erst als leere Spalte
+    ij, iq, cj, bq = voll(y.income_stmt, "Total Revenue"), voll(y.quarterly_income_stmt, "Total Revenue"), voll(y.cashflow, "Operating Cash Flow"), voll(y.quarterly_balance_sheet, "Stockholders Equity")
+    vorjahr = next((k for k in range(1, iq.shape[1]) if abs((iq.columns[0] - iq.columns[k]).days - 365) <= 20), None)
     it, ct = y.ttm_income_stmt, y.ttm_cashflow
     if info.get("financialCurrency", "USD") != "USD":
         raise ValueError(f"{t}: Bilanz nicht in Dollar")
@@ -149,8 +151,9 @@ def lesen(t: str) -> dict:
     return {
         "name": info.get("shortName", t), "stand": str(kurs.index[-1].date()), "boersenwert": aktien * float(kurs.iloc[-1]), "bilanz": str(bq.columns[0].date()), "geschaeftsjahre": [str(c.date()) for c in ij.columns[:4]],
         "umsatz": umsatz, "umsatz_jahre": jahre, "fcf": fcf(ct), "fcf_teile": {"betrieb": _zeile(ct, "Operating Cash Flow"), "investiert": _zeile(ct, "Capital Expenditure", 0, 0.0), "aktienloehne": _zeile(ct, "Stock Based Compensation", 0, 0.0)},
+        "jahr0": {"umsatz": jahre[0], "betrieb": _zeile(cj, "Operating Cash Flow"), "aktienloehne": _zeile(cj, "Stock Based Compensation")},
         "fcf_margen": [fcf(cj, k) / jahre[k] if jahre[k] and _zeile(cj, "Operating Cash Flow", k) is not None else None for k in range(4)],
-        "wachstum3": (jahre[0] / jahre[n]) ** (1 / n) - 1 if n else 0.0, "wachstum_quartal": _zeile(iq, "Total Revenue", 0) / _zeile(iq, "Total Revenue", 4) - 1 if _zeile(iq, "Total Revenue", 4) else None,
+        "wachstum3": (jahre[0] / jahre[n]) ** (1 / n) - 1 if n else 0.0, "wachstum_quartal": _zeile(iq, "Total Revenue", 0) / _zeile(iq, "Total Revenue", vorjahr) - 1 if vorjahr else None,
         "ebit": _zeile(it, ["Operating Income", "Total Operating Income As Reported"], 0, 0.0), "ebitda": _zeile(it, ["Normalized EBITDA", "EBITDA"], 0, 0.0), "gewinn": _zeile(it, ["Net Income Common Stockholders", "Net Income"], 0, 0.0),
         "ebit_marge_vor3": _zeile(ij, ["Operating Income", "Total Operating Income As Reported"], n, 0.0) / jahre[n],
         "cash": _zeile(bq, ["Cash Cash Equivalents And Short Term Investments", "Cash And Cash Equivalents"], 0, 0.0) + _zeile(bq, ["Investmentin Financial Assets", "Available For Sale Securities"], 0, 0.0),
@@ -161,7 +164,7 @@ def lesen(t: str) -> dict:
 
 
 def sec(t: str, x: dict, kontakt: str, verzeichnis: dict) -> dict:
-    """Letztes Geschäftsjahr gegen den Originalbericht bei der SEC. Gibt Abweichungen in Prozent zurück."""
+    """Letztes Geschäftsjahr gegen den Originalbericht bei der SEC. Gibt die Abweichung je Posten zurück (0 = gleich)."""
     import urllib.request
 
     req = urllib.request.Request(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{verzeichnis[t]:010d}.json", headers={"User-Agent": f"LL Quant Lab {kontakt}"})
@@ -172,7 +175,7 @@ def sec(t: str, x: dict, kontakt: str, verzeichnis: dict) -> dict:
     for k, namen in tags.items():
         werte = [w["val"] for n in namen for w in fakten.get(n, {}).get("units", {}).get("USD", []) if w["form"].startswith("10-K") and w.get("start") and abs((datetime.fromisoformat(w["end"]) - datetime.fromisoformat(ende)).days) <= 7 and (datetime.fromisoformat(w["end"]) - datetime.fromisoformat(w["start"])).days > 350]
         out[k] = werte
-    return out
+    return {k: (None if not w or not x["jahr0"][k] else min((v / x["jahr0"][k] - 1 for v in w), key=abs)) for k, w in out.items()}
 
 
 def laden() -> None:
@@ -184,10 +187,14 @@ def laden() -> None:
                 try:
                     roh[t] = lesen(t)
                     break
+                except (TypeError, ValueError, KeyError) as e:  # fehlende Zahlen werden durch Warten nicht besser
+                    print(f"{t}: übersprungen, {e}")
+                    break
                 except Exception as e:  # noqa: BLE001
                     fehler = e
             else:
                 print(f"{t}: {fehler}")
+            if t not in roh:
                 continue
             caps[t] = roh[t]["boersenwert"]
             print(f"{kat:10} {t:5} Börsenwert {caps[t]/1e9:9.2f} Mrd  Umsatz {roh[t]['umsatz']/1e9:8.2f}  FCF {roh[t]['fcf']/1e9:7.2f}")
@@ -210,7 +217,7 @@ def laden() -> None:
         for t, x in out["firmen"].items():
             time.sleep(.5)
             x["sec"] = sec(t, x, kontakt, verzeichnis)
-            print("SEC", t, x["umsatz_jahre"][0], x["sec"])
+            print("SEC", t, x["geschaeftsjahre"][0], {k: None if v is None else f"{v:+.2%}" for k, v in x["sec"].items()})
     else:
         print("SEC-Abgleich übersprungen: Secret SEC_KONTAKT fehlt")
     p = ROOT / "research/aktien/eingaben.json"
