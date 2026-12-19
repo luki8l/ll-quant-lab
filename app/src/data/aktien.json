@@ -28,6 +28,17 @@
      "investiert": -18956000000.0,
      "aktienloehne": 698000000.0
     },
+    "fcf_margen": [
+     0.08189754368738397,
+     -0.00515063383877628,
+     -0.11080178173719377,
+     0.14818123848164422
+    ],
+    "sec": {
+     "umsatz": 0.0,
+     "betrieb": 0.0,
+     "aktienloehne": 0.0
+    },
     "wachstum3": 0.31687374880620434,
     "wachstum_quartal": 0.38611442531674345,
     "ebit": 44315000000.0,
@@ -37,7 +48,7 @@
     "aktien_wachstum": -0.001963795113287814,
     "zins": 0.095,
     "reif": 0.15,
-    "reif_quelle": "gross",
+    "reif_quelle": "annahme",
     "start": 0.3514940870614739,
     "eingepreist": 0.2778661759183013,
     "geschafft": 0.0,
@@ -47,6 +58,11 @@
      "gut": 1504761514655.8616
     },
     "urteil": "ambitioniert",
+    "gegenprobe": {
+     "marge": 0.12711942818810576,
+     "eingepreist": 0.3005764831062735,
+     "urteil": "ambitioniert"
+    },
     "qualitaet": {
      "verdient": true,
      "rendite": true,
@@ -91,6 +107,17 @@
      "investiert": -21108000.0,
      "aktienloehne": 47324000.0
     },
+    "fcf_margen": [
+     -0.004491813338122605,
+     -0.11102347482414836,
+     -0.18345126426129318,
+     -0.20519766692192906
+    ],
+    "sec": {
+     "umsatz": 0.0,
+     "betrieb": 0.0,
+     "aktienloehne": 0.0
+    },
     "wachstum3": 0.17395831199134304,
     "wachstum_quartal": 0.15030275044872599,
     "ebit": 17035000.0,
@@ -110,6 +137,11 @@
      "gut": 2761759470.691801
     },
     "urteil": "hoffnung",
+    "gegenprobe": {
+     "marge": 0.0001915893951031107,
+     "eingepreist": 1.3914237287841673,
+     "urteil": "hoffnung"
+    },
     "qualitaet": {
      "verdient": true,
      "rendite": false,
@@ -158,6 +190,17 @@
      "investiert": -1813000000.0,
      "aktienloehne": 1969000000.0
     },
+    "fcf_margen": [
+     0.14422151477011919,
+     0.16650996765094897,
+     0.1776268994503718,
+     0.12350900379976872
+    ],
+    "sec": {
+     "umsatz": 0.0,
+     "betrieb": 0.0,
+     "aktienloehne": 0.0
+    },
     "wachstum3": 0.03717667987880624,
     "wachstum_quartal": 0.04727205927377387,
     "ebit": 12805000000.0,
@@ -177,6 +220,11 @@
      "gut": 191115021325.81573
     },
     "urteil": "hoffnung",
+    "gegenprobe": {
+     "marge": 0.17245376996622203,
+     "eingepreist": 0.10383065417906667,
+     "urteil": "hoffnung"
+    },
     "qualitaet": {
      "verdient": true,
      "rendite": true,
@@ -221,6 +269,17 @@
      "investiert": -47171000.0,
      "aktienloehne": 26448000.0
     },
+    "fcf_margen": [
+     -13.378103837471784,
+     -6.931788693234476,
+     -5.99991672218521,
+     -9.940314455808274
+    ],
+    "sec": {
+     "umsatz": 0.0,
+     "betrieb": 0.0,
+     "aktienloehne": 0.0
+    },
     "wachstum3": -0.18517932910877144,
     "wachstum_quartal": -0.27529532614278374,
     "ebit": -109796000.0,
@@ -240,6 +299,11 @@
      "gut": 297702124.93672144
     },
     "urteil": "hoffnung",
+    "gegenprobe": {
+     "marge": 0.08325498382547449,
+     "eingepreist": 0.9668530283922558,
+     "urteil": "hoffnung"
+    },
     "qualitaet": {
      "verdient": false,
      "rendite": false,
@@ -288,6 +352,17 @@
      "investiert": -43241000.0,
      "aktienloehne": 982095000.0
     },
+    "fcf_margen": [
+     0.3165177280655381,
+     0.15689823825242794,
+     0.09939991334878194,
+     -0.19995477133552061
+    ],
+    "sec": {
+     "umsatz": 0.0,
+     "betrieb": 0.0,
+     "aktienloehne": 0.0
+    },
     "wachstum3": 0.32917125287657845,
     "wachstum_quartal": 0.9587051643733087,
     "ebit": 3326241000.0,
@@ -307,6 +382,11 @@
      "gut": 193847335639.5482
     },
     "urteil": "hoffnung",
+    "gegenprobe": {
+     "marge": 0.4,
+     "eingepreist": 0.367633821007194,
+     "urteil": "hoffnung"
+    },
     "qualitaet": {
      "verdient": true,
      "rendite": true,
@@ -351,6 +431,17 @@
      "investiert": -11382000.0,
      "aktienloehne": 80684000.0
     },
+    "fcf_margen": [
+     -1.0877575183518826,
+     -1.6844721523620607,
+     -2.1055522856582303,
+     -3.987921231006457
+    ],
+    "sec": {
+     "umsatz": 0.0,
+     "betrieb": 0.0,
+     "aktienloehne": 0.0
+    },
     "wachstum3": 0.7572705647837659,
     "wachstum_quartal": 0.48457751670669924,
     "ebit": -221041000.0,
@@ -370,6 +461,11 @@
      "gut": 3647117379.5201855
     },
     "urteil": "fair",
+    "gegenprobe": {
+     "marge": 0.07844911912621397,
+     "eingepreist": 0.3139158736894335,
+     "urteil": "ambitioniert"
+    },
     "qualitaet": {
      "verdient": false,
      "rendite": false,
@@ -418,6 +514,17 @@
      "investiert": -1731000000.0,
      "aktienloehne": 358000000.0
     },
+    "fcf_margen": [
+     0.08799701524357745,
+     0.07052067057978971,
+     0.0882627162540143,
+     0.08932468477206595
+    ],
+    "sec": {
+     "umsatz": 0.0,
+     "betrieb": 0.0,
+     "aktienloehne": 0.0
+    },
     "wachstum3": 0.043838941337237536,
     "wachstum_quartal": 0.11295609651244032,
     "ebit": 9316000000.0,
@@ -437,6 +544,11 @@
      "gut": 170206294785.6926
     },
     "urteil": "ambitioniert",
+    "gegenprobe": {
+     "marge": 0.10140805905253046,
+     "eingepreist": 0.06124371345234192,
+     "urteil": "ambitioniert"
+    },
     "qualitaet": {
      "verdient": true,
      "rendite": true,
@@ -481,6 +593,17 @@
      "investiert": -9000000.0,
      "aktienloehne": 14641000.0
     },
+    "fcf_margen": [
+     0.035299923795289234,
+     0.052400018046553164,
+     0.03282863073240669,
+     0.01671959209370222
+    ],
+    "sec": {
+     "umsatz": 0.0,
+     "betrieb": 0.0,
+     "aktienloehne": 0.0
+    },
     "wachstum3": 0.15722607990304072,
     "wachstum_quartal": 0.08938625028595615,
     "ebit": 208744000.0,
@@ -500,6 +623,11 @@
      "gut": 5447332336.379946
     },
     "urteil": "fair",
+    "gegenprobe": {
+     "marge": 0.028953692568630892,
+     "eingepreist": 0.11954966235970643,
+     "urteil": "ambitioniert"
+    },
     "qualitaet": {
      "verdient": true,
      "rendite": false,
@@ -548,6 +676,17 @@
      "investiert": -9041000000.0,
      "aktienloehne": 13789000000.0
     },
+    "fcf_margen": [
+     0.25534318782709664,
+     0.2064201114472524,
+     0.2483639571905328,
+     0.23155354370768488
+    ],
+    "sec": {
+     "umsatz": 0.0,
+     "betrieb": 0.0,
+     "aktienloehne": 0.0
+    },
     "wachstum3": 0.07701326503022221,
     "wachstum_quartal": 0.11721937032771845,
     "ebit": 158063000000.0,
@@ -567,6 +706,11 @@
      "gut": 3545144926259.5386
     },
     "urteil": "hoffnung",
+    "gegenprobe": {
+     "marge": 0.25534318782709664,
+     "eingepreist": 0.15987988858289037,
+     "urteil": "hoffnung"
+    },
     "qualitaet": {
      "verdient": true,
      "rendite": true,
@@ -605,11 +749,22 @@
      "2022-12-31"
     ],
     "bilanz": "2026-09-30",
-    "fcf": 49147000.0,
+    "fcf": 49146999.99999999,
     "fcf_teile": {
      "betrieb": 88020000.0,
      "investiert": -14479000.0,
      "aktienloehne": 24394000.0
+    },
+    "fcf_margen": [
+     0.1539663473948313,
+     0.23376742479823917,
+     0.07762018275725069,
+     0.14971213321062432
+    ],
+    "sec": {
+     "umsatz": 0.0,
+     "betrieb": 0.0,
+     "aktienloehne": 0.0
     },
     "wachstum3": 0.012006085463953653,
     "wachstum_quartal": 0.22579738089499468,
@@ -630,6 +785,11 @@
      "gut": 1379869410.7841845
     },
     "urteil": "hoffnung",
+    "gegenprobe": {
+     "marge": 0.15027963196824823,
+     "eingepreist": 0.2814662393625894,
+     "urteil": "hoffnung"
+    },
     "qualitaet": {
      "verdient": true,
      "rendite": true,
@@ -672,11 +832,22 @@
      "2023-01-31"
     ],
     "bilanz": "2026-07-31",
-    "fcf": 141048000000.0,
+    "fcf": 168440648330.35724,
     "fcf_teile": {
      "betrieb": 158863000000.0,
      "investiert": -10140000000.0,
      "aktienloehne": 7675000000.0
+    },
+    "fcf_margen": [
+     0.41812927784827125,
+     0.4300175482961294,
+     0.38527953776960705,
+     0.04074293764365686
+    ],
+    "sec": {
+     "umsatz": 0.0,
+     "betrieb": 0.0,
+     "aktienloehne": 0.0
     },
     "wachstum3": 1.0004509499443963,
     "wachstum_quartal": 1.032136968038452,
@@ -689,14 +860,19 @@
     "reif": 0.35,
     "reif_quelle": "eigene",
     "start": 0.4,
-    "eingepreist": 0.10273377227413671,
-    "geschafft": 0.12211787646533537,
+    "eingepreist": 0.10047741220116102,
+    "geschafft": 0.1296904410029328,
     "szenarien": {
-     "vorsichtig": 2989230647145.966,
-     "mitte": 7984617843840.695,
-     "gut": 17933824914840.297
+     "vorsichtig": 3053548872253.821,
+     "mitte": 8071764300537.337,
+     "gut": 18049151800769.82
     },
     "urteil": "fair",
+    "gegenprobe": {
+     "marge": 0.4,
+     "eingepreist": 0.08414290467902952,
+     "urteil": "guenstig"
+    },
     "qualitaet": {
      "verdient": true,
      "rendite": true,
@@ -710,11 +886,11 @@
      506531199999.99994
     ],
     "empfindlich": {
-     "0.075": 0.05546791440430743,
-     "0.085": 0.080251056071455,
-     "0.095": 0.10273377227413671,
-     "0.105": 0.12353996311639881,
-     "0.115": 0.14307335306124724
+     "0.075": 0.053454012383318594,
+     "0.085": 0.07811005043178143,
+     "0.095": 0.10047741220116102,
+     "0.105": 0.12117725989238426,
+     "0.115": 0.14061146309727313
     }
    },
    "klein": {
@@ -741,6 +917,17 @@
      "investiert": -19420000.0,
      "aktienloehne": 26653000.0
     },
+    "fcf_margen": [
+     0.10694830260831921,
+     0.06878486203168223,
+     0.03677300928154623,
+     0.236152704956553
+    ],
+    "sec": {
+     "umsatz": 0.0,
+     "betrieb": 0.0,
+     "aktienloehne": 0.0
+    },
     "wachstum3": -0.12015095571680057,
     "wachstum_quartal": 0.055138371496564975,
     "ebit": 44457000.0,
@@ -760,6 +947,11 @@
      "gut": 922697547.3970443
     },
     "urteil": "hoffnung",
+    "gegenprobe": {
+     "marge": 0.1419679027563623,
+     "eingepreist": 0.18486725359091338,
+     "urteil": "hoffnung"
+    },
     "qualitaet": {
      "verdient": true,
      "rendite": false,
@@ -802,11 +994,22 @@
      "2023-01-31"
     ],
     "bilanz": "2026-07-31",
-    "fcf": 280123000.0,
+    "fcf": 298249263.9393493,
     "fcf_teile": {
      "betrieb": 2284250000.0,
      "investiert": -705464000.0,
      "aktienloehne": 1298663000.0
+    },
+    "fcf_margen": [
+     0.030093692753852083,
+     0.05223435511318224,
+     0.09177710759583775,
+     0.06606443944323578
+    ],
+    "sec": {
+     "umsatz": 0.0,
+     "betrieb": 0.0,
+     "aktienloehne": 0.0
     },
     "wachstum3": 0.2900686653697968,
     "wachstum_quartal": 0.28290597321113164,
@@ -819,14 +1022,19 @@
     "reif": 0.05223435511318224,
     "reif_quelle": "eigene",
     "start": 0.2864873192904642,
-    "eingepreist": 0.6187226524408393,
+    "eingepreist": 0.618668255505151,
     "geschafft": 0.0,
     "szenarien": {
-     "vorsichtig": 9664031060.228767,
-     "mitte": 16473142984.75474,
-     "gut": 29788835982.95644
+     "vorsichtig": 9702876108.34562,
+     "mitte": 16521836078.646545,
+     "gut": 29849037167.522137
     },
     "urteil": "hoffnung",
+    "gegenprobe": {
+     "marge": 0.05191168880747274,
+     "eingepreist": 0.6196994856715226,
+     "urteil": "hoffnung"
+    },
     "qualitaet": {
      "verdient": true,
      "rendite": false,
@@ -840,11 +1048,11 @@
      7391281325.26589
     ],
     "empfindlich": {
-     "0.075": 0.5431376128453584,
-     "0.085": 0.5827076837610694,
-     "0.095": 0.6187226524408393,
-     "0.105": 0.652126924761802,
-     "0.115": 0.683534705680725
+     "0.075": 0.5430895479305426,
+     "0.085": 0.5826563102997293,
+     "0.095": 0.618668255505151,
+     "0.105": 0.6520697230478805,
+     "0.115": 0.6834748729211364
     }
    },
    "klein": {
@@ -871,6 +1079,17 @@
      "investiert": -20390000.0,
      "aktienloehne": 86237000.0
     },
+    "fcf_margen": [
+     0.029992067867419404,
+     0.05464646620229453,
+     -0.03549151544219095,
+     -0.11564292209849025
+    ],
+    "sec": {
+     "umsatz": 0.0,
+     "betrieb": 0.0,
+     "aktienloehne": 0.0
+    },
     "wachstum3": 0.07865792780538139,
     "wachstum_quartal": -0.025490915764360467,
     "ebit": 25346000.0,
@@ -890,6 +1109,11 @@
      "gut": 1001212188.8460128
     },
     "urteil": "hoffnung",
+    "gegenprobe": {
+     "marge": 0.04454082124638097,
+     "eingepreist": 0.21031274825857926,
+     "urteil": "hoffnung"
+    },
     "qualitaet": {
      "verdient": true,
      "rendite": false,
@@ -938,6 +1162,17 @@
      "investiert": -2101000000.0,
      "aktienloehne": 0.0
     },
+    "fcf_margen": [
+     0.0974571818850478,
+     0.04866180048661801,
+     0.013297632299407322,
+     -0.02114385917582788
+    ],
+    "sec": {
+     "umsatz": 0.0,
+     "betrieb": 0.0,
+     "aktienloehne": null
+    },
     "wachstum3": 0.08682326316822997,
     "wachstum_quartal": 0.26813120674089674,
     "ebit": 2829000000.0,
@@ -957,6 +1192,11 @@
      "gut": 154736328505.33997
     },
     "urteil": "hoffnung",
+    "gegenprobe": {
+     "marge": 0.38862397820163486,
+     "eingepreist": -0.0014975883747542773,
+     "urteil": "guenstig"
+    },
     "qualitaet": {
      "verdient": true,
      "rendite": true,
@@ -1001,6 +1241,17 @@
      "investiert": -53807000.0,
      "aktienloehne": 8281000.0
     },
+    "fcf_margen": [
+     0.042400102788127975,
+     0.08323367816827631,
+     0.10058849090385096,
+     -0.02989069434131685
+    ],
+    "sec": {
+     "umsatz": 0.0,
+     "betrieb": 0.0,
+     "aktienloehne": 0.0
+    },
     "wachstum3": 0.01663231622053596,
     "wachstum_quartal": 0.1763969295905934,
     "ebit": 78264000.0,
@@ -1020,6 +1271,11 @@
      "gut": 876371271.3664405
     },
     "urteil": "hoffnung",
+    "gegenprobe": {
+     "marge": 0.03622488721034671,
+     "eingepreist": 0.22911454732170833,
+     "urteil": "hoffnung"
+    },
     "qualitaet": {
      "verdient": true,
      "rendite": true,
@@ -1068,6 +1324,17 @@
      "investiert": -257000000.0,
      "aktienloehne": 92000000.0
     },
+    "fcf_margen": [
+     0.1789965513405273,
+     0.1526012946535603,
+     0.06522265246853824,
+     0.1241996025612718
+    ],
+    "sec": {
+     "umsatz": 0.0,
+     "betrieb": 0.0,
+     "aktienloehne": 0.0
+    },
     "wachstum3": -0.0025456667950211065,
     "wachstum_quartal": 0.006908462867012188,
     "ebit": 1769000000.0,
@@ -1087,6 +1354,11 @@
      "gut": 19915583862.807693
     },
     "urteil": "hoffnung",
+    "gegenprobe": {
+     "marge": 0.1789965513405273,
+     "eingepreist": 0.11802395864394011,
+     "urteil": "hoffnung"
+    },
     "qualitaet": {
      "verdient": true,
      "rendite": true,
@@ -1131,6 +1403,17 @@
      "investiert": -25022000.0,
      "aktienloehne": 11431000.0
     },
+    "fcf_margen": [
+     0.13593563494537408,
+     0.11735606388553461,
+     0.12940756334110218,
+     0.07278342151714472
+    ],
+    "sec": {
+     "umsatz": 0.0,
+     "betrieb": 0.0,
+     "aktienloehne": 0.0
+    },
     "wachstum3": 0.05163475981870258,
     "wachstum_quartal": 0.15315925719988077,
     "ebit": 185564000.0,
@@ -1150,6 +1433,11 @@
      "gut": 3227182695.578423
     },
     "urteil": "hoffnung",
+    "gegenprobe": {
+     "marge": 0.13623775281802464,
+     "eingepreist": 0.11840282319592121,
+     "urteil": "ambitioniert"
+    },
     "qualitaet": {
      "verdient": true,
      "rendite": false,
@@ -1198,6 +1486,17 @@
      "investiert": -6435000000.0,
      "aktienloehne": 924000000.0
     },
+    "fcf_margen": [
+     0.02534924700710302,
+     0.022837223377205222,
+     0.02464402162697594,
+     null
+    ],
+    "sec": {
+     "umsatz": 0.0,
+     "betrieb": 0.0,
+     "aktienloehne": 0.0
+    },
     "wachstum3": 0.06640442726947482,
     "wachstum_quartal": 0.12569272141084875,
     "ebit": 0.0,
@@ -1217,6 +1516,11 @@
      "gut": 453018308865.78394
     },
     "urteil": "hoffnung",
+    "gegenprobe": {
+     "marge": 0.027142554570718902,
+     "eingepreist": 0.19787783369266088,
+     "urteil": "hoffnung"
+    },
     "qualitaet": {
      "verdient": true,
      "rendite": false,
@@ -1255,11 +1559,22 @@
      "2022-12-31"
     ],
     "bilanz": "2026-09-30",
-    "fcf": 129958000.0,
+    "fcf": 129957999.99999999,
     "fcf_teile": {
      "betrieb": 148047000.0,
      "investiert": -4031000.0,
      "aktienloehne": 14058000.0
+    },
+    "fcf_margen": [
+     0.04621666830660238,
+     0.06395769098840533,
+     0.19737769746278452,
+     -0.045118248100105895
+    ],
+    "sec": {
+     "umsatz": 0.0,
+     "betrieb": 0.0,
+     "aktienloehne": 0.0
     },
     "wachstum3": 0.12542147440186735,
     "wachstum_quartal": 0.337397771963601,
@@ -1280,6 +1595,11 @@
      "gut": 2693024548.0475755
     },
     "urteil": "hoffnung",
+    "gegenprobe": {
+     "marge": 0.1693195453994692,
+     "eingepreist": 0.1545408875741,
+     "urteil": "ambitioniert"
+    },
     "qualitaet": {
      "verdient": true,
      "rendite": true,
