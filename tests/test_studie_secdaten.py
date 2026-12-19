@@ -45,6 +45,7 @@ def daten(tmp_path):
         firma(4, "Tochter", {"Revenues": jahre([300 * M, 310 * M, 320 * M]), "OperatingIncomeLoss": jahre([30, 31, 32])}),
         firma(5, "Tippfehler", {"Revenues": jahre([400 * M, 410 * 1e3, 420 * M, 430 * M])}),
         firma(6, "Springer", {"Revenues": jahre([1 * M, 1 * M, 500 * M, 500 * M])}),
+        *[firma(c, "Einmal gemeinsam", {"Revenues": jahre([150 * M]), "NetIncomeLoss": jahre([7])}) for c in (9, 10)],
         firma(7, "Winzling", {"Revenues": jahre([1e3, 1 * M, 50 * M])}),
         {"cik": 8, "facts": {}},
     ]
