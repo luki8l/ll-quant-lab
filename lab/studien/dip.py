@@ -111,7 +111,8 @@ def rechnen() -> dict:
     for t, k in kurse.items():
         r, luecke = k.pct_change().abs(), int(pd.Series(k.index).diff().dt.days.max())
         if r.max() > .2 or luecke > 7:
-            hinweise.append(f"{t}: {int((r > .2).sum())} Tage mit mehr als 20 % Bewegung (größte {r.max():.0%} am {r.idxmax().date()}), längste Lücke {luecke} Tage.")
+            n = int((r > .2).sum())
+            hinweise.append(f"{t}: {n} {'Tag' if n == 1 else 'Tage'} mit mehr als 20 % Bewegung (größte {r.max() * 100:.0f} % am {r.idxmax():%d.%m.%Y}), längste Lücke {luecke} Kalendertage.")
         if land[t]["varianten"] < 196:
             hinweise.append(f"{t}: {196 - land[t]['varianten']} Varianten ohne Signal.")
     return {
