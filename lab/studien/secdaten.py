@@ -71,9 +71,9 @@ def _strom(url: str, ziel: Path) -> None:
     raise RuntimeError(f"{url}: HTTP {stand}")
 
 
-def auszug(j: dict) -> list[tuple]:
+def auszug(cik: int, j: dict) -> list[tuple]:
     """Aus der Datei einer Firma je Posten und Enddatum den zuerst und den zuletzt eingereichten Wert."""
-    us, out = j.get("facts", {}).get("us-gaap", {}), []
+    us, out = (j.get("facts") or {}).get("us-gaap") or {}, []
     for p in FLUSS + BESTAND:
         werte: dict[str, list] = {}
         for e in us.get(p, {}).get("units", {}).get("USD", []):
@@ -84,18 +84,18 @@ def auszug(j: dict) -> list[tuple]:
             werte.setdefault(e["end"], []).append((e["filed"], float(e["val"])))
         for ende, w in werte.items():
             a, b = min(w)[0], max(w)[0]
-            out.append((int(j["cik"]), j.get("entityName", ""), p, ende, a, max(v for f, v in w if f == a), b, max(v for f, v in w if f == b)))
+            out.append((cik, j.get("entityName") or "", p, ende, a, max(v for f, v in w if f == a), b, max(v for f, v in w if f == b)))
     return out
 
 
 def _lesen(auftrag: tuple[str, list[str]]) -> list[tuple]:
     with zipfile.ZipFile(auftrag[0]) as z:
-        return [t for n in auftrag[1] for t in auszug(json.loads(z.read(n)))]
+        return [t for n in auftrag[1] for t in auszug(int(n.rsplit("CIK", 1)[1][:10]), json.loads(z.read(n)))]  # die Nummer steht nicht in jeder Datei, aber in jedem Dateinamen
 
 
 def rohdaten(zip_: Path) -> pd.DataFrame:
     with zipfile.ZipFile(zip_) as z:
-        namen = [n for n in z.namelist() if n.endswith(".json")]
+        namen = [n for n in z.namelist() if "CIK" in n and n.endswith(".json")]
     with Pool(os.cpu_count()) as pool:
         zeilen = [t for teil in pool.imap_unordered(_lesen, [(str(zip_), namen[i::400]) for i in range(min(400, len(namen)))]) for t in teil]
     r = pd.DataFrame(zeilen, columns=["cik", "name", "posten", "ende", "erst", "wert", "letzt", "wert_letzt"])

@@ -46,12 +46,12 @@ def daten(tmp_path):
         firma(5, "Tippfehler", {"Revenues": jahre([400 * M, 410 * 1e3, 420 * M, 430 * M])}),
         firma(6, "Springer", {"Revenues": jahre([1 * M, 1 * M, 500 * M, 500 * M])}),
         firma(7, "Winzling", {"Revenues": jahre([1e3, 1 * M, 50 * M])}),
-        {"cik": 8, "entityName": "leer", "facts": {}},
+        {"cik": 8, "facts": {}},
     ]
     z = tmp_path / "f.zip"
     with zipfile.ZipFile(z, "w") as f:
         for x in firmen:
-            f.writestr(f"CIK{x['cik']:010d}.json", json.dumps(x))
+            f.writestr(f"CIK{x.pop('cik'):010d}.json", json.dumps(x))  # manche Dateien nennen die Nummer nur im Namen
     branchen = []
     for jahr, zeilen in {2012: [(100, 7370), (3, 2000), (5, 2000), (6, 2000)], 2015: [(1, 3570)], 2016: [(2, 4911)], 2017: [(1, 6020)]}.items():
         with zipfile.ZipFile(q := tmp_path / f"{jahr}.zip", "w") as f:
