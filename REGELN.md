@@ -418,6 +418,16 @@ Vorlagen: Base Rate Book (2016), Nissim (2023), Bottazzi und andere (2020). Alle
 - Bei „Kippt“ kommt die Zone nicht in die App. Bei „Teils“ kommt sie mit dem Hinweis, was nicht stimmt. Die Bewertungen in `thesen/` bleiben unberührt.
 - Nicht testbar: ob die Zonen Rendite vorhersagen. Dafür gibt es seit 2009 höchstens anderthalb unabhängige Jahrzehnte.
 - Schon bekannt: die heutigen Bewertungen der 20 Aktien. Die neue Methode lief vorher nur auf erfundenen Firmen.
+- **Klargestellt am 20.12.2026 vor dem Eichtest:** „Große“ im Sinn der Methode sind Firmen ab 5 Mrd. Dollar Umsatz. Die Methode nannte keine Grenze, nur so passt ihre Probelauf-Tabelle.
+
+### Nachträge
+
+- Nr. 8, 1, 9, 3, 11: Nach dem ersten Lauf nur Hinweistexte, Autorennamen und eine Einheit in der Nebenanzeige korrigiert. Alle Urteile und Zahlen blieben gleich.
+- Nr. 2, 5, 6: Nach dem ersten Lauf nur Zusatzzahlen ergänzt (Sharpe Ratio aus Tagesrenditen, weil das Paper so rechnet).
+- Nr. 11: Die Regel war fast nicht zu verfehlen. In simulierten Märkten ohne jedes Muster lag der Median je nach Annahme in 83 bis 93 % der Fälle unter null, weil jede Variante seltener investiert ist (`research/dip/zufall.py`). „Hält“ heißt deshalb: Warten kostet Zeit im Markt. Es heißt nicht, dass Rücksetzer schlechte Einstiege sind.
+- **Gegenrechnung:** Zwei getrennte Prüfer haben die Studien 1 bis 11 nur nach diesen Regeln und ohne den Lab-Code neu programmiert. Alle elf Urteile sind gleich, kein Rechenfehler. Bei Nr. 10 hängt „Teils“ am Handelstag: Mit Kalender-Regeln einen Tag später oder Handel am Signalschluss läge die Korrelation bei −0,30 beziehungsweise −0,28.
+- Nr. 9: Die Gruppe „alle Aktien“ enthält 2025 rund 10.100 Papiere, vermutlich auch ETFs und Fonds.
+- Nr. 10: Auf reinen Zufallskursen liefern die 57 Regeln im Mittel 23 % PBO, nicht 50 %, weil Kosten und Aufwärtsdrang sie sortieren.
 
 ## Papers
 
