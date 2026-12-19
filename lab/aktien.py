@@ -130,6 +130,15 @@ def _zeile(df, namen, spalte: int = 0, default=None):
     return default
 
 
+def letzte_zwoelf(ttm, quartale, jahr, pflicht: str):
+    """Zwölf Monate als eine Spalte. Erst Yahoos eigene Summe, sonst vier lückenlose Quartale, sonst das letzte Geschäftsjahr."""
+    if ttm is not None and _zeile(ttm, pflicht) is not None:
+        return ttm, "zwölf Monate"
+    if quartale.shape[1] >= 4 and 250 <= (quartale.columns[0] - quartale.columns[3]).days <= 290:
+        return quartale.iloc[:, :4].sum(axis=1, min_count=4).to_frame(), "vier Quartale"
+    return jahr, "Geschäftsjahr"
+
+
 def lesen(t: str) -> dict:
     """Ein Unternehmen von Yahoo. Alles in der Berichtswährung, nur Firmen mit Dollar-Bilanz."""
     import yfinance as yf
@@ -140,7 +149,8 @@ def lesen(t: str) -> dict:
     voll = lambda df, zeile: df.loc[:, df.loc[zeile].notna()]  # Yahoo führt frische Berichte manchmal erst als leere Spalte
     ij, iq, cj, bq = voll(y.income_stmt, "Total Revenue"), voll(y.quarterly_income_stmt, "Total Revenue"), voll(y.cashflow, "Operating Cash Flow"), voll(y.quarterly_balance_sheet, "Stockholders Equity")
     vorjahr = next((k for k in range(1, iq.shape[1]) if abs((iq.columns[0] - iq.columns[k]).days - 365) <= 20), None)
-    it, ct = y.ttm_income_stmt, y.ttm_cashflow
+    cq = voll(y.quarterly_cashflow, "Operating Cash Flow")
+    (it, art_i), (ct, art_c) = letzte_zwoelf(y.ttm_income_stmt, iq, ij, "Total Revenue"), letzte_zwoelf(y.ttm_cashflow, cq, cj, "Operating Cash Flow")
     if info.get("financialCurrency", "USD") != "USD":
         raise ValueError(f"{t}: Bilanz nicht in Dollar")
     umsatz, jahre = _zeile(it, "Total Revenue"), [_zeile(ij, "Total Revenue", k) for k in range(4)]
@@ -149,7 +159,7 @@ def lesen(t: str) -> dict:
     alt = [_zeile(ij, "Diluted Average Shares", k) for k in range(4)]
     n = max(k for k in range(4) if jahre[k])
     return {
-        "name": info.get("shortName", t), "stand": str(kurs.index[-1].date()), "boersenwert": aktien * float(kurs.iloc[-1]), "bilanz": str(bq.columns[0].date()), "geschaeftsjahre": [str(c.date()) for c in ij.columns[:4]],
+        "name": info.get("shortName", t), "zeitraum": [art_i, str(iq.columns[0].date()), art_c, str(cq.columns[0].date())], "stand": str(kurs.index[-1].date()), "boersenwert": aktien * float(kurs.iloc[-1]), "bilanz": str(bq.columns[0].date()), "geschaeftsjahre": [str(c.date()) for c in ij.columns[:4]],
         "umsatz": umsatz, "umsatz_jahre": jahre, "fcf": fcf(ct), "fcf_teile": {"betrieb": _zeile(ct, "Operating Cash Flow"), "investiert": _zeile(ct, "Capital Expenditure", 0, 0.0), "aktienloehne": _zeile(ct, "Stock Based Compensation", 0, 0.0)},
         "jahr0": {"umsatz": jahre[0], "betrieb": _zeile(cj, "Operating Cash Flow"), "aktienloehne": _zeile(cj, "Stock Based Compensation")},
         "fcf_margen": [fcf(cj, k) / jahre[k] if jahre[k] and _zeile(cj, "Operating Cash Flow", k) is not None else None for k in range(4)],
@@ -197,7 +207,7 @@ def laden() -> None:
             if t not in roh:
                 continue
             caps[t] = roh[t]["boersenwert"]
-            print(f"{kat:10} {t:5} Börsenwert {caps[t]/1e9:9.2f} Mrd  Umsatz {roh[t]['umsatz']/1e9:8.2f}  FCF {roh[t]['fcf']/1e9:7.2f}")
+            print(f"{kat:10} {t:5} Börsenwert {caps[t]/1e9:9.2f} Mrd  Umsatz {roh[t]['umsatz']/1e9:8.2f}  FCF {roh[t]['fcf']/1e9:7.2f}  {roh[t]['zeitraum']}")
     out = {"geladen": datetime.now(timezone.utc).isoformat(timespec="seconds"), "wahl": {}, "kandidaten": {}, "firmen": {}}
     for kat, (_, gross, kleine) in KATEGORIEN.items():
         ok = [t for t in kleine if t in caps and KLEIN_AB <= caps[t] <= KLEIN_BIS and all(roh[t]["umsatz_jahre"]) and roh[t]["wachstum_quartal"] is not None]
