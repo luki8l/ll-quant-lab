@@ -1,0 +1,1305 @@
+{
+ "stand": "2026-12-18",
+ "duelle": [
+  {
+   "id": "medizin",
+   "name": "Medizin",
+   "gross": {
+    "ticker": "LLY",
+    "name": "Eli Lilly and Company",
+    "boersenwert": 1174821000000.0,
+    "umsatz": 86462000000.0,
+    "umsatz_jahre": [
+     65179000000.0,
+     45043000000.0,
+     34124000000.0,
+     28541400000.0
+    ],
+    "geschaeftsjahre": [
+     "2025-12-31",
+     "2024-12-31",
+     "2023-12-31",
+     "2022-12-31"
+    ],
+    "bilanz": "2026-09-30",
+    "fcf": 10991000000.0,
+    "fcf_teile": {
+     "betrieb": 30645000000.0,
+     "investiert": -18956000000.0,
+     "aktienloehne": 698000000.0
+    },
+    "wachstum3": 0.31687374880620434,
+    "wachstum_quartal": 0.38611442531674345,
+    "ebit": 44315000000.0,
+    "ebitda": 55928000000.0,
+    "cash": 6084000000.0,
+    "schulden": 49503000000.0,
+    "aktien_wachstum": -0.001963795113287814,
+    "zins": 0.095,
+    "reif": 0.15,
+    "reif_quelle": "gross",
+    "start": 0.3514940870614739,
+    "eingepreist": 0.2778661759183013,
+    "geschafft": 0.0,
+    "szenarien": {
+     "vorsichtig": 220481774787.30188,
+     "mitte": 626281888350.8412,
+     "gut": 1504761514655.8616
+    },
+    "urteil": "ambitioniert",
+    "qualitaet": {
+     "verdient": true,
+     "rendite": true,
+     "marge": true,
+     "schulden": true,
+     "aktien": true
+    },
+    "punkte": 5,
+    "ziel12": [
+     101657440877.75458,
+     116852881755.50914
+    ],
+    "empfindlich": {
+     "0.075": 0.22037648744669636,
+     "0.085": 0.25049959159457524,
+     "0.095": 0.2778661759183013,
+     "0.105": 0.3032146822217706,
+     "0.115": 0.3270244365654761
+    }
+   },
+   "klein": {
+    "ticker": "ATRC",
+    "name": "AtriCure, Inc.",
+    "boersenwert": 3212686842.2401237,
+    "umsatz": 589803000.0,
+    "umsatz_jahre": [
+     534528000.0,
+     465307000.0,
+     399245000.0,
+     330379000.0
+    ],
+    "geschaeftsjahre": [
+     "2025-12-31",
+     "2024-12-31",
+     "2023-12-31",
+     "2022-12-31"
+    ],
+    "bilanz": "2026-09-30",
+    "fcf": 113000.0,
+    "fcf_teile": {
+     "betrieb": 68545000.0,
+     "investiert": -21108000.0,
+     "aktienloehne": 47324000.0
+    },
+    "wachstum3": 0.17395831199134304,
+    "wachstum_quartal": 0.15030275044872599,
+    "ebit": 17035000.0,
+    "ebitda": 43135000.0,
+    "cash": 187031000.0,
+    "schulden": 61000000.0,
+    "aktien_wachstum": 0.014438535836792443,
+    "zins": 0.115,
+    "reif": 0.15,
+    "reif_quelle": "gross",
+    "start": 0.1621305312200345,
+    "eingepreist": 0.19302694773139317,
+    "geschafft": 0.08451412132619616,
+    "szenarien": {
+     "vorsichtig": 944367834.2554779,
+     "mitte": 1652819003.3074837,
+     "gut": 2761759470.691801
+    },
+    "urteil": "hoffnung",
+    "qualitaet": {
+     "verdient": true,
+     "rendite": false,
+     "marge": true,
+     "schulden": true,
+     "aktien": false
+    },
+    "punkte": 3,
+    "ziel12": [
+     637615536.852585,
+     685428073.70517
+    ],
+    "empfindlich": {
+     "0.095": 0.14988074914437755,
+     "0.105": 0.1721348180603225,
+     "0.115": 0.19302694773139317,
+     "0.125": 0.2128503567713832,
+     "0.135": 0.23181450474953957
+    }
+   }
+  },
+  {
+   "id": "quanten",
+   "name": "Quantencomputer",
+   "gross": {
+    "ticker": "IBM",
+    "name": "International Business Machines",
+    "boersenwert": 263725513230.7999,
+    "umsatz": 69868000000.0,
+    "umsatz_jahre": [
+     67535000000.0,
+     62753000000.0,
+     61860000000.0,
+     60530000000.0
+    ],
+    "geschaeftsjahre": [
+     "2025-12-31",
+     "2024-12-31",
+     "2023-12-31",
+     "2022-12-31"
+    ],
+    "bilanz": "2026-09-30",
+    "fcf": 12049000000.0,
+    "fcf_teile": {
+     "betrieb": 15831000000.0,
+     "investiert": -1813000000.0,
+     "aktienloehne": 1969000000.0
+    },
+    "wachstum3": 0.03717667987880624,
+    "wachstum_quartal": 0.04727205927377387,
+    "ebit": 12805000000.0,
+    "ebitda": 18541000000.0,
+    "cash": 11058000000.0,
+    "schulden": 64486000000.0,
+    "aktien_wachstum": 0.013129290028607299,
+    "zins": 0.095,
+    "reif": 0.16650996765094897,
+    "reif_quelle": "eigene",
+    "start": 0.042224369576290055,
+    "eingepreist": 0.1081701895351409,
+    "geschafft": 0.14918774075905453,
+    "szenarien": {
+     "vorsichtig": 78095217450.48215,
+     "mitte": 130201871153.09515,
+     "gut": 191115021325.81573
+    },
+    "urteil": "hoffnung",
+    "qualitaet": {
+     "verdient": true,
+     "rendite": true,
+     "marge": true,
+     "schulden": false,
+     "aktien": false
+    },
+    "punkte": 3,
+    "ziel12": [
+     71343066126.77812,
+     72818132253.55623
+    ],
+    "empfindlich": {
+     "0.075": 0.06053657300914839,
+     "0.085": 0.08551203450300149,
+     "0.095": 0.1081701895351409,
+     "0.105": 0.12913906453985657,
+     "0.115": 0.14882513241977346
+    }
+   },
+   "klein": {
+    "ticker": "RGTI",
+    "name": "Rigetti Computing, Inc.",
+    "boersenwert": 4528163680.856134,
+    "umsatz": 12817000.0,
+    "umsatz_jahre": [
+     7088000.0,
+     10790000.0,
+     12008000.0,
+     13102000.0
+    ],
+    "geschaeftsjahre": [
+     "2025-12-31",
+     "2024-12-31",
+     "2023-12-31",
+     "2022-12-31"
+    ],
+    "bilanz": "2026-09-30",
+    "fcf": -137581000.0,
+    "fcf_teile": {
+     "betrieb": -63962000.0,
+     "investiert": -47171000.0,
+     "aktienloehne": 26448000.0
+    },
+    "wachstum3": -0.18517932910877144,
+    "wachstum_quartal": -0.27529532614278374,
+    "ebit": -109796000.0,
+    "ebitda": -277750000.0,
+    "cash": 497143000.0,
+    "schulden": 0.0,
+    "aktien_wachstum": 0.4467157878834991,
+    "zins": 0.115,
+    "reif": 0.16650996765094897,
+    "reif_quelle": "gross",
+    "start": 0.0,
+    "eingepreist": 0.8322333407969416,
+    "geschafft": 0.021,
+    "szenarien": {
+     "vorsichtig": 288432587.0544449,
+     "mitte": 293067355.9955832,
+     "gut": 297702124.93672144
+    },
+    "urteil": "hoffnung",
+    "qualitaet": {
+     "verdient": false,
+     "rendite": false,
+     "marge": false,
+     "schulden": true,
+     "aktien": false
+    },
+    "punkte": 1,
+    "ziel12": [
+     12817000.0,
+     12817000.0
+    ],
+    "empfindlich": {
+     "0.095": 0.7614157588605746,
+     "0.105": 0.7979163118234511,
+     "0.115": 0.8322333407969416,
+     "0.125": 0.8648276261424048,
+     "0.135": 0.8960295243217498
+    }
+   }
+  },
+  {
+   "id": "ki",
+   "name": "Künstliche Intelligenz",
+   "gross": {
+    "ticker": "PLTR",
+    "name": "Palantir Technologies Inc.",
+    "boersenwert": 525750111642.3022,
+    "umsatz": 7288260000.0,
+    "umsatz_jahre": [
+     4475446000.0,
+     2865507000.0,
+     2225012000.0,
+     1905871000.0
+    ],
+    "geschaeftsjahre": [
+     "2025-12-31",
+     "2024-12-31",
+     "2023-12-31",
+     "2022-12-31"
+    ],
+    "bilanz": "2026-09-30",
+    "fcf": 3071861000.0,
+    "fcf_teile": {
+     "betrieb": 4097197000.0,
+     "investiert": -43241000.0,
+     "aktienloehne": 982095000.0
+    },
+    "wachstum3": 0.32917125287657845,
+    "wachstum_quartal": 0.9587051643733087,
+    "ebit": 3326241000.0,
+    "ebitda": 3355290000.0,
+    "cash": 10561531000.0,
+    "schulden": 117119000.0,
+    "aktien_wachstum": 0.0757119807802491,
+    "zins": 0.095,
+    "reif": 0.15689823825242794,
+    "reif_quelle": "eigene",
+    "start": 0.4,
+    "eingepreist": 0.5075041270855805,
+    "geschafft": 0.0,
+    "szenarien": {
+     "vorsichtig": 40935030515.80177,
+     "mitte": 87542749884.50075,
+     "gut": 193847335639.5482
+    },
+    "urteil": "hoffnung",
+    "qualitaet": {
+     "verdient": true,
+     "rendite": true,
+     "marge": true,
+     "schulden": true,
+     "aktien": false
+    },
+    "punkte": 4,
+    "ziel12": [
+     8745912000.0,
+     10203564000.0
+    ],
+    "empfindlich": {
+     "0.075": 0.43785069208795935,
+     "0.085": 0.4743237487375419,
+     "0.095": 0.5075041270855805,
+     "0.105": 0.5382684340046564,
+     "0.115": 0.5671864849008019
+    }
+   },
+   "klein": {
+    "ticker": "SOUN",
+    "name": "SoundHound AI, Inc.",
+    "boersenwert": 1328430086.4530475,
+    "umsatz": 223576000.0,
+    "umsatz_jahre": [
+     168920000.0,
+     84693000.0,
+     45873000.0,
+     31129000.0
+    ],
+    "geschaeftsjahre": [
+     "2025-12-31",
+     "2024-12-31",
+     "2023-12-31",
+     "2022-12-31"
+    ],
+    "bilanz": "2026-09-30",
+    "fcf": -209938000.0,
+    "fcf_teile": {
+     "betrieb": -117872000.0,
+     "investiert": -11382000.0,
+     "aktienloehne": 80684000.0
+    },
+    "wachstum3": 0.7572705647837659,
+    "wachstum_quartal": 0.48457751670669924,
+    "ebit": -221041000.0,
+    "ebitda": -166728000.0,
+    "cash": 207579000.0,
+    "schulden": 3785000.0,
+    "aktien_wachstum": 0.37555093329103983,
+    "zins": 0.115,
+    "reif": 0.15689823825242794,
+    "reif_quelle": "gross",
+    "start": 0.4,
+    "eingepreist": 0.21734568353670902,
+    "geschafft": 0.2069259166564985,
+    "szenarien": {
+     "vorsichtig": 392806255.34070075,
+     "mitte": 1373079036.4993303,
+     "gut": 3647117379.5201855
+    },
+    "urteil": "fair",
+    "qualitaet": {
+     "verdient": false,
+     "rendite": false,
+     "marge": true,
+     "schulden": true,
+     "aktien": false
+    },
+    "punkte": 2,
+    "ziel12": [
+     268291200.0,
+     313006400.0
+    ],
+    "empfindlich": {
+     "0.095": 0.17411193591249396,
+     "0.105": 0.19643278043421886,
+     "0.115": 0.21734568353670902,
+     "0.125": 0.23715319776253463,
+     "0.135": 0.2560716328833502
+    }
+   }
+  },
+  {
+   "id": "ruestung",
+   "name": "Rüstung",
+   "gross": {
+    "ticker": "LMT",
+    "name": "Lockheed Martin Corporation",
+    "boersenwert": 139168533782.95898,
+    "umsatz": 79116000000.0,
+    "umsatz_jahre": [
+     75048000000.0,
+     71043000000.0,
+     67571000000.0,
+     65984000000.0
+    ],
+    "geschaeftsjahre": [
+     "2025-12-31",
+     "2024-12-31",
+     "2023-12-31",
+     "2022-12-31"
+    ],
+    "bilanz": "2026-09-30",
+    "fcf": 8023000000.0,
+    "fcf_teile": {
+     "betrieb": 10112000000.0,
+     "investiert": -1731000000.0,
+     "aktienloehne": 358000000.0
+    },
+    "wachstum3": 0.043838941337237536,
+    "wachstum_quartal": 0.11295609651244032,
+    "ebit": 9316000000.0,
+    "ebitda": 10430000000.0,
+    "cash": 5960000000.0,
+    "schulden": 20498000000.0,
+    "aktien_wachstum": -0.04082242863636776,
+    "zins": 0.095,
+    "reif": 0.0882627162540143,
+    "reif_quelle": "eigene",
+    "start": 0.07839751892483893,
+    "eingepreist": 0.07809962272162496,
+    "geschafft": 0.20479248569522948,
+    "szenarien": {
+     "vorsichtig": 71786852395.68918,
+     "mitte": 114689495041.1573,
+     "gut": 170206294785.6926
+    },
+    "urteil": "ambitioniert",
+    "qualitaet": {
+     "verdient": true,
+     "rendite": true,
+     "marge": false,
+     "schulden": true,
+     "aktien": true
+    },
+    "punkte": 4,
+    "ziel12": [
+     82217249053.62878,
+     85318498107.25755
+    ],
+    "empfindlich": {
+     "0.075": 0.03236816367364603,
+     "0.085": 0.056349255245607854,
+     "0.095": 0.07809962272162496,
+     "0.105": 0.09822595614253327,
+     "0.115": 0.11712055686293421
+    }
+   },
+   "klein": {
+    "ticker": "VVX",
+    "name": "V2X, Inc.",
+    "boersenwert": 2411743751.800537,
+    "umsatz": 5000882000.0,
+    "umsatz_jahre": [
+     4480038000.0,
+     4322155000.0,
+     3963126000.0,
+     2890860000.0
+    ],
+    "geschaeftsjahre": [
+     "2025-12-31",
+     "2024-12-31",
+     "2023-12-31",
+     "2022-12-31"
+    ],
+    "bilanz": "2026-09-30",
+    "fcf": 144794000.0,
+    "fcf_teile": {
+     "betrieb": 168435000.0,
+     "investiert": -9000000.0,
+     "aktienloehne": 14641000.0
+    },
+    "wachstum3": 0.15722607990304072,
+    "wachstum_quartal": 0.08938625028595615,
+    "ebit": 208744000.0,
+    "ebitda": 318900000.0,
+    "cash": 265070000.0,
+    "schulden": 1051742000.0,
+    "aktien_wachstum": 0.1486504059526843,
+    "zins": 0.115,
+    "reif": 0.05,
+    "reif_quelle": "eigene",
+    "start": 0.12330616509449843,
+    "eingepreist": 0.04998747426337802,
+    "geschafft": 0.6174882501538604,
+    "szenarien": {
+     "vorsichtig": 1603846596.2534165,
+     "mitte": 3182291634.922855,
+     "gut": 5447332336.379946
+    },
+    "urteil": "fair",
+    "qualitaet": {
+     "verdient": true,
+     "rendite": false,
+     "marge": true,
+     "schulden": false,
+     "aktien": false
+    },
+    "punkte": 2,
+    "ziel12": [
+     5309201790.755053,
+     5617521581.510105
+    ],
+    "empfindlich": {
+     "0.095": 0.014120965673491637,
+     "0.105": 0.03262179560584799,
+     "0.115": 0.04998747426337802,
+     "0.125": 0.06646708148852476,
+     "0.135": 0.0822378643389875
+    }
+   }
+  },
+  {
+   "id": "basis",
+   "name": "Basis-Tech",
+   "gross": {
+    "ticker": "AAPL",
+    "name": "Apple Inc.",
+    "boersenwert": 4941536350554.199,
+    "umsatz": 478834000000.0,
+    "umsatz_jahre": [
+     478834000000.0,
+     416161000000.0,
+     391035000000.0,
+     383285000000.0
+    ],
+    "geschaeftsjahre": [
+     "2026-09-30",
+     "2025-09-30",
+     "2024-09-30",
+     "2023-09-30"
+    ],
+    "bilanz": "2026-09-30",
+    "fcf": 122267000000.0,
+    "fcf_teile": {
+     "betrieb": 145097000000.0,
+     "investiert": -9041000000.0,
+     "aktienloehne": 13789000000.0
+    },
+    "wachstum3": 0.07701326503022221,
+    "wachstum_quartal": 0.11721937032771845,
+    "ebit": 158063000000.0,
+    "ebitda": 171486000000.0,
+    "cash": 136935000000.0,
+    "schulden": 80111000000.0,
+    "aktien_wachstum": -0.023576245948587204,
+    "zins": 0.095,
+    "reif": 0.2483639571905328,
+    "reif_quelle": "eigene",
+    "start": 0.09711631767897033,
+    "eingepreist": 0.16341110218278632,
+    "geschafft": 0.017978867014954356,
+    "szenarien": {
+     "vorsichtig": 1556326328785.018,
+     "mitte": 2400339188733.9204,
+     "gut": 3545144926259.5386
+    },
+    "urteil": "hoffnung",
+    "qualitaet": {
+     "verdient": true,
+     "rendite": true,
+     "marge": true,
+     "schulden": true,
+     "aktien": true
+    },
+    "punkte": 5,
+    "ziel12": [
+     502085297429.7461,
+     525336594859.4921
+    ],
+    "empfindlich": {
+     "0.075": 0.1124836341943577,
+     "0.085": 0.1391798964024259,
+     "0.095": 0.16341110218278632,
+     "0.105": 0.1858421323779046,
+     "0.115": 0.20690383677888857
+    }
+   },
+   "klein": {
+    "ticker": "ATEN",
+    "name": "A10 Networks, Inc.",
+    "boersenwert": 3534012151.35363,
+    "umsatz": 327037000.0,
+    "umsatz_jahre": [
+     290557000.0,
+     261696000.0,
+     251700000.0,
+     280338000.0
+    ],
+    "geschaeftsjahre": [
+     "2025-12-31",
+     "2024-12-31",
+     "2023-12-31",
+     "2022-12-31"
+    ],
+    "bilanz": "2026-09-30",
+    "fcf": 49147000.0,
+    "fcf_teile": {
+     "betrieb": 88020000.0,
+     "investiert": -14479000.0,
+     "aktienloehne": 24394000.0
+    },
+    "wachstum3": 0.012006085463953653,
+    "wachstum_quartal": 0.22579738089499468,
+    "ebit": 55377000.0,
+    "ebitda": 86068000.0,
+    "cash": 360365000.0,
+    "schulden": 219884000.0,
+    "aktien_wachstum": -0.018167041631672487,
+    "zins": 0.115,
+    "reif": 0.15027963196824823,
+    "reif_quelle": "eigene",
+    "start": 0.11890173317947417,
+    "eingepreist": 0.2814662393625894,
+    "geschafft": 0.11882278920529261,
+    "szenarien": {
+     "vorsichtig": 643445895.482359,
+     "mitte": 948183567.2198362,
+     "gut": 1379869410.7841845
+    },
+    "urteil": "hoffnung",
+    "qualitaet": {
+     "verdient": true,
+     "rendite": true,
+     "marge": false,
+     "schulden": true,
+     "aktien": true
+    },
+    "punkte": 4,
+    "ziel12": [
+     346479633.05690783,
+     365922266.11381567
+    ],
+    "empfindlich": {
+     "0.095": 0.23443944086147706,
+     "0.105": 0.25869049647668774,
+     "0.115": 0.2814662393625894,
+     "0.125": 0.30308271577846335,
+     "0.135": 0.323765891412357
+    }
+   }
+  },
+  {
+   "id": "chips",
+   "name": "Chips",
+   "gross": {
+    "ticker": "NVDA",
+    "name": "NVIDIA Corporation",
+    "boersenwert": 3415546949523.926,
+    "umsatz": 361808000000.0,
+    "umsatz_jahre": [
+     215938000000.0,
+     130497000000.0,
+     60922000000.0,
+     26974000000.0
+    ],
+    "geschaeftsjahre": [
+     "2026-01-31",
+     "2025-01-31",
+     "2024-01-31",
+     "2023-01-31"
+    ],
+    "bilanz": "2026-07-31",
+    "fcf": 141048000000.0,
+    "fcf_teile": {
+     "betrieb": 158863000000.0,
+     "investiert": -10140000000.0,
+     "aktienloehne": 7675000000.0
+    },
+    "wachstum3": 1.0004509499443963,
+    "wachstum_quartal": 1.032136968038452,
+    "ebit": 239090000000.0,
+    "ebitda": 249452000000.0,
+    "cash": 113626000000.0,
+    "schulden": 33366000000.0,
+    "aktien_wachstum": -0.007447968474157962,
+    "zins": 0.095,
+    "reif": 0.35,
+    "reif_quelle": "eigene",
+    "start": 0.4,
+    "eingepreist": 0.10273377227413671,
+    "geschafft": 0.12211787646533537,
+    "szenarien": {
+     "vorsichtig": 2989230647145.966,
+     "mitte": 7984617843840.695,
+     "gut": 17933824914840.297
+    },
+    "urteil": "fair",
+    "qualitaet": {
+     "verdient": true,
+     "rendite": true,
+     "marge": true,
+     "schulden": true,
+     "aktien": true
+    },
+    "punkte": 5,
+    "ziel12": [
+     434169600000.0,
+     506531199999.99994
+    ],
+    "empfindlich": {
+     "0.075": 0.05546791440430743,
+     "0.085": 0.080251056071455,
+     "0.095": 0.10273377227413671,
+     "0.105": 0.12353996311639881,
+     "0.115": 0.14307335306124724
+    }
+   },
+   "klein": {
+    "ticker": "POWI",
+    "name": "Power Integrations, Inc.",
+    "boersenwert": 2559813829.1015625,
+    "umsatz": 455927000.0,
+    "umsatz_jahre": [
+     443504000.0,
+     418973000.0,
+     444538000.0,
+     651138000.0
+    ],
+    "geschaeftsjahre": [
+     "2025-12-31",
+     "2024-12-31",
+     "2023-12-31",
+     "2022-12-31"
+    ],
+    "bilanz": "2026-09-30",
+    "fcf": 64727000.0,
+    "fcf_teile": {
+     "betrieb": 110800000.0,
+     "investiert": -19420000.0,
+     "aktienloehne": 26653000.0
+    },
+    "wachstum3": -0.12015095571680057,
+    "wachstum_quartal": 0.055138371496564975,
+    "ebit": 44457000.0,
+    "ebitda": 76588000.0,
+    "cash": 288113000.0,
+    "schulden": 0.0,
+    "aktien_wachstum": -0.011828967469561191,
+    "zins": 0.115,
+    "reif": 0.10694830260831921,
+    "reif_quelle": "eigene",
+    "start": 0.0,
+    "eingepreist": 0.22259747160616483,
+    "geschafft": 0.05451085807764741,
+    "szenarien": {
+     "vorsichtig": 710909878.113478,
+     "mitte": 816803712.7552612,
+     "gut": 922697547.3970443
+    },
+    "urteil": "hoffnung",
+    "qualitaet": {
+     "verdient": true,
+     "rendite": false,
+     "marge": false,
+     "schulden": true,
+     "aktien": true
+    },
+    "punkte": 3,
+    "ziel12": [
+     455927000.0,
+     455927000.0
+    ],
+    "empfindlich": {
+     "0.095": 0.1784342710876815,
+     "0.105": 0.20121027552870185,
+     "0.115": 0.22259747160616483,
+     "0.125": 0.24289479192609253,
+     "0.135": 0.2623157697675468
+    }
+   }
+  },
+  {
+   "id": "cyber",
+   "name": "Cybersecurity",
+   "gross": {
+    "ticker": "CRWD",
+    "name": "CrowdStrike Holdings, Inc.",
+    "boersenwert": 268455500817.7948,
+    "umsatz": 5745320000.0,
+    "umsatz_jahre": [
+     4812005000.0,
+     3953624000.0,
+     3055555000.0,
+     2241236000.0
+    ],
+    "geschaeftsjahre": [
+     "2026-01-31",
+     "2025-01-31",
+     "2024-01-31",
+     "2023-01-31"
+    ],
+    "bilanz": "2026-07-31",
+    "fcf": 280123000.0,
+    "fcf_teile": {
+     "betrieb": 2284250000.0,
+     "investiert": -705464000.0,
+     "aktienloehne": 1298663000.0
+    },
+    "wachstum3": 0.2900686653697968,
+    "wachstum_quartal": 0.28290597321113164,
+    "ebit": -20814000.0,
+    "ebitda": 524758000.0,
+    "cash": 5013847000.0,
+    "schulden": 784017000.0,
+    "aktien_wachstum": 0.024333825719943913,
+    "zins": 0.095,
+    "reif": 0.05223435511318224,
+    "reif_quelle": "eigene",
+    "start": 0.2864873192904642,
+    "eingepreist": 0.6187226524408393,
+    "geschafft": 0.0,
+    "szenarien": {
+     "vorsichtig": 9664031060.228767,
+     "mitte": 16473142984.75474,
+     "gut": 29788835982.95644
+    },
+    "urteil": "hoffnung",
+    "qualitaet": {
+     "verdient": true,
+     "rendite": false,
+     "marge": true,
+     "schulden": true,
+     "aktien": false
+    },
+    "punkte": 3,
+    "ziel12": [
+     6568300662.632946,
+     7391281325.26589
+    ],
+    "empfindlich": {
+     "0.075": 0.5431376128453584,
+     "0.085": 0.5827076837610694,
+     "0.095": 0.6187226524408393,
+     "0.105": 0.652126924761802,
+     "0.115": 0.683534705680725
+    }
+   },
+   "klein": {
+    "ticker": "RPD",
+    "name": "Rapid7, Inc.",
+    "boersenwert": 1427311813.4074974,
+    "umsatz": 850366000.0,
+    "umsatz_jahre": [
+     859794000.0,
+     844007000.0,
+     777707000.0,
+     685083000.0
+    ],
+    "geschaeftsjahre": [
+     "2025-12-31",
+     "2024-12-31",
+     "2023-12-31",
+     "2022-12-31"
+    ],
+    "bilanz": "2026-09-30",
+    "fcf": 37876000.0,
+    "fcf_teile": {
+     "betrieb": 144503000.0,
+     "investiert": -20390000.0,
+     "aktienloehne": 86237000.0
+    },
+    "wachstum3": 0.07865792780538139,
+    "wachstum_quartal": -0.025490915764360467,
+    "ebit": 25346000.0,
+    "ebitda": 85906000.0,
+    "cash": 731567000.0,
+    "schulden": 895238000.0,
+    "aktien_wachstum": 0.03544746088553086,
+    "zins": 0.115,
+    "reif": 0.1,
+    "reif_quelle": "gross",
+    "start": 0.02658350602051046,
+    "eingepreist": 0.10407095367607944,
+    "geschafft": 0.3947458316093359,
+    "szenarien": {
+     "vorsichtig": 486645106.45129704,
+     "mitte": 730691006.0655636,
+     "gut": 1001212188.8460128
+    },
+    "urteil": "hoffnung",
+    "qualitaet": {
+     "verdient": true,
+     "rendite": false,
+     "marge": true,
+     "schulden": true,
+     "aktien": false
+    },
+    "punkte": 3,
+    "ziel12": [
+     861668854.8403187,
+     872971709.6806374
+    ],
+    "empfindlich": {
+     "0.095": 0.06539512114717361,
+     "0.105": 0.08534513748906558,
+     "0.115": 0.10407095367607944,
+     "0.125": 0.12183887172092545,
+     "0.135": 0.1388387328653481
+    }
+   }
+  },
+  {
+   "id": "strom",
+   "name": "Strom und Netze",
+   "gross": {
+    "ticker": "GEV",
+    "name": "GE Vernova Inc.",
+    "boersenwert": 219132872802.73438,
+    "umsatz": 44040000000.0,
+    "umsatz_jahre": [
+     38068000000.0,
+     34935000000.0,
+     33239000000.0,
+     29654000000.0
+    ],
+    "geschaeftsjahre": [
+     "2025-12-31",
+     "2024-12-31",
+     "2023-12-31",
+     "2022-12-31"
+    ],
+    "bilanz": "2026-09-30",
+    "fcf": 17115000000.0,
+    "fcf_teile": {
+     "betrieb": 19216000000.0,
+     "investiert": -2101000000.0,
+     "aktienloehne": 0.0
+    },
+    "wachstum3": 0.08682326316822997,
+    "wachstum_quartal": 0.26813120674089674,
+    "ebit": 2829000000.0,
+    "ebitda": -344000000.0,
+    "cash": 16764000000.0,
+    "schulden": 3951000000.0,
+    "aktien_wachstum": 0.004775225861500587,
+    "zins": 0.095,
+    "reif": 0.05,
+    "reif_quelle": "eigene",
+    "start": 0.17747723495456336,
+    "eingepreist": 0.2476257480065197,
+    "geschafft": 0.0013121659314528872,
+    "szenarien": {
+     "vorsichtig": 74467999444.01714,
+     "mitte": 106088575684.1521,
+     "gut": 154736328505.33997
+    },
+    "urteil": "hoffnung",
+    "qualitaet": {
+     "verdient": true,
+     "rendite": true,
+     "marge": true,
+     "schulden": true,
+     "aktien": true
+    },
+    "punkte": 5,
+    "ziel12": [
+     47948048713.699486,
+     51856097427.39897
+    ],
+    "empfindlich": {
+     "0.075": 0.19348564810180313,
+     "0.085": 0.22185562395220726,
+     "0.095": 0.2476257480065197,
+     "0.105": 0.27149799101043126,
+     "0.115": 0.2939269769720084
+    }
+   },
+   "klein": {
+    "ticker": "PLPC",
+    "name": "Preformed Line Products Company",
+    "boersenwert": 1383286615.7226562,
+    "umsatz": 771569000.0,
+    "umsatz_jahre": [
+     669338000.0,
+     593714000.0,
+     669679000.0,
+     637021000.0
+    ],
+    "geschaeftsjahre": [
+     "2025-12-31",
+     "2024-12-31",
+     "2023-12-31",
+     "2022-12-31"
+    ],
+    "bilanz": "2026-09-30",
+    "fcf": 27950000.0,
+    "fcf_teile": {
+     "betrieb": 90038000.0,
+     "investiert": -53807000.0,
+     "aktienloehne": 8281000.0
+    },
+    "wachstum3": 0.01663231622053596,
+    "wachstum_quartal": 0.1763969295905934,
+    "ebit": 78264000.0,
+    "ebitda": 107235000.0,
+    "cash": 99269000.0,
+    "schulden": 55987000.0,
+    "aktien_wachstum": -0.003815298139461132,
+    "zins": 0.115,
+    "reif": 0.05,
+    "reif_quelle": "eigene",
+    "start": 0.09651462290556467,
+    "eingepreist": 0.18592021524060065,
+    "geschafft": 0.0917248547802684,
+    "szenarien": {
+     "vorsichtig": 402767157.1739863,
+     "mitte": 604449232.4019294,
+     "gut": 876371271.3664405
+    },
+    "urteil": "hoffnung",
+    "qualitaet": {
+     "verdient": true,
+     "rendite": true,
+     "marge": false,
+     "schulden": true,
+     "aktien": true
+    },
+    "punkte": 4,
+    "ziel12": [
+     808802845.5403117,
+     846036691.0806236
+    ],
+    "empfindlich": {
+     "0.095": 0.1433446700554316,
+     "0.105": 0.16530367433852422,
+     "0.115": 0.18592021524060065,
+     "0.125": 0.20548389051326044,
+     "0.135": 0.22420148432789377
+    }
+   }
+  },
+  {
+   "id": "industrie",
+   "name": "Industrie und Robotik",
+   "gross": {
+    "ticker": "ROK",
+    "name": "Rockwell Automation, Inc.",
+    "boersenwert": 44234464321.899414,
+    "umsatz": 8989000000.0,
+    "umsatz_jahre": [
+     8989000000.0,
+     8342000000.0,
+     8264000000.0,
+     9058000000.0
+    ],
+    "geschaeftsjahre": [
+     "2026-09-30",
+     "2025-09-30",
+     "2024-09-30",
+     "2023-09-30"
+    ],
+    "bilanz": "2026-09-30",
+    "fcf": 1609000000.0,
+    "fcf_teile": {
+     "betrieb": 1958000000.0,
+     "investiert": -257000000.0,
+     "aktienloehne": 92000000.0
+    },
+    "wachstum3": -0.0025456667950211065,
+    "wachstum_quartal": 0.006908462867012188,
+    "ebit": 1769000000.0,
+    "ebitda": 2125000000.0,
+    "cash": 433000000.0,
+    "schulden": 3282000000.0,
+    "aktien_wachstum": -0.010490284092908086,
+    "zins": 0.095,
+    "reif": 0.1526012946535603,
+    "reif_quelle": "eigene",
+    "start": 0.002181398035995541,
+    "eingepreist": 0.13796662075358868,
+    "geschafft": 0.10327454052631574,
+    "szenarien": {
+     "vorsichtig": 11769605615.338367,
+     "mitte": 15822773958.237968,
+     "gut": 19915583862.807693
+    },
+    "urteil": "hoffnung",
+    "qualitaet": {
+     "verdient": true,
+     "rendite": true,
+     "marge": true,
+     "schulden": true,
+     "aktien": true
+    },
+    "punkte": 5,
+    "ziel12": [
+     8998804293.472782,
+     9008608586.945564
+    ],
+    "empfindlich": {
+     "0.075": 0.08860061800909025,
+     "0.085": 0.11448101110672837,
+     "0.095": 0.13796662075358868,
+     "0.105": 0.15970485619864483,
+     "0.115": 0.1801149975511217
+    }
+   },
+   "klein": {
+    "ticker": "KAI",
+    "name": "Kadant Inc",
+    "boersenwert": 3230736422.241211,
+    "umsatz": 1193744000.0,
+    "umsatz_jahre": [
+     1052248000.0,
+     1053384000.0,
+     957672000.0,
+     904739000.0
+    ],
+    "geschaeftsjahre": [
+     "2025-12-31",
+     "2024-12-31",
+     "2023-12-31",
+     "2022-12-31"
+    ],
+    "bilanz": "2026-09-30",
+    "fcf": 162633000.0,
+    "fcf_teile": {
+     "betrieb": 199086000.0,
+     "investiert": -25022000.0,
+     "aktienloehne": 11431000.0
+    },
+    "wachstum3": 0.05163475981870258,
+    "wachstum_quartal": 0.15315925719988077,
+    "ebit": 185564000.0,
+    "ebitda": 248522000.0,
+    "cash": 133910000.0,
+    "schulden": 466572000.0,
+    "aktien_wachstum": 0.0030139505533803845,
+    "zins": 0.115,
+    "reif": 0.12940756334110218,
+    "reif_quelle": "eigene",
+    "start": 0.10239700850929168,
+    "eingepreist": 0.1250020573050835,
+    "geschafft": 0.24764565083059736,
+    "szenarien": {
+     "vorsichtig": 1213574308.119828,
+     "mitte": 2065276366.491222,
+     "gut": 3227182695.578423
+    },
+    "urteil": "hoffnung",
+    "qualitaet": {
+     "verdient": true,
+     "rendite": false,
+     "marge": false,
+     "schulden": true,
+     "aktien": true
+    },
+    "punkte": 3,
+    "ziel12": [
+     1254861907.262958,
+     1315979814.525916
+    ],
+    "empfindlich": {
+     "0.095": 0.08554319638420915,
+     "0.105": 0.10589551109722806,
+     "0.115": 0.1250020573050835,
+     "0.125": 0.14313358015875666,
+     "0.135": 0.1604831138865569
+    }
+   }
+  },
+  {
+   "id": "konsum",
+   "name": "Konsum",
+   "gross": {
+    "ticker": "COST",
+    "name": "Costco Wholesale Corporation",
+    "boersenwert": 462396108195.3125,
+    "umsatz": 311614000000.0,
+    "umsatz_jahre": [
+     275235000000.0,
+     254453000000.0,
+     242290000000.0,
+     226954000000.0
+    ],
+    "geschaeftsjahre": [
+     "2025-08-31",
+     "2024-08-31",
+     "2023-08-31",
+     "2022-08-31"
+    ],
+    "bilanz": "2026-08-31",
+    "fcf": 8458000000.0,
+    "fcf_teile": {
+     "betrieb": 15817000000.0,
+     "investiert": -6435000000.0,
+     "aktienloehne": 924000000.0
+    },
+    "wachstum3": 0.06640442726947482,
+    "wachstum_quartal": 0.12569272141084875,
+    "ebit": 0.0,
+    "ebitda": 0.0,
+    "cash": 21301000000.0,
+    "schulden": 6162000000.0,
+    "aktien_wachstum": 3.447456641603175e-05,
+    "zins": 0.095,
+    "reif": 0.05,
+    "reif_quelle": "eigene",
+    "start": 0.09604857434016179,
+    "eingepreist": 0.11984344995175145,
+    "geschafft": 0.064696128942415,
+    "szenarien": {
+     "vorsichtig": 197356939198.80994,
+     "mitte": 305867482401.68835,
+     "gut": 453018308865.78394
+    },
+    "urteil": "hoffnung",
+    "qualitaet": {
+     "verdient": true,
+     "rendite": false,
+     "marge": true,
+     "schulden": true,
+     "aktien": true
+    },
+    "punkte": 4,
+    "ziel12": [
+     326579040222.2176,
+     341544080444.4352
+    ],
+    "empfindlich": {
+     "0.075": 0.07128274969958126,
+     "0.085": 0.09674345848139543,
+     "0.095": 0.11984344995175145,
+     "0.105": 0.14122117023536085,
+     "0.115": 0.16129007712789167
+    }
+   },
+   "klein": {
+    "ticker": "COCO",
+    "name": "The Vita Coco Company, Inc.",
+    "boersenwert": 3831176155.513489,
+    "umsatz": 767531000.0,
+    "umsatz_jahre": [
+     609780000.0,
+     516013000.0,
+     493612000.0,
+     427787000.0
+    ],
+    "geschaeftsjahre": [
+     "2025-12-31",
+     "2024-12-31",
+     "2023-12-31",
+     "2022-12-31"
+    ],
+    "bilanz": "2026-09-30",
+    "fcf": 129958000.0,
+    "fcf_teile": {
+     "betrieb": 148047000.0,
+     "investiert": -4031000.0,
+     "aktienloehne": 14058000.0
+    },
+    "wachstum3": 0.12542147440186735,
+    "wachstum_quartal": 0.337397771963601,
+    "ebit": 152367000.0,
+    "ebitda": 159408000.0,
+    "cash": 151995000.0,
+    "schulden": 0.0,
+    "aktien_wachstum": 0.02232844527823774,
+    "zins": 0.115,
+    "reif": 0.06395769098840533,
+    "reif_quelle": "eigene",
+    "start": 0.23140962318273417,
+    "eingepreist": 0.2845391239061711,
+    "geschafft": 0.02129404169818765,
+    "szenarien": {
+     "vorsichtig": 933674142.0102327,
+     "mitte": 1577888973.0557685,
+     "gut": 2693024548.0475755
+    },
+    "urteil": "hoffnung",
+    "qualitaet": {
+     "verdient": true,
+     "rendite": true,
+     "marge": true,
+     "schulden": true,
+     "aktien": false
+    },
+    "punkte": 4,
+    "ziel12": [
+     856338029.7455336,
+     945145059.491067
+    ],
+    "empfindlich": {
+     "0.095": 0.23771361417180448,
+     "0.105": 0.26185957075245125,
+     "0.115": 0.2845391239061711,
+     "0.125": 0.30606691824699916,
+     "0.135": 0.3266678331326064
+    }
+   }
+  }
+ ]
+}
