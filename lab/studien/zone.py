@@ -15,7 +15,7 @@ AB, STICHTAG, ZUFALL = "2005-01-01", "2018-06-01", 20261219
 ZWANZIG = "LLY ATRC IBM RGTI PLTR SOUN LMT VVX AAPL ATEN NVDA POWI CRWD RPD GEV PLPC ROK KAI COST COCO".split()
 MANTEL = {"RGTI": "2022-03-02", "SOUN": "2022-04-26"}  # Zusammenschluss mit dem Börsenmantel
 WIKI = {"User-Agent": "LLQuantLab research (github)"}
-LISTEN = {"gross": "List of S&P 500 companies", "klein": "List of S&P 600 companies"}
+MITTEL = 856739040  # Stand der Seite vom 27.08.2018, der nur die 400 Mittleren enthält
 FUELLWORT = set("THE INC INCORPORATED CORP CORPORATION CO COMPANY COMPANIES COS PLC LTD LIMITED LLC LP NV SA AG GROUP HOLDINGS HOLDING INTERNATIONAL INTL OF AND DE NEW CL CLASS A B C COM TRUST".split())
 
 
@@ -46,14 +46,31 @@ def wiki(titel: str, name: str, **p: str) -> list[dict]:
     return d["query"]["pages"][0].get("revisions", [])
 
 
-def liste(kurz: str, mindestens: int = 500) -> tuple[dict, dict]:
-    """Letzter Stand vor dem Stichtag. Gibt es keinen brauchbaren, der erste danach mit mindestens 500 Tickern."""
-    for art, p in (("vor", {"rvdir": "older", "rvlimit": "1"}), ("nach", {"rvdir": "newer", "rvlimit": "20"})):
-        for r in wiki(LISTEN[kurz], f"wiki_{kurz}_{art}.json", rvstart=STICHTAG + "T00:00:00Z", **p):
-            m = mitglieder(r["slots"]["main"].get("content", ""))
-            if len(m) >= mindestens:
-                return m, {"revision": r["revid"], "zeit": r["timestamp"], "mitglieder": len(m)}
-    raise RuntimeError(f"{kurz}: keine brauchbare Mitgliederliste")
+def text(r: dict) -> str:
+    return r["slots"]["main"].get("content", "")
+
+
+def liste_gross() -> tuple[dict, dict]:
+    r = wiki("List of S&P 500 companies", "wiki_gross.json", rvstart=STICHTAG + "T00:00:00Z", rvdir="older", rvlimit="1")[0]
+    m = mitglieder(text(r))
+    return m, {"revision": r["revid"], "zeit": r["timestamp"], "mitglieder": len(m)}
+
+
+def liste_klein() -> tuple[dict, dict]:
+    """Die Seite entstand erst am 27.08.2018 und listete anfangs S&P 400 und S&P 600 zusammen: erst die 400 (Stand MITTEL), zwei Tage später kamen die 600 dazu.
+
+    Genommen wird der erste Stand, in dem ohne die 400 mindestens 500 Ticker übrig sind. SEC-Nummern stehen erst in späteren Ständen derselben Seite.
+    """
+    seite = "List of S&P 600 companies"
+    erste = wiki(seite, "wiki_klein_1.json", rvstart=STICHTAG + "T00:00:00Z", rvdir="newer", rvlimit="30")
+    mittel = mitglieder(text(next(r for r in erste if r["revid"] == MITTEL)))
+    spaeter = mitglieder(text(wiki(seite, "wiki_klein_2.json", rvstart="2021-01-01T00:00:00Z", rvdir="older", rvlimit="1")[0]))
+    for r in erste:
+        m = {t: v for t, v in mitglieder(text(r)).items() if t not in mittel}
+        if r["revid"] > MITTEL and len(m) >= 500:
+            cik = {t: spaeter[t][1] for t in m if t in spaeter and gleich(m[t][0], spaeter[t][0])}
+            return {t: (n, c or cik.get(t)) for t, (n, c) in m.items()}, {"revision": r["revid"], "zeit": r["timestamp"], "mitglieder": len(m), "ohne_400_aus": MITTEL}
+    raise RuntimeError("keine brauchbare Liste der Kleinen")
 
 
 def ziehen(gross: dict, klein: dict) -> list[tuple[str, str]]:
@@ -140,7 +157,7 @@ def kerzen(ticker: str, kalender: pd.DatetimeIndex, start: str | None = None) ->
 
 def laden() -> tuple[z.Daten, dict]:
     boerse = {v["ticker"]: v for v in reversed(list(sec("https://www.sec.gov/files/company_tickers.json", "sec_company_tickers.json").values()))}
-    (gross, g_info), (klein, k_info) = liste("gross"), liste("klein")
+    (gross, g_info), (klein, k_info) = liste_gross(), liste_klein()
     gezogen = ziehen(gross, klein)
     kalender = w.yahoo("SPY").loc[AB:].index
     spalten, info, fehlend, termine, seite = [], {}, {}, [], []
