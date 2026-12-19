@@ -99,6 +99,7 @@ Danach nachgeschaut, woran es liegt (Nachuntersuchung, kein Test): Die Glas-Rege
 - **Größe:** Beta zu 100 %, bei zu hoher Schwankung kleiner: Faktor = höchstens 1, Obergrenze ÷ geschätzte Gesamtschwankung. Obergrenzen: Preserve 5 %, Core 10 %, Equity Alpha 18 %. Schätzung wie in 2.0.
 - **Bremse aus 1.0** statt der Glas-Regel. Verlustgrenzen unverändert 10, 20 und 35 %.
 - Handel nur am Monatsende. Positionen zusammen höchstens 300 %. Kosten und Kreditaufschlag wie in 2.0.
+- **Start Equity Alpha:** 30.04.2008. ACWI gibt es erst seit März 2008. Geschätzt wird dort am Anfang mit allen vorhandenen Tagen (mindestens 20), damit die Krise 2008 im Test bleibt.
 - **Digital Assets:** keine zweite Runde. 1.0 bleibt.
 
 **Urteil:** 2.1 wird Hauptversion, wenn die Sharpe Ratio über die ganze Zeit höher ist als bei 1.0 **und** beim Vergleich, und die Verlustgrenze über die ganze Zeit hält. Sonst bleibt 1.0 (Equity Alpha: leer). Dazu zeigen wir per Bootstrap (Blöcke im Mittel 12 Monate, 10.000 Züge), wie sicher der Vorsprung vor dem Vergleich ist.
