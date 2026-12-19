@@ -209,6 +209,13 @@ Das Urteil gilt trotzdem, weil es vorher feststand. **Die Endversion bleibt bis 
 - Reife Marge: Median der eigenen Cashflow-Margen aus vier Jahren und den letzten zwölf Monaten, zwischen 5 und 35 %. Wer in weniger als drei von vier Jahren Geld verdient hat, bekommt die Marge des Großen seiner Kategorie, zwischen 10 und 20 %. Das ist wohlwollend.
 - Die Marge gleitet in fünf Jahren vom heutigen auf den reifen Wert. Bei Verlusten läuft der heutige Verlust in Dollar über fünf Jahre aus.
 
+**Ergänzt nach dem ersten Durchlauf, vor dem Einfrieren:**
+
+- Datenfehler behoben: Umsatz und Cashflow kommen jetzt immer aus denselben zwölf Monaten und Geschäftsjahren. Aufgefallen durch den SEC-Abgleich bei Costco.
+- Lücke in der Regel geschlossen: Ein Großer ohne drei gute Jahre bekommt 15 % als reife Marge. Das betrifft Eli Lilly.
+- Gegenprobe ergänzt, weil die Margenannahme viel entscheidet: dasselbe Urteil noch einmal mit der heutigen Cashflow-Marge (höchstens 40 %), bei Verlusten mit der halben angenommenen Marge. Kippt das Urteil, zeigen wir das. Das Haupturteil bleibt das nach der ursprünglichen Regel.
+- Nach dieser ersten Auswahl bleiben die zehn Paare fest.
+
 **Grundrate.** Anteil der Firmen ähnlicher Größe, die zehn Jahre lang real mindestens so schnell gewachsen sind. Quelle: Mauboussin, Callahan, Majd (2016), The Base Rate Book, tausend größte Firmen der Welt je Jahr, 1950 bis 2015. Umsatz auf Dollar von 2015 umgerechnet (geteilt durch 1,4), Inflation 2,5 %. Innerhalb eines Bereichs gleichmäßig verteilt. Die Quelle enthält nur Firmen, die zehn Jahre überlebt haben. Für Kleine ist die Rate deshalb eher zu freundlich.
 
 **Drei Szenarien.** Startwachstum ist der Schnitt aus drei Jahren und dem letzten Quartal gegen das Vorjahr, zwischen 0 und 40 %. Es sinkt gleichmäßig auf 2,5 % im zehnten Jahr.

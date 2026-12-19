@@ -107,15 +107,18 @@ def bewerten(x: dict, seite: str, marge_gross: float | None) -> dict:
     if sum(m > 0 for m in margen) >= 3:
         reif, quelle = float(np.clip(np.median(margen + [f]), .05, .35)), "eigene"
     else:
-        reif, quelle = float(np.clip(marge_gross if marge_gross is not None else .15, .10, .20)), "gross"
+        reif, quelle = float(np.clip(marge_gross if marge_gross is not None else .15, .10, .20)), "annahme" if marge_gross is None else "gross"
     netto = x["cash"] - x["schulden"]
     start = float(np.clip((x["wachstum3"] + x["wachstum_quartal"]) / 2, 0, .40))
     g = eingepreist(x["boersenwert"] - netto, x["umsatz"], x["fcf"], reif, zins)
     s = szenarien(x["umsatz"], x["fcf"], reif, start, zins, netto)
     q = qualitaet(x, zins)
+    # Gegenprobe: heutige Marge statt reifer. Wer Geld verliert, bekommt die halbe angenommene.
+    andere = min(f, .40) if f > 0 else reif / 2
+    s2 = szenarien(x["umsatz"], x["fcf"], andere, start, zins, netto)
     ziel = [x["umsatz"] * (1 + k * start) for k in (.5, 1.0)]
     return {"zins": zins, "reif": reif, "reif_quelle": quelle, "start": start, "eingepreist": g, "geschafft": None if g is None else geschafft(x["umsatz"], g), "szenarien": s,
-            "urteil": urteil(x["boersenwert"], s), "qualitaet": q, "punkte": sum(q.values()), "ziel12": ziel,
+            "urteil": urteil(x["boersenwert"], s), "gegenprobe": {"marge": andere, "eingepreist": eingepreist(x["boersenwert"] - netto, x["umsatz"], x["fcf"], andere, zins), "urteil": urteil(x["boersenwert"], s2)}, "qualitaet": q, "punkte": sum(q.values()), "ziel12": ziel,
             "empfindlich": {f"{z:.3f}": eingepreist(x["boersenwert"] - netto, x["umsatz"], x["fcf"], reif, z) for z in (zins - .02, zins - .01, zins, zins + .01, zins + .02)}}
 
 
@@ -151,16 +154,20 @@ def lesen(t: str) -> dict:
     vorjahr = next((k for k in range(1, iq.shape[1]) if abs((iq.columns[0] - iq.columns[k]).days - 365) <= 20), None)
     cq = voll(y.quarterly_cashflow, "Operating Cash Flow")
     (it, art_i), (ct, art_c) = letzte_zwoelf(y.ttm_income_stmt, iq, ij, "Total Revenue"), letzte_zwoelf(y.ttm_cashflow, cq, cj, "Operating Cash Flow")
+    cj = cj.reindex(columns=ij.columns)  # gleiche Geschäftsjahre nebeneinander, auch wenn Yahoo eines erst halb führt
     if info.get("financialCurrency", "USD") != "USD":
         raise ValueError(f"{t}: Bilanz nicht in Dollar")
     umsatz, jahre = _zeile(it, "Total Revenue"), [_zeile(ij, "Total Revenue", k) for k in range(4)]
     fcf = lambda df, k=0: _zeile(df, "Operating Cash Flow", k, 0.0) + _zeile(df, "Capital Expenditure", k, 0.0) - _zeile(df, "Stock Based Compensation", k, 0.0)
+    # Hinkt der Cashflow ein Quartal hinterher, zählt seine Marge auf den Umsatz derselben zwölf Monate.
+    ab = next((k for k in range(iq.shape[1]) if iq.columns[k] == cq.columns[0]), 0)
+    basis = float(iq.loc["Total Revenue"].iloc[ab: ab + 4].sum()) if ab and iq.shape[1] >= ab + 4 and art_c == "zwölf Monate" else umsatz
     aktien = max(info.get("impliedSharesOutstanding") or 0, info.get("sharesOutstanding") or 0, _zeile(iq, "Diluted Average Shares", 0, 0.0))
     alt = [_zeile(ij, "Diluted Average Shares", k) for k in range(4)]
     n = max(k for k in range(4) if jahre[k])
     return {
         "name": info.get("shortName", t), "zeitraum": [art_i, str(iq.columns[0].date()), art_c, str(cq.columns[0].date())], "stand": str(kurs.index[-1].date()), "boersenwert": aktien * float(kurs.iloc[-1]), "bilanz": str(bq.columns[0].date()), "geschaeftsjahre": [str(c.date()) for c in ij.columns[:4]],
-        "umsatz": umsatz, "umsatz_jahre": jahre, "fcf": fcf(ct), "fcf_teile": {"betrieb": _zeile(ct, "Operating Cash Flow"), "investiert": _zeile(ct, "Capital Expenditure", 0, 0.0), "aktienloehne": _zeile(ct, "Stock Based Compensation", 0, 0.0)},
+        "umsatz": umsatz, "umsatz_jahre": jahre, "fcf": fcf(ct) / basis * umsatz, "fcf_gemeldet": fcf(ct), "umsatz_dazu": basis, "fcf_teile": {"betrieb": _zeile(ct, "Operating Cash Flow"), "investiert": _zeile(ct, "Capital Expenditure", 0, 0.0), "aktienloehne": _zeile(ct, "Stock Based Compensation", 0, 0.0)},
         "jahr0": {"umsatz": jahre[0], "betrieb": _zeile(cj, "Operating Cash Flow"), "aktienloehne": _zeile(cj, "Stock Based Compensation")},
         "fcf_margen": [fcf(cj, k) / jahre[k] if jahre[k] and _zeile(cj, "Operating Cash Flow", k) is not None else None for k in range(4)],
         "wachstum3": (jahre[0] / jahre[n]) ** (1 / n) - 1 if n else 0.0, "wachstum_quartal": _zeile(iq, "Total Revenue", 0) / _zeile(iq, "Total Revenue", vorjahr) - 1 if vorjahr else None,
@@ -188,9 +195,25 @@ def sec(t: str, x: dict, kontakt: str, verzeichnis: dict) -> dict:
     return {k: (None if not w or not x["jahr0"][k] else min((v / x["jahr0"][k] - 1 for v in w), key=abs)) for k, w in out.items()}
 
 
+def these() -> dict | None:
+    """Die eingefrorene Bewertung vom Starttag."""
+    alle = sorted((ROOT / "thesen").glob("*.json"))
+    return json.loads(alle[0].read_text()) if alle else None
+
+
+def einfrieren() -> None:
+    d, p = rechnen(), ROOT / "thesen" / f"{datetime.now(timezone.utc):%Y-%m-%d}.json"
+    if these():
+        raise RuntimeError("These ist schon eingefroren und wird nie geändert")
+    p.parent.mkdir(exist_ok=True)
+    felder = ("ticker", "boersenwert", "umsatz", "bilanz", "eingepreist", "geschafft", "reif", "start", "szenarien", "urteil", "gegenprobe", "punkte", "ziel12")
+    p.write_text(json.dumps({"stand": d["stand"], "wahl": {x["id"]: [x["gross"]["ticker"], x["klein"]["ticker"]] for x in d["duelle"]}, "firmen": {x[s]["ticker"]: {k: x[s][k] for k in felder} for x in d["duelle"] for s in ("gross", "klein")}}, indent=1, ensure_ascii=False) + "\n")
+
+
 def laden() -> None:
-    roh, caps = {}, {}
+    roh, caps, fest = {}, {}, these()
     for kat, (_, gross, kleine) in KATEGORIEN.items():
+        kleine = [fest["wahl"][kat][1]] if fest else kleine  # nach der ersten Auswahl bleiben die Paare
         for t in [gross] + kleine:
             for warten in (0, 15, 45):
                 time.sleep(warten or 1)
@@ -210,7 +233,8 @@ def laden() -> None:
             print(f"{kat:10} {t:5} Börsenwert {caps[t]/1e9:9.2f} Mrd  Umsatz {roh[t]['umsatz']/1e9:8.2f}  FCF {roh[t]['fcf']/1e9:7.2f}  {roh[t]['zeitraum']}")
     out = {"geladen": datetime.now(timezone.utc).isoformat(timespec="seconds"), "wahl": {}, "kandidaten": {}, "firmen": {}}
     for kat, (_, gross, kleine) in KATEGORIEN.items():
-        ok = [t for t in kleine if t in caps and KLEIN_AB <= caps[t] <= KLEIN_BIS and all(roh[t]["umsatz_jahre"]) and roh[t]["wachstum_quartal"] is not None]
+        kleine = [fest["wahl"][kat][1]] if fest else kleine
+        ok = [t for t in kleine if fest and t in caps or t in caps and KLEIN_AB <= caps[t] <= KLEIN_BIS and all(roh[t]["umsatz_jahre"]) and roh[t]["wachstum_quartal"] is not None]
         if gross not in roh or not ok:
             raise RuntimeError(f"{kat}: Daten unvollständig")
         klein = max(ok, key=caps.get)
@@ -242,8 +266,8 @@ def rechnen() -> dict:
         a, b = d["firmen"][gross], d["firmen"][klein]
         ra = bewerten(a, "gross", None)
         rb = bewerten(b, "klein", ra["reif"])
-        felder = ("name", "boersenwert", "umsatz", "umsatz_jahre", "geschaeftsjahre", "bilanz", "fcf", "fcf_teile", "wachstum3", "wachstum_quartal", "ebit", "ebitda", "cash", "schulden", "aktien_wachstum")
-        out["duelle"].append({"id": kat, "name": KATEGORIEN[kat][0], "gross": {"ticker": gross} | {k: a[k] for k in felder} | ra, "klein": {"ticker": klein} | {k: b[k] for k in felder} | rb})
+        felder = ("name", "boersenwert", "umsatz", "umsatz_jahre", "geschaeftsjahre", "bilanz", "fcf", "fcf_teile", "fcf_margen", "sec", "wachstum3", "wachstum_quartal", "ebit", "ebitda", "cash", "schulden", "aktien_wachstum")
+        out["duelle"].append({"id": kat, "name": KATEGORIEN[kat][0], "gross": {"ticker": gross} | {k: a.get(k) for k in felder} | ra, "klein": {"ticker": klein} | {k: b.get(k) for k in felder} | rb})
     (ROOT / "app/src/data/aktien.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     return out
 
@@ -251,13 +275,15 @@ def rechnen() -> dict:
 def main() -> None:
     if "--laden" in sys.argv:
         laden()
+    if "--einfrieren" in sys.argv:
+        einfrieren()
     for d in rechnen()["duelle"]:
         for seite in ("gross", "klein"):
             x = d[seite]
             s, b = x["szenarien"], x["boersenwert"]
             g = "   –  " if x["eingepreist"] is None else f"{x['eingepreist']:6.1%}"
             h = " – " if x["geschafft"] is None else f"{x['geschafft']:5.1%}"
-            print(f"{d['id']:10} {x['ticker']:5} {b/1e9:8.1f} Mrd  eingepreist {g}  geliefert {x['wachstum3']:6.1%}/{x['wachstum_quartal']:6.1%}  geschafft {h}  reif {x['reif']:.0%} ({x['reif_quelle']})  Wert {s['vorsichtig']/b:.2f}/{s['mitte']/b:.2f}/{s['gut']/b:.2f}  Qualität {x['punkte']}/5  {x['urteil']}")
+            print(f"{d['id']:10} {x['ticker']:5} {b/1e9:8.1f} Mrd  eingepreist {g}  geliefert {x['wachstum3']:6.1%}/{x['wachstum_quartal']:6.1%}  geschafft {h}  reif {x['reif']:.0%} ({x['reif_quelle']})  Wert {s['vorsichtig']/b:.2f}/{s['mitte']/b:.2f}/{s['gut']/b:.2f}  Qualität {x['punkte']}/5  {x['urteil']:12} Gegenprobe {x['gegenprobe']['marge']:.0%} → {x['gegenprobe']['urteil']}")
 
 
 if __name__ == "__main__":
