@@ -7,7 +7,7 @@ Vor der Rechnung festgelegt, wo REGELN.md Spielraum lässt:
 - Alle 57 Regeln eines Markts starten am selben Tag, sobald jede 252 Tage Vorlauf hat. Bleibt beim Teilen in 16 Blöcke ein Rest, fallen die ältesten Tage weg.
 - PBO = Anteil der 12.870 Aufteilungen mit Logit unter null. Rang im Test: 1 = beste der 57 Regeln, 0 = schlechteste.
 - Teil B: PBO aus Tagesrenditen über Cash, Sharpe Ratios wie überall im Lab aus Monatsrenditen über Cash, mit Bremse und Kosten.
-- „Nur Gold“ und „nur Zinskurve“ hängen nicht vom Gedächtnis ab. Von den 45 Varianten sind also 41 verschieden. Gerechnet wird mit allen 45, wie in der Regel.
+- „Nur Gold“ hängt nicht vom Gedächtnis ab, „nur Zinskurve“ fast nicht. Einige der 45 Varianten sind also gleich (`verschieden`). Gerechnet wird mit allen 45, wie in der Regel.
 """
 from __future__ import annotations
 
