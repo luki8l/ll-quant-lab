@@ -47,6 +47,7 @@ export function Mischen({ live }: { live: Live }) {
               <div><dt>Größter Verlust</dt><dd>{pct(s.maxdd)}</dd></div>
             </dl>
             <p className="note">{saved > 0.0005 ? `Die Mischung schwankt ${num(saved * 100, 1)} Punkte weniger als der Schnitt ihrer Teile. Das ist der Gewinn aus Streuung.` : 'Nur ein Fonds im Becher: kein Gewinn aus Streuung.'} Gerechnet ab {live.wochen[start].slice(0, 4)}, wöchentlich auf die Zielanteile zurückgesetzt, ohne Kosten dafür.</p>
+            <a className="btn" href="#krisen">Ab in die echten Krisen</a>
           </div>
         </div>
       </section>
