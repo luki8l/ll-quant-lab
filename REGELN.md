@@ -718,6 +718,7 @@ Festgeschrieben am 20.12.2026 nach einer reinen Datenprobe, vor der ersten Rendi
 
 **Auswahl der Coins**
 - Perp gegen USDT mit Spot-Paar gegen USDT. Perps auf 1.000 oder 1.000.000 Stück gehören zum normalen Spot-Paar. Stablecoins und Währungen sind raus.
+- Abstand zwischen Perp und Spot am Tag der Entscheidung höchstens 20 %, sonst passen die zwei Reihen nicht zusammen (zum Beispiel nach einer Umbenennung). Ergänzt vor der ersten Rechnung.
 - Mindestens 60 Tage Kurse in beiden Märkten. Median des Tagesumsatzes der letzten 30 Tage: Perp ab 20 Mio., Spot ab 5 Mio. Dollar.
 
 **Position.** Je Dollar Coin ein Dollar Perp verkauft, dazu 0,50 Dollar Sicherheit. Ein Paar bindet also 1,50 Dollar, darauf gibt es keine Zinsen. Nicht eingesetztes Geld bekommt den Zins.
