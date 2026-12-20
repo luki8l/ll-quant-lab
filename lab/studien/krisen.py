@@ -57,9 +57,8 @@ def stueckeln(teile: list[tuple[str | None, pd.Series]]) -> pd.Series:
     return pd.concat(aus)
 
 
-def yahoo(t: str, bereinigt: bool = True) -> pd.Series:
-    c = w.yahoo(t, bereinigt)["Close"]
-    return c.resample("ME").last()
+def yahoo(t: str) -> pd.Series:
+    return w.yahoo(t, ab="1959-12-01" if t.startswith("^") else "1980-01-01")["Close"].resample("ME").last()
 
 
 def bauen(sh: pd.DataFrame, gold: pd.Series, rohstoffe_alt: pd.Series, rohstoffe_mitte: pd.Series, preise: pd.Series, kurs) -> pd.DataFrame:

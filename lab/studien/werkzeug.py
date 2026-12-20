@@ -52,16 +52,16 @@ def sec_kopf() -> dict:
     return {"User-Agent": f"LL Quant Lab {k}"}
 
 
-def yahoo(ticker: str, bereinigt: bool = True) -> pd.DataFrame:
+def yahoo(ticker: str, bereinigt: bool = True, ab: str = "1980-01-01") -> pd.DataFrame:
     """Tageskurse mit Open, High, Low, Close. bereinigt=True: Dividenden und Splits eingerechnet, sonst nur Splits. Der laufende Tag fehlt."""
-    p = ORT / f"yahoo_{re.sub('[^A-Za-z0-9-]', '_', ticker)}_{'b' if bereinigt else 'r'}.csv"
+    p = ORT / f"yahoo_{re.sub('[^A-Za-z0-9-]', '_', ticker)}_{'b' if bereinigt else 'r'}{'' if ab == '1980-01-01' else ab[:4]}.csv"
     if not frisch(p, .75):
         import yfinance as yf
 
         for warten in (0, 8, 30):
             time.sleep(warten)
             try:
-                d = yf.Ticker(ticker).history(start="1980-01-01", auto_adjust=bereinigt)
+                d = yf.Ticker(ticker).history(start=ab, auto_adjust=bereinigt)
             except Exception as e:  # noqa: BLE001
                 print(f"{ticker}: {str(e)[:120]}")
                 continue
