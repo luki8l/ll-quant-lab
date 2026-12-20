@@ -25,4 +25,22 @@ def rechnen() -> dict:
         k = m["IJS"].copy()
         k[pd.Period(monat, "M")] += .003
         out["nachbau"][f"ijs_plus_0.3_{monat}"] = lauf(k)
+    # Lücke schätzen: Am Ex-Tag ohne gebuchte Ausschüttung fällt der bereinigte Kurs gegen den Zwilling um genau diesen Betrag
+    tag = pd.DataFrame({t: yahoo(t)["Close"].pct_change() for t in ("IJS", "SLYV", "IJR", "IJT")}).loc["2015":"2025"]
+    a, b_ = tag["IJS"] - tag["SLYV"], tag["IJS"] + tag["IJT"] - 2 * tag["IJR"]
+    out["tage"] = {"streuung_zwilling_2020h2": float(a.loc["2020-07":"2020-11"].std()), "streuung_misch_2020h2": float(b_.loc["2020-07":"2020-11"].std()),
+                   "zwilling_dez2020": {str(d.date()): float(x) for d, x in a.loc["2020-12-07":"2020-12-24"].items()}, "misch_dez2020": {str(d.date()): float(x) for d, x in b_.loc["2020-12-07":"2020-12-24"].items()},
+                   "zwilling_sep2021": {str(d.date()): float(x) for d, x in a.loc["2021-09-15":"2021-09-30"].items()}}
+    f = lambda t: (lambda x: x[x.abs() > 5e-5])((yahoo(t)["Close"] / yahoo(t, False)["Close"]).pct_change())
+    q = lambda t: f(t).loc["2018":"2022"]
+    i, j = q("IJS"), q("IJR")
+    v = (i.groupby(i.index).sum() / j.reindex(i.index)).dropna()
+    out["verhaeltnis_ijs_zu_ijr"] = {"median": float(v.median()), "min": float(v.min()), "max": float(v.max()), "anzahl": len(v)}
+    for g in (.0025, .003, .00325, .0035, .004, .0045, .005):
+        k = m["IJS"].copy()
+        k[pd.Period("2020-12", "M")] = (1 + k[pd.Period("2020-12", "M")]) * (1 + g) - 1
+        out["nachbau"][f"ijs_dez2020_{g}"] = lauf(k)
+    k = m["SLYV"].copy()
+    k[pd.Period("2021-09", "M")] += .005
+    out["nachbau"] |= {"slyv": lauf(m["SLYV"]), "slyv_plus_0.5_2021-09": lauf(k)}
     return out
