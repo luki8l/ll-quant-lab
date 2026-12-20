@@ -947,6 +947,32 @@ Festgeschrieben am 20.12.2026 vor der ersten Rendite. Der Grund: Wer sich in Wä
 - Vor dem Rechnen festgelegt: „Zins des Vortags“ heißt der letzte Leitzins vor dem Fixing-Tag. Gleich hohe Zinsen bei der Variante „drei gegen drei“: nach Kürzel sortiert.
 - Ein zweiter Agent hat alles mit eigenem Code nachgerechnet: dasselbe Urteil, +1,24 % pro Jahr, t 1,11, Alpha gegen SPY +2,2 %. Seit 2013 kommen 79 % des Gewinns aus der Zinsdifferenz. Der Dollarzins lag in 75 % der Monate über dem Schnitt der anderen, vor 2013 in 33 %.
 
+### 29. Eindeckungstage: Fallen Aktien, aus denen Leerverkäufer schwer wieder herauskommen? (`eindeckung`)
+
+Festgeschrieben am 20.12.2026 vor der ersten Rendite. Der Grund: Wer eine Aktie leer verkauft, setzt Geld darauf, dass sie zu teuer ist. Je länger er bräuchte, um wieder herauszukommen, desto teurer ist die Wette, und desto sicherer muss er sein. Hong, Li, Ni, Scheinkman und Yan (2016, gelesen) messen das mit den Eindeckungstagen (Days to Cover, DTC): leer verkaufte Aktien geteilt durch den mittleren Tagesumsatz. Von 1988 bis 2012 brachte es 1,19 % im Monat, die Aktien mit wenigen Eindeckungstagen zu kaufen und die mit vielen leer zu verkaufen (gleich gewichtet, t = 6,7). Nach Größe gewichtet waren es 0,67 % (t = 2,2), ohne die kleinsten 20 % der Firmen 0,79 %. Im August bis Oktober 2008, beim Verbot von Leerverkäufen, verlor die nach Größe gewichtete Strategie rund 64 %. Gegenseite: Jacobs und Müller (2020, Zusammenfassung gelesen) finden, dass Muster am US-Aktienmarkt nach der Veröffentlichung deutlich schwächer werden.
+
+**Daten.** Leerverkaufte Aktien je Stichtag (zweimal im Monat, von der Börsenaufsicht FINRA gemeldet) mit Eindeckungstagen, Dezember 2017 bis September 2026, auch für Aktien, die es heute nicht mehr gibt. Tagesschlusskurse, Aktienzahl und Börsenwert 2016 bis Oktober 2026. Beides von Hugging Face (syncster-data). Die Herkunft ist dort nicht genau angegeben, deshalb wird geprüft: Eindeckungstage gleich leer verkaufte Aktien durch Tagesumsatz (vor dem Festschreiben geprüft: im Median genau 1,00). Ins Repo kommen nur Ergebnisse.
+
+**Bekannte Lücken, vor dem Rechnen geprüft.** Die Kurse sind nicht um Splits bereinigt (Apple fiel am 31.8.2020 von 499 auf 129 Dollar), Dividenden fehlen. Ein Sprung über Nacht von mindestens 30 % zählt als Split, wenn er zu einem üblichen Verhältnis passt (2, 3, 4, 5, 8, 10, 15, 20, 3/2 und umgekehrt, 3 % Spielraum) und sich die Aktienzahl in den 130 Handelstagen danach passend ändert (15 % Spielraum). Dann wird die Rendite des Tages mit dem genauen Verhältnis gerechnet. Endet der Handel einer Aktie, gilt der letzte Kurs, danach Bargeld. Fehlende Dividenden und fehlende Pleiten wirken gegen die Regel, nicht für sie: Die Aktien mit vielen Eindeckungstagen gehen öfter pleite, die mit wenigen zahlen eher Dividenden.
+
+**Regel aus dem Paper.** Am letzten Handelstag jedes Monats: alle Stammaktien (Kürzel aus 1 bis 5 Buchstaben, keine Optionsscheine, Rechte oder Einheiten), Kurs ab 5 Dollar, Börsenwert ab 500 Mio. Dollar. Eindeckungstage vom letzten Stichtag, der mindestens 14 Tage vor dem Monatsende liegt (die Meldung kommt rund eine Woche nach dem Stichtag). Zehn gleich große Gruppen nach Eindeckungstagen. Die Gruppe mit den wenigsten wird gleich gewichtet gekauft, die mit den meisten gleich gewichtet leer verkauft, je 100 %. Gehalten bis zum nächsten Monatsende.
+
+**Kosten.** 10 bp je gehandeltem Dollar, dazu 3 % pro Jahr Leihgebühr auf die leer verkaufte Seite. Aktien mit vielen Eindeckungstagen sind oft teuer zu leihen.
+
+**Zeit.** Januar 2018 bis September 2026, also ganz nach der Veröffentlichung. Es gibt keine Suche.
+
+**Urteil**
+1. Der Vorteil ist echt: Monatsgewinn nach Kosten positiv, t-Wert ab 3 (Newey-West, 3 Monate).
+2. Er hält durch: nach Kosten ein Plus in beiden Hälften, Januar 2018 bis April 2022 und Mai 2022 bis September 2026.
+3. Er ist kein bekannter Faktor: Alpha gegen die fünf Faktoren von Fama und French und Momentum positiv (Monate, Ken French).
+- **Hält:** alle drei. **Teils:** nicht alle drei, aber Gewinn positiv und t-Wert ab 2. **Kippt:** sonst.
+
+**Nur zur Ansicht, zählt nicht.** Nach Größe gewichtet. Nur Firmen ab 2 Mrd. Dollar. Ohne Leihgebühr und mit 6 %. Kauf- und Verkaufsseite getrennt gegen alle Aktien. Leerverkaufsquote (leer verkaufte Aktien durch alle Aktien) statt Eindeckungstage. Jedes Jahr. Januar 2021 (Meme-Aktien) und die schlimmsten Monate. Wie viele Aktien je Monat dabei sind und wie viele später verschwinden.
+
+**Nicht blind.** Bekannt: Im Januar 2021 stiegen stark leer verkaufte Aktien wie GameStop um ein Vielfaches. Unsere Zahlen kennen wir nicht.
+
+**Folge.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ kommen die Eindeckungstage als Warnhinweis auf die Aktienseite und laufen als Papier-Test mit.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
