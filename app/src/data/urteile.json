@@ -10,10 +10,10 @@
  "margen": "kippt",
  "nacht": "teils",
  "pe": "teils",
+ "technik": "kippt",
  "verfall": "haelt",
  "versicherung": "kippt",
  "verwaesserung": "teils",
  "vorlauf": "teils",
- "zone": "haelt",
- "technik": "kippt"
+ "zone": "haelt"
 }
