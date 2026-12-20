@@ -600,6 +600,13 @@ Festgeschrieben am 20.12.2026 vor der ersten Rechnung. Neville, Draaisma, Funnel
 
 **Folge.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ oder „Teils“ wird ein kleiner fester Anteil Rohstoffe und Trendfolge ein Kandidat für den Vergleich ab 2028.
 
+**Nachträge zu Nr. 19** (20.12.2026, nach dem ersten Lauf)
+- Ergebnis: „Hält“. Rohstoffe real +37,5 %, Trendfolge +11,0 %, alle fünf Verlierer im Minus, acht von zehn Tipps richtig. Gold (−7,6 %) und TIPS (−13,5 %) lagen daneben. Acht ist genau die Mindestzahl.
+- Nur 2 von 189 anderen Fenstern waren so gut. Beide enthalten die Phase 2007/08, die das Paper schon kannte. Ohne Überschneidung damit sind es 0 von 174. Die Fenster überlappen sich, unabhängig sind nur rund 13.
+- Ein zweiter Agent kam ohne den Lab-Code auf dieselben Zahlen und dasselbe Urteil. Nach seinen Hinweisen geändert, alles nur zur Ansicht: Die Jahresrate wird auf eine Stelle gerundet wie bei der Veröffentlichung (Kauf Ende Juni statt Ende Juli 2021), unsere Fonds werden am Wochenstand gemessen, der dem Monatsende am nächsten liegt, und die Fenster ohne 2007/08 stehen dabei.
+- Die Preise kommen direkt vom Statistikamt BLS (CUUR0000SA0). Es ist dieselbe Reihe wie CPIAUCNS, FRED antwortete von GitHub aus nicht.
+- Unsere Phasenregel trifft 2007 und 2021, macht aber aus 1966 bis 1980 eine einzige Phase. Für die Gegenprobe am Original gelten deshalb die Daten aus dem Paper. Die Gegenprobe passt: Aktien −7,5 % (Paper −7), Momentum +7,7 % (+8), Energie +0,5 % (+1).
+
 ## Papers
 
 Jedes Paper bekommt eine Ja-Nein-Frage für die Zeit **nach der Veröffentlichung**:
