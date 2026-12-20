@@ -352,13 +352,10 @@ def zinsen() -> pd.Series:
 
 def dividenden(sym: str) -> pd.Series:
     """Aus dem Abstand zwischen bereinigtem und unbereinigtem Kurs bei Yahoo."""
-    try:
-        r, b = w.yahoo(sym.upper(), False)["Close"], w.yahoo(sym.upper(), True)["Close"]
-    except RuntimeError as fehler:
-        if not os.environ.get("OPTIONEN_ORT"):
-            raise
-        print(sym, "ohne Dividenden (nur Probelauf):", fehler, flush=True)
+    if os.environ.get("OPTIONEN_ORT"):
+        print(sym, "ohne Dividenden, nur Probelauf", flush=True)
         return pd.Series(dtype=float)
+    r, b = w.yahoo(sym.upper(), False)["Close"], w.yahoo(sym.upper(), True)["Close"]
     f = b / r
     d = r.shift(1) * (1 - f.shift(1) / f)
     return d.where(d > 2e-4 * r, 0).fillna(0)
@@ -417,9 +414,17 @@ def rechnen() -> dict:
         u = wo[sym]["straddle", "immer", "vor"]
         e = etf[sym]
         jahre[sym] = [{"von": j, "sharpe": sharpe(m.to_numpy()), "alpha_t": alpha(m.to_numpy(), e[m.index].to_numpy())[1]} for j in range(2008, 2026, 3) if len(m := u[(u.index.year >= j) & (u.index.year < j + 3)]) > 100]
-    verlauf = {sym: {"woche": [str(x_.end_time.date()) for x_ in wo[sym][*x, "nach"].index], **{a: (wo[sym][*x, a] * .10 / (teil["suche"](wo[sym][*x, "nach"]).std(ddof=1) * 52**.5)).cumsum().round(4).tolist() for a in ("vor", "nach")}} for sym in JAHRE}
+    verlauf = {}
+    for sym in JAHRE:
+        z = wo[sym][*x, "nach"]
+        z = (z * .10 / (teil["suche"](z).std(ddof=1) * 52**.5)).cumsum()
+        m = z.groupby(z.index.end_time.to_period("M")).last()
+        verlauf[sym] = {"monat": [str(i_) for i_ in m.index], "stand": m.round(3).tolist()}
     kosten = {b: float(1e4 * (wo["spy"][b, "immer", "vor"] - wo["spy"][b, "immer", "nach"]).mean() / (wo["spy"][b, "immer", "vor"].std() + 1e-12)) for b in BAUSTEINE}
     hilft = [[sym, b, y[f"{sym}_pruefung_nach"] > x_[f"{sym}_pruefung_nach"]] for sym in JAHRE for b in BAUSTEINE for y, x_ in [(next(q for q in alle if (q["baustein"], q["signal"]) == (b, "kurve")), next(q for q in alle if (q["baustein"], q["signal"]) == (b, "immer")))]]
     iv = {sym: {p: {c: float(m[c].mean()) for c in ("iv30", "iv90", "danach", "kurve", "praemie")} for p, m in (("suche", z[z["tag"] < "2017-01-01"]), ("pruefung", z[z["tag"] >= "2017-01-01"]))} for sym, z in sig.items()}
-    return {"urteil": urteil, "punkte": punkte, "sieger": {"baustein": x[0], "signal": x[1], "suche": sieger["spy_suche_nach"]}, "ergebnis": erg, "rang": rang, "alle": alle, "praemie": jahre, "kosten": kosten,
-            "signal": iv, "hilft": hilft, "verlauf": verlauf, "flaeche": fl}
+    kriterien = [{"text": "SPY: Sharpe Ratio nach Kosten, untere Grenze der 95-%-Spanne über null", "wert": s["intervall"][0], "grenze": 0, "erfuellt": punkte[0]},
+                 {"text": "SPY: Alpha nach Abzug des Aktienrisikos mit t-Wert ab 2", "wert": s["t"], "grenze": 2, "erfuellt": punkte[1]},
+                 {"text": "QQQ und IWM: Sharpe Ratio nach Kosten über null", "wert": min(q["sharpe"], i["sharpe"]), "grenze": 0, "erfuellt": punkte[2]}]
+    return {"urteil": urteil, "von": "2017-01-02", "bis": fl["tage"][-1], "kriterien": kriterien, "kennzahlen": {"sieger": {"baustein": x[0], "signal": x[1], "suche": sieger["spy_suche_nach"]}, "ergebnis": erg, "rang": rang, "signal": iv, "kosten": kosten},
+            "bild": {"alle": alle, "praemie": jahre, "hilft": hilft, "verlauf": verlauf, "flaeche": fl}}
