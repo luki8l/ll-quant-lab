@@ -141,7 +141,7 @@ function Detail({ live, text, fund: f, week, onWeek, onVersion }: { live: Live; 
         <div>
           <h3>Die Regel</h3>
           <p>{recipe.rule}</p>
-          {recipe.warnung && <p className="src">{recipe.warnung.text} <a href={`#${recipe.warnung.id}`}>{recipe.warnung.label}</a></p>}
+          {recipe.warnung && <p className="small">{recipe.warnung.text} <a href={`#${recipe.warnung.id}`}>{recipe.warnung.label}</a></p>}
           {recipe.paper && <a className="btn" href={`#${recipe.paper.id}`}>{recipe.paper.id === 'endversion' ? '' : 'Vorlage: '}{recipe.paper.label}</a>}
           <Exam text={text} version={f.version} />
           <h3 className="gap">Vorwärts-Test</h3>
