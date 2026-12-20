@@ -28,7 +28,8 @@ def reihen(d: z.Daten) -> list[dict]:
         faktor = np.log(d.kurs[ok, i] / d.c[ok, i])
         zeile = np.full(len(d.tage), -1)
         zeile[ok] = np.arange(ok.sum())
-        aus.append({"h": np.log(d.h[ok, i]) + faktor, "l": np.log(d.l[ok, i]) + faktor, "c": np.log(d.c[ok, i]) + faktor, "zeile": zeile})
+        # auf neun Stellen gerundet, damit auf den Cent gleiche Hochs und Tiefs wirklich gleich sind
+        aus.append({n: np.round(np.log(x[ok, i]) + faktor, 9) for n, x in (("h", d.h), ("l", d.l), ("c", d.c))} | {"zeile": zeile})
     return aus
 
 
@@ -178,13 +179,13 @@ def erreichen(s: dict, W: int, K: int, bis: int | None = None) -> np.ndarray:
     return aus
 
 
-def eichtest(s: dict, teile: dict, W: int, K: int, zug: np.ndarray, grenze: int) -> dict:
+def eichtest(s: dict, teile: dict, W: int, K: int, grenze: int) -> dict:
     """Schätzen mit Zonen bis Ende 2021, prüfen ab 2022."""
     rng = np.random.default_rng(SAAT + 5)
     tafel = erreichen(s, W, K, grenze)
     p = tafel[:, :, 1].sum(2) / tafel[:, :, 0].sum(2)
     zeilen, lose = [], []
-    vor = zug[:, :] % grenze  # Wochen nur aus der ersten Hälfte
+    vor = w.bloecke(grenze, BLOCK, 2000)  # Wochen nur aus der ersten Hälfte
     for (name, seite), t in teile.items():
         x, woche = t["wahl"], s["faelle"].woche.to_numpy()[t["wahl"].fall]
         spaet = woche >= grenze
@@ -193,7 +194,7 @@ def eichtest(s: dict, teile: dict, W: int, K: int, zug: np.ndarray, grenze: int)
         b = beruehrungen(s, x, t["tag"], t["dreh"])
         mu, kappa, g = schaetzen(b[b.woche < grenze], K)
         e = t["echt"][:, :grenze]
-        streu = quoten(e, vor[:2000]) - quoten(e, None)
+        streu = quoten(e, vor) - quoten(e, None)
         for i, h in je_aktie(b[(b.woche >= grenze) & (b.aktie < K)]).iterrows():
             if h.n >= 5:
                 q = ziehen(mu + streu, kappa, *(g.loc[i] if i in g.index else (0, 0)), rng)
@@ -267,7 +268,7 @@ def auswerten(d: z.Daten, seite_der: list[str]) -> dict:
                 je[d.namen[i]] = {"p": float(v.mean()), "spanne90": np.quantile(v, [.05, .95]).tolist(), "beruehrungen": int(n), "eigene_quote": float(p) if n else None}
             v = ziehen(mu + streu, kappa, 0, 0, zr)
             alle.setdefault(name, {})[SEITEN[q]] = {"mittel": mu, "gedachte": kappa, "zufall": float(quoten(x["zufall"], None)), "ohne_geschichte": {"p": float(v.mean()), "spanne90": np.quantile(v, [.05, .95]).tolist()}, "aktien": je}
-    eich = eichtest(s, teile, W, K, zug, int(np.searchsorted(d.tage[t], pd.Timestamp(TRENNUNG), side="right")))
+    eich = eichtest(s, teile, W, K, int(np.searchsorted(d.tage[t], pd.Timestamp(TRENNUNG), side="right")))
     urteil = urteilen({a: v["besteht"] for a, v in ergebnis.items()})
     namen = {"elliott": "Elliott-Zonen", "halt": "Haltezonen", "blase": "Blasen-Formel"}
     return {
