@@ -352,7 +352,7 @@ td em { font-style: normal; font-weight: 650 }
 .knapp i { flex: none; width: 6px; align-self: stretch; border-radius: 3px }
 .knapp span { flex: 1 } .knapp small { display: block; font-weight: 400; font-size: 13px; color: var(--soft) }
 .knapp b { font-variant-numeric: tabular-nums }
-.bildchen { display: block; width: 105px; height: 224px; flex: none; image-rendering: pixelated; border-radius: 6px; background: #0d0d0f }
+.bildchen { display: block; border: 1.5px solid var(--line); width: 105px; height: 224px; flex: none; image-rendering: pixelated; border-radius: 6px; background: #0d0d0f }
 .duell, .malen > div { display: flex; gap: 20px; margin-top: 14px; align-items: center }
 .duell { min-height: 224px }
 .stand { display: grid; gap: 14px; justify-items: start; flex: 1 }

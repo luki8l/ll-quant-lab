@@ -59,6 +59,12 @@ jobs:
           SEC_KONTAKT: ${{ secrets.SEC_KONTAKT }}
           NAMEN: ${{ steps.was.outputs.namen }}
         run: python -m lab.studien $NAMEN
+      - if: github.ref_name != 'main' && steps.was.outputs.namen != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ergebnisse
+          path: app/src/data/studien
+          retention-days: 7
       - if: github.ref_name == 'main' && steps.was.outputs.namen != ''
         run: |
           git config user.name "lab-bot"

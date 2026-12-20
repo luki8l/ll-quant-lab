@@ -1,4 +1,4 @@
-"""Studie 18: Liest eine KI Charts besser als jede einfache Regel? Regeln: REGELN.md, Vierte Paper-Runde, Nr. 18."""
+"""Studie 18: Liest eine KI Charts besser als jede einfache Regel? Regeln: REGELN.md, Nr. 18."""
 from __future__ import annotations
 
 import base64
@@ -13,7 +13,6 @@ from lab.studien.zone import STICHTAG, ZWANZIG, firma, liste_gross, liste_klein,
 
 AB, SAAT, NETZE, KOSTEN = "2004-12-01", 20261220, 5, .001
 BLOCK, ZUEGE, PRUEFWOCHEN = 13, 10_000, .3
-NUR_DATEN = False  # Probelauf: Daten laden und zählen, ohne ein Ergebnis anzusehen
 REGELN = {"momentum": "Momentum", "monat": "Monats-Umkehr", "woche": "Wochen-Umkehr"}
 
 
@@ -45,12 +44,20 @@ def kurse(ticker: str) -> pd.DataFrame:
     return pd.read_parquet(p)
 
 
+def falsche_tage(c: np.ndarray) -> np.ndarray:
+    """Offensichtlich falsche Schlusskurse: mehr als 50 % weg vom Vortag und vom Folgetag, obwohl diese beiden höchstens 20 % auseinanderliegen."""
+    aus, (a, b, d) = np.zeros(len(c), bool), (c[:-2], c[1:-1], c[2:])
+    weit = lambda x, y: np.maximum(x / y, y / x) > 1.5
+    aus[1:-1] = weit(b, a) & weit(b, d) & (np.maximum(a / d, d / a) <= 1.2)
+    return aus
+
+
 def laden() -> tuple[pd.DatetimeIndex, dict[str, pd.DataFrame], dict[str, str], dict]:
     """Alle Mitglieder von S&P 500 und S&P 600 von Mitte 2018, die Yahoo noch kennt."""
     boerse = {v["ticker"]: v for v in reversed(list(sec("https://www.sec.gov/files/company_tickers.json", "sec_company_tickers.json").values()))}
     (gross, g_info), (klein, k_info) = liste_gross(), liste_klein()
     kalender = w.yahoo("SPY").loc[AB:].index
-    tafeln, seite, fehlt = {}, {}, {"gross": 0, "klein": 0}
+    tafeln, seite, fehlt, falsch = {}, {}, {"gross": 0, "klein": 0}, []
     for gruppe, liste in (("gross", gross), ("klein", klein)):
         for t, (name, cik) in sorted(liste.items()):
             f = firma(t, name, cik, boerse)
@@ -58,11 +65,14 @@ def laden() -> tuple[pd.DatetimeIndex, dict[str, pd.DataFrame], dict[str, str], 
             if len(d):
                 d = d[d.index.isin(kalender)]
                 d = d[z.saeubern(*(d[k].to_numpy(float) for k in ("Open", "High", "Low", "Close")))]
+                weg = falsche_tage(d["Close"].to_numpy(float))
+                falsch += [f"{f['ticker']} {x.date()}" for x in d.index[weg]]
+                d = d[~weg]
             if not len(d) or not d.index[0] < pd.Timestamp(STICHTAG) <= d.index[-1] or f["ticker"] in tafeln:
                 fehlt[gruppe] += 1
                 continue
             tafeln[f["ticker"]], seite[f["ticker"]] = d, gruppe
-    return kalender, tafeln, seite, {"listen": {"gross": g_info, "klein": k_info}, "gelistet": {"gross": len(gross), "klein": len(klein)}, "fehlt": fehlt}
+    return kalender, tafeln, seite, {"listen": {"gross": g_info, "klein": k_info}, "gelistet": {"gross": len(gross), "klein": len(klein)}, "fehlt": fehlt, "falsch": falsch}
 
 
 # --- Fälle: eine Aktie an einem Wochenschluss ---------------------------------------------------------------------------
@@ -96,19 +106,20 @@ def faelle(kalender: pd.DatetimeIndex, tafeln: dict[str, pd.DataFrame], seite: d
     f = pd.concat(tabellen, ignore_index=True).rename(columns={"woche": "w", "woche_regel": "woche"})
     f["tag"] = kalender[wochen[f.w.to_numpy()]]
     f["naechster"] = kalender[wochen[f.w.to_numpy() + 1]]
+    f["danach"] = wochen[f.w.to_numpy() + 1] + 1 < len(kalender)  # ganz am Ende fehlt noch der Tag danach
     return f, np.concatenate(alle_bilder), np.concatenate(alle_zahlen)
 
 
 # --- Vergleichsmodell: dieselben Angaben als Zahlen, nur gerade Gewichte --------------------------------------------------
 
-def gerade(x: np.ndarray, y: np.ndarray, xt: np.ndarray, zug: float = 1e-4) -> np.ndarray:
+def gerade(x: np.ndarray, y: np.ndarray, xt: np.ndarray) -> np.ndarray:
     """Logistische Regression auf standardisierten Zahlen."""
     m, s = x.mean(0, dtype=np.float64), x.std(0, dtype=np.float64) + 1e-9
     a, b = np.column_stack([np.ones(len(x)), (x - m) / s]), np.column_stack([np.ones(len(xt)), (xt - m) / s])
 
     def f(g):
         u = a @ g
-        return np.mean(np.logaddexp(0, u) - y * u) + zug * (g[1:] @ g[1:]), a.T @ (1 / (1 + np.exp(-u)) - y) / len(a) + 2 * zug * np.r_[0, g[1:]]
+        return np.mean(np.logaddexp(0, u) - y * u), a.T @ (1 / (1 + np.exp(-u)) - y) / len(a)
     return 1 / (1 + np.exp(-b @ minimize(f, np.zeros(a.shape[1]), jac=True, method="L-BFGS-B").x))
 
 
@@ -199,7 +210,8 @@ def auswerten(f: pd.DataFrame, bild: np.ndarray, zahl: np.ndarray, netze: int = 
         erstes = erstes or (n, info)
     ki = np.mean(ps, 0)
     signale = {"ki": ki, "gerade": gerade(zahl[tr], y[tr], zahl[test])} | {k: t[k].to_numpy() for k in REGELN}
-    depots, spaet = {k: zehntel(t, s) for k, s in signale.items()}, {k: zehntel(t, s, "spaeter") for k, s in signale.items()}
+    ganz = t.danach.to_numpy()
+    depots, spaet = {k: zehntel(t, s) for k, s in signale.items()}, {k: zehntel(t[ganz].reset_index(drop=True), s[ganz], "spaeter") for k, s in signale.items()}
     W = len(depots["ki"])
     zug = w.bloecke(W, BLOCK, ZUEGE)
     ls = {k: (x.oben - x.unten).to_numpy() for k, x in depots.items()}
@@ -213,8 +225,8 @@ def auswerten(f: pd.DataFrame, bild: np.ndarray, zahl: np.ndarray, netze: int = 
     jahr = t.groupby("w").tag.first().dt.year.reindex(depots["ki"].index)
 
     def teil(maske: np.ndarray) -> dict:
-        u = t[maske].reset_index(drop=True)
-        return {k: guete(zehntel(u, s[maske])) | {"netto": float(netto(zehntel(u, s[maske], "spaeter")).mean() * 52)} for k, s in signale.items()}
+        u, v = t[maske].reset_index(drop=True), t[maske & ganz].reset_index(drop=True)
+        return {k: guete(zehntel(u, s[maske])) | {"netto": float(netto(zehntel(v, s[maske & ganz], "spaeter")).mean() * 52)} for k, s in signale.items()}
     rang = lambda s: t.assign(s=s).groupby("w").s.rank(pct=True).to_numpy()
     r_ki = rang(ki)
     oben, unten = r_ki > .9, r_ki <= .1
@@ -242,12 +254,11 @@ def rechnen() -> dict:
     print({k: v for k, v in info.items() if k != "listen"}, "gefunden", {s: sum(x == s for x in seite.values()) for s in ("gross", "klein")}, flush=True)
     f, bild, zahl = faelle(kalender, tafeln, seite)
     print("Fälle", len(f), "erste Woche", f.tag.min().date(), "letzte", f.tag.max().date(), "weiße Punkte", round(float(bild.mean()), 4), flush=True)
-    if NUR_DATEN:
-        print(f.groupby(f.tag.dt.year).aktie.nunique().to_dict(), "Lücken bei Regeln", f[["woche", "monat", "momentum"]].isna().mean().round(4).to_dict(), "größte Wochenrenditen", f.rendite.nlargest(8).round(2).tolist(), "kleinste", f.rendite.nsmallest(8).round(2).tolist())
-        raise SystemExit(0)
     aus = auswerten(f, bild, zahl)
     g, fehlt = info["gelistet"], info["fehlt"]
     aus["hinweise"] = [f"Von {g['gross'] + g['klein']} Firmen im S&P 500 und S&P 600 Mitte 2018 kennt Yahoo noch {len(tafeln)}. Die anderen sind meist übernommen oder pleite. Das betrifft alle Signale.",
                        "Gelernt hat das Netz auf 2005 bis Mai 2018 mit Firmen, die es 2018 in einen der beiden Indizes geschafft hatten. Das sind eher Gewinner, deshalb bekam es gleich viele steigende wie fallende Bilder."]
+    if info["falsch"]:
+        aus["hinweise"].append(f"{len(info['falsch'])} offensichtlich falsche Tageskurse gestrichen, zum Beispiel {info['falsch'][-1].split()[0]}.")
     aus["listen"] = info["listen"]
     return aus

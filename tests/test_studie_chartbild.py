@@ -73,6 +73,17 @@ def test_kein_blick_in_die_zukunft():
     assert (bild[vor] == bild2[vor]).all() and f.loc[vor, ["woche", "monat", "momentum"]].equals(g.loc[vor, ["woche", "monat", "momentum"]])
 
 
+def test_falsche_tageskurse():
+    c = np.array([10, 10.1, 1.6, 10.2, 10, 4, 4.1, 4, 12, 11.8, 12.1, 25, 12])
+    assert np.flatnonzero(s.falsche_tage(c)).tolist() == [2, 11]  # echte Sprünge bleiben
+
+
+def test_letzte_woche_hat_noch_keinen_tag_danach():
+    tage, tafeln, seite = welt(T=400, N=3)
+    f, _, _ = s.faelle(tage, tafeln, seite)
+    assert f.danach[f.naechster < tage[-1]].all() and not f.danach[f.naechster == tage[-1]].any()
+
+
 def test_zehntel_und_umschlag_von_hand():
     f = pd.DataFrame({"w": np.repeat([0, 1], 50), "aktie": np.tile(np.arange(50), 2), "rendite": np.tile(np.arange(50) / 1000, 2)})
     d = s.zehntel(f, np.tile(np.arange(50.0), 2))
