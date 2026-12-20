@@ -1,7 +1,6 @@
 """Studie 19: Hielten die Inflations-Tipps von 2021, als die Inflation wirklich kam? Regeln: REGELN.md, Nr. 19."""
 from __future__ import annotations
 
-import io
 import json
 
 import numpy as np
@@ -22,10 +21,16 @@ MISCHUNG, ZIEL, SCHWELLE = range(0, 41, 5), .02, .05
 # --- Daten --------------------------------------------------------------------------------------------------------------
 
 def preise() -> pd.Series:
-    """US-Verbraucherpreise am Monatsende, ohne Saisonbereinigung. Fehlende Monate gleichmäßig aufgefüllt."""
-    d = pd.read_csv(io.BytesIO(w.holen("https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS", "fred_CPIAUCNS.csv", tage=3)), na_values=".")
-    s = pd.Series(d.iloc[:, 1].astype(float).to_numpy(), pd.to_datetime(d.iloc[:, 0]) + pd.offsets.MonthEnd(0))
-    return np.exp(np.log(s).asfreq("ME").interpolate()).dropna()
+    """US-Verbraucherpreise am Monatsende, ohne Saisonbereinigung (CUUR0000SA0, bei FRED heißt die Reihe CPIAUCNS). Direkt vom Statistikamt BLS, je Abfrage zehn Jahre. Fehlende Monate gleichmäßig aufgefüllt."""
+    s, heute = {}, pd.Timestamp.now().year
+    for j in range(heute - heute % 10, 1919, -10):
+        d = json.loads(w.holen(f"https://api.bls.gov/publicAPI/v2/timeseries/data/CUUR0000SA0?startyear={j}&endyear={min(j + 9, heute)}", f"bls_cpi_{j}.json", tage=5))
+        if d.get("status") != "REQUEST_SUCCEEDED":
+            raise RuntimeError(f"BLS {j}: {d.get('message')}")
+        for x in d["Results"]["series"][0]["data"]:
+            if x["period"] != "M13" and x["value"] not in ("-", ""):
+                s[pd.Timestamp(int(x["year"]), int(x["period"][1:]), 1) + pd.offsets.MonthEnd(0)] = float(x["value"])
+    return np.exp(np.log(pd.Series(s).sort_index()).asfreq("ME").interpolate()).dropna()
 
 
 def monatsrenditen(ticker: str, ende: pd.Timestamp) -> pd.Series:
