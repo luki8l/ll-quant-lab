@@ -18,6 +18,7 @@ from .werkzeug import ORT, bloecke, geldmarkt
 
 LISTE = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision"
 DATEI = "https://data.binance.vision/"
+TAEGLICH = {"P": "data/futures/um/daily/klines/", "S": "data/spot/daily/klines/"}  # nur für die Probe „Löcher gefüllt“
 PERP, SPOT, FUND = "data/futures/um/monthly/klines/", "data/spot/monthly/klines/", "data/futures/um/monthly/fundingRate/"
 TAGE = pd.date_range("2020-01-01", "2026-11-30", freq="D")
 START, SUCHE_BIS, TEST_AB, NEU_AB = (pd.Timestamp(x) for x in ("2020-07-01", "2022-12-31", "2023-01-02", "2025-01-01"))
@@ -180,6 +181,7 @@ class Variante:
     tage: int = 30
     schwelle: float | None = None
     korb: bool = True
+    schalter: str = "einzeln"  # btceth über einer Schwelle: jeder Coin für sich, beide gemeinsam nach dem Mittel, oder jeder gegen das Eineinhalbfache des Zinses
 
 
 VARIANTEN = [Variante("btceth immer", 2, korb=False), Variante("btceth ueber 5", 2, 30, .05, False)] + \
@@ -218,7 +220,11 @@ def wahl(m: dict, v: Variante, d: int, drin: set[int], an: Annahmen) -> list[int
     """Zielcoins nach der Entscheidung am Tag d. Wer drin ist, behält seinen Platz, solange er darf. Neue füllen nur freie Plätze, die höchsten zuerst."""
     if not v.korb:
         be = [m["namen"].index(c) for c in ("BTCUSDT", "ETHUSDT")]
-        return [i for i in be if m["gilt"][d, i] and (v.schwelle is None or m["sig"][30][d, i] > v.schwelle)]
+        s = {i: m["sig"][30][d, i] for i in be}
+        if v.schalter == "gemeinsam":
+            s = dict.fromkeys(be, sum(s.values()) / 2)
+        grenze = None if v.schwelle is None else max(v.schwelle, 1.5 * m["zins"][d]) if v.schalter == "huerde" else v.schwelle
+        return [i for i in be if m["gilt"][d, i] and (grenze is None or s[i] > grenze)]
     s = m["sig"][v.tage][d]
     k = np.flatnonzero(m["zu"][d] & np.isfinite(s))
     zweit = -m["up30"][d, k] if an.gleichstand == "umsatz" else m["abc"][k]
@@ -349,11 +355,68 @@ def bestandteile(s: dict, von: pd.Timestamp, bis: pd.Timestamp, zins: pd.Series)
     return {k: float(t[k].sum() / j) for k in ("funding", "preis", "kosten", "strafe", "zins", "umsatz")} | {"tbills": float(zins[von:bis].sum() / j), "belegt": float(s["belegt"][von:bis].mean())}
 
 
+def loecher(t: dict, laengstens: int = 10) -> pd.DataFrame:
+    """Kurze Löcher zwischen zwei gültigen Tagen: Coin, Seite (P oder S), Tag."""
+    out = []
+    for n in t["gilt"].columns:
+        da = np.flatnonzero(t["gilt"][n].to_numpy())
+        for a, b in zip(da[:-1], da[1:]):
+            if 1 < b - a <= laengstens + 1:
+                out += [(n, k, d) for d in TAGE[a + 1: b] for k in "PS" if np.isnan(t[k].at[d, n])]
+    return pd.DataFrame(out, columns=["coin", "seite", "tag"])
+
+
+def gefuellt(t: dict, l: pd.DataFrame) -> tuple[dict, int]:
+    """Dieselben Tafeln, kurze Löcher aus den Tagesdateien gefüllt. Dazu die Zahl der gefundenen Dateien."""
+    sym = lambda z: z.coin if z.seite == "P" else t["spot"][z.coin]
+    with ThreadPoolExecutor(24) as pool:
+        roh = list(pool.map(lambda z: abruf(f"{DATEI}{TAEGLICH[z.seite]}{quote(sym(z))}/1d/{quote(sym(z))}-1d-{z.tag:%Y-%m-%d}.zip"), l.itertuples()))
+    neu = {k: x.copy() for k, x in t.items()}
+    for z, b in zip(l.itertuples(), roh):
+        if b and (k := kerzen(b)):
+            _, hoch, zu, um = k[-1]
+            f = t["stueck"][z.coin] if z.seite == "P" else 1
+            neu[z.seite].at[z.tag, z.coin], neu["U" + z.seite].at[z.tag, z.coin] = zu / f, um
+            if z.seite == "P":
+                neu["H"].at[z.tag, z.coin] = hoch / f
+    neu["gilt"] = (neu["UP"] > 0) & (neu["US"] > 0) & neu["P"].gt(0) & neu["S"].gt(0)
+    return neu, sum(b is not None for b in roh)
+
+
 def rechnen() -> dict:
     t = laden()
     zins = geldmarkt(TAGE)
     m = vorbereiten(t)
-    return auswerten(t, m, zins)
+    out = auswerten(t, m, zins)
+    out["kennzahlen"]["zusatz"] = zusatz(t, m, zins)
+    return out
+
+
+def zusatz(t: dict, m: dict, zins: pd.Series) -> dict:
+    """Nach dem ersten Lauf ergänzt, zählt nicht fürs Urteil: Wie fest steht ein Vorsprung nahe null, und was machen Löcher in den Daten?"""
+    m, v, z = m | {"zins": zins.to_numpy() * 365}, VARIANTEN[1], zins.to_numpy()
+    btc = wochen(t["S"]["BTCUSDT"].pct_change().fillna(0)[START:]) - wochen(zins[START:])
+    zuege = bloecke(204, 13, 10_000)
+    kurz = lambda r: {k: x for k, x in pruefen(wochen(r) - wochen(zins[r.index[0]:]), btc, zuege).items() if k != "ja"}
+    r = simulieren(m, v, z)["tag"]["netto"]
+    ab, j = TEST_AB + pd.Timedelta(days=1), len(zuege)
+    so = lambda x: (1 + x).resample("W-SUN").prod() - 1
+    w = fenster(so(r) - so(zins[START:]), TEST_AB, TAGE[-1])
+    jahre = len(r[ab:]) / 365.25
+    neu = fenster(wochen(r) - wochen(zins[START:]), NEU_AB - pd.Timedelta(days=1), TAGE[-1]).to_numpy()
+    mittel = neu[bloecke(len(neu), 13, 10_000)].mean(axis=1) * JAHR
+    out = {"messung": {"Wochen Montag bis Montag": kurz(r)["vorsprung"], "Wochen Montag bis Sonntag": float(w.mean() * JAHR), "Tage": float((r - zins[START:])[ab:].mean() * 365.25),
+                       "mit Zinseszins": float((1 + r[ab:]).prod() ** (1 / jahre) - (1 + zins[ab:]).prod() ** (1 / jahre)), "ab 2.1. Tagesbeginn": float((r - zins[START:])[TEST_AB:].mean() * 365.25),
+                       "Neustart am 1.1.2023": kurz(simulieren(m, v, z, ab=pd.Timestamp("2023-01-01"))["tag"]["netto"])["vorsprung"]},
+           "seit2025_intervall": [float(np.quantile(mittel, q)) for q in (.025, .975)], "anteil_zuege_ueber_null": float((fenster(wochen(r) - wochen(zins[START:]), TEST_AB, TAGE[-1]).to_numpy()[zuege].mean(axis=1) > 0).sum() / j)}
+    fair = Annahmen(10e-4, 2e-4, sicherheit_zins=True)
+    out["schalter"] = {f"{s}, {n}": kurz(simulieren(m, replace(v, schalter=s), z, an)["tag"]["netto"]) for s in ("gemeinsam", "huerde") for n, an in (("Regelkosten", Annahmen()), ("Maker und Zins auf Sicherheit", fair), ("Pfand und Maker", Annahmen(10e-4, 2e-4, pfand=True)))}
+    l = loecher(t)
+    print("Kurze Löcher je Tag und Seite:", l.groupby(["tag", "seite"]).size().rename(lambda x: str(x)[:10], level=0).to_dict(), flush=True)
+    voll, da = gefuellt(t, l)
+    d = durchgang(vorbereiten(voll), zins, btc, zuege)
+    out["gefuellt"] = {"gesucht": len(l), "gefunden": da, "sieger": d["sieger"], "alle": {k: [x["suche"], x["test"]["vorsprung"], x["test"]["seit2025"], x["test"]["urteil"]] for k, x in d["alle"].items()}}
+    return out
 
 
 def auswerten(t: dict, m: dict, zins: pd.Series) -> dict:

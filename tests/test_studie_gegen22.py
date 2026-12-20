@@ -186,8 +186,35 @@ def test_ganzer_durchgang(gewinn, urteil, monkeypatch):
     t["F"].iloc[:] = gewinn + rng.normal(0, .0003, s.shape)
     monkeypatch.setattr(g, "laden", lambda: t)
     monkeypatch.setattr(g, "geldmarkt", lambda i: pd.Series(.03 / 365, i))
+    monkeypatch.setattr(g, "abruf", lambda url: None)
     d = g.rechnen()
+    z = d["kennzahlen"]["zusatz"]["messung"]
+    assert z["Wochen Montag bis Montag"] == pytest.approx(d["kennzahlen"]["varianten"]["btceth ueber 5"]["vorsprung"]) and max(z.values()) - min(z.values()) < .03  # Zinseszins macht bei 16 % rund 2 Punkte aus
     assert d["urteil"] == urteil and len(d["kriterien"]) == 3 and len(d["kennzahlen"]["varianten"]) == 14
     from lab.studien.werkzeug import rund
     import json
     assert len(json.dumps(rund(d))) < 60_000
+
+
+def test_schalter():
+    t = tafel(["BTCUSDT", "ETHUSDT"])
+    t["F"]["BTCUSDT"], t["F"]["ETHUSDT"] = .04 / 365, .07 / 365
+    m = g.vorbereiten(t) | {"zins": np.full(T, .045)}
+    w = lambda s: g.wahl(m, g.Variante("x", 2, 30, .05, False, s), 400, set(), g.Annahmen())
+    assert w("einzeln") == [1] and w("gemeinsam") == [0, 1] and w("huerde") == [1]
+    m["zins"][:] = .05  # 7,5 % Hürde
+    assert w("huerde") == []
+
+
+def test_loecher_fuellen(monkeypatch):
+    t = tafel(["BTCUSDT", "1000AUSDT"])
+    t["stueck"]["1000AUSDT"], t["spot"]["1000AUSDT"] = 1000, "AUSDT"
+    for k in ("P", "H", "UP"):
+        t[k].iloc[300:305, 1] = np.nan
+    t["S"].iloc[500:530, 0] = np.nan  # zu lang, bleibt leer
+    t["gilt"] = (t["UP"] > 0) & t["S"].gt(0) & t["P"].gt(0)
+    l = g.loecher(t)
+    assert len(l) == 5 and set(l["coin"]) == {"1000AUSDT"} and set(l["seite"]) == {"P"}
+    monkeypatch.setattr(g, "abruf", lambda url: None if url.endswith(f"{g.TAGE[304]:%Y-%m-%d}.zip") else packen("86400000,1,120000,1,110000,1,0,5e7,0,0,0,0\n"))
+    v, n = g.gefuellt(t, l)
+    assert n == 4 and v["P"].iloc[300:304, 1].eq(110).all() and v["H"].iloc[300, 1] == 120 and v["gilt"].iloc[300:305, 1].tolist() == [True] * 4 + [False] and not t["gilt"].iloc[300, 1]
