@@ -59,3 +59,8 @@ def test_bauen_ohne_luecken():
     assert len(r) == 29 and r.notna().all().all()
     assert r["cash"].iloc[4] == 0 and r["cash"].iloc[5] == pytest.approx(.005)
     assert r["aktien"].iloc[-1] == pytest.approx((130 + 1) / sh["SP500"].iloc[-2] - 1)
+
+
+def test_gold_amtlich():
+    g = k.amtlich(pd.Series([17.06, 17.06, 37.0], pd.to_datetime(["1931-06-30", "1940-01-31", "1968-03-31"])))
+    assert g.tolist() == [20.67, 35.0, 37.0]

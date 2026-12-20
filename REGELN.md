@@ -614,7 +614,7 @@ Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Mon
 - Nur frei nutzbare Quellen, alles Monatsmittel. So stehen keine Börsenkurse im Repo, und es gibt keine Nähte zwischen Fonds und Index.
 - **Aktien:** S&P 500 mit Dividenden (Robert Shiller, offener Datensatz „s-and-p-500“). Seit Oktober 2023 fehlen dort die Dividenden, die letzte wird fortgeschrieben.
 - **Staatsanleihen:** USA, zehn Jahre Laufzeit, aus dem Zins derselben Tabelle gerechnet.
-- **Gold:** offener Datensatz „gold-prices“. Bis 1968 war der Preis staatlich festgelegt, und US-Bürger durften von 1933 bis 1974 kein Anlagegold halten.
+- **Gold:** bis Februar 1968 der amtliche US-Preis (20,67 Dollar, ab Februar 1934 35 Dollar), danach der offene Datensatz „gold-prices“. US-Bürger durften von 1933 bis 1974 kein Anlagegold halten.
 - **Rohstoffe:** bis Januar 1960 US-Großhandelspreise (BLS), danach der Gesamtindex der Weltbank (Pink Sheet, CC BY 4.0). Reine Preise: So konnte man das nicht kaufen, ein Fonds hätte zusätzlich Rollkosten und Zinsen.
 - **Cash:** dreimonatige US-Staatspapiere (Federal Reserve, H.15) ab 1934, davor ohne Zinsen.
 - **Preise:** US-Verbraucherpreise (BLS).

@@ -58,6 +58,14 @@ def stueckeln(teile: list[tuple[str | None, pd.Series]]) -> pd.Series:
     return pd.concat(aus)
 
 
+def amtlich(gold: pd.Series) -> pd.Series:
+    """Bis Februar 1968 der amtliche US-Goldpreis: 20,67 Dollar, ab Februar 1934 35 Dollar. Der Datensatz hat dort Jahreswerte, 1931 mit einem Einbruch, den es in Dollar nicht gab."""
+    g = gold.copy()
+    g[g.index < "1934-02-01"] = 20.67
+    g[(g.index >= "1934-02-01") & (g.index < "1968-03-01")] = 35.0
+    return g
+
+
 def fed(b: bytes) -> pd.Series:
     """Zins dreimonatiger US-Staatspapiere, Monatsmittel ab 1934 (Federal Reserve, H.15)."""
     z = [x.replace('"', "").split(",") for x in b.decode("utf-8-sig").splitlines()]
@@ -72,7 +80,7 @@ def bauen(sh: pd.DataFrame, gold: pd.Series, grosshandel: pd.Series, welt: pd.Se
     t = pd.DataFrame({
         "aktien": (p + sh["Dividend"].ffill() / 12) / p.shift(1) - 1,
         "staat": anleihe(sh["Long Interest Rate"]),
-        "gold": r(gold),
+        "gold": r(amtlich(gold)),
         "rohstoffe": stueckeln([("1960-01-31", r(grosshandel)), (None, r(welt))]),
         "cash": stueckeln([(str(zins.index[0].date()), pd.Series(0.0, p.index)), (None, zins.shift(1) / 1200)]),
         "preise": r(preise)}).loc[AB:]
