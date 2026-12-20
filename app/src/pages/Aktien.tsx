@@ -5,6 +5,7 @@ import { store } from '../lib/data'
 import { day, num, pct, usd } from '../lib/fmt'
 import { BOTTOM, drawGlass, Slosh, TOP } from '../lib/glass'
 import { useGlass } from '../lib/useGlass'
+import { Kaufzonen } from '../parts/Kaufzonen'
 import { Rechner } from '../parts/Rechner'
 import { Zonen } from '../parts/Zonen'
 
@@ -118,6 +119,8 @@ export function Aktien() {
         {a.these && aktien.these && <p className="these"><b>Eingefroren mit Kursen vom {day(aktien.these)}: {URTEIL[a.these.urteil][0]}.</b> {a.start > 0.005 ? `Liegt der Jahresumsatz in zwölf Monaten unter ${usd(a.these.ziel12[0])}, war sogar unser vorsichtiger Fall zu optimistisch. Beim Start waren es ${usd(a.these.umsatz)}.` : `Wir nehmen kein Wachstum an. Fällt der Jahresumsatz in zwölf Monaten unter ${usd(a.these.ziel12[0])}, war sogar das zu optimistisch.`}</p>}
         <button className="gap" onClick={() => { waehle(weiter.gross.ticker); buehne.current?.scrollIntoView() }}>Nächstes Duell: {weiter.name}</button>
       </section>
+
+      <Kaufzonen ticker={a.ticker} waehle={(t) => { waehle(t); document.getElementById('kaufzonen')?.scrollIntoView() }} />
 
       <Zonen ticker={a.ticker} zins={a.zins} />
 
