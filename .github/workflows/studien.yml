@@ -59,12 +59,6 @@ jobs:
           SEC_KONTAKT: ${{ secrets.SEC_KONTAKT }}
           NAMEN: ${{ steps.was.outputs.namen }}
         run: python -m lab.studien $NAMEN
-      - if: github.ref_name != 'main' && steps.was.outputs.namen != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: ergebnisse
-          path: app/src/data/studien
-          retention-days: 7
       - if: github.ref_name == 'main' && steps.was.outputs.namen != ''
         run: |
           git config user.name "lab-bot"
@@ -72,3 +66,25 @@ jobs:
           git add app/src/data/studien app/src/data/urteile.json
           git diff --cached --quiet || git commit -m "Studien: ${{ steps.was.outputs.namen }}"
           for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done
+
+  abholen:
+    if: github.ref_name == 'studie/abholen'
+    runs-on: ubuntu-latest
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: ergebnisse, path: /tmp/erg, run-id: 50635674331, github-token: "${{ github.token }}"}
+      - uses: actions/cache/restore@v4
+        with: {path: data/cache/studien, key: studien-studie/chartbild-50635674331, restore-keys: studien-studie/chartbild-}
+      - run: pip install -q pandas pyarrow
+      - run: |
+          python - <<'PY'
+          import pandas as pd
+          for t, a, b in (("SUPN", "2022-11-14", "2022-12-12"), ("DRH", "2020-03-12", "2020-03-25"), ("GIII", "2020-03-12", "2020-03-25"), ("FOSL", "2021-01-22", "2021-02-02")):
+              d = pd.read_parquet(f"data/cache/studien/chart_{t}.parquet").loc[a:b]
+              print(t, {str(i.date()): (round(x.Close / d.Close.iloc[0] * 100), round(x.High / d.Close.iloc[0] * 100), round(x.Low / d.Close.iloc[0] * 100)) for i, x in d.iterrows()})
+          PY
+          cp /tmp/erg/chartbild.json app/src/data/studien/chartbild.json
+          git config user.name "lab-bot"; git config user.email "lab-bot@users.noreply.github.com"
+          git add app/src/data/studien/chartbild.json; git commit -m "Ergebnis chartbild aus Lauf 50635674331"; git push
