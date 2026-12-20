@@ -37,7 +37,7 @@ def weltbank(b: bytes) -> pd.Series:
     """Gesamtindex der Rohstoffpreise (Pink Sheet, CC BY 4.0), Monatsmittel ab 1960."""
     t = pd.read_excel(io.BytesIO(b), sheet_name="Monthly Indices", header=None)
     zeile = t.index[t[0].astype(str).str.fullmatch(r"\d{4}M\d{2}")]
-    kopf = t.loc[:zeile[0] - 1].astype(str).apply(lambda s: " ".join(s))
+    kopf = t.loc[:zeile[0] - 1].apply(lambda s: " ".join(str(x) for x in s))
     spalte = next(i for i in t.columns[1:] if "total index" in kopf[i].lower())
     return pd.Series(t.loc[zeile, spalte].astype(float).to_numpy(), pd.to_datetime(t.loc[zeile, 0].str.replace("M", "-")) + pd.offsets.MonthEnd(0))
 
