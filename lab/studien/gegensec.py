@@ -164,7 +164,7 @@ def nr15(d: pd.DataFrame) -> dict:
             u0 = U.at[c, s]
             k = next((k for k in (3, 2, 1) if U.at[c, s - k] > 0), None)
             w = None if k is None else (u0 / U.at[c, s - k]) ** (1 / k) - 1
-            z0 |= {"u0": u0, "k": k or 0, "w": w}
+            z0 |= {"u0": u0, "k": k or 0, "w": w, "op_da": M.at[c, s] > 0}
             if not z0["da"]:
                 zeilen.append(z0)
                 continue
@@ -183,6 +183,14 @@ def nr15(d: pd.DataFrame) -> dict:
             pa = sum(np.log1p(s0 + (.025 - s0) * t / 9) for t in range(10))
             ga = np.exp(pa / 10) - 1
             yg = np.exp(y / 10) - 1
+            bg = np.exp(lb / 10) - 1
+            w1 = u0 / U.at[c, s - 1] - 1 if U.at[c, s - 1] > 0 else w
+            s2 = float(np.clip(((w or 0) + (w1 or 0)) / 2, 0, .4))
+            g2 = np.exp(sum(np.log1p(s2 + (.025 - s2) * t / 9) for t in range(10)) / 10) - 1
+            z0 |= {"hMittel": crps(bg - bg.mean() + ga, yg), "hMedian": crps(bg - np.median(bg) + ga, yg), "hPunkt": abs(ga - yg), "h2Mittel": crps(bg - bg.mean() + g2, yg), "h2Median": crps(bg - np.median(bg) + g2, yg)}
+            if U.at[c, s + 1] > 0:  # erstes Jahr: Band umsatz_jahr1 der App
+                q1 = np.quantile(gm + (gm - .025), [.1, .9])
+                z0 |= {"j1_drin": bool(q1[0] <= U.at[c, s + 1] / u0 - 1 <= q1[1]), "j1_unter": bool(U.at[c, s + 1] / u0 - 1 < q1[0])}
             z0 |= {"y": y, "drin": q[0] <= y <= q[1], "unter": y < q[0], "C": crps(lm, y) / 10, "B": crps(lb, y) / 10, "Apunkt": abs(pa - y) / 10, "Amittel": crps(lb - lb.mean() + pa, y) / 10, "Amedian": crps(lb - np.median(lb) + pa, y) / 10,
                    "gC": crps(np.exp(lm / 10) - 1, yg), "gB": crps(np.exp(lb / 10) - 1, yg), "gApunkt": abs(ga - yg), "gAmittel": crps(gb - gb.mean() + ga, yg), "gAmedian": crps(gb - np.median(gb) + ga, yg),
                    "fehler_C": abs(np.median(lm) - y) / 10, "fehler_A": abs(pa - y) / 10}
@@ -253,6 +261,36 @@ def stichprobe(d: pd.DataFrame, kette: dict, anzahl: int = 30) -> list[dict]:
     return out
 
 
+def wie_lab(f: pd.DataFrame) -> dict:
+    """CRPS im jährlichen Wachstum mit der Firmenauswahl des Labs: Marge im Startjahr positiv, mindestens ein Vorjahr. Mittel der beiden Startjahre."""
+    x = f[f.op_da.astype(bool) & (f.k > 0)]
+    sp = ["gC", "gB", "hMittel", "hMedian", "hPunkt", "h2Mittel", "h2Median"]
+    je = x.groupby("s")[sp].mean()
+    out = {"n": x.groupby("s").size().to_dict(), "band": x.assign(u=x.drin.astype(float)).groupby("s").u.mean().to_dict(), "band_marge": x[x.m_drin.notna()].assign(u=lambda t: t.m_drin.astype(float)).groupby("s").u.mean().to_dict(),
+           "jahr1": x[x.j1_drin.notna()].assign(u=lambda t: t.j1_drin.astype(float)).groupby("s").u.mean().to_dict(), "jahr1_unter": x[x.j1_unter.notna()].assign(u=lambda t: t.j1_unter.astype(float)).groupby("s").u.mean().to_dict(),
+           "crps": je.mean().to_dict(), "crps_je": {int(i): r.to_dict() for i, r in je.iterrows()}}
+    cs, rng = x.cik.unique(), np.random.default_rng(99)
+    for a in sp[1:]:
+        w = x.assign(v=x.gC - x[a]).pivot(index="cik", columns="s", values="v").reindex(cs)
+        z = [w.iloc[rng.integers(0, len(cs), len(cs))].mean().mean() for _ in range(1000)]
+        out["C_minus_" + a] = [*np.percentile(z, [2.5, 97.5]), float(np.mean(np.array(z) < 0))]
+    return out
+
+
+def umsatzlaeufe(d: pd.DataFrame) -> dict:
+    U = tafel(d, "umsatz")
+    G = U / U.shift(1, axis=1) - 1
+    med = {t: G.loc[start(d, t - 1), t].median() for t in range(2011, 2026)}
+    n = lauf = 0
+    fair = 0.0
+    for s in range(2010, 2021):
+        i, j = start(d, s, s + 5), range(s + 1, s + 6)
+        g = G.loc[i, j].dropna()
+        o = g.gt(pd.Series({t: med[t] for t in j}), axis=1)
+        n, lauf, fair = n + len(g), lauf + int(o.all(axis=1).sum()), fair + len(g) * o.mean().prod()
+    return {"n": n, "anteil": lauf / n, "fair": fair / n}
+
+
 def repariert():
     """_nachfolger, wie es gemeint war: Sortieren und Entdoppeln steht im Original hinter dem Kommentarzeichen."""
     q = inspect.getsource(secdaten._nachfolger)
@@ -268,16 +306,12 @@ def rechnen() -> dict:
     roh, sub = pd.read_parquet(secdaten.ORT / "sec_roh_v1.parquet"), pd.read_parquet(secdaten.ORT / "sec_branchen_v1.parquet")
     r = roh.assign(jahr=secdaten.geschaeftsjahr(roh.ende))
     kette = secdaten._nachfolger(r)
-    out = {"nr12": nr12(d), "nr13": nr13(d)}
-    out["nr15"], _ = nr15(d)
-    for k, v in out.items():
-        print(k, v, flush=True)
+    n15, f = nr15(d)
+    out = {"nr12": nr12(d), "umsatzlaeufe": umsatzlaeufe(d), "nr13": nr13(d), "nr15": n15, "wie_lab": wie_lab(f)}
     probe = stichprobe(d, kette)
-    for p in probe:
-        print({k: v for k, v in p.items() if k[:3] != "ok_"}, [v for k, v in p.items() if k[:3] == "ok_"], flush=True)
     g = [p for p in probe if "ok_umsatz" in p]
     out["stichprobe"] = {"n": len(probe), "gefunden": len(g)} | {k: sum(p[k] for p in g) for k in ("ok_umsatz", "ok_op", "ok_datum", "ok_jahr")}
-    # Wirkung des verschluckten Entdoppelns
+    # Wirkung des verschluckten Entdoppelns, auch auf die Studien des Labs selbst
     heil, alt = repariert(), secdaten._nachfolger
     k2 = heil(r)
     secdaten._nachfolger = heil
@@ -285,8 +319,10 @@ def rechnen() -> dict:
         d2 = secdaten.aufbereiten(roh, sub)
     finally:
         secdaten._nachfolger = alt
-    a, b = (x[x.jahr.between(2009, 2025) & (x.umsatz >= MIO100)].set_index(["cik", "jahr"]).umsatz for x in (d, d2))
-    out["kette"] = {"ist": len(kette), "soll": len(k2), "anders": len(set(kette.items()) ^ set(k2.items())), "zeilen_ist": len(a), "zeilen_soll": len(b), "zeilen_anders": len(set(a.items()) ^ set(b.items()))}
-    x12, x13, (x15, _) = nr12(d2), nr13(d2), nr15(d2)
-    out["nach_reparatur"] = {"korr": [x12["korr_2010"]["rho"], x12["korr_2015"]["rho"]], "lauf": {k: v["anteil"] for k, v in x12.items() if k.startswith("lauf")}, "rest": x13["mittel"], "nr15": {k: {m: v[m] for m in ("umsatz", "marge", "C", "B", "Apunkt", "Amittel", "Amedian")} for k, v in x15.items()}}
+    a, b = (x[x.jahr.between(2009, 2025) & (x.umsatz >= MIO100)].set_index(["cik", "name", "jahr"]).umsatz for x in (d, d2))
+    namen = r.groupby("cik").name.last()
+    out["kette"] = {"ist": len(kette), "soll": len(k2), "anders": [[namen[x], namen[y]] for x, y in set(kette.items()) ^ set(k2.items())], "zeilen": [str(z) for z in sorted(set(a.items()) ^ set(b.items()), key=str)]}
+    from . import ausdauer, langfrist, margen
+    for name, m in (("ausdauer", ausdauer), ("margen", margen), ("langfrist", langfrist)):
+        out["lab_" + name] = {v: [x["urteil"], *[k["wert"] for k in x["kriterien"]]] for v, x in (("ist", m.auswerten(d)), ("repariert", m.auswerten(d2)))}
     return {"urteil": "gegenprobe"} | out
