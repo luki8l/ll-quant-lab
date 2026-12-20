@@ -84,6 +84,6 @@ def test_firma_und_zone():
     assert (x["wert"][2] >= 1) == (x["chance"] >= .5) == (x["rendite"][2] >= .095)
     billig, teuer = (l.firma(FIRMA | {"boersenwert": b}, .095, *ZUG) for b in (4e9, 400e9))
     assert billig["zone"] == "guenstig" and teuer["zone"] == "hoffnung" and teuer["chance"] < x["chance"] < billig["chance"]
-    assert l.firma(FIRMA | {"umsatz": 9e7}, .095, *ZUG)["zone"] is None and l.firma(FIRMA | {"op_marge": -.1, "op_jahre": [-.1, -.2, .1]}, .095, *ZUG)["grund"].startswith("im Mittel")
+    assert l.firma(FIRMA | {"umsatz": 9e7}, .095, *ZUG)["zone"] is None and l.firma(FIRMA | {"op_marge": -.1, "op_jahre": [-.1, -.2, .1]}, .095, *ZUG)["grund"].startswith("in den letzten Jahren")
     assert l.umschlag(10, -3) == 2.5 and l.umschlag(10, 100) == .5
     assert [l.zone(c) for c in (.75, .5, .25, .2)] == ["guenstig", "fair", "ambitioniert", "hoffnung"]

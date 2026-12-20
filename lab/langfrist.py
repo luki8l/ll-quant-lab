@@ -100,7 +100,7 @@ def firma(x: dict, zins: float, e1: np.ndarray, e2: np.ndarray) -> dict:
     m0, gross = STEUER * float(np.median([*x["op_jahre"], x["op_marge"]])), x["umsatz"] >= GROSS_AB
     branche = YAHOO.get(x["branche"])
     out = {"zins": zins, "marge0": m0, "gross": gross, "branche": branche, "verwaesserung": x["aktien_wachstum"] > VERWAESSERT}
-    grund = "Umsatz unter 100 Mio. Dollar" if x["umsatz"] < UMSATZ_AB else "im Mittel der letzten Jahre kein operativer Gewinn" if m0 <= 0 else "Branche ohne Grundrate" if branche is None else None
+    grund = "Umsatz unter 100 Mio. Dollar" if x["umsatz"] < UMSATZ_AB else "in den letzten Jahren meist kein operativer Gewinn" if m0 <= 0 else "Branche ohne Grundrate" if branche is None else None
     if grund:
         return {"zone": None, "grund": grund} | out
     m_t = margen(m0, NORMAL[branche] if gross else KLEIN_NORMAL, gross, e2)
