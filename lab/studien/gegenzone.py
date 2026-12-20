@@ -281,11 +281,55 @@ def laden() -> tuple[dict, pd.DatetimeIndex, list[str], list[str], dict]:
     return roh, kal, test, s.ZWANZIG, info
 
 
+def paper(P: dict, m: dict, test: list[str], h: int = 21) -> dict:
+    """QLIKE mit und ohne Angleichung des Niveaus (Faktor je Weg aus der Zeit vor Juni 2018), für drei Messgrößen, samt Bootstrap-Anteil gemeinsam besser als je Aktie."""
+    kal, it = m["kal"], [m["sp"].index(a) for a in test]
+    e, lr, sd, T = m[h], P["lr"].to_numpy(), P["sd63"].to_numpy(), len(kal)
+    summe = lambda x: x.rolling(h, min_periods=h - 2).sum().shift(-h).to_numpy()
+    wege = {"bereinigte_varianz": (e["ziel"], e["prog"] * lr, e["progi"] * lr, sd**2), "varianz_mit_quartalstagen": (summe(P["roh"]), e["S"] ** 2, e["Si"] ** 2, h * sd**2), "renditen_quadriert": (summe(P["ret"] ** 2), e["S"] ** 2, e["Si"] ** 2, h * sd**2)}
+    jw = pd.Series(range(T), kal).groupby(kal.to_period("W-FRI")).last()
+    ts = [int(i) for i in jw if kal[i] >= pd.Timestamp("2018-06-01") and i + h < T]
+    grenze, aus = kal.searchsorted(pd.Timestamp("2018-06-01")) - h, {}
+    for name, (y, *f) in wege.items():
+        y, f = y[:, it], np.stack([x[:, it] for x in f], -1)
+        ok = np.isfinite(y) & (y > 0) & (np.isfinite(f) & (f > 0)).all(-1)
+        fak = np.array([(y[:grenze][ok[:grenze]] / f[:grenze, :, j][ok[:grenze]]).mean() for j in range(3)])
+        for art, k in (("ohne_niveau", np.ones(3)), ("mit_niveau", fak)):
+            v = y[ts][..., None] / (f[ts] * k)
+            Q = np.where(ok[ts][..., None], v - np.log(np.where(v > 0, v, 1)) - 1, np.nan)
+            H = ziehe(len(ts), 13)
+            s, n = np.nansum(Q, 1), ok[ts].sum(1)
+            B = (H @ s) / (H @ n)[:, None]
+            jahr = kal[ts].year
+            aus[f"{name}_{art}"] = {"gemeinsam_je_aktie_63": np.nanmean(Q, (0, 1)).tolist(), "gemeinsam_besser_als_je_aktie": float((B[:, 0] < B[:, 1]).mean()), "besser_als_63": float((B[:, 0] < B[:, 2]).mean()), "faktor": k.tolist(),
+                                    "ohne_2020": np.nanmean(Q[jahr != 2020], (0, 1)).tolist()}
+    return aus
+
+
+def nach_sprung(P: dict, m: dict, test: list[str], h: int = 21) -> dict:
+    """Wie gut ist die Zone, wenn in den letzten 21 Tagen ein Sprung ohne Quartalszahlen steckt (über vier bisherige Tagesschwankungen)?"""
+    kal, it, T = m["kal"], [m["sp"].index(a) for a in test], len(m["kal"])
+    gross = (P["ret"].abs() > 4 * P["sd63"].shift()) & P["quot"].isna()
+    frisch = (gross.rolling(21).sum() > 0).to_numpy()
+    jw = pd.Series(range(T), kal).groupby(kal.to_period("W-FRI")).last()
+    z = []
+    for t in [int(i) for i in jw if kal[i] >= pd.Timestamp("2018-06-01") and i + h < T]:
+        u, o = grenzen(m, h, t)
+        c, R = 1.2816 * P["sd63"].to_numpy()[t] * h**.5, m[h]["R"][t]
+        z += [(frisch[t, a], u[a] <= R[a] <= o[a], abs(R[a]) <= c[a], o[a] - u[a], 2 * c[a]) for a in it if np.isfinite(R[a] + u[a] + c[a])]
+    d = pd.DataFrame(z, columns=["frisch", "zone", "rechner", "breite", "breite_r"])
+    return {str(k): x.drop(columns="frisch").astype(float).mean().to_dict() | {"n": len(x)} for k, x in d.groupby("frisch")}
+
+
 def rechnen() -> dict:
     roh, kal, test, unsere, info = laden()
+    spaet = [info["umbenannt"].get(t, [t])[0] for t in info["spaet"]]  # Kurse erst nach dem Stichtag: keine Testaktie
+    test = [t for t in test if t not in spaet]
+    roh = {t: x for t, x in roh.items() if t not in spaet}
     P = panel(roh, kal)
     m = rechne(P, test)
-    aus = {"urteil": "gegenrechnung", "info": info, "messung": messe(P, m, test), "koeffizienten": {h: m[h]["B"].tolist() for h in TAGE}, "heute": jetzt(P, m, unsere)}
+    aus = {"urteil": "gegenrechnung", "info": info, "messung": messe(P, m, test), "koeffizienten": {h: m[h]["B"].tolist() for h in TAGE}, "heute": jetzt(P, m, unsere),
+           "paper": paper(P, m, test), "nach_sprung": nach_sprung(P, m, test), "termine_letztes_jahr": {a: [str(kal[i].date()) for i in roh[a][2] if kal[i] > kal[-1] - pd.Timedelta(days=366)] for a in unsere}}
     m2 = rechne(P, test, pooling="alle")
     aus["messung_gruppen_ueber_alles"] = {h: {k: x[k] for k in ("treffer", "winkler", "besser_als_rechner")} for h, x in messe(P, m2, test).items()}
     m3 = rechne(P, test, mitallen=True)
