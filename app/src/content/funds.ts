@@ -1,7 +1,7 @@
 import type { FundId, Version } from '../lib/data'
 import type { Shape } from '../lib/glass'
 
-export interface Recipe { rule: string; paper?: { id: string; label: string } }
+export interface Recipe { rule: string; paper?: { id: string; label: string }; warnung?: { text: string; id: string; label: string } }
 export interface FundText { id: FundId; name: string; job: string; shape: Shape; color: string; on: string; bench: string; short: string; rules: Partial<Record<Version, Recipe>> }
 const STACK = 'Obendrauf läuft ein Trend-Motor: Er setzt in zehn Märkten auf steigende Kurse, wenn sie in zwölf Monaten mehr brachten als Cash, sonst auf fallende. 70 % des Risikos kommen vom Markt, 30 % vom Trend. Dafür nimmt der Fonds zeitweise Kredit auf. Schwankt alles zusammen zu stark, schrumpfen beide Teile und der Rest liegt in Cash.'
 const BETS = 'Die andere Hälfte kommt aus vier kleinen Motoren, die wenig miteinander zu tun haben: Trend über zehn Märkte, ruhige gegen wilde US-Branchen, Anleihen nach Zinsgefälle und Gold. Signale werden über Monate geglättet, damit der Fonds wenig handelt. Dafür nimmt er Kredit auf, zusammen hält er höchstens das Dreifache seines Geldes.'
@@ -19,7 +19,7 @@ export const FUNDS: FundText[] = [
     '3.0': { rule: `Die Hälfte des Risikos kommt aus 60 % US-Aktien und 40 % Staatsanleihen. ${BETS}`, paper: EXAM } } },
   { id: 'equity', name: 'Equity Alpha', job: 'Mehr als der Aktienmarkt', shape: 'becher', color: '--amber', on: '#0d0d0f', bench: 'Weltaktien', short: 'Weltaktien', rules: {
     '2.1': { rule: `Die Basis sind Weltaktien. ${STACK}`, paper: TREND },
-    '3.0': { rule: `Die Hälfte des Risikos kommt aus Weltaktien. ${BETS} Einzelne Aktien wählt er noch nicht aus.`, paper: EXAM } } },
+    '3.0': { rule: `Die Hälfte des Risikos kommt aus Weltaktien. ${BETS} Einzelne Aktien wählt er noch nicht aus.`, paper: EXAM, warnung: { text: 'Unser Glückstest leuchtet hier: Alle getesteten Varianten lagen pro Risiko vor dem reinen Markt, aber welche die beste ist, verrät die Vergangenheit nicht.', id: 'glueck', label: 'Zum Test' } } } },
   { id: 'digital', name: 'Digital Assets', job: 'Krypto mit Bremse', shape: 'rohr', color: '--pink', on: '#0d0d0f', bench: 'Bitcoin kaufen und halten', short: 'Bitcoin', rules: {
     '1.0': { rule: 'Bitcoin und Ether im Verhältnis 75 zu 25, aber nur bei positivem Trend über 28 Tage. Je wilder der Markt, desto kleiner die Position.', paper: { id: 'volmanaged', label: 'Moreira, Muir (2017)' } },
     '3.0': { rule: 'Bitcoin und Ether im Verhältnis 75 zu 25. Der Fonds misst den Trend über 14, 28, 56 und 112 Tage und kauft umso mehr, je klarer alle vier nach oben zeigen. Je wilder der Markt, desto kleiner die Position.', paper: EXAM } } },
