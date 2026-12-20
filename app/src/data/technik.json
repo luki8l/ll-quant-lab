@@ -107,6 +107,37 @@
       ]
      },
      "zufall": 0.51995
+    },
+    {
+     "verfahren": "schwankung",
+     "seite": "verkauf",
+     "art": "S",
+     "trend": 0,
+     "punkte": 0,
+     "abstand_d": 1.0,
+     "nah": 0.09111,
+     "fern": 0.12003,
+     "dollar": [
+      1435.0,
+      1475.0
+     ],
+     "gedreht": 1315.0,
+     "gebrochen": 1565.0,
+     "erreichen": {
+      "p": 0.57398,
+      "spanne90": [
+       0.54274,
+       0.60411
+      ]
+     },
+     "drehen": {
+      "p": 0.47093,
+      "spanne90": [
+       0.43033,
+       0.51099
+      ]
+     },
+     "zufall": 0.47093
     }
    ],
    "wellen": {
@@ -537,6 +568,37 @@
       ]
      },
      "zufall": 0.51995
+    },
+    {
+     "verfahren": "schwankung",
+     "seite": "verkauf",
+     "art": "S",
+     "trend": 0,
+     "punkte": 0,
+     "abstand_d": 1.0,
+     "nah": 0.17646,
+     "fern": 0.23523,
+     "dollar": [
+      240.0,
+      252.0
+     ],
+     "gedreht": 204.0,
+     "gebrochen": 282.0,
+     "erreichen": {
+      "p": 0.57398,
+      "spanne90": [
+       0.54274,
+       0.60411
+      ]
+     },
+     "drehen": {
+      "p": 0.47093,
+      "spanne90": [
+       0.43033,
+       0.51099
+      ]
+     },
+     "zufall": 0.47093
     }
    ],
    "wellen": {
@@ -609,6 +671,37 @@
       ]
      },
      "zufall": 0.52514
+    },
+    {
+     "verfahren": "schwankung",
+     "seite": "verkauf",
+     "art": "S",
+     "trend": 0,
+     "punkte": 0,
+     "abstand_d": 1.0,
+     "nah": 0.22721,
+     "fern": 0.30496,
+     "dollar": [
+      3.34,
+      3.54
+     ],
+     "gedreht": 2.72,
+     "gebrochen": 4.1,
+     "erreichen": {
+      "p": 0.57398,
+      "spanne90": [
+       0.54274,
+       0.60411
+      ]
+     },
+     "drehen": {
+      "p": 0.47093,
+      "spanne90": [
+       0.43033,
+       0.51099
+      ]
+     },
+     "zufall": 0.47093
     }
    ],
    "wellen": {
@@ -929,7 +1022,70 @@
   },
   "AAPL": {
    "monat": 0.065785,
-   "zonen": [],
+   "zonen": [
+    {
+     "verfahren": "schwankung",
+     "seite": "kauf",
+     "art": "S",
+     "trend": 0,
+     "punkte": 0,
+     "abstand_d": 1.0,
+     "nah": -0.061724,
+     "fern": -0.079488,
+     "dollar": [
+      311.0,
+      317.0
+     ],
+     "gedreht": 338.0,
+     "gebrochen": 297.0,
+     "erreichen": {
+      "p": 0.51893,
+      "spanne90": [
+       0.46922,
+       0.56641
+      ]
+     },
+     "drehen": {
+      "p": 0.51772,
+      "spanne90": [
+       0.47949,
+       0.55764
+      ]
+     },
+     "zufall": 0.51772
+    },
+    {
+     "verfahren": "schwankung",
+     "seite": "verkauf",
+     "art": "S",
+     "trend": 0,
+     "punkte": 0,
+     "abstand_d": 1.0,
+     "nah": 0.065785,
+     "fern": 0.086352,
+     "dollar": [
+      360.0,
+      367.0
+     ],
+     "gedreht": 338.0,
+     "gebrochen": 384.0,
+     "erreichen": {
+      "p": 0.57398,
+      "spanne90": [
+       0.54274,
+       0.60411
+      ]
+     },
+     "drehen": {
+      "p": 0.47093,
+      "spanne90": [
+       0.43033,
+       0.51099
+      ]
+     },
+     "zufall": 0.47093
+    }
+   ],
    "wellen": {
     "trend": 0,
     "gezaehlt": 0,
@@ -969,7 +1125,70 @@
   },
   "ATEN": {
    "monat": 0.19692,
-   "zonen": [],
+   "zonen": [
+    {
+     "verfahren": "schwankung",
+     "seite": "kauf",
+     "art": "S",
+     "trend": 0,
+     "punkte": 0,
+     "abstand_d": 1.0,
+     "nah": -0.16452,
+     "fern": -0.20838,
+     "dollar": [
+      35.0,
+      37.0
+     ],
+     "gedreht": 44.2,
+     "gebrochen": 30.8,
+     "erreichen": {
+      "p": 0.51893,
+      "spanne90": [
+       0.46922,
+       0.56641
+      ]
+     },
+     "drehen": {
+      "p": 0.51772,
+      "spanne90": [
+       0.47949,
+       0.55764
+      ]
+     },
+     "zufall": 0.51772
+    },
+    {
+     "verfahren": "schwankung",
+     "seite": "verkauf",
+     "art": "S",
+     "trend": 0,
+     "punkte": 0,
+     "abstand_d": 1.0,
+     "nah": 0.19692,
+     "fern": 0.26323,
+     "dollar": [
+      53.0,
+      56.0
+     ],
+     "gedreht": 44.0,
+     "gebrochen": 63.5,
+     "erreichen": {
+      "p": 0.57398,
+      "spanne90": [
+       0.54274,
+       0.60411
+      ]
+     },
+     "drehen": {
+      "p": 0.47093,
+      "spanne90": [
+       0.43033,
+       0.51099
+      ]
+     },
+     "zufall": 0.47093
+    }
+   ],
    "wellen": {
     "trend": 0,
     "gezaehlt": 0,
@@ -1009,7 +1228,70 @@
   },
   "NVDA": {
    "monat": 0.26714,
-   "zonen": [],
+   "zonen": [
+    {
+     "verfahren": "schwankung",
+     "seite": "kauf",
+     "art": "S",
+     "trend": 0,
+     "punkte": 0,
+     "abstand_d": 1.0,
+     "nah": -0.21082,
+     "fern": -0.26493,
+     "dollar": [
+      104.0,
+      111.0
+     ],
+     "gedreht": 141.0,
+     "gebrochen": 88.0,
+     "erreichen": {
+      "p": 0.51893,
+      "spanne90": [
+       0.46922,
+       0.56641
+      ]
+     },
+     "drehen": {
+      "p": 0.51772,
+      "spanne90": [
+       0.47949,
+       0.55764
+      ]
+     },
+     "zufall": 0.51772
+    },
+    {
+     "verfahren": "schwankung",
+     "seite": "verkauf",
+     "art": "S",
+     "trend": 0,
+     "punkte": 0,
+     "abstand_d": 1.0,
+     "nah": 0.26714,
+     "fern": 0.36041,
+     "dollar": [
+      178.0,
+      192.0
+     ],
+     "gedreht": 142.0,
+     "gebrochen": 226.0,
+     "erreichen": {
+      "p": 0.57398,
+      "spanne90": [
+       0.54274,
+       0.60411
+      ]
+     },
+     "drehen": {
+      "p": 0.47093,
+      "spanne90": [
+       0.43033,
+       0.51099
+      ]
+     },
+     "zufall": 0.47093
+    }
+   ],
    "wellen": {
     "trend": 0,
     "gezaehlt": 0,
@@ -1611,6 +1893,37 @@
       ]
      },
      "zufall": 0.51995
+    },
+    {
+     "verfahren": "schwankung",
+     "seite": "verkauf",
+     "art": "S",
+     "trend": 0,
+     "punkte": 0,
+     "abstand_d": 1.0,
+     "nah": 0.22791,
+     "fern": 0.30592,
+     "dollar": [
+      334.0,
+      356.0
+     ],
+     "gedreht": 272.0,
+     "gebrochen": 412.0,
+     "erreichen": {
+      "p": 0.57398,
+      "spanne90": [
+       0.54274,
+       0.60411
+      ]
+     },
+     "drehen": {
+      "p": 0.47093,
+      "spanne90": [
+       0.43033,
+       0.51099
+      ]
+     },
+     "zufall": 0.47093
     }
    ],
    "wellen": {
@@ -1702,6 +2015,37 @@
       ]
      },
      "zufall": 0.51995
+    },
+    {
+     "verfahren": "schwankung",
+     "seite": "verkauf",
+     "art": "S",
+     "trend": 0,
+     "punkte": 0,
+     "abstand_d": 1.0,
+     "nah": 0.13898,
+     "fern": 0.18433,
+     "dollar": [
+      454.0,
+      472.0
+     ],
+     "gedreht": 398.0,
+     "gebrochen": 516.0,
+     "erreichen": {
+      "p": 0.57398,
+      "spanne90": [
+       0.54274,
+       0.60411
+      ]
+     },
+     "drehen": {
+      "p": 0.47093,
+      "spanne90": [
+       0.43033,
+       0.51099
+      ]
+     },
+     "zufall": 0.47093
     }
    ],
    "wellen": {
@@ -1888,6 +2232,37 @@
       ]
      },
      "zufall": 0.51995
+    },
+    {
+     "verfahren": "schwankung",
+     "seite": "verkauf",
+     "art": "S",
+     "trend": 0,
+     "punkte": 0,
+     "abstand_d": 1.0,
+     "nah": 0.05853,
+     "fern": 0.076748,
+     "dollar": [
+      1102.0,
+      1120.0
+     ],
+     "gedreht": 1042.0,
+     "gebrochen": 1166.0,
+     "erreichen": {
+      "p": 0.57398,
+      "spanne90": [
+       0.54274,
+       0.60411
+      ]
+     },
+     "drehen": {
+      "p": 0.47093,
+      "spanne90": [
+       0.43033,
+       0.51099
+      ]
+     },
+     "zufall": 0.47093
     }
    ],
    "wellen": {
@@ -2048,6 +2423,13 @@
   },
   "halt": {
    "offen": 21,
+   "nicht erreicht": 0,
+   "berührt": 0,
+   "gedreht": 0,
+   "gebrochen": 0
+  },
+  "schwankung": {
+   "offen": 0,
    "nicht erreicht": 0,
    "berührt": 0,
    "gedreht": 0,
