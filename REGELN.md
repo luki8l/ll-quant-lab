@@ -973,6 +973,30 @@ Festgeschrieben am 20.12.2026 vor der ersten Rendite. Der Grund: Wer eine Aktie 
 
 **Folge.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ kommen die Eindeckungstage als Warnhinweis auf die Aktienseite und laufen als Papier-Test mit.
 
+### 30. Leerverkaufsfluss: Sagt der tägliche Anteil der Leerverkäufe noch etwas voraus? (`leerfluss`)
+
+Festgeschrieben am 20.12.2026 vor der ersten Rendite, bevor das Ergebnis von Nr. 29 bekannt war. Der Grund wie bei Nr. 29: Leerverkäufer wissen oft mehr. Hier zählt nicht der Bestand, sondern der tägliche Fluss. Wang, Yan und Zheng (2020, gelesen) nehmen den Anteil der Leerverkäufe am Tagesumsatz aus den täglichen Dateien der FINRA, gemittelt über fünf Tage. Von 2010 bis 2015 lagen die Aktien mit dem höchsten Anteil in den 20 Tagen danach deutlich hinter denen mit dem tiefsten: gleich gewichtet 5,0 bp pro Tag (rund 12,6 % im Jahr, t = 6,0, gegen drei Faktoren), bei großen Firmen 2,2 bp (t = 5,0). Wichtig: Diese Daten sind seit 2009 jeden Abend öffentlich, der Vorteil hielt also trotzdem. Gegenseite im selben Paper: Plötzliche Sprünge im Anteil sagen nichts voraus.
+
+**Daten.** Tägliche Leerverkaufs- und Gesamtvolumen je Aktie (FINRA, über Hugging Face, syncster-data), August 2018 bis Oktober 2026. Kurse, Aktienzahl und Börsenwert wie bei Nr. 29, mit derselben Split-Korrektur. Ins Repo kommen nur Ergebnisse.
+
+**Regel aus dem Paper.** Jeden Handelstag t: Anteil = Leerverkaufsvolumen durch Gesamtvolumen, Mittel der Tage t−4 bis t (mindestens vier Tage mit Umsatz). Zugelassen wie bei Nr. 29: Stammaktien, Kurs ab 5 Dollar, Börsenwert ab 500 Mio. Dollar am Tag t. Fünf gleich große Gruppen. Die Gruppe mit dem tiefsten Anteil wird gekauft, die mit dem höchsten leer verkauft, gleich gewichtet. Tag t+1 wird übersprungen, gehalten wird von Schluss t+1 bis Schluss t+21. Jeden Tag kommt so eine neue Tranche dazu und eine alte geht, das Depot ist das Mittel der 20 offenen Tranchen. Gehandelt wird nur der Unterschied zum Vortag.
+
+**Kosten.** 10 bp je gehandeltem Dollar, 3 % pro Jahr Leihgebühr auf die leer verkaufte Seite.
+
+**Zeit.** 1. Oktober 2018 bis 21. Oktober 2026, ganz nach den Daten des Papers. Keine Suche.
+
+**Urteil**
+1. Der Vorteil ist echt: Tagesgewinn nach Kosten positiv, t-Wert ab 3 (Newey-West, 20 Tage).
+2. Er hält durch: nach Kosten ein Plus in beiden Hälften, Oktober 2018 bis Dezember 2022 und Januar 2023 bis Oktober 2026.
+3. Er ist kein bekannter Faktor: Alpha gegen die fünf Faktoren von Fama und French und Momentum positiv (Tage, Ken French).
+- **Hält:** alle drei. **Teils:** nicht alle drei, aber Gewinn positiv und t-Wert ab 2. **Kippt:** sonst.
+
+**Nur zur Ansicht, zählt nicht.** Vor Kosten. Nur Firmen ab 2 Mrd. Dollar. Nach Größe gewichtet. Ohne den übersprungenen Tag. Halten nur 5 Tage. Kauf- und Verkaufsseite getrennt. Jedes Jahr. Zusammen mit Nr. 29 je zur Hälfte.
+
+**Nicht blind.** Bekannt ist nur das Paper bis 2015. Unsere Zahlen kennen wir nicht.
+
+**Folge.** Wie bei Nr. 29.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
