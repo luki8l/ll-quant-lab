@@ -755,6 +755,10 @@ Festgeschrieben am 20.12.2026 nach einer reinen Datenprobe, vor der ersten Rendi
 
 **Folge.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ wird der Sieger ein Kandidat für Digital Assets ab 2028 und läuft bis dahin im Schatten mit.
 
+**Nachträge zu Nr. 22** (20.12.2026, nach dem ersten Lauf)
+- Ein zweiter Agent hat alles mit eigenem Code nachgerechnet: derselbe Sieger, ab 2023 +0,06 % statt −0,04 % pro Jahr über dem Zins. Nach der Regel wäre das „Teils“, weil die Rendite über dem Zins knapp positiv ist. Der Unterschied ist 0,1 Prozentpunkte, weit innerhalb der Unsicherheit. Es zählt die Hauptrechnung. Beide sagen dasselbe: Es bleibt nichts übrig.
+- Seine Proben, alle mit neuer Suche: nur Maker-Gebühren +0,6 %, ganz ohne Kosten „Hält“. Doppelte Kosten oder 1,00 Dollar Sicherheit ergeben klar „Kippt“.
+
 ### 23. Zwangsverkäufe: Wird man bezahlt, wenn man kauft, was andere verkaufen müssen? (`zwang`)
 
 Festgeschrieben am 20.12.2026 vor der ersten Rechnung. Nummer 22 (Carry) ist gerade gekippt. Das hier ist der nächste Versuch, einen Vorteil mit einem echten Grund zu finden: Wenn ein Coin abstürzt, schließt die Börse gehebelte Positionen zwangsweise. Diese Verkäufer achten nicht auf den Preis. Nagel (2012, Zusammenfassung gelesen): Wer in solchen Momenten Liquidität gibt, verdient deutlich mehr als sonst. Bianchi, Babiak und Dickerson (Riksbank 2022, teilweise gelesen): Bei Krypto steckt das vor allem in kleinen, wenig gehandelten Coins, und dort ist die Gefahr groß, dass der Absturz einen guten Grund hat. Gewichtet nach Größe bleibt nach Kosten nichts übrig. Das ist die Gegenseite.
@@ -791,6 +795,10 @@ Festgeschrieben am 20.12.2026 vor der ersten Rechnung. Nummer 22 (Carry) ist ger
 **Nicht blind.** Beim Suchen gelesen: Ein Blog (deanding, Dezember 2026) testet 51 heute lebende Coins mit 30-Minuten-Kerzen ab 4 % Minus. Nach 24 Stunden waren im Schnitt 1,4 bis 2,6 % übrig, im Jahr 2022 nichts, und wenige Treffer machten fast den ganzen Gewinn. Wir wissen also, dass es einen Rückprall gibt. Nicht bekannt sind die Zahlen mit allen toten Coins, mit realistischem Kaufpreis und mit Absicherung.
 
 **Folge.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ läuft der Sieger ab sofort als Papier-Test mit eingefrorenen Regeln mit und wird ein Kandidat für Digital Assets ab 2028.
+
+**Nachträge zu Nr. 23** (20.12.2026, nach dem ersten Lauf)
+- Ein zweiter Agent hat alles mit eigenem Code nachgerechnet: derselbe Sieger (10 %, Umsatz egal, 4 Stunden, ohne Absicherung), dasselbe Urteil. Ab 2023 +1,33 % je Kauf, t-Wert 1,70 (Hauptrechnung +1,36 %, 1,69).
+- Seine Proben: Der 10.10.2025 bringt allein 45 % des Gewinns, ohne die fünf besten Tage −0,21 % je Kauf. Zum Hoch der Stunde gekauft −3,1 % je Kauf.
 
 ### 24. Schlussdruck: Kann man mitschwimmen, wenn Optionshändler zum Schluss hinterherlaufen müssen? (`schlussdruck`)
 

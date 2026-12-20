@@ -26,11 +26,11 @@ function Bild() {
   return (
     <div className="bild">
       <h3>Wo die Händler schieben müssen</h3>
-      <p className="note">Selbst gerechnet aus der echten SPY-Kette vom Vorabend. Grün: Calls, bei denen die Händler bremsen. Pink: Puts, bei denen sie schieben. Die schwarze Linie ist die Summe für jeden möglichen Kurs. Zieh am Regler.</p>
+      <p className="note">Selbst gerechnet aus der echten SPY-Kette vom Vorabend. Balken je Strike: grün die Calls, bei denen die Händler bremsen, pink die Puts, bei denen sie schieben. Die schwarze Linie ist die Summe für jeden möglichen Kurs, an allen Tagen gleich skaliert. Zieh am Regler.</p>
       <Tage />
       <h3>Die letzte halbe Stunde</h3>
       <Weg minuten={MIN} marke={30} label="Mittlerer Weg von SPY, QQQ und IWM in Richtung des Tages, 14:59 bis 15:59 Uhr" linien={[['Gamma negativ', ROSA, b.negativ], ['Gamma positiv', GRAU, b.positiv]]} />
-      <p className="note">In Basispunkten (0,01\u00a0%), gemessen in Richtung des Tages, 15:29 Uhr ist null. Nach der Linie wird gehandelt. Bei negativem Gamma läuft es im Schnitt {bp(b.negativ.at(-1)!)} weiter, bei positivem {bp(b.positiv.at(-1)!)}. Das ist echt, aber winzig.</p>
+      <p className="note">In Basispunkten (ein Basispunkt ist 0,01 Prozent), gemessen in Richtung des Tages, 15:29 Uhr ist null. Nach der Linie wird gehandelt. Bei negativem Gamma läuft es im Schnitt {bp(b.negativ.at(-1)!)} weiter, bei positivem {bp(b.positiv.at(-1)!)}. Das ist echt, aber winzig.</p>
       <h3>Vor und nach Kosten</h3>
       <Kurve k={{ start: b.kurven.datum[0].slice(0, 7), reihen: { brutto: stand(b.kurven.brutto), netto: stand(b.kurven.netto) } }} linien={[['brutto', 'Vor Kosten', ROSA], ['netto', 'Nach Kosten', GRAU]]} ab={['2020-06', 'Nach dem Paper']} label="Daytrade in der letzten halben Stunde, vor und nach Kosten seit 2016" />
       <h3>Jahr für Jahr nach Kosten</h3>

@@ -6,14 +6,14 @@ import type { Artikel } from '../blog'
 
 const k = d.kennzahlen, b = d.bild, p = k.pruefung, s = k.suche, pr = b.proben, vz = (x: number, n = 1) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${pct(Math.abs(x), n)}`
 const sieger = b.alle.find((x) => x.name === k.sieger)!, JAHRE = Object.keys(b.funding) as (keyof typeof b.funding)[]
-const hoch = Math.max(...JAHRE.map((j) => b.funding[j].btc))
+const hoch = Math.max(...JAHRE.flatMap((j) => [b.funding[j].btc, b.funding[j].eth]))
 
 function Funding() {
   const [j, setJ] = useState<(typeof JAHRE)[number]>('2021'), f = b.funding[j]
   return (
     <>
       <div className="chips" role="group" aria-label="Jahr">{JAHRE.map((x) => <button key={x} aria-pressed={x === j} onClick={() => setJ(x)}>{x}</button>)}</div>
-      <Glaeser liste={[{ name: 'Bitcoin', stand: f.btc / hoch, wert: pct(f.btc, 0), farbe: ROSA }, { name: 'Ether', stand: Math.min(f.eth / hoch, 1), wert: pct(f.eth, 0), farbe: ROSA }, { name: 'Median der Coins', stand: f.median / hoch, wert: pct(f.median, 0), farbe: GRAU }]} />
+      <Glaeser liste={[{ name: 'Bitcoin', stand: f.btc / hoch, wert: pct(f.btc, 0), farbe: ROSA }, { name: 'Ether', stand: f.eth / hoch, wert: pct(f.eth, 0), farbe: ROSA }, { name: 'Median der Coins', stand: f.median / hoch, wert: pct(f.median, 0), farbe: GRAU }]} />
       <p className="note lage"><b>{j}.</b> So viel zahlten gehebelte Käufer im Schnitt pro Jahr an die Verkäufer. {Number(j) >= 2025 ? 'Weniger, als Staatspapiere ohne jedes Risiko brachten.' : Number(j) === 2021 ? 'Das goldene Jahr: Alle wollten mit Hebel dabei sein.' : ''}</p>
     </>
   )
@@ -23,7 +23,7 @@ function Bild() {
   return (
     <div className="bild">
       <h3>Was die Käufer zahlten</h3>
-      <p className="note">Ein volles Glas heißt: so viel wie Bitcoin im besten Jahr. Tippe die Jahre an.</p>
+      <p className="note">Ein volles Glas heißt: so viel wie im besten Jahr. Tippe die Jahre an.</p>
       <Funding />
       <h3>Aus 100 Dollar</h3>
       <Kurve k={b.kurve} linien={[['carry', 'Sieger der Suche', ROSA], ['zins', 'Staatspapiere', GRAU]]} ab={['2023-01', 'Prüfung']} label="Carry mit Bitcoin und Ether gegen den sicheren Zins seit Juli 2020" />
@@ -44,7 +44,7 @@ export const artikel: Artikel = {
   gegen: { label: 'Schmeling, Schrimpf, Todorov (BIS 2023): Crypto Carry', url: 'https://www.bis.org/publ/work1087.pdf' },
   antwort: `Nein, nicht mehr. Der Sieger der Suche hält Bitcoin und Ether nur, wenn das Funding über 5\u00a0% pro Jahr liegt. Bis 2022 brachte er ${pct(s.rendite, 1)} pro Jahr bei einer Sharpe Ratio von ${num(s.sharpe, 1)}. Ab 2023 waren es ${pct(p.rendite, 1)}, der sichere Zins brachte ${pct(p.zins, 1)}. Seit 2025 liegt die Regel ${pct(-k.neu.vorsprung, 1)} pro Jahr hinter dem Zins.`,
   haken: `Der Grund ist einfach: Die Käufer zahlen weniger. Bitcoin brachte 2021 im Schnitt ${pct(b.funding['2021'].btc, 0)} Funding pro Jahr, 2026 nur noch ${pct(b.funding['2026'].btc, 0)}. Gleichzeitig zahlen Staatspapiere wieder rund 4\u00a0%. Und jedes Paar bindet 1,50 Dollar für einen Dollar Coin, weil für den Perp eine Sicherheit hinterlegt werden muss, die keine Zinsen bringt. Dazu kommt das Risiko, dass die Börse pleitegeht wie FTX. Das steht in keinem Kurs.`,
-  folge: 'Ein Vorteil mit echtem Grund kann verschwinden, wenn genug Leute ihn kennen. Hier sind es Fonds, die genau diese Wette in großem Stil machen. In die Fonds kommt nichts.', mehr: { label: 'Zum Glücks-Test', url: '#glueck' },
+  folge: 'Ein Vorteil mit echtem Grund kann verschwinden, wenn genug Leute ihn kennen. Genau das hatten He und Kollegen schon gesehen: Der Abstand wird Jahr für Jahr kleiner. In die Fonds kommt nichts.', mehr: { label: 'Zum Glücks-Test', url: '#glueck' },
   kriterien: d.kriterien.map((x, i) => ({ ...x, text: TEXTE[i] })), zeigt: (x) => (x.grenze === 2 ? `t-Wert ${num(x.wert)}, nötig 2` : `${vz(x.wert)} pro Jahr, nötig über 0`),
   hinweise: [`Daten: offenes Archiv von Binance, ${k.coins} Coins mit Perp und Spot-Paar, auch die toten. Im Repo stehen nur Ergebnisse.`, `Alle 14 Regeln waren ab 2023 im Bereich von ${vz(Math.min(...b.alle.map((x) => x.pruefung.vorsprung)))} bis ${vz(Math.max(...b.alle.map((x) => x.pruefung.vorsprung)))} pro Jahr über dem Zins. Keine hätte gehalten.`,
     `Kosten: 15 Basispunkte je Seite beim Coin, 10 beim Perp. Pro Jahr kosteten Handel und Anpassungen ${pct(k.kosten, 1)}.`, 'Ein zweiter Agent hat alles mit eigenem Code nachgerechnet. Er kam auf +0,06\u00a0% statt −0,04\u00a0% pro Jahr über dem Zins. Nach der Regel wäre das knapp „Teils“. Beides heißt dasselbe: Es bleibt nichts übrig. Mit Kosten nahe null käme bei ihm „Hält“ heraus, mit etwas mehr Kosten „Kippt“.', 'Steuern und das Risiko, dass USDT seinen Wert verliert, fehlen.'], Bild,
