@@ -914,6 +914,13 @@ Festgeschrieben am 20.12.2026 vor der ersten Rendite. Der Grund: Der US-Staat ve
 
 **Nicht blind.** Gelesen: Seit 2010 fallen die Renditen nach Auktionen laut Somogyi und anderen nicht mehr. Wir erwarten also wenig. Unsere Zahlen kennen wir nicht.
 
+**Nachträge zu Nr. 27** (20.12.2026, nach dem ersten Lauf)
+- Vor dem Rechnen festgelegt: „Fünf Tage davor“ heißt Schluss fünf Handelstage vor A bis Schluss von A, „danach“ Schluss von A bis Schluss fünf Tage danach.
+- Ein Fehler in der Regel, kein Rechenfehler: Manche Zwei- und Fünfjährigen werden als Aufstockung alter Sieben- oder Zehnjähriger verkauft. „Nach ursprünglicher Laufzeit“ ordnet 23 Auktionen der Prüfzeit deshalb dem falschen ETF zu. Zur Ansicht mit der Laufzeit beim Verkauf: t-Wert 2,95 statt 2,87, dasselbe Urteil. Es zählt die Regel, wie sie festgeschrieben war.
+- Ein zweiter Agent hat alles mit eigenem Code nachgerechnet: dasselbe Urteil, +2,5 % pro Jahr, Sharpe 0,62, t-Wert 2,98, nach minus vor der Auktion 16,0 bp mit t 3,57.
+- Wichtig für die Einordnung: Seit August 2013, der Veröffentlichung, Sharpe 0,18 und t 0,77. Ohne 2009 bis 2011 t 1,44 (beim zweiten Agent 1,61). Leer verkaufen erst ab der Ankündigung: Sharpe 0,51, t 2,33.
+- Vier Auktionen mit ursprünglich 29 Jahren und fünf mit 4 Jahren passen zu keinem ETF und fehlen. Das ändert nichts.
+
 ### 28. Währungs-Carry: Zahlt die Zinsdifferenz noch? (`waehrung`)
 
 Festgeschrieben am 20.12.2026 vor der ersten Rendite. Der Grund: Wer sich in Währungen mit tiefen Zinsen Geld leiht und es in Währungen mit hohen Zinsen anlegt, kassiert die Differenz. Dafür trägt er das Risiko eines Absturzes, wenn alle gleichzeitig aussteigen. Das ist die bekannteste Risikoprämie bei Währungen. Daniel, Hodrick und Lu (2017, gelesen): Mit den zehn großen Währungen kam die einfachste Regel von 1976 bis August 2013 auf eine Sharpe Ratio von 0,78, vor Kosten. Das meiste davon kam aus der Wette auf oder gegen den Dollar. Ohne Dollar blieb eine Sharpe Ratio von 0,49, mit Absturz-Risiko. Das ist zugleich die Gegenseite.
@@ -935,6 +942,10 @@ Festgeschrieben am 20.12.2026 vor der ersten Rendite. Der Grund: Wer sich in Wä
 **Nicht blind.** Bekannt: Carry stürzte 2008 ab. 2022 bis 2024 waren die Zinsen in Dollar hoch, im August 2024 brach die Yen-Wette ein. Unsere Zahlen kennen wir nicht.
 
 **Folge für 27 und 28.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ läuft die Regel als Papier-Test mit und wird ein Kandidat ab 2028.
+
+**Nachträge zu Nr. 28** (20.12.2026, nach dem ersten Lauf)
+- Vor dem Rechnen festgelegt: „Zins des Vortags“ heißt der letzte Leitzins vor dem Fixing-Tag. Gleich hohe Zinsen bei der Variante „drei gegen drei“: nach Kürzel sortiert.
+- Ein zweiter Agent hat alles mit eigenem Code nachgerechnet: dasselbe Urteil, +1,24 % pro Jahr, t 1,11, Alpha gegen SPY +2,2 %. Seit 2013 kommen 79 % des Gewinns aus der Zinsdifferenz. Der Dollarzins lag in 75 % der Monate über dem Schnitt der anderen, vor 2013 in 33 %.
 
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
