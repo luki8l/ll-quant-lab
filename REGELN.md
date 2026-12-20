@@ -668,6 +668,41 @@ Alles endet am letzten Handelstag vor oder am Verfall der kurzen Laufzeit. Kurze
 - Das Signal `kurve` war ab 2017 in 22 von 24 Fällen besser als `immer` (acht Bausteine, drei ETFs), streng gerechnet in 21. Das haben wir erst nach der Prüfung gezählt. Die Fälle hängen stark zusammen.
 - Daten: Bei IWM fehlen die Dividenden, sie kommen aus dem Abstand zwischen bereinigtem und unbereinigtem Yahoo-Kurs. Gegenprobe über die Put-Call-Parität: 0,50 statt 0,46 für den Sieger. Am 15.01.2024, einem Feiertag, gibt es zwei Zeilen ohne ETF-Kurs, sie fallen weg. Einzelne tote Kurse (Verfall 31.03.2009) betreffen nur Strikes außerhalb unseres Bereichs.
 
+### 21. VIX-Kurve: Weiß die VIX-Kurve, wann man auf ruhige Märkte wetten darf? (`vixkurve`)
+
+Festgeschrieben am 20.12.2026 vor der ersten Rechnung, auf Wunsch von Lukas. In Studie 20 half das Kurven-Signal fast überall, das haben wir aber erst hinterher gezählt. Hier bekommt es einen eigenen Test an Fonds auf VIX-Futures. Simon und Campasano (2013, geöffnet) verkaufen VIX-Futures, wenn die Kurve steigt, und kaufen sie, wenn sie fällt. Mit Daten von 2006 bis 2011 brachte das nach Kosten klare Gewinne. Alles ab 2012 ist für sie neu. Gegenseite: Augustin, Cheng und Van den Bergen (2021, Zusammenfassung beim CFA Institute geöffnet): Am 5.2.2018 verloren Fonds, die auf ruhige Märkte wetten, mehr als 90 %, auch weil ihre eigenen Käufe die Futures hochtrieben.
+
+**Signal.** VIX3M (erwartete Schwankung für drei Monate) über VIX (ein Monat), beide zum Tagesschluss. Dann steigt die Kurve, das Signal ist an. Fehlt ein Wert, gilt der Stand vom Vortag. Gehandelt wird einen Handelstag später zum Schluss (Hausregel). Das Signal von Montag wirkt also ab der Rendite von Mittwoch.
+
+**Zwei Produkte**
+1. `SVXY` (ProShares, wettet gegen kurze VIX-Futures), kaufbar ohne Leerverkauf. Bis 27.2.2018 lief der Fonds mit einfachem Gegenhebel, danach mit halbem. Damit das Risiko gleich bleibt, steckt bis einschließlich 27.2.2018 nur das halbe Geld im Fonds, der Rest in Cash.
+2. `VIXM` (mittlere VIX-Futures, vier bis sieben Monate), leerverkauft mit halbem Einsatz, Leihgebühr 3 % pro Jahr auf den Einsatz.
+
+Signal an: investiert. Signal aus: Cash. Kosten: 10 bp auf das bewegte Geld bei jedem Wechsel. Verglichen wird mit `immer`, also dauernd investiert, sonst gleich. Renditen über Cash, Fondsgebühren sind in den Kursen.
+
+**Prüfung.** 3.1.2012 bis heute. Wochenrenditen aus Tageswerten (Freitag bis Freitag). Block-Bootstrap mit Blöcken von im Mittel 13 Wochen, 10.000 Züge, dieselben Züge für beide Reihen.
+
+**Urteil**
+1. SVXY mit Signal: Sharpe Ratio nach Kosten über null, das 95-%-Intervall liegt ganz darüber.
+2. Das Signal hilft: Die Sharpe Ratio mit Signal ist in mindestens 95 % der Züge höher als bei `immer` (SVXY).
+3. Kein verstecktes Aktienrisiko: Alpha gegen SPY positiv mit t-Wert ab 2 (Wochen, Newey-West, 8 Wochen).
+- **Hält:** alle drei. **Teils:** nicht alle drei, aber die Sharpe Ratio mit Signal liegt bei SVXY und bei VIXM über null und über `immer`. **Kippt:** sonst.
+
+**Nur zur Ansicht, zählt nicht**
+- Das Jahr 2026 allein. Die Optionsdaten von Studie 20 endeten am 12.12.2025, dieses Jahr hat also noch keine unserer Rechnungen gesehen.
+- Verzögerung 0, 1, 2, 3 und 5 Tage.
+- Der 2. bis 7.2.2018 Tag für Tag.
+- Die fünf Fünftel der Tage nach VIX3M geteilt durch VIX und die mittlere SVXY-Rendite danach.
+- Das Gegenstück: VIXY kaufen, wenn die Kurve fällt, mit derselben Verzögerung.
+- 100 % Aktien gegen 90 % Aktien und 10 % SVXY mit Signal (täglich zurückgestellt), Rendite, Sharpe Ratio und größter Verlust.
+- Anteil der Tage im Markt, Zahl der Wechsel, größter Verlust, schlechtester Tag.
+
+**Nicht blind.** Bekannt waren Studie 20, der Absturz vom Februar 2018 und grob, dass SVXY von 2012 bis 2017 stark stieg. Beim Suchen stand auf der Fondsseite auch die Rendite seit Auflage (rund 12 bis 13 % pro Jahr). Nicht bekannt war, was das Signal daran ändert. VIX-Futures hängen am selben Aktienindex wie die SPY-Optionen, ganz unabhängig ist dieser Markt also nicht. Europas VSTOXX wäre unabhängiger, STOXX gibt die alten Daten aber nur mit Zugang heraus.
+
+**Daten.** Yahoo. VIX und VIX3M gehören der Cboe und erscheinen nur als Kennzahlen, nie als Reihe.
+
+**Folge.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ wird das Signal ein Kandidat für den Vergleich ab 2028.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
