@@ -1,0 +1,96 @@
+{
+ "zeilen": [
+  {
+   "id": "chartbild",
+   "name": "KI liest Charts",
+   "paper": 7.2,
+   "wir": 0.2725,
+   "einheit": "Sharpe",
+   "wie": "Sharpe Ratio, gleich gewichtet",
+   "rest": 0.0378,
+   "netto": -0.15851,
+   "urteil": "kippt"
+  },
+  {
+   "id": "schlussdruck",
+   "name": "Gamma am Schluss",
+   "paper": 1.73,
+   "wir": 0.5174,
+   "einheit": "Sharpe",
+   "wie": "Sharpe Ratio, im Paper mit Index-Futures",
+   "rest": 0.2991,
+   "netto": -0.00877,
+   "urteil": "kippt"
+  },
+  {
+   "id": "endspurt",
+   "name": "Verlierer drehen",
+   "paper": 3.55,
+   "wir": 0.9213,
+   "einheit": "bp am Tag",
+   "wie": "Gewinn, nach Größe gewichtet",
+   "rest": 0.2595,
+   "netto": -0.05181,
+   "urteil": "kippt"
+  },
+  {
+   "id": "auktionen",
+   "name": "Anleihe-Auktionen",
+   "paper": 1.08,
+   "wir": 0.7925,
+   "einheit": "Sharpe",
+   "wie": "Sharpe Ratio, im Paper 1980 bis 2008",
+   "rest": 0.7338,
+   "netto": 0.0238,
+   "urteil": "teils"
+  },
+  {
+   "id": "waehrung",
+   "name": "Währungs-Carry",
+   "paper": 0.78,
+   "wir": 0.3105,
+   "einheit": "Sharpe",
+   "wie": "Sharpe Ratio, im Paper 1976 bis 2013",
+   "rest": 0.398,
+   "netto": 0.01246,
+   "urteil": "kippt"
+  },
+  {
+   "id": "eindeckung",
+   "name": "Eindeckungstage",
+   "paper": 0.79,
+   "wir": 0.3523,
+   "einheit": "% im Monat",
+   "wie": "Gewinn ohne die kleinsten 20 % der Firmen",
+   "rest": 0.446,
+   "netto": -0.00542,
+   "urteil": "kippt"
+  },
+  {
+   "id": "leerfluss",
+   "name": "Leerverkaufsfluss",
+   "paper": 2.2,
+   "wir": 1.1242,
+   "einheit": "bp am Tag",
+   "wie": "Gewinn bei großen Firmen, im Paper gegen drei Faktoren",
+   "rest": 0.511,
+   "netto": -0.02928,
+   "urteil": "kippt"
+  },
+  {
+   "id": "insider",
+   "name": "Insider-Käufe",
+   "paper": 0.82,
+   "wir": -0.2469,
+   "einheit": "% im Monat",
+   "wie": "Gewinn nach Börsenwert, im Paper gegen fünf Faktoren",
+   "rest": 0.0,
+   "netto": -0.07578,
+   "urteil": "kippt"
+  }
+ ],
+ "median_rest": 0.3486,
+ "nach_kosten_plus": 2,
+ "verfall_rest": 0.371,
+ "verfall_signale": 199
+}

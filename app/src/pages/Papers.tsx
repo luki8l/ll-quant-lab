@@ -4,6 +4,7 @@ import { PAPERS, type PaperText, QUEUE, VERDICT, type Verdict } from '../content
 import { papers, store } from '../lib/data'
 import { day, num, pct } from '../lib/fmt'
 import { LineChart } from '../parts/LineChart'
+import { Bilanz } from '../parts/Bilanz'
 import { Rohr } from '../parts/Rohr'
 import { Pruefung, Umbau } from '../parts/Umbau'
 
@@ -32,6 +33,7 @@ function Uebersicht({ tips, neu }: { tips: Record<string, Guess>; neu: () => voi
         <ol className="fragenliste">{liste.map((e) => { const v = tips[e.id] ? urteilVon(e.id) : undefined; return <li key={e.id}><a href={`#${e.id}`}><Rohr urteil={v} /><span><b>{e.frage}</b><small>{e.wer}</small></span><em className={v}>{v ? VERDICT[v] : 'Tippen'}</em></a></li> })}</ol>
         <p className="note">Volles Glas: Die Idee hält. Halb voll: Teils. Fast leer: Sie kippt. Gestrichelt: noch offen.</p>
       </section>
+      <Bilanz />
       <section className="pad dark" id="warteschlange">
         <h2>Als Nächstes im Labor</h2>
         <ol className="queue">{QUEUE.map(([t, a, u]) => <li key={t}><b>{t}</b><a href={u}>{a}</a></li>)}</ol>
