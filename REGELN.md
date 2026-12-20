@@ -888,6 +888,54 @@ Festgeschrieben am 20.12.2026 vor der ersten Rendite. Nr. 24 und 25 haben mit dr
 - Seine Proben: Mit 1 bp Kosten je Seite etwa null. Nur die 100 umsatzstärksten Firmen: auch null. Der Rückprall vor Kosten ist klein: Verlierer +0,9 bp, Gewinner −1,0 bp gegen den Schnitt aller Aktien.
 - Das Paper lesen wir noch vor dem Artikel. Bis dahin steht nur das Ergebnis im Repo.
 
+## Vierte Paper-Runde: Risikoprämien
+
+Nach Nr. 22 bis 26 suchen wir nicht mehr nach Mustern in liquiden Märkten, sondern nach Geld dafür, dass man ein Risiko übernimmt, das andere loswerden wollen. Beide Regeln kommen unverändert aus dem Paper, es gibt keine Suche. Weil wir weiter viele Ideen testen, gilt für „Hält“ wieder ein t-Wert von 3.
+
+### 27. Auktionen: Wird man bezahlt, wenn man dem Staat seine neuen Anleihen abnimmt? (`auktionen`)
+
+Festgeschrieben am 20.12.2026 vor der ersten Rendite. Der Grund: Der US-Staat verkauft fast jede Woche neue Anleihen. Die Händler müssen sie übernehmen und verkaufen vorher, um sich abzusichern. Lou, Yan und Zhang (2013, gelesen): Von 1980 bis Juni 2008 fallen die Kurse in den Tagen vor einer Auktion und erholen sich danach. Ihre Strategie (vor der Auktion leer verkaufen, danach kaufen) kam 1998 bis 2008 nach Kosten auf eine Sharpe Ratio von 0,84. Gegenseite: Somogyi, Wallen und Xu (2025, gelesen) finden, dass die Renditen seit 2010 nach Auktionen nicht mehr fallen. Fleming, Nguyen und Rosenberg (2024, Zusammenfassung gelesen): Händler werden für dieses Risiko weniger bezahlt als früher.
+
+**Daten.** Auktionen von TreasuryDirect: alle Notes und Bonds ohne inflationsgeschützte und variable, auch Aufstockungen, Datum der Auktion. Kurse: ETFs SHY, IEI, IEF und TLT von Yahoo, mit Ausschüttungen. Zins: ^IRX. Zur Ansicht die Renditen der Zinskurve von home.treasury.gov (gemeinfrei). Ins Repo kommen nur Ergebnisse.
+
+**Zuordnung nach ursprünglicher Laufzeit.** SHY: 2 und 3 Jahre. IEI: 3, 5 und 7. IEF: 7 und 10. TLT: 20 und 30.
+
+**Handel.** Für jede passende Auktion an Tag A: leer verkauft vom Schluss sechs Handelstage vor A bis zum Schluss von A, gekauft vom Schluss von A bis zum Schluss fünf Handelstage danach. Überlappen sich Fenster, werden die Positionen addiert und auf −1 bis +1 begrenzt. Je ETF ein Viertel des Kapitals. Gerechnet über dem sicheren Zins: Position mal (Rendite des ETF minus Zins). Kosten 1 bp je gehandelter Einheit, dazu 0,5 % pro Jahr Leihgebühr auf leer verkaufte ETFs.
+
+**Zeit.** Geprüft wird 1.7.2008 bis 30.11.2026, also nach dem Ende der Daten im Paper. Zur Ansicht die Jahre 2002 bis Juni 2008, die das Paper schon kannte.
+
+**Urteil**
+1. Der Vorteil ist echt: Tagesgewinn nach Kosten positiv, t-Wert ab 3 (Newey-West, 10 Tage).
+2. Er hält durch: nach Kosten ein Plus in beiden Hälften, Juli 2008 bis September 2017 und Oktober 2017 bis November 2026.
+3. Die Auktion ist der Grund: Je Auktionstag (alle passenden ETFs gemittelt) liegt die Rendite über dem Zins in den fünf Tagen danach im Schnitt über der in den fünf Tagen davor, t-Wert ab 2 (Newey-West, 2 Auktionen).
+- **Hält:** alle drei. **Teils:** nicht alle drei, aber Gewinn positiv und t-Wert ab 2. **Kippt:** sonst.
+
+**Nur zur Ansicht, zählt nicht.** Jeder ETF und jedes Jahr. Fenster von 3 und 10 Tagen. Nur kaufen nach der Auktion, ohne leer zu verkaufen. Ohne Auktionen in den letzten fünf Handelstagen eines Monats (am Monatsende steigen Anleihen oft aus einem anderen Grund). Nur erste Ausgaben, ohne Aufstockungen. Doppelte Kosten. Der mittlere Weg der Rendite von 2, 5, 10 und 30 Jahren von zehn Tagen vor bis zehn nach der Auktion, getrennt für 1990 bis Juni 2008 und danach.
+
+**Nicht blind.** Gelesen: Seit 2010 fallen die Renditen nach Auktionen laut Somogyi und anderen nicht mehr. Wir erwarten also wenig. Unsere Zahlen kennen wir nicht.
+
+### 28. Währungs-Carry: Zahlt die Zinsdifferenz noch? (`waehrung`)
+
+Festgeschrieben am 20.12.2026 vor der ersten Rendite. Der Grund: Wer sich in Währungen mit tiefen Zinsen Geld leiht und es in Währungen mit hohen Zinsen anlegt, kassiert die Differenz. Dafür trägt er das Risiko eines Absturzes, wenn alle gleichzeitig aussteigen. Das ist die bekannteste Risikoprämie bei Währungen. Daniel, Hodrick und Lu (2017, gelesen): Mit den zehn großen Währungen kam die einfachste Regel von 1976 bis August 2013 auf eine Sharpe Ratio von 0,78, vor Kosten. Das meiste davon kam aus der Wette auf oder gegen den Dollar. Ohne Dollar blieb eine Sharpe Ratio von 0,49, mit Absturz-Risiko. Das ist zugleich die Gegenseite.
+
+**Daten.** Referenzkurse der EZB (täglich seit 1999) für Dollar, Euro, Yen, Pfund, Franken, Austral- und Neuseeland-Dollar, Kanada-Dollar, Norwegen- und Schweden-Krone. Leitzinsen der BIS (täglich). Der Leitzins steht für den Zins, den man in der Währung bekommt. Das Paper nimmt Zinsen am Geldmarkt, die Abweichung wird gemessen (siehe unten). Ins Repo kommen nur Ergebnisse.
+
+**Regel aus dem Paper.** Am letzten Fixing-Tag jedes Monats, mit den Leitzinsen des Vortags: Jede der neun Währungen mit höherem Zins als der Dollar wird mit 1/9 des Kapitals gekauft, jede mit tieferem leer verkauft, gegen Dollar. Gleicher Zins: keine Position. Gehandelt wird zum Fixing, gehalten bis zum nächsten Monatsende. Gewinn je Tag: Kursänderung gegen den Dollar plus Zinsdifferenz (Tage durch 365). Kosten 3 bp auf jede gehandelte Einheit und 1 bp pro Monat auf jede offene Position (Verlängerung der Termingeschäfte).
+
+**Zeit.** Geprüft wird 1.9.2013 bis 30.11.2026, also nach dem Ende der Daten im Paper. Zur Ansicht Januar 1999 bis August 2013, damit man sieht, ob unsere Daten das Paper treffen.
+
+**Urteil**
+1. Die Prämie ist echt: Monatsgewinn nach Kosten positiv, t-Wert ab 3 (Newey-West, 3 Monate).
+2. Sie hält durch: nach Kosten ein Plus in beiden Hälften, September 2013 bis April 2020 und Mai 2020 bis November 2026.
+3. Sie ist keine versteckte Aktienwette: Alpha gegen den S&P 500 (SPY über dem Zins, Monate) positiv.
+- **Hält:** alle drei. **Teils:** nicht alle drei, aber Gewinn positiv und t-Wert ab 2. **Kippt:** sonst.
+
+**Nur zur Ansicht, zählt nicht.** Jedes Jahr. Die Variante ohne Dollar (die vier höchsten Zinsen ohne Dollar gekauft, die vier tiefsten verkauft) und die drei höchsten gegen die drei tiefsten. Die Zeit vor 2013 zum Vergleich mit dem Paper. Die schlimmsten Monate (Oktober 2008, Januar 2015, März 2020, Juli und August 2024). Dieselbe Regel mit Geldmarktzinsen der OECD (drei Monate), wo es sie gibt. Doppelte Kosten. Was 10 % Carry neben 60 % SPY und 40 % IEF mit dem Depot machen.
+
+**Nicht blind.** Bekannt: Carry stürzte 2008 ab. 2022 bis 2024 waren die Zinsen in Dollar hoch, im August 2024 brach die Yen-Wette ein. Unsere Zahlen kennen wir nicht.
+
+**Folge für 27 und 28.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ läuft die Regel als Papier-Test mit und wird ein Kandidat ab 2028.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
