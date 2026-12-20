@@ -185,7 +185,7 @@ def wege(h: np.ndarray, l: np.ndarray, c: np.ndarray, t: int, d: float) -> np.nd
 def ausgang(w: np.ndarray, abstand: np.ndarray, seite: int, grenze: float = 1.0) -> tuple[np.ndarray, np.ndarray]:
     """w: Fälle x 3 x 126 Tage. Tag der Berührung (0 = nächster Handelstag, -1 = nie) und ob der Kurs danach dreht."""
     weit = np.maximum.accumulate(w[:, 0, :WARTEN] if seite > 0 else -w[:, 1, :WARTEN], 1)
-    tag = (weit < abstand[:, None]).sum(1)
+    tag = np.where(abstand <= 0, 0, (weit < abstand[:, None]).sum(1))  # Abstand null: Es zählt ab dem Schlusskurs selbst
     x = seite * w[:, 2] - abstand[:, None]  # über null: durch den nahen Rand hindurch
     j = np.arange(w.shape[2])
     drin = (j >= tag[:, None]) & (j < tag[:, None] + LAUFEN)

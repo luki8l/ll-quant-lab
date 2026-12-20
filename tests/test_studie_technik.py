@@ -80,6 +80,11 @@ def test_ausgang_von_hand():
         assert (tag[0], bool(dreh[0])) == soll
 
 
+def test_abstand_null_zaehlt_ab_dem_schlusskurs():
+    tag, dreh = k.ausgang(weg([-.5, -1.2, -2]), np.array([0.0]), 1)  # nach einem Blasenalarm fällt der Kurs sofort
+    assert (tag[0], bool(dreh[0])) == (0, True)
+
+
 def test_lange_geschichten_zaehlen_nur_63_tage():
     tag, dreh = k.ausgang(weg([-1.1] * 63 + [5]), np.array([1.0]), -1)
     assert (tag[0], bool(dreh[0])) == (0, False)
