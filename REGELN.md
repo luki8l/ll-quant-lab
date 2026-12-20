@@ -571,6 +571,35 @@ Festgeschrieben am 20.12.2026 vor der ersten Rechnung mit echten Kursen. Jiang, 
 
 **Folge.** Bei „Hält“ ein Kandidat für den Vergleich ab 2028 und ein Zusatz auf der Aktienseite. Sonst kommt nichts in einen Fonds oder in die Bewertung. Im Blog gibt es in jedem Fall ein Spiel „Mensch gegen KI“ mit 60 ausgelosten Testbildern, ohne Namen, Datum und Kurs, und ein Netz zum Selbermalen.
 
+### 19. Inflation: Hielten die Tipps von 2021, als die Inflation wirklich kam? (`inflation`)
+
+Festgeschrieben am 20.12.2026 vor der ersten Rechnung. Neville, Draaisma, Funnell, Harvey und Van Hemert (2021) untersuchen acht US-Inflationsphasen von 1926 bis 2020. Ihr Ergebnis nach Abzug der Inflation, pro Jahr: Rohstoffe +14 %, Trendfolge +25 %, Gold +13 %, inflationsgeschützte Anleihen (TIPS) +2 %, Energie-Aktien +1 %. Aktien −7 %, zehnjährige Staatsanleihen −5 %, 60/40 −6 %, Firmenanleihen und Hochzinsanleihen je −7 %. Das Paper erschien im Mai 2021. Die neunte Phase lief da gerade an, seine Daten enden 2020.
+
+**Phase.** Verbraucherpreise ohne Saisonbereinigung (CPIAUCNS, FRED). Eine Phase beginnt im ersten Monat, in dem die Jahresrate über 2 % liegt, wenn sie danach 5 % erreicht, ohne vorher wieder auf 2 % zu fallen. Sie endet im Monat mit der höchsten Jahresrate. Mit dieser Regel beginnt die letzte Phase des Papers wie dort im September 2007 und endet im Juli 2008. Für 2021 nimmt das Programm dieselbe Regel. Fehlende Monate werden gleichmäßig aufgefüllt. Gemessen wird vom Ende des Vormonats bis zum Ende des letzten Monats, mit Ausschüttungen, geteilt durch den Preisanstieg derselben Monate.
+
+**Zehn Tipps, alle mit Fonds, die jeder kaufen konnte**
+- Fünf Verlierer, real unter null: Aktien (SPY), Staatsanleihen (IEF), 60/40 (SPY und IEF, monatlich), Firmenanleihen (LQD), Hochzins (HYG).
+- Fünf Gewinner, real über null: Rohstoffe (Mittel aus GSG, DBC, DJP), Trendfolge (Mittel aus AQMIX, ASFYX, PQTIX, RYMFX, WTMF, DBMF, soweit es sie schon gab und Yahoo sie liefert, mindestens drei in der Phase ab 2021), Energie-Aktien (XLE), Gold (GLD), TIPS (TIP). Mittel heißt: monatlich gleich gewichtet.
+
+**Urteil**
+1. Die Retter: Rohstoffe und Trendfolge lagen real über null.
+2. Die Opfer: Alle fünf Verlierer lagen real unter null.
+3. Die Liste: Mindestens acht von zehn Tipps stimmen, und höchstens 10 % aller anderen gleich langen Fenster seit Mai 2007 erreichen genauso viele Treffer. Fenster, die sich mit der Phase ab 2021 überschneiden, zählen nicht mit.
+- **Hält:** alle drei. **Kippt:** Punkt 1 fehlt, oder 2 und 3 fehlen beide. **Teils:** sonst.
+
+**Nur zur Ansicht, zählt nicht**
+- Rangkorrelation der zehn echten Renditen mit den Werten aus dem Paper, verglichen mit denselben Zufallsfenstern.
+- Dieselben Fonds von September 2007 bis Juli 2008, in den zwölf Monaten nach dem Höhepunkt ab 2021 und ab dem Monatsende, an dem 5 % Inflation erstmals veröffentlicht waren (die Zahl eines Monats kommt Mitte des nächsten).
+- Was der Schutz in ruhigen Zeiten kostet: 60/40, davon x % getauscht in halb Rohstoffe, halb Trendfolge, monatlich, x von 0 bis 40 in Fünferschritten, seit Mai 2007. Reale Rendite in beiden Phasen, in der übrigen Zeit und insgesamt, größter Verlust.
+- Unsere vier Fonds (Hauptversionen, Rücktest aus `live.json`), Bitcoin und Immobilienaktien (VNQ) in der Phase ab 2021. Achtung: Die Fonds sind erst danach entstanden.
+- Gegenprobe am Original: Aktien, Momentum und Energie-Aktien aus den Daten von Ken French in den acht Phasen des Papers. Dort: Aktien −7 % (sonst +10 %), Momentum +8 % (+4 %), Energie +1 % (+8 %). Momentum plus T-Bills, minus 2 % Kosten pro Jahr wie im Paper.
+
+**Nicht blind.** Grob bekannt war: 2021 und 2022 verloren Aktien und Anleihen real, Rohstoffe, Energie und Trendfolge gewannen, Gold und TIPS blieben wohl hinter den Preisen zurück. „Hält“ oder „Teils“ ist deshalb wahrscheinlich. Nicht bekannt waren die Zufallsfenster, die Kosten des Schutzes und die Zahlen für unsere Fonds. Es ist nur eine einzige neue Phase. Ein „Hält“ beweist also wenig.
+
+**Gegenseite.** Ang, Brière und Signori (2012): Bei einzelnen Aktien schwankt der Inflationsschutz so stark, dass man ihn nicht aus der Vergangenheit ablesen kann (gelesen: Zusammenfassung). Erb und Harvey (2013): Gold schützt höchstens über Jahrhunderte, nicht über übliche Anlagezeiten (Zusammenfassung). Harvey hat auch am Hauptpaper mitgeschrieben.
+
+**Folge.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ oder „Teils“ wird ein kleiner fester Anteil Rohstoffe und Trendfolge ein Kandidat für den Vergleich ab 2028.
+
 ## Papers
 
 Jedes Paper bekommt eine Ja-Nein-Frage für die Zeit **nach der Veröffentlichung**:
