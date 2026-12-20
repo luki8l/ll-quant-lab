@@ -75,10 +75,11 @@ class Kette:
 
     def __init__(self, optionen: pd.DataFrame, kurs: pd.DataFrame, zins: pd.Series):
         """optionen: date, expiration, strike, type, bid, ask. kurs: Datum als Index, close und dividend_amount. zins: pro Jahr, je Monat (PeriodIndex)."""
-        self.tage = pd.DatetimeIndex(np.unique(optionen["date"].to_numpy("datetime64[D]")))
         alle = kurs["close"]
+        self.tage = pd.DatetimeIndex(np.unique(optionen["date"].to_numpy("datetime64[D]"))).intersection(alle.index)  # 15.1.2024: zwei Zeilen an einem Feiertag
+        optionen = optionen[optionen["date"].isin(self.tage)]
         self.S = alle.reindex(self.tage).to_numpy(float)
-        self.D = kurs["dividend_amount"].reindex(self.tage).fillna(0).to_numpy(float)
+        self.D = kurs["dividend_amount"].cumsum().reindex(self.tage).diff().fillna(0).to_numpy(float)  # an einzelnen Tagen fehlen die Optionen, Dividenden zählen trotzdem
         self.r = zins.reindex(self.tage.to_period("M")).ffill().to_numpy(float)
         assert np.isfinite(self.S).all() and np.isfinite(self.r).all()
         lr = np.log((alle + kurs["dividend_amount"]) / alle.shift(1))
@@ -278,7 +279,7 @@ def handeln(k: Kette) -> tuple[dict, pd.DataFrame]:
         iv30, iv90 = k.iv(t - 1, 30), k.iv(t - 1, 90)
         an = {"immer": True, "kurve": iv90 > iv30, "praemie": iv30 > k.rv[t - 1]}
         an["beides"] = an["kurve"] and an["praemie"]
-        z = {"tag": k.tage[t], "iv30": iv30, "iv90": iv90, "rv": k.rv[t - 1], **an}
+        z = {"tag": k.tage[t], "iv30": iv30, "iv90": iv90, "rv": k.rv[t - 1], "danach": k.rv[t + 21] if t + 21 < n else np.nan, **an}
         for b in BAUSTEINE:
             teile = beine(k, t, b, e1, e2)
             erg = lauf(k, t, t1, teile) if teile else None
@@ -349,6 +350,20 @@ def zinsen() -> pd.Series:
     return (c.shift(-1) * 12).ffill()
 
 
+def dividenden(sym: str) -> pd.Series:
+    """Aus dem Abstand zwischen bereinigtem und unbereinigtem Kurs bei Yahoo."""
+    try:
+        r, b = w.yahoo(sym.upper(), False)["Close"], w.yahoo(sym.upper(), True)["Close"]
+    except RuntimeError as fehler:
+        if not os.environ.get("OPTIONEN_ORT"):
+            raise
+        print(sym, "ohne Dividenden (nur Probelauf):", fehler, flush=True)
+        return pd.Series(dtype=float)
+    f = b / r
+    d = r.shift(1) * (1 - f.shift(1) / f)
+    return d.where(d > 2e-4 * r, 0).fillna(0)
+
+
 def kette(sym: str) -> Kette:
     teile = []
     for j in range(JAHRE[sym], 2026):
@@ -356,19 +371,26 @@ def kette(sym: str) -> Kette:
         teile.append(pd.DataFrame({"date": d["date"].to_numpy("datetime64[D]"), "expiration": d["expiration"].to_numpy("datetime64[D]"), "strike": d["strike"].astype(np.float32).round(3).to_numpy(), "type": pd.Categorical(d["type"], ["call", "put"]), "bid": d["bid"].astype(np.float32).to_numpy(), "ask": d["ask"].astype(np.float32).to_numpy()}))
     u = datei(sym, "underlying_prices.parquet")
     u.index = pd.to_datetime(u["date"])
+    u = u[["close", "dividend_amount"]].astype(float).sort_index()
+    if u["dividend_amount"].isna().all():  # bei IWM fehlen die Dividenden im Datensatz
+        u["dividend_amount"] = dividenden(sym).reindex(u.index).fillna(0)
+    assert u.loc["2008":].notna().all().all()
     return Kette(pd.concat(teile, ignore_index=True), u, zinsen())
+
+
+def einzeln(sym: str):
+    """Ein ETF: Wochengewinne aller Varianten, Wochenrendite des ETF, Signale und bei SPY die Flächen."""
+    k = kette(sym)
+    tag, sig = handeln(k)
+    print(sym, len(k.tage), "Tage", len(sig), "Wochen", flush=True)
+    return {x: woche(s) for x, s in tag.items()}, etf_woche(k), sig, flaechen(k) if sym == "spy" else None
 
 
 def rechnen() -> dict:
     wo, etf, sig, fl = {}, {}, {}, None
     for sym in JAHRE:
-        k = kette(sym)
-        tag, sig[sym] = handeln(k)
-        wo[sym], etf[sym] = {x: woche(s) for x, s in tag.items()}, etf_woche(k)
-        if sym == "spy":
-            fl = flaechen(k)
-        print(sym, len(k.tage), "Tage", len(sig[sym]), "Wochen", flush=True)
-        del k
+        wo[sym], etf[sym], sig[sym], x = einzeln(sym)
+        fl = x or fl
     grenze = pd.Period(SUCHE_BIS, "W-FRI").start_time
     teil = {"suche": lambda s: s[s.index.start_time < grenze], "pruefung": lambda s: s[s.index.start_time >= grenze]}
     alle = [{"baustein": b, "signal": s, **{f"{sym}_{p}_{a}": sharpe(f(wo[sym][b, s, a])) for sym in JAHRE for p, f in teil.items() for a in ("vor", "nach")}} for b in BAUSTEINE for s in SIGNALE]
@@ -397,6 +419,7 @@ def rechnen() -> dict:
         jahre[sym] = [{"von": j, "sharpe": sharpe(m.to_numpy()), "alpha_t": alpha(m.to_numpy(), e[m.index].to_numpy())[1]} for j in range(2008, 2026, 3) if len(m := u[(u.index.year >= j) & (u.index.year < j + 3)]) > 100]
     verlauf = {sym: {"woche": [str(x_.end_time.date()) for x_ in wo[sym][*x, "nach"].index], **{a: (wo[sym][*x, a] * .10 / (teil["suche"](wo[sym][*x, "nach"]).std(ddof=1) * 52**.5)).cumsum().round(4).tolist() for a in ("vor", "nach")}} for sym in JAHRE}
     kosten = {b: float(1e4 * (wo["spy"][b, "immer", "vor"] - wo["spy"][b, "immer", "nach"]).mean() / (wo["spy"][b, "immer", "vor"].std() + 1e-12)) for b in BAUSTEINE}
-    iv = sig["spy"]
+    hilft = [[sym, b, y[f"{sym}_pruefung_nach"] > x_[f"{sym}_pruefung_nach"]] for sym in JAHRE for b in BAUSTEINE for y, x_ in [(next(q for q in alle if (q["baustein"], q["signal"]) == (b, "kurve")), next(q for q in alle if (q["baustein"], q["signal"]) == (b, "immer")))]]
+    iv = {sym: {p: {c: float(m[c].mean()) for c in ("iv30", "iv90", "danach", "kurve", "praemie")} for p, m in (("suche", z[z["tag"] < "2017-01-01"]), ("pruefung", z[z["tag"] >= "2017-01-01"]))} for sym, z in sig.items()}
     return {"urteil": urteil, "punkte": punkte, "sieger": {"baustein": x[0], "signal": x[1], "suche": sieger["spy_suche_nach"]}, "ergebnis": erg, "rang": rang, "alle": alle, "praemie": jahre, "kosten": kosten,
-            "signal": {"iv30": float(iv["iv30"].mean()), "danach": float(iv["rv"].mean()), "kurve_an": float(iv["kurve"].mean()), "praemie_an": float(iv["praemie"].mean())}, "verlauf": verlauf, "flaeche": fl}
+            "signal": iv, "hilft": hilft, "verlauf": verlauf, "flaeche": fl}
