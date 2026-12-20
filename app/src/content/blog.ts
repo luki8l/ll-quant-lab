@@ -13,6 +13,8 @@ export interface Artikel {
 
 const ALT: Record<string, [string, Art]> = { endversion: ['Renaissance, Jim Simons', 'Handwerk'], umbau: ['Bridgewater (2012)', 'Depot'], faber: ['Faber (2007)', 'Depot'], tsmom: ['Moskowitz, Ooi, Pedersen (2012)', 'Depot'], volmanaged: ['Moreira, Muir (2017)', 'Depot'], hrp: ['López de Prado (2016)', 'Handwerk'] }
 const NEU: Eintrag[] = ([
+  ['waehrung', 'Zahlt die Zinsdifferenz bei Währungen noch?', 'Daniel, Hodrick, Lu (2017)', 'Depot'],
+  ['auktionen', 'Wird man bezahlt, wenn man dem Staat seine neuen Anleihen abnimmt?', 'Lou, Yan, Zhang (2013)', 'Depot'],
   ['endspurt', 'Drehen die Verlierer des Tages in der letzten halben Stunde?', 'Baltussen, Da, Soebhag (2024)', 'Aktien'],
   ['zwang', 'Wird man bezahlt, wenn man Coins kauft, die andere verkaufen müssen?', 'Bianchi, Babiak, Dickerson (2022)', 'Krypto'],
   ['carry', 'Zahlt dich noch jemand dafür, gehebelte Krypto-Käufer zu bedienen?', 'He, Manela, Ross, von Wachter (2022)', 'Krypto'],
