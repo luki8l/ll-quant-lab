@@ -45,6 +45,7 @@ Das Projekt wächst wie ein Blog: Lukas bringt ein Paper oder eine Idee, wir tes
 
 ## Für später gemerkt
 
+- **Artikel zu Studie 26 (`endspurt`)**: Ergebnis und Gegenrechnung sind auf `main`, der Artikel fehlt. Vorher das Paper Baltussen, Da, Soebhag („End-of-Day Reversal“) wirklich öffnen, so steht es in `REGELN.md`.
 - **Langes Investment-Memo zu einer der 20 Aktien** (Lukas, 20.12.2026: erst mal aufschreiben). Geschäft, Konkurrenz, Bewertung, Risiken und was die These kippen würde. Welche Aktie, entscheidet Lukas.
 
 ## Krisen-Simulator
