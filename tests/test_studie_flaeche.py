@@ -83,3 +83,12 @@ def test_signale_und_flaeche(fair):
     m = rng.normal(0, .02, 2000)
     a, t, b = f.alpha(.001 + .5 * m + rng.normal(0, .005, 2000), m)
     assert b == pytest.approx(.5, abs=.02) and a == pytest.approx(.052, abs=.015) and t > 5
+
+
+def test_dividenden_aus_yahoo(monkeypatch):
+    t = pd.bdate_range("2020-01-01", periods=6)
+    roh = pd.Series([100.0, 101, 100, 102, 103, 101], t)
+    fak = pd.Series([(1 - 2 / 101) * (1 - 1 / 102)] * 2 + [1 - 1 / 102] * 2 + [1.0] * 2, t)  # 2 Dollar am dritten, 1 Dollar am fünften Tag
+    monkeypatch.delenv("OPTIONEN_ORT", raising=False)
+    monkeypatch.setattr(f.w, "yahoo", lambda s, b: pd.DataFrame({"Close": roh * fak if b else roh}))
+    assert f.dividenden("iwm").tolist() == pytest.approx([0, 0, 2, 0, 1, 0], abs=1e-9)
