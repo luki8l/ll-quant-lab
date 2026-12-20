@@ -540,6 +540,37 @@ Festgeschrieben am 20.12.2026 vor der ersten Rechnung. Lukas möchte je Aktie ei
 - Nachkontrolle mit denselben Regeln wie im Test: offen, berührt, gedreht, gebrochen, nicht erreicht. Nach Splits wird umgerechnet.
 - Eine Zone ist kein Rat zum Kauf oder Verkauf.
 
+### 18. Chartbild: Liest eine KI Charts besser als jede einfache Regel? (`chartbild`)
+
+Festgeschrieben am 20.12.2026 vor der ersten Rechnung mit echten Kursen. Jiang, Kelly und Xiu (2023, Journal of Finance) malen Kurse als Schwarz-Weiß-Bilder und lassen ein Bildnetz raten, ob die Aktie danach steigt. Ihre beste Fassung sieht fünf Tage und sagt die nächste Woche voraus. Kauft man die besten zehn Prozent und verkauft die schlechtesten leer, kommt eine Sharpe Ratio von 7,2 heraus (gleich gewichtet) oder 1,5 (nach Börsenwert), jeweils vor Kosten. Die besten einfachen Regeln schafften 2,8 und 0,8.
+
+**Aktien.** Alle Mitglieder von S&P 500 und S&P 600 von Mitte 2018 (Listen wie in Nr. 14), die Yahoo noch kennt. Bereinigte Tageskerzen mit Umsatz ab Dezember 2004. Ein Fall ist eine Aktie am letzten Handelstag einer Woche. Er braucht zehn Tage Historie und einen Schlusskurs in der Folgewoche. Endet der Handel vorher, zählt der letzte Schluss.
+
+**Bild.** Wie im Paper 32 mal 15 Punkte für fünf Tage: je Tag drei Spalten (Eröffnung, Strich von Tief bis Hoch, Schluss), weiß auf schwarz. Oben 25 Zeilen für den Kurs, gedehnt vom tiefsten Tief bis zum höchsten Hoch. Der Fünf-Tage-Schnitt als Linie, außerhalb des Bildes wird er nicht gemalt. Dann eine leere Zeile, darunter sechs Zeilen Umsatz, gemessen am größten Umsatz im Bild.
+
+**Netz.** Wie im Paper: zwei Bausteine mit 64 und 128 Filtern (5 mal 3), Batch-Norm, Leaky ReLU, Max-Pooling 2 mal 1, dann 50 % Dropout und eine Ausgabe für „steigt“ oder „steigt nicht“. 155.138 Gewichte. Fünf Netze mit verschiedenen Startwerten (1 bis 5), ihr Mittel zählt.
+
+**Lernen.** Alle Wochen, deren Ergebnis vor dem 1.6.2018 feststand. 30 % der Wochen, ausgelost, dienen zum Prüfen (höchstens 40.000 Bilder), der Rest zum Lernen. Eine Runde sind 100.000 gezogene Bilder, je zur Hälfte steigende und fallende, in Stapeln von 128, Adam mit Lernrate 0,0001. Nach jeder Runde wird geprüft. Nach drei Runden ohne Verbesserung ist Schluss, spätestens nach 16. Der beste Stand zählt. Danach lernt das Netz nie wieder.
+- Abweichungen vom Paper: Dort lernt es auf allen US-Aktien von 1993 bis 2000, rund zehnmal so viel je Durchgang, mit Lernrate 0,00001 und Abbruch nach zwei Durchgängen. Runden und Lernrate haben wir nur an erfundenen Kursen mit eingebautem Muster eingestellt: Von vier Lernraten (0,00001, 0,0001, 0,0003 und 0,001) fand 0,0001 das Muster am besten.
+
+**Test.** Jede Woche ab 1.6.2018. Die zehn Prozent mit der höchsten Chance kaufen, die zehn Prozent mit der niedrigsten leer verkaufen, beides gleich gewichtet, jede Woche neu. Einfache Renditen, pro Jahr mal 52, Sharpe Ratio mal Wurzel 52. Wie im Paper zum selben Schlusskurs gekauft, an dem das Bild endet.
+- Einfache Regeln wie im Paper: Momentum (zwölf Monate ohne den letzten), Monats-Umkehr (minus Rendite von 21 Tagen), Wochen-Umkehr (minus Rendite seit dem letzten Wochenschluss). Alle Signale auf denselben Aktien und Wochen.
+- Bootstrap: Blöcke im Mittel 13 Wochen, 10.000 Züge.
+
+**Urteil**
+1. Die KI findet etwas: Der Vorsprung der besten vor den schlechtesten zehn Prozent ist vor Kosten positiv, das 95-%-Intervall liegt über null.
+2. Besser als jede Regel: Die Sharpe Ratio vor Kosten ist höher als die der besten einfachen Regel, und das in mindestens 80 % der Bootstraps.
+3. Es bleibt etwas übrig: Nach der Hausregel (einen Handelstag später zum Schluss gekauft, 10 bp je Seite auf beiden Beinen) ist die Rendite über null.
+- **Hält:** alle drei. **Teils:** nur der erste Punkt oder der erste und einer der anderen. **Kippt:** der erste Punkt fehlt.
+- Nur zur Ansicht, zählt nicht: dieselben Angaben als 30 Zahlen in einer einfachen geraden Formel (logistische Regression, im Paper der Vergleich „lineares Modell“), Trefferquote und Fläche unter der ROC-Kurve, Große und Kleine getrennt, einzelne Jahre, jedes Netz einzeln, Ähnlichkeit zu den Regeln, Kosten, bei denen nichts übrig bleibt, das Durchschnittsbild der Lieblinge und der Verlierer.
+
+**Nicht blind.** Bekannt war vor der Rechnung:
+- Nach Börsenwert gewichtet war im Paper schon die gerade Formel so gut wie das Netz (Sharpe Ratio 1,60 gegen 1,49). Ein Nachbau der Studentengruppe BSIC mit 20 großen Aktien fand 0,42.
+- Ein offener Nachbau auf GitHub (Arjun Divecha, „Pattern“, 20-Tage-Bilder, Russell 1000) fand seit 2015 kaum noch etwas. Kauft man dort erst zur nächsten Eröffnung, ist der Rest weg. Auch die Wochen-Umkehr lebt dort nach 2005 vor allem vom Sprung zwischen Geld- und Briefkurs.
+- Ein „Hält“ ist also unwahrscheinlich. Für chinesische Aktien berichten Liu und Zheng (2026) dagegen weiter hohe Werte bis 2025.
+
+**Folge.** Bei „Hält“ ein Kandidat für den Vergleich ab 2028 und ein Zusatz auf der Aktienseite. Sonst kommt nichts in einen Fonds oder in die Bewertung. Im Blog gibt es in jedem Fall ein Spiel „Mensch gegen KI“ mit 60 ausgelosten Testbildern, ohne Namen, Datum und Kurs, und ein Netz zum Selbermalen.
+
 ## Papers
 
 Jedes Paper bekommt eine Ja-Nein-Frage für die Zeit **nach der Veröffentlichung**:
