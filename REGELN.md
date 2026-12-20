@@ -791,6 +791,53 @@ Festgeschrieben am 20.12.2026 vor der ersten Rechnung. Nummer 22 (Carry) ist ger
 
 **Folge.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ läuft der Sieger ab sofort als Papier-Test mit eingefrorenen Regeln mit und wird ein Kandidat für Digital Assets ab 2028.
 
+### 24. Schlussdruck: Kann man mitschwimmen, wenn Optionshändler zum Schluss hinterherlaufen müssen? (`schlussdruck`)
+
+Festgeschrieben am 20.12.2026 vor der ersten Rendite. Lukas sucht einen Vorteil mit echtem Grund, diesmal an der normalen Börse. Der Grund hier: Wer Optionen verkauft, sichert sich mit Aktien ab. Sind die Händler „short Gamma“, müssen sie kaufen, wenn es steigt, und verkaufen, wenn es fällt, am liebsten kurz vor Schluss. Baltussen, Da, Lammers und Martens (2021, gelesen): In der letzten halben Stunde läuft der Markt in die Richtung des Tages weiter, beim S&P 500 fast nur an Tagen mit negativem Gamma. Für Index-Futures nennen sie eine Sharpe Ratio von 1,73, ohne Kosten, Daten bis Mai 2020. Gegenseite: FlashAlpha (2026, gelesen) findet für SPY 2018 bis April 2026, dass Gamma fast nichts mehr erklärt, sobald man VIX und Optionspreise kennt. Dort geht es um Schwankung, nicht um Gewinn.
+
+**Gamma selbst gerechnet.** Optionsketten von SPY, QQQ und IWM (offener Datensatz options-dataset-hist, Tagesende, bis 12.12.2025). Offene Kontrakte aus der Zeile des Tages: Das ist der Stand vom Vorabend, morgens bekannt (geprüft: große Änderungen passen zum Umsatz des Vortags). Volatilität aus den Schlusskursen des Vortags, je Verfall aus Optionen aus dem Geld, zwischen den Strikes linear ergänzt. Die restliche Varianz schrumpft mit den verbleibenden Handelszeiten, um 15:30 Uhr ist von einem Tag noch ein Dreizehntel übrig. Laufzeit bis 550 Tage, Strikes bis 50 % um den Kurs. Annahme wie im Paper: Händler haben Calls gekauft und Puts verkauft. **GEX** ist die Summe aus Gamma mal Kontrakte mal 100 mal Kurs² mal 1 %, Calls plus, Puts minus, gerechnet mit dem Kurs von 15:29 Uhr. Das sind Dollar, die Händler je 1 % Bewegung gegen den Markt handeln. Ist die Zahl negativ, handeln sie mit dem Markt.
+
+**Kurse.** Minutenkerzen von Hugging Face (syncster-data, Januar 2016 bis Oktober 2026). Herkunft dort nicht genau angegeben, deshalb geprüft: kein Handelstag fehlt, der Schluss weicht im Median 0,01 % von Yahoo ab. Ins Repo kommen nur Ergebnisse.
+
+**Handel.** Um 15:30 Uhr New Yorker Zeit: Rendite seit dem Schluss des Vortags, Dividende eingerechnet, aus dem letzten Kurs vor 15:30 Uhr. Ist GEX negativ, wird in Richtung des Tages gehandelt: kaufen nach Plus, leer verkaufen nach Minus. Einstieg zum Eröffnungskurs der Minute 15:31, Ausstieg zum letzten Kurs vor 16 Uhr. Bei positivem GEX kein Handel. Je ein Drittel des Kapitals für SPY, QQQ und IWM, kein Hebel, nichts über Nacht. Tage mit verkürztem Handel zählen nicht. Kosten 1 bp je Seite.
+
+**Keine Suche.** Die Regel kommt aus dem Paper, es gibt nur diese eine. Zeitraum 5.1.2016 bis 12.12.2025.
+
+**Urteil**
+1. Der Vorteil ist echt: Tagesgewinn nach Kosten positiv, t-Wert ab 3 (Newey-West, 10 Tage). Die 3 statt 2, weil wir gerade viele Ideen testen.
+2. Gamma ist der Grund: Derselbe Handel bringt an Tagen mit negativem GEX mehr als an Tagen mit positivem, t-Wert der Differenz ab 2.
+3. Er lebt noch: Nach Kosten ein Plus von Juni 2020 bis Dezember 2025, also nach dem Ende der Daten im Paper.
+- **Hält:** alle drei. **Teils:** nach Kosten im ganzen Zeitraum ein Plus, aber nicht alle drei. **Kippt:** sonst.
+
+**Nur zur Ansicht, zählt nicht.** Jedes Jahr und jeder ETF einzeln. Vor Kosten, halbe und doppelte Kosten. GEX in fünf Gruppen. Nur Tage mit großer Bewegung. Einstieg 15:00, 15:45 und 15:50 Uhr. Die Regression aus dem Paper mit unseren Daten. Der mittlere Weg der letzten Stunde.
+
+**Nicht blind.** Gelesen: das Paper bis 2020. In Suchergebnissen gesehen: Eine verwandte Daytrading-Regel (Zarattini, Aziz und Barbon, „Noise Area“) hatte in einer Nachrechnung bis 2024 eine Sharpe Ratio von 1,34 und danach nur 0,39. Wir erwarten also eher wenig.
+
+### 25. Rückprall: Wird man bezahlt, wenn man nach dem Druck kauft? (`rueckprall`)
+
+Rahmen festgeschrieben am 20.12.2026 vor der ersten Rendite. Dieselbe Idee von der anderen Seite, als Swing-Trade: Wenn Händler und gehebelte Fonds zum Schluss verkaufen müssen, ist der Kurs danach zu tief. Im selben Paper dreht der Aktienmarkt einen Teil der letzten halben Stunde in den nächsten Tagen zurück. Baltussen, van Bekkum und Da (2019, Zusammenfassung gelesen): Seit viel Geld in Index-Produkten steckt, folgt bei Indizes auf einen Ausschlag eher die Gegenbewegung.
+
+**Zwei Stufen.** Wir dürfen suchen, aber nur in alten Daten, und jede Variante wird gespeichert.
+1. **Suchen:** SPY, QQQ und IWM vom Datenbeginn (2008, QQQ 2011) bis 31.12.2016. Höchste Sharpe Ratio nach Kosten.
+2. **Einfrieren:** Der Sieger kommt als Nachtrag hierher und wird gepusht, bevor jemand eine Rendite ab 2017 rechnet.
+3. **Prüfen:** einmal, 3.1.2017 bis 12.12.2025.
+
+**24 Varianten.** Signal am Schluss des Tages: Minus von mindestens einer üblichen Tagesschwankung (21 Tage bis zum Vortag) oder Schluss im untersten Fünftel der Tagesspanne. Gamma: egal, oder GEX beim Schlusskurs negativ, oder GEX geteilt durch den üblichen Tagesumsatz (21 Tage) im untersten Drittel der letzten 252 Tage. Haltezeit: ein Tag oder drei Tage. Richtung: nur kaufen, oder spiegelbildlich nach einem Plus auch leer verkaufen. GEX wie bei Nr. 24, aber ohne die Optionen, die an diesem Tag verfallen.
+
+**Handel.** Kauf und Verkauf zum Schlusskurs, je ein Drittel des Kapitals pro ETF, bei drei Tagen Haltezeit in drei Tranchen. Kein Hebel. Kosten 1 bp je Seite. Gerechnet wird über dem sicheren Zins.
+
+**Urteil**
+1. Der Vorteil ist echt: Alpha gegen Halten derselben drei ETFs nach Kosten, t-Wert ab 3 (Newey-West, 10 Tage).
+2. Er hält durch: über dem Zins ein Plus in beiden Hälften, 2017 bis Juni 2021 und Juli 2021 bis 2025.
+3. Gamma hilft: Derselbe Handel bringt an Tagen mit negativem GEX mehr je Kauf als an den übrigen Tagen.
+- **Hält:** alle drei. **Teils:** Alpha positiv mit t-Wert ab 2, aber nicht alle drei. **Kippt:** sonst.
+
+**Nur zur Ansicht, zählt nicht.** Alle 24 Varianten, Suche gegen Prüfung. Jedes Jahr und jeder ETF. Signal schon um 15:50 Uhr aus Minutenkursen, Kauf zum Schluss. Kauf erst am nächsten Morgen. Doppelte Kosten. Dieselbe Regel mit dem Gamma von SPY bei anderen Index-ETFs. Größter Verlust, Trefferquote, schlechteste Tage, Zeit im Markt.
+
+**Nicht blind.** Wir wissen, dass der US-Markt ab 2017 stark gestiegen ist und Einbrüche meist schnell aufgeholt hat. Deshalb zählt nur das Alpha gegen Halten, nicht die nackte Rendite.
+
+**Folge für 24 und 25.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ läuft die Regel als Papier-Test mit eingefrorenen Regeln mit.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
