@@ -204,6 +204,7 @@ def rechnen() -> dict:
             {"text": "t-Wert des Alphas gegen SPY", "wert": al["t"], "grenze": 2, "erfuellt": k[2]},
         ],
         "kennzahlen": {"wochen": len(spy), "produkte": produkte, "ansicht": ansicht, "skeptiker": skeptiker(s, r, cash, g, vix["Close"], v3["Close"], ganz, spy),
+                       "nachpruefung": nachpruefung(s, r, cash, g, vix["Close"], v3["Close"], ganz, spy),
                        "daten": datenpruefung(vix, v3, kurse, kal, yahoo("SVXY", False)["Close"])},
         "bild": kurven({"signal": mit, "immer": immer, "vixm_signal": reihen["VIXM"][0], "vixm_immer": reihen["VIXM"][1]}),
     }
@@ -258,6 +259,54 @@ def skeptiker(s: pd.Series, r: dict[str, pd.Series], cash: pd.Series, g: pd.Seri
         "uhrzeit": uhrzeit(x, vix.reindex(ganz)), "schlechteste_tage": {str(d.date()): [float(mit[d]), float(x[d])] for d in mit.sort_values().index[:8]},
         "schlechteste_wochen": {str(d.end_time.date()): float(v) for d, v in a.sort_values().iloc[:5].items()}, "schiefe": [float(a.skew()), float(b.skew())], "kurtosis": [float(a.kurt()), float(b.kurt())],
         "je_jahr": {str(j): [float((1 + mit[kal.year == j]).prod() - 1), float((1 + immer[kal.year == j]).prod() - 1)] for j in sorted(set(kal.year))},
+    }
+
+
+def nachpruefung(s: pd.Series, r: dict[str, pd.Series], cash: pd.Series, g: pd.Series, vix: pd.Series, v3: pd.Series, ganz: pd.DatetimeIndex, spy: np.ndarray) -> dict:
+    """Erst nach dem ersten Lauf ergänzt, um Auffälligkeiten zu messen. Ändert nichts am Urteil."""
+    kal, eins = cash.index, pd.Series(1.0, cash.index)
+    sh = lambda m: float(sharpe(ueber(m, cash)))
+    q, p = (v3.reindex(ganz) / vix.reindex(ganz)), wirksam(s)[kal]
+    sv = lambda x, **k: fahren(x * g, r["SVXY"], cash, **k)
+    vm = lambda x, **k: fahren(-.5 * x, r["VIXM"], cash, **k)
+    immer = ueber(sv(eins), cash).to_numpy()
+    # 5.2.2018: Wie knapp war der Ausstieg, und was, wenn die Kurve am Freitag davor noch gestiegen wäre?
+    s2 = s.copy()
+    s2[pd.Timestamp("2018-02-02")] = 1.0
+    knapp = sv(wirksam(s2)[kal])
+    # Verzug 0 mit voller Prüfung, mit und ohne Absturz
+    null = {}
+    for v in (0, 2):
+        m = sv(wirksam(s, v)[kal])
+        y = ueber(m, cash).to_numpy()
+        z = ziehen(y, immer)
+        null[str(v)] = {"intervall": z["intervall"], "anteil_besser": z["anteil_besser"], **{k: w for k, w in regression(y, spy).items() if k in ("alpha", "t")}}
+    ohne = kal[~kal.isin(CRASH)]
+    y0, yi = (ueber(sv(x)[ohne], cash[ohne]).to_numpy() for x in (wirksam(s, 0)[kal], eins))
+    null["0_ohne_crash"] = {"signal": float(sharpe(y0)), "immer": float(sharpe(yi)), "anteil_besser": ziehen(y0, yi)["anteil_besser"]}
+    # Teils oder Kippt: Wie knapp, und hängt es an einer Lesart?
+    mon = lambda x: (1 + x).groupby(x.index.to_period("M")).prod() - 1
+    msh = lambda x: float((lambda e: e.mean() / e.std(ddof=1) * 12**.5)(mon(x) - mon(cash)))
+    dsh = lambda x: float((x - cash).mean() / (x - cash).std(ddof=1) * 252**.5)
+    paar = lambda f, **k: {"svxy": [f(sv(p, **k)), f(sv(eins, **k))], "vixm": [f(vm(p, **k)), f(vm(eins, **k))]}
+    lesarten = {"regel": paar(sh), "monate": paar(msh), "tage": paar(dsh), "zurueckstellen_kostet": paar(sh, nachstellen=True), "vixm_ohne_leihe": paar(sh, leihe=0.0)} | {f"kosten_{c}bp": paar(sh, kosten=c * 1e-4) for c in (0, 2, 5, 8)}
+    lang = {}
+    for seed in range(101, 111):
+        lang[seed] = ziehen(ueber(sv(p), cash).to_numpy(), immer, seed=seed)["intervall"][0]
+    # Stehende Werte von VIX3M und einzelne Fondstage
+    a3, a1 = v3.reindex(ganz), vix.reindex(ganz)
+    steht = (a3.diff() == 0) & (a1.diff() != 0)
+    s3 = s.where(~steht).ffill().fillna(0)
+    dv = np.log(a1).diff()[kal]
+    vx, rest = r["VIXY"], r["VIXM"] - np.polyval(np.polyfit(r["VIXY"], r["VIXM"], 1), r["VIXY"])
+    zeile = lambda d: {"svxy": float(r["SVXY"][d]), "vixy": float(vx[d]), "vixm": float(r["VIXM"][d]), "spy": float(r["SPY"][d]), "vix_passt": bool(dv[d] * r["SVXY"][d] < 0)}
+    return {
+        "verhaeltnis_am_2_2_2018": float(q.get(pd.Timestamp("2018-02-02"), np.nan)), "ein_tag_spaeter_raus": {"sharpe": sh(knapp), "maxdd": tagesbild(knapp, cash)["maxdd"], "am_6_2_2018": float(knapp.get(CRASH[1], np.nan)), "rendite": tagesbild(knapp, cash)["rendite"]},
+        "verzug": null, "lesarten": lesarten, "untere_grenze_zehn_startzahlen": [float(min(lang.values())), float(np.mean(list(lang.values()))), float(max(lang.values()))],
+        "vix3m_steht_vix_nicht": {"tage": int(steht[kal].sum()), "davon_naeher_als_3_prozent": int((steht & ((q - 1).abs() < .03))[kal].sum()), "signal_anders": int((s3 != s)[kal].sum()), "sharpe_mit_vortagssignal": sh(sv(wirksam(s3)[kal]))},
+        "grosse_tage": {str(d.date()): zeile(d) for d in r["SVXY"].abs().sort_values(ascending=False).index[:14]}, "tage_2026": {str(d.date()): zeile(d) for d in r["SVXY"][kal >= "2026-01-01"].abs().sort_values(ascending=False).index[:6]},
+        "vixm_passt_nicht_zu_vixy": {str(d.date()): zeile(d) for d in rest.abs().sort_values(ascending=False).index[:8]},
+        "verlust_durch_aussetzen": {"tage_aus": int((p == 0).sum()), "mittel_bp_svxy_an": float((g * (r["SVXY"] - cash))[p == 1].mean() * 1e4), "mittel_bp_svxy_aus": float((g * (r["SVXY"] - cash))[p == 0].mean() * 1e4), "mittel_bp_aus_ohne_6_2_2018": float((g * (r["SVXY"] - cash))[(p == 0) & (kal != CRASH[1])].mean() * 1e4)},
     }
 
 
