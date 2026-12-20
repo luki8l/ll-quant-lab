@@ -886,7 +886,7 @@ Festgeschrieben am 20.12.2026 vor der ersten Rendite. Nr. 24 und 25 haben mit dr
 **Nachträge zu Nr. 26** (20.12.2026, nach dem ersten Lauf)
 - Ein zweiter Agent hat alles mit eigenem Code nachgerechnet: derselbe Sieger (`1500_vortag_10`), dasselbe Urteil, −2,07 bp pro Tag nach Kosten, t −5,1. Alle zwölf Varianten lagen schon in der Suche nach Kosten im Minus.
 - Seine Proben: Mit 1 bp Kosten je Seite etwa null. Nur die 100 umsatzstärksten Firmen: auch null. Der Rückprall vor Kosten ist klein: Verlierer +0,9 bp, Gewinner −1,0 bp gegen den Schnitt aller Aktien.
-- Das Paper lesen wir noch vor dem Artikel. Bis dahin steht nur das Ergebnis im Repo.
+- Das Paper vor dem Artikel gelesen: 1993 bis 2024, vor Kosten 3,55 bis 6,15 bp am Tag, Kosten rechnet es nicht. Dort kommt der Effekt vor allem von den Verlierern, bei uns eher von den Gewinnern.
 
 ## Vierte Paper-Runde: Risikoprämien
 
