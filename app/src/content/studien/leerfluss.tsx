@@ -14,7 +14,7 @@ function Bild() {
       <Balken zeig={(x) => vz(x)} reihen={Object.entries(k.jahre).map(([j, x]) => ({ name: j === '2018' ? '2018 (ab Oktober)' : j === '2026' ? '2026 (bis 20. Okt.)' : j, wert: x, farbe: x > 0 ? ROSA : GRAU }))} />
       <h3>Wo es hakt</h3>
       <Zahlen liste={[['Vor Kosten, je Tag', bp(k.vor_kosten.pro_tag_bp)], ['Nach Kosten, je Tag', bp(h.pro_tag_bp)], ['Umschlag je Tag', pct(k.dreh_je_tag, 0)], ['Nur 5 Tage halten', vz(k.fuenf_tage.pro_jahr)]]} />
-      <p className="note">Jeden Tag kommt eine neue Tranche dazu, und eine alte geht. So wird täglich rund {pct(k.dreh_je_tag, 0)} des Depots getauscht. Handel und Leihgebühr kosten zusammen {bp(k.vor_kosten.pro_tag_bp - h.pro_tag_bp)} am Tag, etwa doppelt so viel, wie die Regel vor Kosten bringt.</p>
+      <p className="note">Jeden Tag kommt eine neue Tranche dazu, und eine alte geht. So wird täglich rund {pct(k.dreh_je_tag, 0)} des Depots getauscht. Handel und Leihgebühr kosten zusammen {num(k.vor_kosten.pro_tag_bp - h.pro_tag_bp, 1)} bp am Tag, etwa doppelt so viel, wie die Regel vor Kosten bringt.</p>
     </div>
   )
 }
