@@ -710,6 +710,50 @@ Signal an: investiert. Signal aus: Cash. Kosten: 10 bp auf das bewegte Geld bei 
 - Nach seinen Hinweisen ergänzt, nur zur Ansicht: mittlere Tagesrendite an Tagen mit und ohne Signal, und Scheinsignale, also dasselbe Muster in der Zeit verschoben (Schritte von 5 Tagen, mindestens 21 Tage Abstand).
 - Daten geprüft: VIX3M fehlt an keinem Tag und ist nicht verschoben, die SVXY-Splits sind sauber, der Hebel gegen VIXY beträgt −0,99 und danach −0,50.
 
+### 22. Carry: Zahlt dich jemand dafür, gehebelte Krypto-Käufer zu bedienen? (`carry`)
+
+Festgeschrieben am 20.12.2026 nach einer reinen Datenprobe, vor der ersten Rendite. Lukas wollte etwas mit wirklichem Vorteil. Hier gibt es einen Grund dafür: Wer mit Hebel auf steigende Coins wettet, zahlt den Verkäufern der Perps laufend Funding. Wer den Coin kauft und gleich viel Perp verkauft, hat kein Kursrisiko und kassiert. He, Manela, Ross und von Wachter (2022, Fassung von 2026 teilweise gelesen) finden hohe Sharpe Ratios auch nach Gebühren, aber die Abstände werden jedes Jahr kleiner. Schmeling, Schrimpf und Todorov (BIS 2023, Zusammenfassung gelesen) nennen im Schnitt über 10 % pro Jahr, warnen aber vor Nachschüssen und Zwangsschließungen in Abstürzen. Die Gegenseite steckt also in denselben Arbeiten: Der Vorteil schrumpft.
+
+**Daten.** Binance, offenes Archiv data.binance.vision: Tageskerzen Spot und Perp (USDT), alle Funding-Zahlungen, Januar 2020 bis November 2026, auch für Coins, die es nicht mehr gibt. Im Repo stehen nur gerechnete Ergebnisse. Zins: dreimonatige US-Staatspapiere (^IRX).
+
+**Auswahl der Coins**
+- Perp gegen USDT mit Spot-Paar gegen USDT. Perps auf 1.000 oder 1.000.000 Stück gehören zum normalen Spot-Paar. Stablecoins und Währungen sind raus.
+- Mindestens 60 Tage Kurse in beiden Märkten. Median des Tagesumsatzes der letzten 30 Tage: Perp ab 20 Mio., Spot ab 5 Mio. Dollar.
+
+**Position.** Je Dollar Coin ein Dollar Perp verkauft, dazu 0,50 Dollar Sicherheit. Ein Paar bindet also 1,50 Dollar, darauf gibt es keine Zinsen. Nicht eingesetztes Geld bekommt den Zins.
+
+**Ablauf.** Entscheidung jede Woche mit den Daten bis Sonntag 24 Uhr UTC, Handel einen Tag später zum Tagesschluss (Montag 24 Uhr). Dabei werden alle Paare auf gleiche Größe gestellt, ein N-tel des eingesetzten Kapitals je Platz. Gemessen wird das mittlere Funding der letzten L Tage, aufs Jahr gerechnet. Rein: unter den N höchsten und über der Schwelle. Drin bleibt ein Coin, solange er unter den 2N höchsten ist und über 5 % liegt. Freie Plätze bleiben leer.
+
+**Gewinn je Tag.** Kursänderung Spot minus Kursänderung Perp auf gleich viele Stück, plus Funding des Tages mal Perp-Kurs vom Vortag.
+
+**Zwangsschließung.** Steigt der Perp im Tageshoch auf das 1,45-Fache seines Kurses bei der letzten Anpassung, wird er dort geschlossen, plus 1 % Strafgebühr. Der Coin wird zum Tagesschluss verkauft. Schließt der Perp 20 % oder mehr über diesem Kurs, wird das Paar zum selben Schluss auf die alte Dollargröße zurückgestellt.
+
+**Ende eines Coins.** Fehlt am Folgetag einer der beiden Kurse, wird zum letzten gemeinsamen Schluss mit Kosten verkauft.
+
+**Kosten.** Spot 15 bp, Perp 10 bp auf jeden gehandelten Dollar (Grundgebühr 10 und 5 bp plus 5 bp Abschlag).
+
+**14 Varianten.** `btceth` immer (Bitcoin und Ether je zur Hälfte, N = 2, ohne Schwelle) und `btceth` nur über 5 % (30 Tage). Dazu der Korb mit L = 7 oder 30 Tagen, N = 5, 10 oder 20, Schwelle 10 oder 20 % pro Jahr. Alle werden gespeichert.
+
+**Suchen und prüfen.** Gesucht wird von Juli 2020 bis Ende 2022: Es gewinnt die höchste Sharpe Ratio über dem Zins (Wochen). Geprüft wird nur dieser Sieger, 2.1.2023 bis 30.11.2026.
+
+**Urteil**
+1. Der Vorteil ist echt: Rendite über dem Zins positiv, das 95-%-Intervall liegt ganz über null (Block-Bootstrap, im Mittel 13 Wochen, 10.000 Züge).
+2. Er lebt noch: Auch von Januar 2025 bis November 2026 allein liegt die Rendite über dem Zins.
+3. Er ist keine versteckte Bitcoin-Wette: Alpha gegen Bitcoin mit t-Wert ab 2 (Wochen, Newey-West, 8 Wochen).
+- **Hält:** alle drei. **Teils:** Rendite über dem Zins in der Prüfung positiv, aber nicht alle drei. **Kippt:** sonst.
+
+**Nur zur Ansicht, zählt nicht**
+- Alle 14 Varianten je Jahr. Mittleres Funding von Bitcoin, Ether und dem Median aller zugelassenen Coins je Jahr.
+- Größter Verlust, schlechtester Tag, Zahl der Zwangsschließungen, Umschlag, Kosten pro Jahr, die besten und schlechtesten Coins.
+- Doppelte Kosten, halbe Kosten, ein Tag mehr Verzögerung, 1,00 statt 0,50 Dollar Sicherheit.
+- Pleite der Börse: Wie groß dürfte das jährliche Risiko eines Totalverlusts sein, bevor der Vorteil weg ist?
+
+**Nicht blind.** Grob bekannt: Funding war 2021 sehr hoch, 2022 niedrig, im Frühjahr und Ende 2024 wieder hoch. Beim Suchen standen rund 5 % pro Jahr für Bitcoin im Oktober 2026 im Netz. Nicht bekannt waren die Ergebnisse für den Korb, nach Kosten und mit toten Coins.
+
+**Was der Test nicht kann.** Eine Börsenpleite wie FTX steht nicht in Kursen von Binance. USDT gilt hier als ein Dollar. Steuern fehlen.
+
+**Folge.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ wird der Sieger ein Kandidat für Digital Assets ab 2028 und läuft bis dahin im Schatten mit.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
