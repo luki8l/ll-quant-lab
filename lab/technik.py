@@ -216,7 +216,7 @@ def _spalten(dt: int, f: float, m: float, w: float) -> np.ndarray:
 def _basis(dt: int) -> tuple[np.ndarray, np.ndarray]:
     """Orthonormale Spalten (Felder x 4 x Tage) und der Weg zurück zu B, C1, C2. Hängt nur von der Fensterlänge ab, nicht vom Kurs."""
     qr = [np.linalg.qr(_spalten(dt, *r)) for r in RASTER]
-    return np.stack([q.T for q, _ in qr]).astype(np.float32), np.stack([np.linalg.inv(r)[1:] for _, r in qr]).astype(np.float32)
+    return np.stack([q.T for q, _ in qr]), np.stack([np.linalg.inv(r)[1:] for _, r in qr])
 
 
 def anschlag(y: np.ndarray) -> np.ndarray:
@@ -224,11 +224,10 @@ def anschlag(y: np.ndarray) -> np.ndarray:
     dt, n = y.shape
     y = y - y.mean(0)
     q, zurueck = _basis(dt)
-    daempfung = np.array([(w / m) ** 2 for _, m, w in RASTER], np.float32)
-    yf = y.astype(np.float32)
-    wert, feld = np.full(n, -1.0, np.float32), np.full(n, -1)
+    daempfung = np.array([(w / m) ** 2 for _, m, w in RASTER])
+    wert, feld = np.full(n, -1.0), np.full(n, -1)
     for a in range(0, len(q), 135):
-        g = (q[a:a + 135].reshape(-1, dt) @ yf).reshape(-1, 4, n)
+        g = (q[a:a + 135].reshape(-1, dt) @ y).reshape(-1, 4, n)
         k = zurueck[a:a + 135] @ g
         gut = np.where(k[:, 0] ** 2 >= daempfung[a:a + 135, None] * (k[:, 1] ** 2 + k[:, 2] ** 2), (g**2).sum(1), -1)
         i = gut.argmax(0)

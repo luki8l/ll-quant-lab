@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import langfrist
+from . import langfrist, technik_zonen
 from . import zone as z
 from .data import ROOT
 from .studien import werkzeug as w
@@ -82,6 +82,7 @@ def main() -> None:
            "kontrolle": kontrolle(d), "seit": min(p.stem for p in ORDNER.glob("*.json"))}
     (APP / "zonen.json").write_text(json.dumps(w.rund(aus), ensure_ascii=False, indent=1) + "\n")
     print(json.dumps(w.rund(aus), ensure_ascii=False), "neu eingefroren" if neu else "schon vorhanden")
+    technik_zonen.lauf(d)
 
 
 if __name__ == "__main__":

@@ -119,18 +119,16 @@ def test_blase_erkennt_kuenstliche_blase():
 def test_staerke():
     rng = np.random.default_rng(7)
     n = np.full(300, 40.0)
-    mu, kappa = s.staerke(n, rng.binomial(40, .5, 300) / 40)
-    assert mu == pytest.approx(.5, abs=.02) and kappa > 150
-    mu, kappa = s.staerke(n, rng.binomial(40, rng.beta(10, 10, 300)) / 40)
-    assert 12 < kappa < 30
+    assert s.staerke(n, rng.binomial(40, .5, 300) / 40, .5) > 150
+    assert 12 < s.staerke(n, rng.binomial(40, rng.beta(10, 10, 300)) / 40, .5) < 30
 
 
 def test_beruehrungen_im_selben_fenster_zaehlen_einmal():
     faelle = pd.DataFrame({"aktie": [0, 0, 0, 0, 1], "tag": [10, 10, 40, 90, 40], "woche": [0, 1, 2, 3, 2]})
     wahl = pd.DataFrame({"fall": [0, 1, 2, 3, 4]})
     b = s.beruehrungen({"faelle": faelle}, wahl, np.array([0, 0, 5, 3, -1]), np.array([1, 0, 1, 0, 1], bool))  # Tage 11, 11, 46, 94
-    assert b.values.tolist() == [[0, 11, 0, .75], [0, 94, 3, 0]]
-    assert len(s.beruehrungen({"faelle": faelle}, wahl, np.array([0, 0, 5, 3, -1]), np.array([1, 0, 1, 0, 1], bool), 1)) == 3
+    assert b.beginn.tolist() == [11, 11, 11, 94]
+    assert s.je_aktie(b).reset_index().values.tolist() == [[0, 2, .5]]
 
 
 def test_urteil():

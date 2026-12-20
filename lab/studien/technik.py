@@ -128,33 +128,37 @@ def muenzwurf(n: int = 4000) -> dict:
 
 # --- Zahlen je Aktie ----------------------------------------------------------------------------------------------------
 
-def beruehrungen(s: dict, wahl: pd.DataFrame, tag: np.ndarray, dreh: np.ndarray, sperre: int = k.LAUFEN) -> pd.DataFrame:
-    """Berührungen je Aktie, deren 63 Tage danach sich überschneiden, zählen zusammen einmal, mit ihrem Mittel. Ein Tag zählt vorher einmal. Dazu die erste Zonenwoche."""
+def beruehrungen(s: dict, wahl: pd.DataFrame, tag: np.ndarray, dreh: np.ndarray) -> pd.DataFrame:
+    """Alle berührten Zonenwochen. beginn: Berührungen einer Aktie, deren 63 Tage danach sich überschneiden, bekommen denselben ersten Tag."""
     f = s["faelle"]
     da = tag >= 0
     fall = wahl.fall.to_numpy()[da]
-    x = pd.DataFrame({"aktie": f.aktie.to_numpy()[fall], "am": f.tag.to_numpy()[fall] + 1 + tag[da], "woche": f.woche.to_numpy()[fall], "dreh": dreh[da].astype(float)})
-    x = x.groupby(["aktie", "am"], as_index=False).agg(woche=("woche", "min"), dreh=("dreh", "mean"))
-    start, aktie, beginn = np.empty(len(x), int), -1, 0
+    x = pd.DataFrame({"aktie": f.aktie.to_numpy()[fall], "am": f.tag.to_numpy()[fall] + 1 + tag[da], "woche": f.woche.to_numpy()[fall], "dreh": dreh[da].astype(float)}).sort_values(["aktie", "am", "woche"], ignore_index=True)
+    beginn, aktie, erster = np.empty(len(x), int), -1, 0
     for n, (i, am) in enumerate(zip(x.aktie, x.am)):
-        if i != aktie or am >= beginn + sperre:
-            aktie, beginn = i, am
-        start[n] = beginn
-    return x.assign(am=start).groupby(["aktie", "am"], as_index=False).agg(woche=("woche", "min"), dreh=("dreh", "mean"))
+        if i != aktie or am >= erster + k.LAUFEN:
+            aktie, erster = i, am
+        beginn[n] = erster
+    return x.assign(beginn=beginn)
 
 
-def staerke(n: np.ndarray, p: np.ndarray) -> tuple[float, float]:
-    """Mittel und gedachte Berührungen der Beta-Verteilung aus der Streuung zwischen den Aktien."""
-    mu = float((n * p).sum() / n.sum())
+def je_aktie(b: pd.DataFrame) -> pd.DataFrame:
+    """Getrennte Berührungen als Gewicht, Quote über alle berührten Zonenwochen wie im Test."""
+    return b.groupby("aktie").agg(n=("beginn", "nunique"), p=("dreh", "mean"))
+
+
+def staerke(n: np.ndarray, p: np.ndarray, mu: float) -> float:
+    """Gedachte Berührungen der Beta-Verteilung aus der Streuung zwischen den Aktien um das Mittel mu."""
     rausch = mu * (1 - mu)
     streu = ((n * (p - mu) ** 2).sum() - (len(n) - 1) * rausch) / (n.sum() - (n**2).sum() / n.sum())
-    return mu, float(np.clip(rausch / streu - 1, *KAPPE)) if streu > 0 else float(KAPPE[1])
+    return float(np.clip(rausch / streu - 1, *KAPPE)) if streu > 0 else float(KAPPE[1])
 
 
 def schaetzen(b: pd.DataFrame, K: int) -> tuple[float, float, pd.DataFrame]:
-    g = b.groupby("aktie").dreh.agg(["size", "mean"])
+    """Mittel der Testaktien wie im Test, Stärke des Ziehens und die Zahlen je Aktie."""
+    g, mu = je_aktie(b), float(b.dreh[b.aktie < K].mean())
     t = g[g.index < K]
-    return *staerke(t["size"].to_numpy(float), t["mean"].to_numpy()), g
+    return mu, staerke(t.n.to_numpy(float), t.p.to_numpy(), mu), g
 
 
 def ziehen(mu: np.ndarray, kappa: float, n: float, p: float, rng: np.random.Generator) -> np.ndarray:
@@ -190,11 +194,11 @@ def eichtest(s: dict, teile: dict, W: int, K: int, zug: np.ndarray, grenze: int)
         mu, kappa, g = schaetzen(b[b.woche < grenze], K)
         e = t["echt"][:, :grenze]
         streu = quoten(e, vor[:2000]) - quoten(e, None)
-        for i, h in b[(b.woche >= grenze) & (b.aktie < K)].groupby("aktie"):
-            if len(h) >= 5:
+        for i, h in je_aktie(b[(b.woche >= grenze) & (b.aktie < K)]).iterrows():
+            if h.n >= 5:
                 q = ziehen(mu + streu, kappa, *(g.loc[i] if i in g.index else (0, 0)), rng)
-                simuliert, ist = rng.binomial(len(h), q), h.dreh.sum()
-                lose.append(float((simuliert < ist - .5).mean() + rng.random() * (np.abs(simuliert - ist) <= .5).mean()))
+                simuliert, ist = rng.binomial(int(h.n), q) / h.n, h.p
+                lose.append(float((simuliert < ist - 1e-9).mean() + rng.random() * (np.abs(simuliert - ist) <= 1e-9).mean()))
     z_ = pd.concat(zeilen)
     gruppen = {}
     for name, u, o in (("bis 1 d", 0, 1), ("1 bis 2 d", 1, 2), ("über 2 d", 2, 9)):
@@ -269,8 +273,7 @@ def auswerten(d: z.Daten, seite_der: list[str]) -> dict:
     return {
         "urteil": urteil, "von": str(d.tage[t[0]].date()), "bis": str(d.tage[t[-1]].date()), "kurse_bis": str(d.tage[-1].date()),
         "kriterien": [{"text": f"{namen[a]}: Vorsprung gegen Zufall mindestens 2 Punkte und 95-%-Intervall über null", "wert": v["vorsprung"], "grenze": MINDEST_PUNKTE, "erfuellt": v["besteht"]} for a, v in ergebnis.items()],
-        "kennzahlen": {"aktien": K, "wochen": W, "aktienwochen": int((f.aktie < K).sum()), "anteil_mit_zone": {f"{a}_{SEITEN[q]}": len(x["wahl"]) / int((f.aktie < K).sum()) for (a, q), x in teile.items()}, "beruehrungstage": {f"{a}_{SEITEN[q]}": len(beruehrungen(s, x["wahl"], x["tag"], x["dreh"], 1)) for (a, q), x in teile.items()},
-                       "getrennte_beruehrungen": {f"{a}_{SEITEN[q]}": len(beruehrungen(s, x["wahl"], x["tag"], x["dreh"])) for (a, q), x in teile.items()}, "d_median": float(f.d[f.aktie < K].median())},
+        "kennzahlen": {"aktien": K, "wochen": W, "aktienwochen": int((f.aktie < K).sum()), "anteil_mit_zone": {f"{a}_{SEITEN[q]}": len(x["wahl"]) / int((f.aktie < K).sum()) for (a, q), x in teile.items()}, "getrennte_beruehrungen": {f"{a}_{SEITEN[q]}": int(je_aktie(beruehrungen(s, x["wahl"], x["tag"], x["dreh"])).n.sum()) for (a, q), x in teile.items()}, "d_median": float(f.d[f.aktie < K].median())},
         "bild": {"verfahren": ergebnis, "ansicht": ansicht, "blase": blase, "eichtest": eich}, "app": {"erreichen": chance, "drehen": alle, "blase": {"grenze_oben": blase["grenze_oben"], "grenze_unten": blase["grenze_unten"]}}, "hinweise": []}
 
 

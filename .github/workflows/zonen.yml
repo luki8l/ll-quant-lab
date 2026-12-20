@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["lab/zonen.py", ".github/workflows/zonen.yml"]
+    paths: ["lab/zonen.py", "lab/technik_zonen.py", ".github/workflows/zonen.yml"]
 
 permissions:
   contents: write
@@ -42,7 +42,7 @@ jobs:
         run: |
           git config user.name "lab-bot"
           git config user.email "lab-bot@users.noreply.github.com"
-          git add zonen app/src/data/zonen.json app/src/data/langfrist.json
+          git add zonen app/src/data/zonen.json app/src/data/langfrist.json app/src/data/technik.json
           git diff --cached --quiet && exit 0
           [ -z "$(git diff --cached --diff-filter=MD --name-only -- zonen)" ] || { echo "Eingefrorene Zonen würden verändert, Abbruch"; exit 1; }
           git commit -m "Zielzonen $(date -u +%F)"
