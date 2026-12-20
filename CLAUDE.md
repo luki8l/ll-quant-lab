@@ -41,6 +41,10 @@ Das Projekt wächst wie ein Blog: Lukas bringt ein Paper oder eine Idee, wir tes
 - Im Test waren Elliott, Haltezonen und Blasen-Formel nicht besser als Zufall. Neben jeder Dreh-Chance steht deshalb die Zufallsquote, und Texte versprechen nichts anderes.
 - Im Repo stehen nur gerechnete Zonen in Dollar und Abstände in Prozent, nie der Kurs selbst.
 
+## Für später gemerkt
+
+- **Langes Investment-Memo zu einer der 20 Aktien** (Lukas, 20.12.2026: erst mal aufschreiben). Geschäft, Konkurrenz, Bewertung, Risiken und was die These kippen würde. Welche Aktie, entscheidet Lukas.
+
 ## Stil der App
 
 - Gläser sind das durchgehende Bild: Füllstand heißt immer verbleibender Spielraum oder Menge.
