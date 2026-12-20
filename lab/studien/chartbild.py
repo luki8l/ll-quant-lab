@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -45,10 +46,14 @@ def kurse(ticker: str) -> pd.DataFrame:
 
 
 def falsche_tage(c: np.ndarray) -> np.ndarray:
-    """Offensichtlich falsche Schlusskurse: mehr als 50 % weg vom Vortag und vom Folgetag, obwohl diese beiden höchstens 20 % auseinanderliegen."""
-    aus, (a, b, d) = np.zeros(len(c), bool), (c[:-2], c[1:-1], c[2:])
-    weit = lambda x, y: np.maximum(x / y, y / x) > 1.5
-    aus[1:-1] = weit(b, a) & weit(b, d) & (np.maximum(a / d, d / a) <= 1.2)
+    """Offensichtlich falsche Schlusskurse: ein bis drei Tage lang mehr als das Vierfache oder weniger als ein Viertel, davor und danach derselbe Kurs (höchstens 20 % Unterschied)."""
+    aus, mal = np.zeros(len(c), bool), lambda x, y: np.maximum(x / y, y / x)
+    for i in range(1, len(c) - 1):
+        if mal(c[i], c[i - 1]) > 4:
+            for n in range(i + 1, min(i + 4, len(c))):
+                if mal(c[n], c[i - 1]) <= 1.2:
+                    aus[i:n] = True
+                    break
     return aus
 
 
@@ -188,9 +193,30 @@ def bits(x: np.ndarray) -> list[int]:
     return [int("".join(map(str, z_)), 2) for z_ in x]
 
 
+def gelernt(ablage: Path | None, x: np.ndarray, y: np.ndarray, xp: np.ndarray, yp: np.ndarray, seed: int, **lernen):
+    """Lernt ein Netz oder holt es aus dem Zwischenspeicher, wenn Bilder, Antworten und Lerncode gleich geblieben sind."""
+    import hashlib
+
+    import torch
+
+    if ablage is None:
+        return cb.trainieren(x, y, xp, yp, seed, **lernen)
+    marke = hashlib.sha256(b"".join(np.ascontiguousarray(a).tobytes() for a in (x, y, xp, yp)) + Path(cb.__file__).read_bytes() + repr((seed, sorted(lernen.items()))).encode()).hexdigest()[:16]
+    p = ablage / f"chart_netz_{seed}_{marke}.pt"
+    if p.exists():
+        stand = torch.load(p, weights_only=True)
+        n = cb.netz(seed)
+        n.load_state_dict(stand["netz"])
+        return n, stand["info"]
+    n, info = cb.trainieren(x, y, xp, yp, seed, **lernen)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    torch.save({"netz": n.state_dict(), "info": info}, p)
+    return n, info
+
+
 # --- Auswerten ----------------------------------------------------------------------------------------------------------
 
-def auswerten(f: pd.DataFrame, bild: np.ndarray, zahl: np.ndarray, netze: int = NETZE, **lernen) -> dict:
+def auswerten(f: pd.DataFrame, bild: np.ndarray, zahl: np.ndarray, netze: int = NETZE, ablage: Path | None = None, **lernen) -> dict:
     y = f.rendite.to_numpy() > 0
     lern = (f.naechster < pd.Timestamp(STICHTAG)).to_numpy()
     test = (f.tag >= pd.Timestamp(STICHTAG)).to_numpy() & f[["woche", "monat", "momentum"]].notna().all(axis=1).to_numpy()
@@ -204,7 +230,7 @@ def auswerten(f: pd.DataFrame, bild: np.ndarray, zahl: np.ndarray, netze: int = 
     y_t, bild_t = y[test], bild[test]
     ps, verlauf, erstes = [], [], None
     for s in range(netze):
-        n, info = cb.trainieren(bild[tr], y[tr], bild[pr], y[pr], s + 1, **lernen)
+        n, info = gelernt(ablage, bild[tr], y[tr], bild[pr], y[pr], s + 1, **lernen)
         ps.append(cb.vorhersagen(n, bild_t, info["mitte"], info["streuung"]))
         verlauf.append(info["verlauf"])
         erstes = erstes or (n, info)
@@ -254,11 +280,11 @@ def rechnen() -> dict:
     print({k: v for k, v in info.items() if k != "listen"}, "gefunden", {s: sum(x == s for x in seite.values()) for s in ("gross", "klein")}, flush=True)
     f, bild, zahl = faelle(kalender, tafeln, seite)
     print("Fälle", len(f), "erste Woche", f.tag.min().date(), "letzte", f.tag.max().date(), "weiße Punkte", round(float(bild.mean()), 4), flush=True)
-    aus = auswerten(f, bild, zahl)
+    aus = auswerten(f, bild, zahl, ablage=w.ORT)
     g, fehlt = info["gelistet"], info["fehlt"]
     aus["hinweise"] = [f"Von {g['gross'] + g['klein']} Firmen im S&P 500 und S&P 600 Mitte 2018 kennt Yahoo noch {len(tafeln)}. Die anderen sind meist übernommen oder pleite. Das betrifft alle Signale.",
                        "Gelernt hat das Netz auf 2005 bis Mai 2018 mit Firmen, die es 2018 in einen der beiden Indizes geschafft hatten. Das sind eher Gewinner, deshalb bekam es gleich viele steigende wie fallende Bilder."]
     if info["falsch"]:
-        aus["hinweise"].append(f"{len(info['falsch'])} offensichtlich falsche Tageskurse gestrichen, zum Beispiel {info['falsch'][-1].split()[0]}.")
+        aus["hinweise"].append(f"{len(info['falsch'])} offensichtlich falsche Tageskurse gestrichen, betroffen: {', '.join(sorted({x.split()[0] for x in info['falsch']}))}.")
     aus["listen"] = info["listen"]
     return aus

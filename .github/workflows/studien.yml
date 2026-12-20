@@ -1,7 +1,7 @@
 name: Studien
 
 # Rechnet Paper-Studien auf GitHub, weil nur dort die offenen Datenquellen erreichbar sind.
-# Zweig studie/...: rechnet die dort geänderten Studien und zeigt das Ergebnis im Protokoll.
+# Zweig studie/...: rechnet die dort geänderten Studien, zeigt das Ergebnis im Protokoll und legt es in den Zweig.
 # main: rechnet geänderte Studien neu und sichert die Ergebnisse (nur Ergebnisse, keine Rohdaten).
 on:
   workflow_dispatch:
@@ -59,13 +59,7 @@ jobs:
           SEC_KONTAKT: ${{ secrets.SEC_KONTAKT }}
           NAMEN: ${{ steps.was.outputs.namen }}
         run: python -m lab.studien $NAMEN
-      - if: github.ref_name != 'main' && steps.was.outputs.namen != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: ergebnisse
-          path: app/src/data/studien
-          retention-days: 7
-      - if: github.ref_name == 'main' && steps.was.outputs.namen != ''
+      - if: steps.was.outputs.namen != ''
         run: |
           git config user.name "lab-bot"
           git config user.email "lab-bot@users.noreply.github.com"

@@ -74,8 +74,8 @@ def test_kein_blick_in_die_zukunft():
 
 
 def test_falsche_tageskurse():
-    c = np.array([10, 10.1, 1.6, 10.2, 10, 4, 4.1, 4, 12, 11.8, 12.1, 25, 12])
-    assert np.flatnonzero(s.falsche_tage(c)).tolist() == [2, 11]  # echte Sprünge bleiben
+    c = np.array([100, 101, 16, 16, 107, 107, 55, 42, 67, 70, 147, 72, 72, 600, 73, 10, 10, 10, 10, 72.0])
+    assert np.flatnonzero(s.falsche_tage(c)).tolist() == [2, 3, 13]  # zwei Tage falsch, ein Tag falsch. Echte Sprünge und lange Abstürze bleiben
 
 
 def test_letzte_woche_hat_noch_keinen_tag_danach():
@@ -129,9 +129,11 @@ def test_netz_lernt_umkehr_und_passt_in_den_browser():
     assert np.abs(q - p[:400]).max() < .03
 
 
-def test_auswerten_laeuft_durch():
+def test_auswerten_laeuft_durch(tmp_path):
     pytest.importorskip("torch")
     tage, tafeln, seite = welt(T=1300, N=120, umkehr=.5)
-    a = s.auswerten(*s.faelle(tage, tafeln, seite), netze=2, lernrate=3e-4, runde=3200, hoechstens=2, leise=True)
+    a = s.auswerten(*s.faelle(tage, tafeln, seite), netze=2, ablage=tmp_path, lernrate=3e-4, runde=3200, hoechstens=2, leise=True)
+    b = s.auswerten(*s.faelle(tage, tafeln, seite), netze=2, ablage=tmp_path, lernrate=3e-4, runde=3200, hoechstens=2, leise=True)  # zweites Mal aus der Ablage
+    assert len(list(tmp_path.glob("*.pt"))) == 2 and a["bild"]["signale"] == b["bild"]["signale"]
     assert a["kennzahlen"]["wochen"] > 80 and set(a["bild"]["signale"]) == {"ki", "gerade", "momentum", "monat", "woche"} and len(a["bild"]["spiel"]) == 60
     assert a["bild"]["signale"]["woche"]["sharpe"] > 1 and a["urteil"] in ("haelt", "teils", "kippt")

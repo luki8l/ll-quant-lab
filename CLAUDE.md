@@ -12,6 +12,8 @@ Das Projekt wächst wie ein Blog: Lukas bringt ein Paper oder eine Idee, wir tes
 6. Urteil nach der Regel, auch wenn es ein Nein ist. Änderungen nach dem ersten Lauf kommen unter „Nachträge“.
 - Daten von Ken French und der Cboe nur als Kennzahlen zeigen, nie als Reihe. Open Source Asset Pricing ist CC BY 4.0.
 - Wer Varianten ausprobiert, speichert alle, nicht nur den Sieger (Studie `glueck`).
+- Auf einem Zweig legt der Lauf das Ergebnis direkt in den Zweig (danach `git pull`). Kommt das JSON im selben Push auf `main`, rechnet `main` nicht noch einmal. Für lange Studien wie `chartbild` (rund zwei Stunden) ist das der Weg, die GitHub-Minuten sind begrenzt.
+- torch steht nicht in `requirements.txt`. Der Workflow installiert es nur, wenn der Name der Studie „bild“ enthält.
 
 ## Eine Methode in einen Fonds übernehmen
 
