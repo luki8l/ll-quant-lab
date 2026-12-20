@@ -4,7 +4,7 @@ import json from '../data/technik.json'
 import { day, num, pct } from '../lib/fmt'
 
 type Seite = 'kauf' | 'verkauf'
-type Weg = 'elliott' | 'halt'
+type Weg = 'elliott' | 'halt' | 'schwankung'
 interface Chance { p: number; spanne90: [number, number] }
 interface Zone { verfahren: Weg; seite: Seite; art: string; trend: number; punkte: number; nah: number; fern: number; dollar: [number, number]; gedreht: number; gebrochen: number; erreichen: Chance; drehen: Chance; zufall: number }
 interface Aktie { monat: number; zonen: Zone[]; wellen: { trend: number; gezaehlt: number; linie: [number, number][] }; blase: { oben: number | null; unten: number | null; fenster: number; alarm: 'oben' | 'unten' | null } }
@@ -12,7 +12,7 @@ interface Lauf { ticker: string; verfahren: Weg; seite: Seite; stand: string; am
 interface Test { echt: number; zufall: number; vorsprung: number; besteht: boolean }
 const T = json as unknown as { stand: string; seit: string; test: Record<Weg | 'blase', Test>; eichtest: { erreichen_ok: boolean; drehen_ok: boolean }; aktien: Record<string, Aktie>; kontrolle: Record<Weg, Record<'offen' | 'nicht erreicht' | 'berührt' | 'gedreht' | 'gebrochen', number>>; laeuft: Lauf[] }
 
-const NAME = { kauf: 'Kaufzone', verkauf: 'Verkaufszone' } as const, FARBE = { kauf: 'var(--green)', verkauf: 'var(--pink)' } as const, WEG = { elliott: 'Elliott', halt: 'Haltezone' } as const
+const NAME = { kauf: 'Kaufzone', verkauf: 'Verkaufszone' } as const, FARBE = { kauf: 'var(--green)', verkauf: 'var(--pink)' } as const, WEG = { elliott: 'Elliott', halt: 'Haltezone', schwankung: 'Schwankungsmarke' } as const
 const ART: Record<string, string> = { W2: 'hier könnte Welle 2 enden', W3: 'Ziel von Welle 3', W4: 'hier könnte Welle 4 enden', W5: 'Ziel von Welle 5', N5: 'Rücklauf nach fünf Wellen' }
 const stellen = (x: number[]) => (x.every((v) => Math.abs(v - Math.round(v)) < 1e-6) ? 0 : 2)
 const bereich = (d: [number, number]) => `${num(d[0], stellen(d))} bis ${num(d[1], stellen(d))}`
@@ -34,8 +34,8 @@ function Wellen({ a }: { a: Aktie }) {
       {n > 0 && l.slice(0, n).map(([t, p], i) => { const hoch = l[i + 1] ? l[i + 1][1] < p : p > 0; return <text key={i} x={i ? X(t) : 0} y={Y(p / 100) + (hoch ? -10 : 21)} textAnchor={i ? 'middle' : 'start'} fontSize="15" fontWeight="700" fill="var(--ink)">{i || 'Start'}</text> })}
       <circle cx={heute} cy={Y(0)} r="5.5" fill="var(--ink)" stroke="var(--bg)" strokeWidth="2" />
       {a.zonen.map((z) => {
-        const x = heute + 10 + (z.verfahren === 'halt' ? spalte : 0), y1 = Y(Math.max(z.nah, z.fern)), h = Math.max(9, Y(Math.min(z.nah, z.fern)) - y1), auf = z.seite === 'verkauf'
-        return <g key={z.verfahren + z.seite}><rect x={x} y={y1} width={spalte - 6} height={h} rx="3" fill={FARBE[z.seite]} /><text x={x} y={auf ? y1 - 7 : y1 + h + 16} fontSize="13" fontWeight="650" fill="var(--ink)">{`${num(z.dollar[0], stellen(z.dollar))}–${num(z.dollar[1], stellen(z.dollar))}`}</text></g>
+        const x = heute + 10 + (z.verfahren === 'halt' ? spalte : 0), nur = z.verfahren === 'schwankung', y1 = Y(Math.max(z.nah, z.fern)), h = Math.max(9, Y(Math.min(z.nah, z.fern)) - y1), auf = z.seite === 'verkauf'
+        return <g key={z.verfahren + z.seite}><rect x={nur ? x + 1 : x} y={y1} width={nur ? 2 * spalte - 8 : spalte - 6} height={h} rx="3" fill={nur ? 'var(--bg)' : FARBE[z.seite]} stroke={nur ? FARBE[z.seite] : undefined} strokeWidth="2" /><text x={x} y={auf ? y1 - 7 : y1 + h + 16} fontSize="13" fontWeight="650" fill="var(--ink)">{`${num(z.dollar[0], stellen(z.dollar))}–${num(z.dollar[1], stellen(z.dollar))}`}</text></g>
       })}
       <text x={8} y={H - 4} fontSize="13" fill="var(--soft)">{l.length ? `vor ${Math.round(-von / 21) || 1} Monat${Math.round(-von / 21) > 1 ? 'en' : ''}` : ''}</text>
       <text x={heute} y={H - 4} fontSize="13" textAnchor="end" fill="var(--soft)">heute</text>
@@ -64,13 +64,13 @@ function Seiten({ a, seite }: { a: Aktie; seite: Seite }) {
       {liste.map((z) => (
         <div key={z.verfahren} className="zk">
           <p className="preis">{bereich(z.dollar)}&nbsp;$</p>
-          <p className="woher">{weg(z.nah)} {seite === 'kauf' ? 'unter' : 'über'} dem Kurs. {z.verfahren === 'halt' ? `Haltezone, dort hat der Kurs schon ${z.punkte}-mal gedreht.` : `Elliott, ${ART[z.art]}${z.trend < 0 ? ' (abwärts gezählt)' : ''}.`}</p>
+          <p className="woher">{weg(z.nah)} {seite === 'kauf' ? 'unter' : 'über'} dem Kurs. {z.verfahren === 'halt' ? `Haltezone, dort hat der Kurs schon ${z.punkte}-mal gedreht.` : z.verfahren === 'schwankung' ? 'Nur eine Schwankungsmarke, eine übliche Monatsbewegung entfernt. Elliott und Haltezonen liefern hier gerade nichts.' : `Elliott, ${ART[z.art]}${z.trend < 0 ? ' (abwärts gezählt)' : ''}.`}</p>
           <Quote name="Kommt in drei Monaten hin" c={z.erreichen} />
-          <Quote name="Dreht dort" c={z.drehen} zufall={z.zufall} />
+          <Quote name="Dreht dort" c={z.drehen} zufall={z.verfahren === 'schwankung' ? undefined : z.zufall} />
           <p className="small">Gedreht heißt: Schlusskurs {seite === 'kauf' ? 'über' : 'unter'} {dollar(z.gedreht)}. Gebrochen: {seite === 'kauf' ? 'unter' : 'über'} {dollar(z.gebrochen)}.</p>
         </div>
       ))}
-      {fehlt.length > 0 && <p className="small">{fehlt.length === 2 ? 'Keine Zone in Reichweite.' : fehlt[0] === 'elliott' ? 'Elliott liefert hier gerade keine Zone.' : 'Keine Haltezone in Reichweite.'}</p>}
+      {fehlt.length === 1 && <p className="small">{fehlt[0] === 'elliott' ? 'Elliott liefert hier gerade keine Zone.' : 'Keine Haltezone in Reichweite.'}</p>}
     </div>
   )
 }
@@ -79,13 +79,13 @@ export function Kaufzonen({ ticker, waehle }: { ticker: string; waehle: (t: stri
   const a = T.aktien[ticker]
   if (!a) return null
   const meine = T.laeuft.filter((x) => x.ticker === ticker), b = a.blase, v = T.test, k = T.kontrolle, summe = (s: keyof typeof k.elliott) => k.elliott[s] + k.halt[s], fertig = summe('gedreht') + summe('gebrochen')
-  const nah = (s: Seite) => Object.entries(T.aktien).flatMap(([t, x]) => x.zonen.filter((z) => z.seite === s).map((z) => ({ t, z }))).sort((x, y) => Math.abs(x.z.nah) - Math.abs(y.z.nah)).filter((x, i, l) => l.findIndex((y) => y.t === x.t) === i).slice(0, 5)
+  const nah = (s: Seite) => Object.entries(T.aktien).flatMap(([t, x]) => x.zonen.filter((z) => z.seite === s && z.verfahren !== 'schwankung').map((z) => ({ t, z }))).sort((x, y) => Math.abs(x.z.nah) - Math.abs(y.z.nah)).filter((x, i, l) => l.findIndex((y) => y.t === x.t) === i).slice(0, 5)
   return (
     <section className="pad zonen" id="kaufzonen">
       <h2>Kauf- und Verkaufszonen für {KURZ[ticker]}</h2>
       <p className="lead">Aus dem Chart gerechnet, nach festen Regeln: Elliott-Wellen und Marken, an denen der Kurs schon öfter gedreht hat. Stand {day(T.stand)}.</p>
       <Wellen a={a} />
-      <p className="note">{a.wellen.gezaehlt ? `Die Linie zeigt die Wellen, wie die Regel sie ${a.wellen.trend > 0 ? 'aufwärts' : 'abwärts'} zählt.` : 'Die Linie zeigt die letzten Wendepunkte. Eine gültige Zählung gibt es gerade nicht.'} Elliott sieht in jedem Trend fünf Wellen: drei mit ihm, zwei dagegen. Grün sind Kaufzonen, pink Verkaufszonen, in Dollar.</p>
+      <p className="note">{a.wellen.gezaehlt ? `Die Linie zeigt die Wellen, wie die Regel sie ${a.wellen.trend > 0 ? 'aufwärts' : 'abwärts'} zählt.` : 'Die Linie zeigt die letzten Wendepunkte, eine Elliott-Zone in Reichweite gibt es gerade nicht.'} Elliott sieht in jedem Trend fünf Wellen: drei mit ihm, zwei dagegen. Grün sind Kaufzonen, pink Verkaufszonen, in Dollar.{a.zonen.some((z) => z.verfahren === 'schwankung') && ' Nur umrandet: eine reine Schwankungsmarke.'}</p>
       {meine.map((x) => <p key={x.verfahren + x.seite} className="these"><b>Läuft gerade:</b> Die {NAME[x.seite]} {bereich(x.dollar)} $ vom {day(x.stand)} ({WEG[x.verfahren]}) wurde am {day(x.am)} berührt. Gedreht {x.seite === 'kauf' ? 'über' : 'unter'} {dollar(x.gedreht)}, gebrochen {x.seite === 'kauf' ? 'unter' : 'über'} {dollar(x.gebrochen)}.</p>)}
       <div className="seiten"><Seiten a={a} seite="kauf" /><Seiten a={a} seite="verkauf" /></div>
       <div className="two gap">

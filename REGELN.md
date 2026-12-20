@@ -536,6 +536,7 @@ Festgeschrieben am 20.12.2026 vor der ersten Rechnung. Lukas möchte je Aktie ei
 - Jeden Samstag neue Zonen für unsere 20 Aktien, je Seite höchstens eine von Elliott und eine Haltezone. Dazu der Wert der Blasen-Formel. Gespeichert in `zonen/technik/<Stand>.json`, nie geändert.
 - Angezeigt werden Zone, Abstand, beide Chancen mit 90-%-Intervall, die Zufallsquote sowie die Kurse für Drehung und Bruch (1 d um den nahen Rand).
 - Zonen stehen in Dollar, gerundet auf höchstens ein Fünftel ihrer Breite. Das sind gerechnete Werte, keine Kursreihe. Der Schlusskurs selbst steht nicht im Repo. Die Wellen zeigt die App nur als gerundete Abstände in Prozent.
+- Nachtrag vom 20.12.2026, nach dem ersten Wochenlauf: Drei Aktien hatten auf keiner Seite eine Zone in Reichweite. Gibt es auf einer Seite weder Elliott- noch Haltezone, steht dort jetzt die Schwankungsmarke: naher Rand genau 1 d vom Schlusskurs, sonst alles gleich. Ihre Drehquote kommt aus allen Aktienwochen der Testaktien. Sie will nichts vorhersagen und heißt in der App auch so. Eingefroren wird sie ab der nächsten Woche, die Datei vom 18.12.2026 bleibt, wie sie ist.
 - Nachkontrolle mit denselben Regeln wie im Test: offen, berührt, gedreht, gebrochen, nicht erreicht. Nach Splits wird umgerechnet.
 - Eine Zone ist kein Rat zum Kauf oder Verkauf.
 
