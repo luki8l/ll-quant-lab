@@ -30,7 +30,6 @@ export const PAPERS: PaperText[] = [
 ]
 export const VERDICT: Record<Verdict, string> = { haelt: 'Hält', teils: 'Teils', kippt: 'Kippt' }
 export const QUEUE = [
-  ['Was half, als 2021 die Inflation kam?', 'Neville, Draaisma, Funnell, Harvey, Van Hemert (2021)', 'https://www.evidenceinvestor.com/wp-content/uploads/2021/12/SSRN-id3813202.pdf'],
   ['Liest eine KI Charts besser als jede Regel?', 'Jiang, Kelly, Xiu (2023), Nachbau von BSIC', 'https://bsic.it/technical-analysis-on-steroids/'],
   ['Soll man verkaufen, wenn die Zinskurve kippt?', 'Fama, French (2019)', 'https://www.pwlcapital.com/wp-content/uploads/2023/11/inverted-yield-curves-and-expected-stock-returns-july-28-2019.pdf'],
   ['Eine Auszahlung, die nie gekürzt wird', 'Dybvig (1999)', 'https://phildybvig.com/research/papers/ratchet2p.pdf'],

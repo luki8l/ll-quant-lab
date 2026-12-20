@@ -308,6 +308,7 @@ td em { font-style: normal; font-weight: 650 }
 .bild .big dd { font-size: clamp(20px, 3vw, 28px) }
 .stufen { margin-top: 14px }
 .reihe canvas { display: block; width: 100%; height: clamp(150px, 26vw, 230px); margin-top: 14px }
+.reihe.viele canvas { height: clamp(112px, 24vw, 210px) }
 .reihe ul { display: grid; gap: 8px; margin-top: 10px; text-align: center; font-size: 14px; line-height: 1.3; color: var(--soft) }
 .reihe b { display: block; font: 700 clamp(19px, 3vw, 28px)/1.15 'Gabarito Variable', sans-serif; color: var(--ink) }
 .wolke { margin-top: 12px }
@@ -352,3 +353,4 @@ td em { font-style: normal; font-weight: 650 }
 .knapp i { flex: none; width: 6px; align-self: stretch; border-radius: 3px }
 .knapp span { flex: 1 } .knapp small { display: block; font-weight: 400; font-size: 13px; color: var(--soft) }
 .knapp b { font-variant-numeric: tabular-nums }
+.bild h4 { margin: 18px 0 0; font: 600 15px/1.3 'Onest Variable', sans-serif }

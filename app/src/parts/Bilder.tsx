@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { num, pct } from '../lib/fmt'
-import { BOTTOM, drawGlass, type Shape, Slosh } from '../lib/glass'
+import { BOTTOM, drawGlass, type Shape, Slosh, TOP } from '../lib/glass'
 import { useGlass } from '../lib/useGlass'
 import { LineChart } from './LineChart'
 
@@ -38,16 +38,17 @@ export function Stufen<T>({ name, stufen, zeig, start, kind, farbe }: { name: st
 
 export const Zahlen = ({ liste }: { liste: [string, string][] }) => <dl className="big">{liste.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
 
-/** Gläser nebeneinander, Füllstand 0 bis 1. */
-export function Glaeser({ liste, form = 'becher' }: { liste: { name: string; stand: number; wert: string; farbe?: string }[]; form?: Shape }) {
+/** Gläser nebeneinander, Füllstand 0 bis 1. strich: gestrichelte Marke quer über alle Gläser. */
+export function Glaeser({ liste, form = 'becher', strich }: { liste: { name: string; stand: number; wert: string; farbe?: string }[]; form?: Shape; strich?: number }) {
   const sl = useRef(liste.map(() => new Slosh(0)))
   const ref = useGlass((c, W, H, phase, calm, css) => {
     const n = liste.length, k = Math.min((H - 14) / 146, (W / n) * 0.9 / 100), y = H - 7 - BOTTOM * k, farbe = (f?: string) => css((f ?? BLAU).replace('var(', '').replace(')', ''))
     liste.forEach((g, i) => { const f = sl.current[i]; f.step(Math.max(0.004, g.stand), calm); drawGlass(c, form, f.level, [{ color: farbe(g.farbe), share: 1 }], { x: (W * (i + 0.5)) / n, y, scale: k, ink: css('--ink'), soft: css('--soft'), phase: phase + i * 2, amp: f.amp * 0.7, bubbles: calm ? 0 : 4 }) })
+    if (strich != null) { const z = y + (BOTTOM - strich * (BOTTOM - TOP)) * k; c.strokeStyle = css('--ink'); c.lineWidth = 1.5; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(0, z); c.lineTo(W, z); c.stroke(); c.setLineDash([]) }
     c.fillStyle = css('--ink'); c.fillRect(0, H - 6, W, 6)
   })
   return (
-    <div className="reihe">
+    <div className={liste.length > 4 ? 'reihe viele' : 'reihe'}>
       <canvas ref={ref} role="img" aria-label={liste.map((g) => `${g.name}: ${g.wert}`).join(', ')} />
       <ul style={{ gridTemplateColumns: `repeat(${liste.length}, minmax(0, 1fr))` }}>{liste.map((g) => <li key={g.name}><b>{g.wert}</b>{g.name}</li>)}</ul>
     </div>
