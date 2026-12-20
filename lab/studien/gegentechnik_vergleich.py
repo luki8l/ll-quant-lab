@@ -4,6 +4,7 @@ Der Lab-Code kommt unverändert aus dem Zweig studie/technik (zwei feste Stände
 """
 from __future__ import annotations
 
+import inspect
 import subprocess
 import sys
 import types
@@ -37,6 +38,27 @@ def zielwelle(seite: int, trend: int, n: int) -> str:
     return {2: ("W2", "W3"), 3: ("", "W3"), 4: ("W4", "W5"), 5: ("", "W5"), 6: ("N5", "")}[n][0 if haupt else 1]
 
 
+def gleichstaende(k, r: list[dict], akt: list[dict], f, faelle: list[tuple[int, int]]) -> dict:
+    """Dieselben Fälle noch einmal, Log-Kurse in beiden Fassungen auf neun Stellen gerundet: Gleiche Kurse sind dann wirklich gleich."""
+    quelle = inspect.getsource(g.wenden).replace("oben >= 0 and oben >= unten", "oben >= 0 and unten < 0")
+    raum: dict = {}
+    exec("from __future__ import annotations\n" + quelle, raum)
+    alt, aus = g.wenden, {"faelle": len(faelle)}
+    for name, stellen, fn in (("roh", 15, alt), ("gerundet", 9, alt), ("gerundet_tief_zuerst", 9, raum["wenden"])):
+        g.wenden, n = fn, 0
+        x = [{q: np.round(y[q], stellen) if q in "hlc" else y[q] for q in y} for y in r]
+        a = [{q: np.round(y[q], stellen) if q in "HLC" else y[q] for q in y} for y in akt]
+        for i, e in faelle:
+            m, l = g.zonen(a[i], e), k.zonen(x[i]["h"], x[i]["l"], x[i]["c"], e)
+            for v, w in (("elliott", "elliott"), ("halte", "halt")):
+                for q, sn in ((-1, "kauf"), (1, "verkauf")):
+                    A, B = m[v].get(sn), l[w].get(q)
+                    n += (A is None) != (B is None) or (A is not None and abs(A[0] - B.abstand(l["c"])) > 1e-6)
+        aus[name] = int(n)
+    g.wenden = alt
+    return aus
+
+
 def vergleichen(d: z.Daten, seite: list[str]) -> dict:
     K = d.n_test
     k, s = lab_code(LETZTER)
@@ -48,7 +70,7 @@ def vergleichen(d: z.Daten, seite: list[str]) -> dict:
 
     # A. Zonen Zelle für Zelle
     vom_lab = {(v, q, int(i)): a for v, q, i, a in zip(zo.verfahren, zo.seite, zo.fall, zo.abstand)}
-    anders, zahl = [], 0
+    anders, zahl, stellen = [], 0, set()
     for fall, (i, j, e) in enumerate(zip(f.aktie, f.woche, f.tag)):
         m = g.zonen(akt[i], int(e))
         for v, name in (("elliott", "elliott"), ("halte", "halt")):
@@ -56,8 +78,10 @@ def vergleichen(d: z.Daten, seite: list[str]) -> dict:
                 a, b = m[v].get(sn), vom_lab.get((name, q, fall))
                 zahl += a is not None or b is not None
                 if (a is None) != (b is None) or (a is not None and abs(a[0] - b) > 1e-6):
+                    stellen.add(fall)
                     anders.append(f"{d.namen[i]} {d.tage[t[j]].date()} {name} {sn}: eigene {None if a is None else round(a[0], 3)} Lab {None if b is None else round(b, 3)}")
     aus["zonen_gesamt"], aus["zonen_anders"], aus["beispiele"] = zahl, len(anders), anders[:25]
+    aus["gleichstaende"] = gleichstaende(k, r, akt, f, sorted({(int(x.aktie), int(x.tag)) for x in f.sample(4000, random_state=1).itertuples()} | {(int(f.aktie[i]), int(f.tag[i])) for i in stellen}))
     test = zo[f.aktie.to_numpy()[zo.fall] < K]
     aus["lab_zonen"] = {f"{v}_{q}": int(((test.verfahren == v) & (test.seite == q)).sum()) for v in ("elliott", "halt") for q in (-1, 1)}
 
