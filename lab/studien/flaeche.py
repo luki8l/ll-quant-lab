@@ -15,6 +15,7 @@ QUELLE = "https://raw.githubusercontent.com/anahatsingh-ui/options-dataset-hist/
 JAHRE = {"spy": 2008, "qqq": 2011, "iwm": 2008}
 SUCHE_BIS, KURZ, LANG = "2016-12-31", (21, 45, 30), (70, 120, 90)
 BAUSTEINE = ["straddle", "put25", "put10", "call25", "schiefe", "kondor", "lang", "kalender"]
+ARTEN = ["vor", "nach", "streng"]
 SIGNALE = ["immer", "kurve", "praemie", "beides"]
 GEBUEHR, ETF_KOSTEN, ANTEIL = .65 / 100, 1e-4, .25
 MONEY, TAGE = [.80, .85, .90, .95, 1.0, 1.05, 1.10, 1.15], [14, 30, 60, 90, 180, 365]
@@ -154,6 +155,11 @@ class Kette:
             return float(s[np.argmin(np.abs(n - ziel))])
         return float(np.sqrt(np.interp(ziel, n, s * s * n) / ziel))
 
+    def glatt(self, t: int, e: int) -> float:
+        """Abstand von Terminkurs zu ETF pro Jahr, Median der letzten fünf Tage. So steckt keine Bewegung nach 16 Uhr im Delta."""
+        z = [np.log(k[2] / self.S[x]) / k[4] for x in range(max(t - 4, 0), t + 1) if (k := self.kurve(x, e)) is not None]
+        return float(np.median(z)) if z else 0.0
+
     @staticmethod
     def _nahe(z, ziel):
         u, o = [x for x in z if x[0] <= ziel][-1:], [x for x in z if x[0] > ziel][:1]
@@ -216,10 +222,11 @@ def beine(k: Kette, t: int, name: str, e1: int, e2: int | None):
 
 
 def lauf(k: Kette, t0: int, t1: int, teile):
-    """Gewinn je Tag t0..t1 geteilt durch den Kurs beim Start: vor und nach Kosten. None, wenn beim Start ein Kurs fehlt."""
+    """Gewinn je Tag t0..t1 geteilt durch den Kurs beim Start: vor Kosten, nach Kosten und streng. None, wenn beim Start ein Kurs fehlt.
+    Streng: Delta ohne Wissen aus der Zeit nach 16 Uhr, und verkaufte Calls werden vor der Dividende ausgeübt, wenn es sich für den Käufer lohnt."""
     n, S = t1 - t0 + 1, k.S
-    mitte, dlt = np.zeros((len(teile), n)), np.zeros((len(teile), n))
-    kosten = np.zeros(n)
+    mitte, dlt, dlt16 = np.zeros((len(teile), n)), np.zeros((len(teile), n)), np.zeros((len(teile), n))
+    kosten, frueh = np.zeros(n), np.zeros(n)
     for j, (e, K, call, q) in enumerate(teile):
         q0 = k.kurse(t0, e, K)
         if q0 is None:
@@ -253,23 +260,30 @@ def lauf(k: Kette, t0: int, t1: int, teile):
             else:
                 mitte[j, i] = float(preis(F, K, T, s_alt, df, call))
             dlt[j, i] = delta(S[t], F, K, T, s_alt, df, call)
+            dlt16[j, i] = delta(S[t], S[t] * np.exp(k.glatt(t, e) * T), K, T, s_alt, df, call)
+            if call and q < 0 and i < n - 1 and k.D[t + 1] > 0 and K < S[t] and x and x[3] > 0:
+                frueh[i + 1] += -q * max(k.D[t + 1] - (x[2] + x[3]) / 2 - K * k.r[t] * T, 0)
         if t1 < k.letzter[e]:  # lange Option wird am Markt geschlossen
             kosten[-1] += abs(q) * (halb + GEBUEHR)
     q = np.array([x[3] for x in teile])
-    V, h = q @ mitte, -(q @ dlt)
-    h[-1] = 0
-    tag = np.diff(k.tz[t0:t1 + 1]) / 365
-    g = np.zeros(n)
-    g[1:] = np.diff(V) + h[:-1] * (S[t0 + 1:t1 + 1] + k.D[t0 + 1:t1 + 1] - S[t0:t1]) - k.r[t0:t1] * tag * (V[:-1] + h[:-1] * S[t0:t1])
-    kosten += np.abs(np.diff(np.r_[0, h])) * S[t0:t1 + 1] * ETF_KOSTEN
-    return g / S[t0], (g - kosten) / S[t0]
+    V, tag = q @ mitte, np.diff(k.tz[t0:t1 + 1]) / 365
+
+    def gewinn(d):
+        h = -(q @ d)
+        h[-1] = 0
+        g = np.zeros(n)
+        g[1:] = np.diff(V) + h[:-1] * (S[t0 + 1:t1 + 1] + k.D[t0 + 1:t1 + 1] - S[t0:t1]) - k.r[t0:t1] * tag * (V[:-1] + h[:-1] * S[t0:t1])
+        return g, g - kosten - np.abs(np.diff(np.r_[0, h])) * S[t0:t1 + 1] * ETF_KOSTEN
+
+    vor, nach = gewinn(dlt)
+    return vor / S[t0], nach / S[t0], (gewinn(dlt16)[1] - frueh) / S[t0]
 
 
 def handeln(k: Kette) -> tuple[dict, pd.DataFrame]:
     """Tagesgewinne aller 32 Varianten vor und nach Kosten, dazu die Signale je Woche."""
     n = len(k.tage)
     wochen = pd.Series(range(n), k.tage).groupby(k.tage.to_period("W-FRI")).last().to_numpy()
-    aus = {(b, s, a): np.zeros(n) for b in BAUSTEINE for s in SIGNALE for a in ("vor", "nach")}
+    aus = {(b, s, a): np.zeros(n) for b in BAUSTEINE for s in SIGNALE for a in ARTEN}
     zeilen = []
     for t in wochen:
         e1 = waehle(k, t, KURZ)
@@ -288,8 +302,8 @@ def handeln(k: Kette) -> tuple[dict, pd.DataFrame]:
                 continue
             for s in SIGNALE:
                 if an[s]:
-                    aus[b, s, "vor"][t:t1 + 1] += ANTEIL * erg[0]
-                    aus[b, s, "nach"][t:t1 + 1] += ANTEIL * erg[1]
+                    for a, g in zip(ARTEN, erg):
+                        aus[b, s, a][t:t1 + 1] += ANTEIL * g
         zeilen.append(z)
     return {x: pd.Series(y, k.tage) for x, y in aus.items()}, pd.DataFrame(zeilen)
 
@@ -390,12 +404,12 @@ def rechnen() -> dict:
         fl = x or fl
     grenze = pd.Period(SUCHE_BIS, "W-FRI").start_time
     teil = {"suche": lambda s: s[s.index.start_time < grenze], "pruefung": lambda s: s[s.index.start_time >= grenze]}
-    alle = [{"baustein": b, "signal": s, **{f"{sym}_{p}_{a}": sharpe(f(wo[sym][b, s, a])) for sym in JAHRE for p, f in teil.items() for a in ("vor", "nach")}} for b in BAUSTEINE for s in SIGNALE]
+    alle = [{"baustein": b, "signal": s, **{f"{sym}_{p}_{a}": sharpe(f(wo[sym][b, s, a])) for sym in JAHRE for p, f in teil.items() for a in ARTEN}} for b in BAUSTEINE for s in SIGNALE]
     sieger = max(alle, key=lambda x: x["spy_suche_nach"])
     x = (sieger["baustein"], sieger["signal"])
     erg = {}
     for sym in JAHRE:
-        p = {a: teil["pruefung"](wo[sym][*x, a]) for a in ("vor", "nach")}
+        p = {a: teil["pruefung"](wo[sym][*x, a]) for a in ARTEN}
         s0 = teil["suche"](wo[sym][*x, "nach"])
         fak = .10 / (s0.std(ddof=1) * 52**.5)
         z = p["nach"].to_numpy()
@@ -403,8 +417,10 @@ def rechnen() -> dict:
         bs = z[i].mean(1) / z[i].std(1, ddof=1) * 52**.5
         a, t, b = alpha(z * fak, teil["pruefung"](etf[sym]).to_numpy())
         nav = (z * fak).cumsum()
+        y = p["streng"].to_numpy()
+        streng = {"sharpe": sharpe(y), "intervall": np.quantile(y[i].mean(1) / y[i].std(1, ddof=1) * 52**.5, [.025, .975]).tolist(), "t": alpha(y, teil["pruefung"](etf[sym]).to_numpy())[1]}
         erg[sym] = {"sharpe": sharpe(z), "sharpe_vor": sharpe(p["vor"].to_numpy()), "intervall": np.quantile(bs, [.025, .975]).tolist(), "alpha": a, "t": t, "beta": b,
-                    "rendite": float(z.mean() * 52 * fak), "tiefster": float((nav - np.maximum.accumulate(np.r_[0, nav])[1:]).min()), "schlechteste_woche": [str(p["nach"].idxmin().end_time.date()), float(z.min() * fak)], "wochen": len(z), "im_markt": float(sig[sym].loc[sig[sym]["tag"] >= "2017-01-01", x[1]].mean())}
+                    "rendite": float(z.mean() * 52 * fak), "tiefster": float((nav - np.maximum.accumulate(np.r_[0, nav])[1:]).min()), "schlechteste_woche": [str(p["nach"].idxmin().end_time.date()), float(z.min() * fak)], "streng": streng, "wochen": len(z), "im_markt": float(sig[sym].loc[sig[sym]["tag"] >= "2017-01-01", x[1]].mean())}
     s, q, i = erg["spy"], erg["qqq"], erg["iwm"]
     punkte = [s["sharpe"] > 0 and s["intervall"][0] > 0, s["alpha"] > 0 and s["t"] >= 2, q["sharpe"] > 0 and i["sharpe"] > 0]
     urteil = "haelt" if all(punkte) else "teils" if min(s["sharpe"], q["sharpe"], i["sharpe"]) > 0 else "kippt"
@@ -421,7 +437,7 @@ def rechnen() -> dict:
         m = z.groupby(z.index.end_time.to_period("M")).last()
         verlauf[sym] = {"monat": [str(i_) for i_ in m.index], "stand": m.round(3).tolist()}
     kosten = {b: float(1e4 * (wo["spy"][b, "immer", "vor"] - wo["spy"][b, "immer", "nach"]).mean() / (wo["spy"][b, "immer", "vor"].std() + 1e-12)) for b in BAUSTEINE}
-    hilft = [[sym, b, y[f"{sym}_pruefung_nach"] > x_[f"{sym}_pruefung_nach"]] for sym in JAHRE for b in BAUSTEINE for y, x_ in [(next(q for q in alle if (q["baustein"], q["signal"]) == (b, "kurve")), next(q for q in alle if (q["baustein"], q["signal"]) == (b, "immer")))]]
+    hilft = [[sym, b, y[f"{sym}_pruefung_nach"] > x_[f"{sym}_pruefung_nach"], y[f"{sym}_pruefung_streng"] > x_[f"{sym}_pruefung_streng"]] for sym in JAHRE for b in BAUSTEINE for y, x_ in [(next(q for q in alle if (q["baustein"], q["signal"]) == (b, "kurve")), next(q for q in alle if (q["baustein"], q["signal"]) == (b, "immer")))]]
     iv = {sym: {p: {c: float(m[c].mean()) for c in ("iv30", "iv90", "danach", "kurve", "praemie")} for p, m in (("suche", z[z["tag"] < "2017-01-01"]), ("pruefung", z[z["tag"] >= "2017-01-01"]))} for sym, z in sig.items()}
     kriterien = [{"text": "SPY: Sharpe Ratio nach Kosten, untere Grenze der 95-%-Spanne über null", "wert": s["intervall"][0], "grenze": 0, "erfuellt": punkte[0]},
                  {"text": "SPY: Alpha nach Abzug des Aktienrisikos mit t-Wert ab 2", "wert": s["t"], "grenze": 2, "erfuellt": punkte[1]},

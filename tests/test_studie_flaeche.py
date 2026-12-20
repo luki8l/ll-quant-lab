@@ -92,3 +92,18 @@ def test_dividenden_aus_yahoo(monkeypatch):
     monkeypatch.delenv("OPTIONEN_ORT", raising=False)
     monkeypatch.setattr(f.w, "yahoo", lambda s, b: pd.DataFrame({"Close": roh * fak if b else roh}))
     assert f.dividenden("iwm").tolist() == pytest.approx([0, 0, 2, 0, 1, 0], abs=1e-9)
+
+
+def test_streng_ohne_stoerung_gleich_und_mit_dividende_schlechter(fair):
+    e1 = f.waehle(fair, 20, f.KURZ)
+    t = f.beine(fair, 20, "call25", e1, None)
+    _, nach, streng = f.lauf(fair, 20, fair.letzter[e1], t)
+    assert streng == pytest.approx(nach, abs=2e-5)  # Optionen und ETF laufen hier gleichzeitig, keine Dividende
+    i = 20 + 5
+    tief = [(e1, 80.0, True, -1.0)]
+    alt = fair.D
+    fair.D = alt.copy()
+    fair.D[i] = 1.5
+    _, nach, streng = f.lauf(fair, 20, fair.letzter[e1], tief)
+    fair.D = alt
+    assert (nach - streng).sum() == pytest.approx((1.5 - 80 * .03 * fair.T(i - 1, e1)) / fair.S[20], abs=2e-3)
