@@ -607,6 +607,52 @@ Festgeschrieben am 20.12.2026 vor der ersten Rechnung. Neville, Draaisma, Funnel
 - Die Preise kommen direkt vom Statistikamt BLS (CUUR0000SA0). Es ist dieselbe Reihe wie CPIAUCNS, FRED antwortete von GitHub aus nicht.
 - Unsere Phasenregel trifft 2007 und 2021, macht aber aus 1966 bis 1980 eine einzige Phase. Für die Gegenprobe am Original gelten deshalb die Daten aus dem Paper. Die Gegenprobe passt: Aktien −7,5 % (Paper −7), Momentum +7,7 % (+8), Energie +0,5 % (+1).
 
+### 20. Fläche: Verdient man noch daran, Schwankung zu verkaufen? (`flaeche`)
+
+Festgeschrieben am 20.12.2026, nach Prüfung der Datenqualität, vor jeder Rendite. Optionen kosten meist mehr, als sie später wert sind. Wer sie verkauft und das Kursrisiko täglich absichert, verdient diese Prämie. Johnson (2017, JFQA) zeigt: Die Form der Volatilitäts-Kurve sagt, wann die Prämie hoch ist. Gegenseite: Dew-Becker und Giglio (2025, Fed Chicago WP 2025-17) finden, dass die Prämie nach Abzug des Aktienrisikos seit etwa 2010 bei null liegt. Beide geöffnet, Johnson nur die Zusammenfassung.
+
+**Daten.** Tagesschluss aller Optionen auf SPY (2008 bis 12.12.2025), QQQ (ab 2011) und IWM mit Geld- und Briefkurs: Philipp Dubach, „options-dataset-hist“ (MIT-Lizenz), Kopie auf GitHub (anahatsingh-ui). Das Original ist offline, die ursprüngliche Quelle nennt der Autor nicht. Die mitgelieferten Volatilitäten und Deltas sind lückenhaft, wir rechnen sie selbst. Ins Repo kommen nur gerechnete Ergebnisse, keine Optionskurse. Zins: dreimonatige US-Staatspapiere (aus `krisen.json`).
+
+**Rechnung je Tag und Laufzeit**
+- Terminkurs F aus der Put-Call-Parität am Strike mit dem kleinsten Abstand zwischen Call- und Put-Mitte. Implizite Volatilität nach Black-Scholes aus der Mitte von Geld und Brief, je Strike aus der Option aus dem Geld (Put unter F, Call ab F). Delta nach derselben Formel.
+- IV30 und IV90: Volatilität am Geld, Varianz mal Zeit linear zwischen den zwei nächsten Laufzeiten (mindestens 7 Tage).
+
+**Acht Bausteine**, jeweils am letzten Handelstag der Woche eröffnet. Kurze Laufzeit: Verfall mit 21 bis 45 Tagen, am nächsten an 30. Lange Laufzeit: 70 bis 120 Tage, am nächsten an 90. Fehlt eine passende Laufzeit oder ein Kurs, gibt es in der Woche keinen Handel. Verkaufte Optionen brauchen einen Geldkurs von mindestens 0,05 Dollar.
+1. `straddle`: Call und Put am Geld verkaufen (Strike am nächsten an F).
+2. `put25`: Put mit Delta −0,25 verkaufen.
+3. `put10`: Put mit Delta −0,10 verkaufen.
+4. `call25`: Call mit Delta 0,25 verkaufen.
+5. `schiefe`: Put 25 verkaufen, Call 25 kaufen.
+6. `kondor`: Straddle verkaufen, Put 10 und Call 10 kaufen. Der Verlust ist begrenzt.
+7. `lang`: Straddle mit langer Laufzeit verkaufen.
+8. `kalender`: kurzen Straddle verkaufen, langen kaufen, Menge so, dass das Vega beim Start null ist.
+
+Alles endet am letzten Handelstag vor oder am Verfall der kurzen Laufzeit. Kurze Optionen zahlen dann ihren inneren Wert zum Schlusskurs aus, lange werden zum Marktpreis geschlossen.
+
+**Vier Signale**, gemessen am Handelstag davor: `immer`; `kurve` (IV90 über IV30); `praemie` (IV30 über der Schwankung der letzten 21 Tage); `beides`. Macht 32 Varianten. Alle werden gespeichert.
+
+**Absicherung und Kosten.** Delta der Position jeden Tag zum Schlusskurs mit dem ETF auf null gestellt, Finanzierung zum Zins, Dividenden eingerechnet. Verkauf zum Geldkurs, Kauf zum Briefkurs, 0,65 Dollar je Kontrakt und Handel, 1 bp auf gehandelte ETF-Stücke. Dazwischen Bewertung zur Mitte. Fehlt an einem Tag der Kurs, gilt die letzte Volatilität weiter. Gewinn je Tag geteilt durch den ETF-Kurs beim Start, jede Wochenposition mit einem Viertel des Kapitals. Frühe Ausübung wird ignoriert.
+
+**Suchen und prüfen**
+- Gesucht wird nur auf SPY von 2008 bis Ende 2016: Es gewinnt die Variante mit der höchsten Sharpe Ratio nach Kosten (Wochenrenditen). Entscheidend ist der Tag des Gewinns, nicht der Start der Position.
+- Geprüft wird genau dieser eine Sieger von 2017 bis Ende 2025, auf SPY, QQQ und IWM.
+
+**Urteil**
+1. SPY: Sharpe Ratio nach Kosten über null, das 95-%-Intervall liegt ganz darüber (Block-Bootstrap, Blöcke im Mittel 13 Wochen, 10.000 Züge).
+2. SPY: Die Rendite nach Abzug des Aktienrisikos (Alpha aus Wochenrenditen gegen den ETF über Zins) ist positiv mit t-Wert ab 2 (Newey-West, 8 Wochen).
+3. QQQ und IWM: Sharpe Ratio nach Kosten jeweils über null.
+- **Hält:** alle drei. **Teils:** Sharpe Ratio nach Kosten in allen drei ETFs über null, aber 1 oder 2 fehlt. **Kippt:** sonst.
+
+**Nur zur Ansicht, zählt nicht**
+- Alle 32 Varianten früher gegen später, vor und nach Kosten, für alle drei ETFs. Rangkorrelation zwischen Suche und Prüfung.
+- Die Prämie über die Zeit: kurzer Straddle, immer, vor Kosten, Sharpe Ratio je drei Jahre.
+- Größter Verlust und schlechteste Woche, auf 10 % Schwankung skaliert (gemessen in der Suche).
+- Die Fläche selbst: SPY, jede Woche, Strikes von 80 bis 115 % des Kurses, Laufzeiten 14 bis 365 Tage, als gerechnete Volatilität.
+
+**Nicht blind.** Grob bekannt: Schwankung zu verkaufen lief von 2010 bis 2017 gut und verlor im Februar 2018 und im März 2020 viel. Nicht bekannt waren die Zahlen nach Geld-Brief-Spanne, die Wirkung der Signale und die Ergebnisse für QQQ und IWM.
+
+**Folge.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ wird der Sieger ein Kandidat für den Vergleich ab 2028.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
