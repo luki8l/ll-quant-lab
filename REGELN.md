@@ -822,6 +822,10 @@ Festgeschrieben am 20.12.2026 vor der ersten Rendite. Lukas sucht einen Vorteil 
 
 **Nicht blind.** Gelesen: das Paper bis 2020. In Suchergebnissen gesehen: Eine verwandte Daytrading-Regel (Zarattini, Aziz und Barbon, „Noise Area“) hatte in einer Nachrechnung bis 2024 eine Sharpe Ratio von 1,34 und danach nur 0,39. Wir erwarten also eher wenig.
 
+**Nachträge zu Nr. 24** (20.12.2026, nach dem ersten Lauf)
+- Ein zweiter Agent hat Gamma, Volatilität und Handel mit eigenem Code nachgerechnet: dasselbe Urteil, −0,91 % pro Jahr nach Kosten (Hauptrechnung −0,88 %), t-Wert der Gamma-Differenz 1,71 (1,59), seit Juni 2020 −2,3 % (−2,2 %). Sein Gamma hat zu 92 bis 97 % das gleiche Vorzeichen wie das des Datenanbieters.
+- Seine Proben: Mit 0,5 bp Kosten je Seite würde knapp „Teils“ (+0,7 % pro Jahr, t 0,5). Einstieg 15:30 statt 15:31 und ohne das Jahr 2020 bleibt es „Kippt“.
+
 ### 25. Rückprall: Wird man bezahlt, wenn man nach dem Druck kauft? (`rueckprall`)
 
 Rahmen festgeschrieben am 20.12.2026 vor der ersten Rendite. Dieselbe Idee von der anderen Seite, als Swing-Trade: Wenn Händler und gehebelte Fonds zum Schluss verkaufen müssen, ist der Kurs danach zu tief. Im selben Paper dreht der Aktienmarkt einen Teil der letzten halben Stunde in den nächsten Tagen zurück. Baltussen, van Bekkum und Da (2019, Zusammenfassung gelesen): Seit viel Geld in Index-Produkten steckt, folgt bei Indizes auf einen Ausschlag eher die Gegenbewegung.
@@ -849,6 +853,10 @@ Rahmen festgeschrieben am 20.12.2026 vor der ersten Rendite. Dieselbe Idee von d
 
 **Folge für 24 und 25.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ läuft die Regel als Papier-Test mit eingefrorenen Regeln mit.
 
+**Nachträge zu Nr. 25** (20.12.2026, nach dem ersten Lauf)
+- Mit den Dividenden von IWM bleibt derselbe Sieger vorn. Ein zweiter Agent hat Suche und Prüfung mit eigenem Code nachgerechnet: gleicher Sieger (Suche Sharpe 1,05), in der Prüfung Alpha 1,65 % pro Jahr, t 1,32, dasselbe Urteil.
+- Seine Proben: Kauf erst am nächsten Morgen t 0,58, Signal schon um 15:49 Uhr t 1,47, ohne Gamma-Filter t 1,38.
+
 ### 26. Endspurt: Drehen die Verlierer des Tages in der letzten halben Stunde? (`endspurt`)
 
 Festgeschrieben am 20.12.2026 vor der ersten Rendite. Nr. 24 und 25 haben mit drei ETFs zu wenig Wetten, um einen kleinen Vorteil von Glück zu trennen. Hier sind es Hunderte Aktien an jedem Tag. Der Grund: Gegen Schluss kaufen Privatanleger gern die Verlierer des Tages nach, und Leerverkäufer decken sich vor der Nacht ein. Beides drückt die Verlierer nach oben. Baltussen, Da und Soebhag („End-of-Day Reversal“, 2024) finden genau das. Das Paper haben wir nur im Suchergebnis gesehen, nicht geöffnet. Wir lesen es vor dem Artikel. Ein Gegenpaper haben wir noch nicht gelesen.
@@ -874,6 +882,11 @@ Festgeschrieben am 20.12.2026 vor der ersten Rendite. Nr. 24 und 25 haben mit dr
 **Nicht blind.** Aus dem Gedächtnis bekannt: Das Paper berichtet einen deutlichen Rückprall in der letzten halben Stunde, vor allem bei Verlierern. Unsere Zahlen kennen wir nicht. Ob nach realistischen Kosten etwas übrig bleibt, ist offen.
 
 **Folge.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ läuft die Regel als Papier-Test mit eingefrorenen Regeln mit.
+
+**Nachträge zu Nr. 26** (20.12.2026, nach dem ersten Lauf)
+- Ein zweiter Agent hat alles mit eigenem Code nachgerechnet: derselbe Sieger (`1500_vortag_10`), dasselbe Urteil, −2,07 bp pro Tag nach Kosten, t −5,1. Alle zwölf Varianten lagen schon in der Suche nach Kosten im Minus.
+- Seine Proben: Mit 1 bp Kosten je Seite etwa null. Nur die 100 umsatzstärksten Firmen: auch null. Der Rückprall vor Kosten ist klein: Verlierer +0,9 bp, Gewinner −1,0 bp gegen den Schnitt aller Aktien.
+- Das Paper lesen wir noch vor dem Artikel. Bis dahin steht nur das Ergebnis im Repo.
 
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
