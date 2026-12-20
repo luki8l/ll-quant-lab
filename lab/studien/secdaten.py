@@ -171,7 +171,8 @@ def _nachfolger(r: pd.DataFrame) -> dict[int, int]:
     beginn = r.groupby("cik").erst.min()
     m["letzter"], m["erster"] = m.cik_alt.map(r.groupby("cik").letzt.max()), m.cik_neu.map(beginn)
     tage = (m.erster - m.letzter).dt.days
-    m = m[(m.cik_alt.map(beginn) < m.erster) & tage.between(0, 550)]  # die alte fängt früher an, sonst könnten sich zwei am selben Tag im Kreis verbinden.sort_values(["erster", "cik_neu", "cik_alt"]).drop_duplicates("cik_alt").drop_duplicates("cik_neu")
+    m = m[(m.cik_alt.map(beginn) < m.erster) & tage.between(0, 550)]  # die alte fängt früher an, sonst könnten sich zwei am selben Tag im Kreis verbinden
+    m = m.sort_values(["erster", "cik_neu", "cik_alt"]).drop_duplicates("cik_alt").drop_duplicates("cik_neu")
     kette = dict(zip(m.cik_alt.tolist(), m.cik_neu.tolist()))
     for a in kette:
         while kette[a] in kette:

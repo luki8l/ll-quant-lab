@@ -6,8 +6,8 @@ Ein Labor für Anlagestrategien: Modellfonds mit festen Verlustgrenzen, nachgeba
 
 - **Fonds:** Vier Gläser, deren Füllstand zeigt, wie viel Verlust ein Fonds noch verträgt. Mit Zeitregler durch 2008, 2018, 2020 und 2022.
 - **Mischen:** Eigenes Gesamtportfolio aus den Fonds, dazu 1.000 simulierte Zukünfte.
-- **Papers:** Erst tippen, dann auflösen: Was blieb nach der Veröffentlichung übrig?
-- **Aktien:** Zehn Duelle, je ein Großer gegen einen Kleinen. Wie viel Wachstum steckt im Preis, und wie oft haben Firmen das geschafft? Mit Reglern für Marge und Rendite und einem Rechner für eigene Firmen.
+- **Papers:** Ein Blog aus 21 nachgebauten Fragen. Erst tippen, dann auflösen: Hält, Teils oder Kippt?
+- **Aktien:** Zehn Duelle, je ein Großer gegen einen Kleinen. Wie viel Wachstum steckt im Preis, und wie oft haben Firmen das geschafft? Mit Reglern für Marge und Rendite und einem Rechner für eigene Firmen. Dazu Zielzonen: wie weit der Kurs in einer Woche, einem Monat und drei Monaten laufen kann, und in wie vielen von 100 Zukünften der Preis reicht.
 
 ## Wie wir arbeiten
 
@@ -23,7 +23,9 @@ Ein Labor für Anlagestrategien: Modellfonds mit festen Verlustgrenzen, nachgeba
 | `lab/` | Engine in Python: Daten, Simulator, Fondsregeln, Paper-Tests, Journal |
 | `tests/` | Tests für Engine und Journal |
 | `journal/` | Eingefrorene Entscheidungen des Vorwärts-Tests |
+| `lab/studien/` | Die Paper-Studien der zweiten Runde, je Frage eine Datei |
 | `thesen/` | Eingefrorene Aktienbewertungen vom Starttag |
+| `zonen/` | Eingefrorene Zielzonen, jede Woche eine Datei |
 | `research/` | Nachgebaute Experimente aus Papers |
 | `app/` | Webapp: React, TypeScript, Vite, ohne Server |
 
@@ -38,11 +40,13 @@ python -m lab.build     # Fonds, schreibt app/public/live.json
 python -m lab.auswahl   # Auswahl und Prüfung der Fonds 2.0 und 2.1
 python -m lab.pruefung --laden   # Prüfung der Endversion auf Daten vor 2007 und fremden Coins
 python -m lab.aktien    # Aktien-Duelle, schreibt app/src/data/aktien.json
+python -m lab.studien verfall hebel   # Paper-Studien, schreibt app/src/data/studien/
+python -m lab.zonen     # Zielzonen, friert sie in zonen/ ein
 
 cd app && npm install && npm run dev
 ```
 
-Die Nachtroutine (`.github/workflows/nacht.yml`) lädt jede Nacht Kurse, testet, schreibt fällige Entscheidungen ins Journal und aktualisiert die App-Daten. Jeden Samstag holt `aktien.yml` neue Bilanzen und gleicht sie mit der SEC ab (Secret `SEC_KONTAKT`).
+Die Nachtroutine (`.github/workflows/nacht.yml`) lädt jede Nacht Kurse, testet, schreibt fällige Entscheidungen ins Journal und aktualisiert die App-Daten. Jeden Samstag holt `aktien.yml` neue Bilanzen und gleicht sie mit der SEC ab (Secret `SEC_KONTAKT`), danach rechnet `zonen.yml` die Zielzonen. `studien.yml` rechnet jede Paper-Studie neu, sobald sich ihr Code ändert.
 
 **Veröffentlichen:** Repo in Vercel importieren, Root Directory `app`. Jeder Push baut die App neu.
 

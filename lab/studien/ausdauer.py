@@ -43,9 +43,15 @@ def laeufe(d: pd.DataFrame, x: pd.DataFrame) -> tuple[list[float], pd.DataFrame,
         z = o.loc[ohne_bruch(d, auswahl(d, s), s, s + 5), [s + k for k in range(1, 6)]]
         lebt, lauf = z.notna().cummin(axis=1), z.eq(1).cummin(axis=1)
         treffer, da = treffer + lauf.sum().to_numpy(), da + lebt.sum().to_numpy()
-        je.append(pd.DataFrame({"lauf": lauf[s + 5], "da": lebt[s + 5], "plus": lebt[s + 5] & (x.loc[z.index, range(s, s + 5)] > 0).all(axis=1), "p": z.mean(axis=1)}))
+        je.append(pd.DataFrame({"lauf": lauf[s + 5], "da": lebt[s + 5], "plus": lebt[s + 5] & (x.loc[z.index, range(s, s + 6)] > 0).all(axis=1), "p": z.mean(axis=1), "start": s} | {f"j{k}": z[s + k] for k in range(1, 6)}))
     j = pd.concat(je)
     return (treffer / da).tolist(), j[j.da], float(j.p[j.da].mean())
+
+
+def fair(j: pd.DataFrame) -> float:
+    """Fünferläufe, wenn jedes Jahr neu gewürfelt würde: Produkt der fünf Jahresanteile über dem Median je Startjahr, gewichtet nach Firmen."""
+    g = j.groupby("start")
+    return float((g[[f"j{k}" for k in range(1, 6)]].mean().prod(axis=1) * g.size()).sum() / len(j))
 
 
 def auswerten(d: pd.DataFrame) -> dict:
@@ -76,7 +82,7 @@ def auswerten(d: pd.DataFrame) -> dict:
         "kriterien": [{"text": f"Rangkorrelation des Umsatzwachstums {name(s)} unter 0,30", "wert": korr[s], "grenze": GRENZE_KORR, "erfuellt": korr[s] < GRENZE_KORR} for s in PAARE]
         + [{"text": "Höchstens 4,7 % der Firmen wachsen beim operativen Ergebnis fünf Jahre in Folge schneller als der Median", "wert": fuenfer, "grenze": GRENZE_LAUF, "erfuellt": b}],
         "kennzahlen": {"korrelation_mittel": float(np.mean(list(korr.values()))), "korrelation_spanne": [streu[s] for s in PAARE], "korrelation_ohne_zacken": [rang(glatt[s]) for s in PAARE], "zacken": [len(paare[s]) - len(glatt[s]) for s in PAARE], "fuenferlauf_umsatz": lauf_u[0][4], "fuenferlauf_op": fuenfer, "fuenferlauf_op_spanne": grenzen(zug[:, 0] / zug[:, 1]),
-                       "fuenferlauf_op_nur_dauerhaft_profitabel": float(plus.lauf.mean()), "anteil_dauerhaft_profitabel": float(lauf_op[1].plus.mean()), "anteil_ueber_median": {"umsatz": lauf_u[2], "op": lauf_op[2]},
+                       "fuenferlauf_op_nur_dauerhaft_profitabel": float(plus.lauf.mean()), "fairer_zufall": {"umsatz": fair(lauf_u[1]), "op": fair(lauf_op[1]), "op_nur_dauerhaft_profitabel": fair(plus) if len(plus) else np.nan}, "anteil_dauerhaft_profitabel": float(lauf_op[1].plus.mean()), "anteil_ueber_median": {"umsatz": lauf_u[2], "op": lauf_op[2]},
                        "beobachtungen": {"umsatz": len(lauf_u[1]), "op": len(lauf_op[1]), "firmen_op": len(je)}, "paper_fuenferlauf": {"umsatz": .063, "op": .036, "zufall": .031}},
         "bild": {"laeufe": {"jahre": [1, 2, 3, 4, 5], "umsatz": lauf_u[0], "op": lauf_op[0], "zufall": [.5**n for n in range(1, 6)]},
                  "fenster": [{"paar": name(s), "korrelation": korr[s], "firmen": len(paare[s])} for s in PAARE],

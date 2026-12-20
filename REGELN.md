@@ -423,6 +423,22 @@ Vorlagen: Base Rate Book (2016), Nissim (2023), Bottazzi und andere (2020). Alle
 ### Nachträge
 
 - Nr. 8, 1, 9, 3, 11: Nach dem ersten Lauf nur Hinweistexte, Autorennamen und eine Einheit in der Nebenanzeige korrigiert. Alle Urteile und Zahlen blieben gleich.
+- Nr. 14: Die Wikipedia-Liste des S&P 600 gibt es erst seit dem 27.08.2018. Genommen wurde der erste vollständige Stand vom 29.08.2018, ohne die 400 mittleren Firmen. Entschieden vor der ersten Rechnung.
+- Nr. 14: Verlustmaß zum Paper einmal auf das Niveau der echten Schwankung gebracht, Faktor nur aus der Zeit vor dem Test. Stand im Dossier, nicht in der Regel. Ohne ihn liegen gemeinsame und eigene Formel praktisch gleichauf: Im Lab bleibt es knapp bei „Teils“, in der unabhängigen Nachrechnung wird „Hält“ daraus. Das Urteil zum Paper ist also ein Patt, das Urteil zur Zone hängt nicht daran.
+- Nr. 15: Die Regel sagt nicht, wie breit Vergleich A streut. Genommen: die Streuung der Grundrate, so verschoben, dass ihr Mittelwert passt. Festgelegt vor dem Lauf. Das ist die strengste von drei Lesarten, mit den beiden anderen (um den Median, oder nur ein Punkt) schneidet A schlechter ab.
+- Nr. 12, 13, 15: Nach der unabhängigen Nachrechnung einen Codefehler im SEC-Lader behoben. Sortieren und Entdoppeln der Nachfolgefirmen standen hinter einem Kommentarzeichen, dadurch fehlte Broadcom 2009 bis 2013. Die Zahlen ändern sich ab der dritten Stelle, die Urteile nicht.
+- Nr. 12: „Dauerhaft profitabel“ prüft jetzt alle sechs Jahre statt fünf. Dazu neu der faire Zufallswert, weil Verlustjahre nie über dem Median zählen und 3,1 % deshalb zu hoch gegriffen ist. Nr. 13: Rangkorrelation und Abstieg aus der obersten Gruppe ergänzt. Alles nur zur Ansicht.
+- Nr. 12 bis 15: Alle Urteile von einem zweiten Agent ohne den Rechencode des Labs bestätigt.
+
+## Zielzonen in der App (festgeschrieben am 20.12.2026, vor der ersten abgelaufenen Zone)
+
+- Kurz: Zone 1.0 aus Studie 14, unverändert, für 5, 21 und 63 Handelstage. Lang: Langfrist-Zone aus Studie 15 mit dem Hinweis, was im Test nicht gestimmt hat.
+- Jeden Samstag rechnet `lab/zonen.py` alles neu und legt die Zonen in `zonen/<Stand>.json` ab. Dateien dort werden nie geändert oder gelöscht.
+- Fehlt ein Kurs oder springt einer in den letzten fünf Tagen um mehr als rund 90 % nach oben oder 48 % nach unten, bricht der Lauf ab. Dann wird von Hand geprüft, ob es ein vergessener Aktiensplit ist.
+- Nachkontrolle: Ein Treffer ist, wenn der nur um Splits bereinigte Schlusskurs nach genau 5, 21 oder 63 Handelstagen in der eingefrorenen Zone liegt. Gezählt wird auch die Faustformel zum Vergleich.
+- Die Fenster überlappen, und die 20 Aktien laufen oft gemeinsam. Eine Aussage zur Trefferquote gibt es deshalb frühestens nach einem Jahr. Grenze dann wie in Studie 14: Monatszone zwischen 70 und 90 % (breiter, weil nur 20 Aktien).
+- Nachkontrolle lang: `umsatz_jahr1` gegen den echten Umsatz, zusammen mit den Thesen am 18.12.2027.
+- Die Zonen ändern nichts an `thesen/` und nichts an den Fonds.
 - Nr. 2, 5, 6: Nach dem ersten Lauf nur Zusatzzahlen ergänzt (Sharpe Ratio aus Tagesrenditen, weil das Paper so rechnet).
 - Nr. 11: Die Regel war fast nicht zu verfehlen. In simulierten Märkten ohne jedes Muster lag der Median je nach Annahme in 83 bis 93 % der Fälle unter null, weil jede Variante seltener investiert ist (`research/dip/zufall.py`). „Hält“ heißt deshalb: Warten kostet Zeit im Markt. Es heißt nicht, dass Rücksetzer schlechte Einstiege sind.
 - **Gegenrechnung:** Zwei getrennte Prüfer haben die Studien 1 bis 11 nur nach diesen Regeln und ohne den Lab-Code neu programmiert. Alle elf Urteile sind gleich, kein Rechenfehler. Bei Nr. 10 hängt „Teils“ am Handelstag: Mit Kalender-Regeln einen Tag später oder Handel am Signalschluss läge die Korrelation bei −0,30 beziehungsweise −0,28.

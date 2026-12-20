@@ -29,6 +29,12 @@ def vorsprung(x: pd.DataFrame) -> pd.Series:
     return x.loc[x.gruppe == 4, range(6)].median() - x[range(6)].median()
 
 
+def raus(x: pd.DataFrame) -> float:
+    """Anteil der obersten Gruppe, der nach fünf Jahren nicht mehr im obersten Fünftel ist, nur Firmen mit Zahl."""
+    da = x[x[5].notna()]
+    return float((fuenftel(da[5])[da.gruppe == 4] < 4).mean())
+
+
 def rest(x: pd.DataFrame) -> pd.Series:
     v = vorsprung(x)
     return v / v[0]
@@ -52,6 +58,7 @@ def auswerten(d: pd.DataFrame) -> dict:
                       {"text": "Nach fünf Jahren sind höchstens 65 % des Vorsprungs übrig, sonst kippt die Aussage", "wert": wert, "grenze": .65, "erfuellt": wert <= .65}],
         "kennzahlen": {"rest5": wert, "rest5_spanne": np.quantile(zug, [.025, .975]).tolist(), "rest5_je_start": {s: float(r.loc[5, s]) for s in STARTS}, "firmen": {s: len(z) for s, z in x.items()}, "firmen_nach5": {s: len(z) for s, z in bleibt.items()},
                        "vorsprung0": {s: float(vorsprung(z)[0]) for s, z in x.items()}, "rest5_nur_ueberlebende": float(np.mean([rest(z)[5] for z in bleibt.values()])),
+                       "rangkorrelation": {h: float(np.mean([z[0].corr(z[h], method="spearman") for z in x.values()])) for h in NACH}, "raus_aus_oberster": float(np.mean([raus(z) for z in x.values()])),
                        "ohne_zahlen_nach5": {"oberste_gruppe": float(np.mean([z.loc[z.gruppe == 4, 5].isna().mean() for z in x.values()])), "alle": float(np.mean([z[5].isna().mean() for z in x.values()]))},
                        "literatur": {"fama_french_rest5": .62**5, "base_rate_book_korrelation": [.91, .79, .72], "nissim_korrelation_1_3_4": [.723, .513, .461]}},
         "bild": {"gruppen": {"jahre": list(range(6)), "reihen": {str(g + 1): np.mean([z.loc[z.gruppe == g, range(6)].median() for z in x.values()], axis=0).tolist() for g in range(5)}, "alle": np.mean([z[range(6)].median() for z in x.values()], axis=0).tolist()},

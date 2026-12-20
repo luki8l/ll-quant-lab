@@ -4,11 +4,14 @@ Das Projekt wächst wie ein Blog: Lukas bringt ein Paper oder eine Idee, wir tes
 
 ## Ein neues Paper aufnehmen
 
-1. Paper und das stärkste Gegenpaper suchen. Nur Quellen nennen, die wirklich geöffnet wurden.
+1. Paper und das stärkste Gegenpaper suchen. Nur Quellen nennen, die wirklich geöffnet wurden. Gute Kandidaten stehen in `QUEUE` (`app/src/content/papers.ts`).
 2. Ja-Nein-Frage, Test und Urteilsregel in `REGELN.md` ergänzen, committen und pushen, **bevor** gerechnet wird. Wer Ergebnisse schon kennt, schreibt das dazu.
-3. Test in `lab/papers.py`, `python -m lab.papers` laufen lassen.
-4. Text in `app/src/content/papers.ts`: Zahlen immer aus `papers.json` einsetzen, nie abtippen. Eintrag aus `QUEUE` entfernen.
-5. Urteil nach der Regel, auch wenn es ein Nein ist.
+3. Studie als `lab/studien/<id>.py` mit `def rechnen() -> dict` bauen, Loader aus `werkzeug.py` nehmen, Test mit erfundenen Daten in `tests/test_studie_<id>.py`. Auf einem Zweig `studie/<name>` pushen, dann rechnet GitHub (`studien.yml`). Hier in der Shell sind die Datenquellen nicht erreichbar, das ist so gewollt.
+4. Ein zweiter Agent rechnet unabhängig nach, nur nach `REGELN.md`. Erst dann auf `main`. Dort schreibt der Lauf `app/src/data/studien/<id>.json` und das Urteil in `urteile.json`.
+5. Eintrag in `app/src/content/blog.ts`, Text in `app/src/content/studien/<id>.tsx`: Zahlen immer aus dem JSON einsetzen, nie abtippen. Eintrag aus `QUEUE` entfernen.
+6. Urteil nach der Regel, auch wenn es ein Nein ist. Änderungen nach dem ersten Lauf kommen unter „Nachträge“.
+- Daten von Ken French und der Cboe nur als Kennzahlen zeigen, nie als Reihe. Open Source Asset Pricing ist CC BY 4.0.
+- Wer Varianten ausprobiert, speichert alle, nicht nur den Sieger (Studie `glueck`).
 
 ## Eine Methode in einen Fonds übernehmen
 
@@ -24,6 +27,12 @@ Das Projekt wächst wie ein Blog: Lukas bringt ein Paper oder eine Idee, wir tes
 - `thesen/` nie ändern oder löschen. Nachkontrolle am 18.06.2027 und 18.12.2027: Umsatz gegen `ziel12`.
 - Notiztexte in `app/src/content/aktien.ts` rechnen mit `aktien-notizen.json` (Stand vom 18.12.2026). Nur zusammen mit neuen Texten neu schreiben: `python -m lab.aktien --notizen`.
 - Bilanzen lädt nur GitHub Actions (`aktien.yml`). Die Kontaktadresse für die SEC steht nur im Secret, nie im Code.
+
+## Zielzonen
+
+- Rechenkerne `lab/zone.py` (Wochen, Monate) und `lab/langfrist.py` (zehn Jahre), wöchentlicher Lauf `lab/zonen.py` über `zonen.yml`, Anzeige `app/src/parts/Zonen.tsx`.
+- `zonen/` nie ändern oder löschen. Die Nachkontrolle zählt sich selbst.
+- Zonen sind Spannen, keine Kursziele und keine Kaufsignale. So auch in Texten schreiben.
 
 ## Stil der App
 

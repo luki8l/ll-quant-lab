@@ -6,6 +6,7 @@ import { day, num, pct, usd } from '../lib/fmt'
 import { BOTTOM, drawGlass, Slosh, TOP } from '../lib/glass'
 import { useGlass } from '../lib/useGlass'
 import { Rechner } from '../parts/Rechner'
+import { Zonen } from '../parts/Zonen'
 
 const D = aktien.duelle, ALLE = D.flatMap((d) => [d.gross, d.klein]), HOCH = 0.6, VOLL = 2
 const lvl = (g: number) => Math.max(0.004, Math.min(1, g / HOCH))
@@ -54,7 +55,7 @@ export function Aktien() {
     [a.qualitaet.rendite, 'Verdient genug auf das eingesetzte Kapital', kap <= 0 ? 'braucht kaum Kapital' : `${pct((a.ebit * 0.79) / kap, 0)}, nötig ${pct(a.zins)}`],
     [a.qualitaet.marge, 'Operative Marge hält oder steigt', `${pct(a.ebit_marge_vor3, 0)} → ${pct(a.ebit / a.umsatz, 0)}`],
     [a.qualitaet.schulden, 'Schulden im Griff', netto <= 0 ? 'mehr Cash als Schulden' : a.ebitda > 0 ? `${num(netto / a.ebitda, 1)}-mal der Jahresgewinn vor Abschreibungen, Grenze 2` : 'kein Gewinn'],
-    [a.qualitaet.aktien, 'Verwässert Aktionäre kaum', `${a.aktien_wachstum > 0.0005 ? '+' : ''}${pct(a.aktien_wachstum)} Aktien pro Jahr`],
+    [a.qualitaet.aktien, 'Verwässert Aktionäre kaum', `${a.aktien_wachstum > 0.0005 ? '+' : ''}${pct(a.aktien_wachstum)} Aktien pro Jahr, Grenze 1 %`],
   ]
   const rang = [...ALLE].sort((x, y) => y.szenarien.mitte / y.boersenwert - x.szenarien.mitte / x.boersenwert)
   const gruppen = (['guenstig', 'fair', 'ambitioniert', 'hoffnung'] as const).map((k) => [k, rang.filter((x) => x.urteil === k)] as const).filter(([, l]) => l.length)
@@ -111,11 +112,14 @@ export function Aktien() {
           <div>
             <h3>Qualität: {a.punkte} von 5</h3>
             <ul className="fragen">{fragen.map(([ja, n, z]) => <li key={n}><i className={ja ? 'ja' : undefined} aria-label={ja ? 'Ja' : 'Nein'} role="img">{ja ? '✓' : '×'}</i><span>{n}<small>{z}</small></span></li>)}</ul>
+            <p className="src">Die Grenze von 1 % bei neuen Aktien haben wir gesetzt. In unserem <a href="#verwaesserung">Paper-Test</a> war der Effekt da, aber zu klein, um sie zu belegen.</p>
           </div>
         </div>
         {a.these && aktien.these && <p className="these"><b>Eingefroren mit Kursen vom {day(aktien.these)}: {URTEIL[a.these.urteil][0]}.</b> {a.start > 0.005 ? `Liegt der Jahresumsatz in zwölf Monaten unter ${usd(a.these.ziel12[0])}, war sogar unser vorsichtiger Fall zu optimistisch. Beim Start waren es ${usd(a.these.umsatz)}.` : `Wir nehmen kein Wachstum an. Fällt der Jahresumsatz in zwölf Monaten unter ${usd(a.these.ziel12[0])}, war sogar das zu optimistisch.`}</p>}
         <button className="gap" onClick={() => { waehle(weiter.gross.ticker); buehne.current?.scrollIntoView() }}>Nächstes Duell: {weiter.name}</button>
       </section>
+
+      <Zonen ticker={a.ticker} zins={a.zins} />
 
       <section className="pad alle">
         <h2>Alle zwanzig im Vergleich</h2>

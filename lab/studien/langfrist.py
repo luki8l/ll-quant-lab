@@ -7,7 +7,7 @@ Vergangenheit  Wachstum über die längste vorhandene Strecke von höchstens dre
 Positiv        Die operative Marge im Startjahr und der Median sind beide über null. Sonst bekäme die Firma auch in der App keine Zone.
 Größenklasse   Umsatz auf Dollar von 2015 umgerechnet mit den US-Verbraucherpreisen: 2010 geteilt durch 0,92, 2015 bleibt.
 Wachstum       Pro Jahr vom Umsatz im Startjahr zum Umsatz zehn Jahre später, in der Vorhersage genauso aus jedem Pfad.
-Vergleich A    Drei-Jahres-Wachstum, wie in der App zwischen 0 und 40 %, läuft auf 2,5 % aus. Darum herum die Streuung der Grundrate, so verschoben, dass ihr Mittelwert passt.
+Vergleich A    Drei-Jahres-Wachstum, wie in der App zwischen 0 und 40 %, läuft auf 2,5 % aus. Darum herum die Streuung der Grundrate, so verschoben, dass ihr Mittelwert passt. Das ist die strengste Lesart für uns: um den Median oder als Punkt wäre A schlechter.
 Vergleich B    Dieselbe Methode mit rho = 0.
 CRPS           Mittel über die Firmen je Startjahr, dann Mittel der beiden Startjahre. Das entscheidet.
 Gegenprobe     Dieselben Zahlen ohne Firmen, deren Umsatz im Startjahr, in den drei Jahren davor oder im Zieljahr ein Ausreißer um mehr als Faktor 2 ist (zacken). Nur zur Ansicht.

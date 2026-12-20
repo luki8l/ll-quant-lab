@@ -98,3 +98,15 @@ def test_auswahl(daten, monkeypatch):
     monkeypatch.setattr(s, "BEKANNT", [(1, "Viele Posten", 2015, .9, None)])
     with pytest.raises(RuntimeError):
         s.pruefen(daten)
+
+
+def test_kette_nimmt_den_fruehesten_nachfolger():
+    """Passen zwei neue Nummern zur selben alten, gilt die mit dem früheren ersten Bericht, egal in welcher Reihenfolge sie stehen."""
+    r = pd.DataFrame([
+        (1, "Alt", "Revenues", "2011-12-31", "2012-02-20", 300 * M, "2012-02-20", 300 * M), (1, "Alt", "NetIncomeLoss", "2011-12-31", "2012-02-20", 7, "2012-02-20", 7),
+        (2, "Früh", "Revenues", "2011-12-31", "2013-02-20", 300 * M, "2014-02-20", 300 * M), (2, "Früh", "NetIncomeLoss", "2011-12-31", "2013-02-20", 7, "2014-02-20", 7),
+        (3, "Spät", "Revenues", "2011-12-31", "2013-03-20", 300 * M, "2013-03-20", 300 * M), (3, "Spät", "NetIncomeLoss", "2011-12-31", "2013-03-20", 7, "2013-03-20", 7),
+    ], columns=["cik", "name", "posten", "ende", "erst", "wert", "letzt", "wert_letzt"])
+    for k in ("ende", "erst", "letzt"):
+        r[k] = pd.to_datetime(r[k])
+    assert s._nachfolger(r)[1] == 2

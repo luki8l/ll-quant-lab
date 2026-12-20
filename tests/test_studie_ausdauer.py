@@ -74,3 +74,22 @@ def test_margen_von_hand():
     x = m.jahrgang(d, m.breit(d, "op") / m.breit(d, "umsatz"), 2010, m.breit(d, "umsatz"))
     v = m.vorsprung(x)
     assert x.gruppe.tolist() == [0, 0, 1, 1, 2, 2, 3, 3, 4, 4] and abs(v[0] - .04) < 1e-3 and abs(v[5] - .02) < 1e-3
+
+
+def test_fairer_zufall_von_hand():
+    """Zwei Startjahre: einmal immer die Hälfte, einmal alle. Gewichtet nach Firmen."""
+    import pandas as pd
+
+    from lab.studien.ausdauer import fair
+
+    j = pd.DataFrame([{"start": 2010} | {f"j{k}": float(i % 2) for k in range(1, 6)} for i in range(6)] + [{"start": 2011} | {f"j{k}": 1.0 for k in range(1, 6)} for _ in range(2)])
+    assert abs(fair(j) - (6 * .5**5 + 2) / 8) < 1e-12
+
+
+def test_raus_aus_dem_obersten_fuenftel():
+    import pandas as pd
+
+    from lab.studien.margen import raus
+
+    x = pd.DataFrame({0: range(10), 5: [9, 1, 2, 3, 4, 5, 6, 7, 8, 0]}, dtype=float).assign(gruppe=[0, 0, 1, 1, 2, 2, 3, 3, 4, 4])
+    assert raus(x) == .5  # von den zwei Besten ist nur die 8 noch oben

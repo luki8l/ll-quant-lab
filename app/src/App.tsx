@@ -12,6 +12,7 @@ type Tab = (typeof TABS)[number][0]
 const read = (): [Tab, string | null] => {
   const h = location.hash.slice(1)
   if (EINTRAEGE.some((p) => p.id === h) || h === 'warteschlange') return ['papers', h]
+  if (h === 'zonen') return ['aktien', h]
   return [TABS.some((t) => t[0] === h) ? (h as Tab) : 'fonds', null]
 }
 
@@ -19,7 +20,7 @@ export function App() {
   const [[tab, target], setRoute] = useState(read), [live, setLive] = useState<Live | null>(null), [err, setErr] = useState(false)
   useEffect(() => { const f = () => setRoute(read()); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
   useEffect(() => { loadLive().then(setLive, () => setErr(true)) }, [])
-  useEffect(() => { if (target === 'warteschlange') document.getElementById(target)?.scrollIntoView(); else scrollTo(0, 0) }, [tab, target])
+  useEffect(() => { if (target === 'warteschlange' || target === 'zonen') document.getElementById(target)?.scrollIntoView(); else scrollTo(0, 0) }, [tab, target])
   const needs = tab === 'fonds' || tab === 'mischen'
   return (
     <>
