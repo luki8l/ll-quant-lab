@@ -70,6 +70,7 @@ def test_auswerten(monkeypatch):
     a = s.auswerten(r, cpi, info)
     assert a["von"] == "2021-03" and a["kennzahlen"]["alt"]["von"] == "2007-09" and a["kennzahlen"]["monate"] >= 12
     assert a["kriterien"][0]["erfuellt"] and a["bild"]["anlagen"]["trend"]["real"] > 0 > a["bild"]["anlagen"]["aktien"]["real"]
+    assert a["kennzahlen"]["fenster_ohne_alt"] < a["kennzahlen"]["fenster"] and a["kennzahlen"]["so_gut_ohne_alt"] <= a["kennzahlen"]["fenster"]
     v = a["bild"]["versicherung"]
     assert [x["anteil"] for x in v] == [x / 100 for x in range(0, 41, 5)] and v[-1]["neu"] > v[0]["neu"]
     assert v[0]["neu"] == pytest.approx(a["bild"]["anlagen"]["depot"]["real"]) and set(a["bild"]["fonds"]) == {"preserve", "core", "equity", "digital"}

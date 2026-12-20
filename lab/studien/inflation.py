@@ -24,8 +24,10 @@ def preise() -> pd.Series:
     """US-Verbraucherpreise am Monatsende, ohne Saisonbereinigung (CUUR0000SA0, bei FRED heißt die Reihe CPIAUCNS). Direkt vom Statistikamt BLS, je Abfrage zehn Jahre. Fehlende Monate gleichmäßig aufgefüllt."""
     s, heute = {}, pd.Timestamp.now().year
     for j in range(heute - heute % 10, 1919, -10):
-        d = json.loads(w.holen(f"https://api.bls.gov/publicAPI/v2/timeseries/data/CUUR0000SA0?startyear={j}&endyear={min(j + 9, heute)}", f"bls_cpi_{j}.json", tage=5))
+        name = f"bls_cpi_{j}.json"
+        d = json.loads(w.holen(f"https://api.bls.gov/publicAPI/v2/timeseries/data/CUUR0000SA0?startyear={j}&endyear={min(j + 9, heute)}", name, tage=5))
         if d.get("status") != "REQUEST_SUCCEEDED":
+            (w.ORT / name).unlink()  # eine Absage nicht aufheben
             raise RuntimeError(f"BLS {j}: {d.get('message')}")
         for x in d["Results"]["series"][0]["data"]:
             if x["period"] != "M13" and x["value"] not in ("-", ""):
@@ -133,12 +135,12 @@ def versicherung(r: pd.DataFrame, cpi: pd.Series, phase: dict[str, tuple[pd.Time
 
 
 def unsere_fonds(cpi: pd.Series, von: pd.Timestamp, bis: pd.Timestamp) -> dict[str, float]:
-    """Rücktest der Hauptversionen, letzter Wochenstand vor dem jeweiligen Monatsende."""
+    """Rücktest der Hauptversionen, Wochenstand, der dem jeweiligen Monatsende am nächsten liegt."""
     d = json.loads((ROOT / "app/public/live.json").read_text())
     tage, aus = pd.DatetimeIndex(d["wochen"]), {}
     for f, v in d["haupt"].items():
         s = pd.Series(d["fonds"][f][v]["nav"], tage, dtype=float).dropna()
-        a, b = (s[:t].iloc[-1] for t in (von - pd.offsets.MonthEnd(1), bis))
+        a, b = (s.iloc[s.index.get_indexer([t], method="nearest")[0]] for t in (von - pd.offsets.MonthEnd(1), bis))
         aus[f] = float(b / a / (cpi[bis] / cpi[von - pd.offsets.MonthEnd(1)]) - 1)
     return aus
 
@@ -175,9 +177,10 @@ def auswerten(r: pd.DataFrame, cpi: pd.Series, info: dict) -> dict:
     tr, rk = treffer(x), rang(x)
     anteil = float((f.treffer >= tr).mean())
     retter, opfer, liste = bool(x["rohstoffe"] > 0 and x["trend"] > 0), bool((x[list(VERLIERER)] < 0).all()), bool(tr >= 8 and anteil <= .1)
-    # 5 % erstmals veröffentlicht: Die Zahl eines Monats kommt Mitte des nächsten, gekauft wird an dessen Ende
+    ohne_alt = f[f.von > alt[1]]  # die alte Phase kannte das Paper schon
+    # 5 % erstmals veröffentlicht (auf eine Stelle gerundet): Die Zahl eines Monats kommt Mitte des nächsten, gekauft wird an dessen Ende
     jahr = (cpi / cpi.shift(12) - 1)
-    bekannt = jahr[von:bis][lambda s: s >= SCHWELLE].index[0] + pd.offsets.MonthEnd(1)
+    bekannt = jahr[von:bis][lambda s: s.round(3) >= SCHWELLE].index[0] + pd.offsets.MonthEnd(1)
     spaet = real(r, cpi, bekannt + pd.offsets.MonthEnd(1), bis)
     danach = real(r, cpi, bis + pd.offsets.MonthEnd(1), bis + pd.offsets.MonthEnd(12))
     tab = {a: {"paper": PAPER.get(a), "real": float(x[a]), "pro_jahr": float(je_jahr(x[a], n)), "nominal": float((1 + x[a]) * cpi[bis] / cpi[von - pd.offsets.MonthEnd(1)] - 1), "alt": float(real(r[a], cpi, *alt)), "ab_bekannt": float(spaet[a]), "danach": float(danach[a])} for a in [*k, "immobilien", "bitcoin"]}
@@ -186,12 +189,12 @@ def auswerten(r: pd.DataFrame, cpi: pd.Series, info: dict) -> dict:
         "kriterien": [{"text": "Die Retter: Rohstoffe und Trendfolge schlagen die Inflation (schwächerer der beiden)", "wert": float(min(x["rohstoffe"], x["trend"])), "grenze": 0, "erfuellt": retter},
                       {"text": "Die Opfer: Alle fünf Verlierer liegen real im Minus (bester der fünf)", "wert": float(x[list(VERLIERER)].max()), "grenze": 0, "erfuellt": opfer},
                       {"text": "Mindestens acht von zehn Tipps stimmen, und höchstens 10 % aller anderen Fenster schaffen das auch", "wert": tr, "grenze": 8, "erfuellt": liste}],
-        "kennzahlen": {"monate": n, "preise": float(cpi[bis] / cpi[von - pd.offsets.MonthEnd(1)] - 1), "spitze": float(jahr[bis]), "treffer": tr, "fenster": len(f), "fenster_so_gut": anteil, "fenster_mittel": float(f.treffer.mean()), "rang": rk, "rang_so_gut": float((f.rang >= rk).mean()),
+        "kennzahlen": {"monate": n, "preise": float(cpi[bis] / cpi[von - pd.offsets.MonthEnd(1)] - 1), "spitze": float(jahr[bis]), "treffer": tr, "fenster": len(f), "fenster_so_gut": anteil, "fenster_ohne_alt": len(ohne_alt), "so_gut_ohne_alt": int((ohne_alt.treffer >= tr).sum()), "fenster_mittel": float(f.treffer.mean()), "rang": rk, "rang_so_gut": float((f.rang >= rk).mean()),
                        "bekannt": str(bekannt.date()), "alt": {"von": str(alt[0].date())[:7], "bis": str(alt[1].date())[:7], "monate": (alt[1].year - alt[0].year) * 12 + alt[1].month - alt[0].month + 1, "treffer": treffer(real(r, cpi, *alt)) if real(r[k], cpi, *alt).notna().all() else None},
                        "trendfonds": dabei, "rohstofffonds": list(info["koerbe"]["rohstoffe"].columns), "phasen": [[str(a.date())[:7], str(b.date())[:7]] for a, b in alle], "kurse_bis": str(r.index[-1].date())},
         "bild": {"anlagen": tab, "verteilung": f.treffer.value_counts().sort_index().to_dict(), "versicherung": versicherung(r, cpi, {"alt": alt, "neu": (von, bis)}), "fonds": unsere_fonds(cpi, von, bis), "original": original(cpi),
                  "einzelne": {t: float(real(d[t], cpi, von, bis)) for d in info["koerbe"].values() for t in d if d.loc[von:bis, t].notna().all()}, "rate": {"start": "2019-01", "werte": (jahr["2019-01":"2024-12"]).tolist()}},
-        "hinweise": ([f"Yahoo liefert keine Kurse für {', '.join(info['fehlt'])}."] if info["fehlt"] else []) + ["Es ist nur eine einzige neue Inflationsphase. Auch zehn von zehn Treffern wären kein Beweis."]}
+        "hinweise": ([f"Yahoo liefert keine Kurse für {', '.join(info['fehlt'])}."] if info["fehlt"] else []) + ["Im Korb der Trendfolge stecken nur Fonds, die es heute noch gibt. Das macht die Zahl etwas zu schön."]}
 
 
 def rechnen() -> dict:
