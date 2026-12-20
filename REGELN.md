@@ -607,6 +607,21 @@ Festgeschrieben am 20.12.2026 vor der ersten Rechnung. Neville, Draaisma, Funnel
 - Die Preise kommen direkt vom Statistikamt BLS (CUUR0000SA0). Es ist dieselbe Reihe wie CPIAUCNS, FRED antwortete von GitHub aus nicht.
 - Unsere Phasenregel trifft 2007 und 2021, macht aber aus 1966 bis 1980 eine einzige Phase. Für die Gegenprobe am Original gelten deshalb die Daten aus dem Paper. Die Gegenprobe passt: Aktien −7,5 % (Paper −7), Momentum +7,7 % (+8), Energie +0,5 % (+1).
 
+## Krisen-Simulator (festgeschrieben am 20.12.2026)
+
+Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
+
+- **Aktien:** S&P 500 mit Dividenden. Bis Januar 1980 Monatsmittel von Robert Shiller, danach der Indexfonds VFINX zum Monatsende. Monatsmittel glätten: Die Tiefs vor 1980 waren in Wahrheit etwas tiefer.
+- **Staatsanleihen:** zehn Jahre Laufzeit, aus dem Zins gerechnet (bis Januar 1962 Shiller, dann ^TNX), ab September 2002 der ETF IEF.
+- **Gold:** Monatspreis aus dem offenen Datensatz „gold-prices“, ab Dezember 2004 GLD. Bis 1968 war der Preis staatlich festgelegt, und US-Bürger durften von 1933 bis 1974 kein Anlagegold halten.
+- **Rohstoffe:** bis Januar 1960 US-Großhandelspreise (BLS), dann der Gesamtindex der Weltbank (Pink Sheet), ab September 2006 das Mittel aus GSG, DBC und DJP. Vor 2006 konnte man das so nicht kaufen.
+- **Cash:** dreimonatige US-Staatspapiere (^IRX), vor 1960 ohne Zinsen.
+- **Preise:** US-Verbraucherpreise (BLS).
+- **Start:** Ende des letzten Monats vor dem Fall: September 1929, Januar 1973, August 1987, August 2000, Oktober 2007, Januar 2020, Dezember 2021. Gezeigt werden höchstens zehn Jahre.
+- Aussteigen heißt: alles in Cash, bis zum Ende.
+- Unsere Fonds laufen nur in den Krisen ab 2007 mit, aus dem Rücktest. Sie kannten diese Krisen schon, das steht daneben.
+- Die Rechnung im Browser wird gegen die Rechnung in Python geprüft.
+
 ## Papers
 
 Jedes Paper bekommt eine Ja-Nein-Frage für die Zeit **nach der Veröffentlichung**:
