@@ -997,6 +997,34 @@ Festgeschrieben am 20.12.2026 vor der ersten Rendite, bevor das Ergebnis von Nr.
 
 **Folge.** Wie bei Nr. 29.
 
+### 31. Insider: Wird man bezahlt, wenn man den Käufen der Chefs folgt, die nur selten kaufen? (`insider`)
+
+Festgeschrieben am 20.12.2026 vor der ersten Rendite. Der Grund: Vorstände und Aufsichtsräte wissen mehr über ihre Firma als jeder andere. Sie müssen jeden Kauf und Verkauf innerhalb von zwei Arbeitstagen bei der SEC melden (Formular 4), danach ist er öffentlich. Viele dieser Geschäfte sind Routine, zum Beispiel jedes Jahr im selben Monat. Cohen, Malloy und Pomorski (2012, gelesen) trennen sie ab: Wer in drei Jahren hintereinander im selben Kalendermonat gehandelt hat, ist „Routine“, wer in jedem der drei Jahre gehandelt hat, aber ohne dieses Muster, ist „gezielt“. Von 1989 bis 2007 brachte es 82 bp im Monat nach fünf Faktoren, die Aktien mit gezielten Käufen zu kaufen und die mit gezielten Verkäufen leer zu verkaufen (nach Börsenwert gewichtet, t = 2,15, gleich gewichtet 180 bp). Routine-Geschäfte brachten nichts. Gegenseite: Eine Studie zu Käufen von CEOs und CFOs um die Finanzkrise (EFMA 2013, Zusammenfassung gelesen) findet weniger Information darin, als frühere Arbeiten sagen.
+
+**Daten.** Insider-Datensätze der SEC (Formulare 3, 4 und 5, vierteljährlich, 2006 bis Juni 2026, nach Datum der Meldung). Kurse, Aktienzahl und Börsenwert wie bei Nr. 29, mit derselben Split-Korrektur, 2016 bis Oktober 2026. Ins Repo kommen nur Ergebnisse.
+
+**Welche Geschäfte.** Formular 4 (ohne Änderungen 4/A), Aktien, nicht Optionen: Kauf am Markt (Code P) und Verkauf am Markt (Code S), Preis über null. Melder: Vorstände, Aufsichtsräte und Großaktionäre über 10 %, nicht „Other“. Mehrere Melder auf einer Meldung: Das Geschäft zählt einmal, als gezielt, wenn mindestens ein Melder gezielt ist und keiner Routine.
+
+**Einteilung wie im Paper.** Zu Beginn jedes Jahres Y: Ein Melder ist eingeteilt, wenn er in jedem der Jahre Y−1, Y−2 und Y−3 mindestens ein Kauf- oder Verkaufsgeschäft hatte (nach Handelstag). Routine, wenn es einen Kalendermonat gibt, in dem er in allen drei Jahren gehandelt hat. Sonst gezielt. Nicht eingeteilte zählen nicht.
+
+**Depot.** Am letzten Handelstag jedes Monats t: Für jede Firma zählen die gezielten Käufe und Verkäufe, die in Monat t gemeldet wurden, in Dollar. Mehr gekauft als verkauft: Kaufgruppe. Mehr verkauft: Verkaufsgruppe. Zugelassen wie bei Nr. 29: Kurs ab 5 Dollar, Börsenwert ab 500 Mio. Dollar, Kürzel aus der Meldung gleich Kürzel in den Kursen. Kaufgruppe gekauft, Verkaufsgruppe leer verkauft, je nach Börsenwert gewichtet, gehalten bis zum nächsten Monatsende. Hat eine Seite weniger als fünf Aktien, bleibt der Monat in Cash.
+
+**Kosten.** 10 bp je gehandeltem Dollar, 1 % pro Jahr Leihgebühr auf die leer verkaufte Seite (Aktien mit Insider-Verkäufen sind meist leicht zu leihen).
+
+**Zeit.** Gebildet von Januar 2016 bis Juni 2026, Renditen Februar 2016 bis Juli 2026. Ganz nach dem Ende der Daten im Paper. Keine Suche.
+
+**Urteil**
+1. Der Vorteil ist echt: Monatsgewinn nach Kosten positiv, t-Wert ab 3 (Newey-West, 3 Monate).
+2. Er hält durch: nach Kosten ein Plus in beiden Hälften, Februar 2016 bis April 2021 und Mai 2021 bis Juli 2026.
+3. Er ist kein bekannter Faktor: Alpha gegen die fünf Faktoren von Fama und French und Momentum positiv.
+- **Hält:** alle drei. **Teils:** nicht alle drei, aber Gewinn positiv und t-Wert ab 2. **Kippt:** sonst.
+
+**Nur zur Ansicht, zählt nicht.** Gleich gewichtet. Nur die Kaufgruppe gegen alle zugelassenen Aktien (das kann jeder ohne Leerverkauf). Routine-Geschäfte statt gezielter. Alle Käufe ohne Einteilung. Nur Firmen ab 2 Mrd. Dollar. Vor Kosten. Jedes Jahr. Zahl der Aktien je Seite.
+
+**Nicht blind.** Unsere Zahlen kennen wir nicht. Bekannt ist, dass Insider-Käufe in Abstürzen wie März 2020 stark zunehmen.
+
+**Folge.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ kommen gezielte Insider-Käufe als Hinweis auf die Aktienseite und laufen als Papier-Test mit.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
