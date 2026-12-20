@@ -84,6 +84,11 @@ def test_mehrere_melder_auf_einer_meldung():
     assert len(g.signale(gesch, melder, status, "alle")) == 4
 
 
+def test_datum_mit_tippfehlern():
+    d = g.datum(pd.Series(["31-MAR-2016", "13-NOV-0019", "", "2016-03-31", "01-jan-2006"], dtype=str))
+    assert list(d.isna()) == [False, True, True, False, False] and d.iloc[3] == pd.Timestamp("2016-03-31") and d.dtype == "datetime64[ns]"
+
+
 def test_kuerzel_stammaktien():
     assert all(map(g.stammaktie, ["A", "AAPL", "GOOGL", "BRKB"])) and not any(map(g.stammaktie, ["ABCDW", "ABCDU", "ABCDR", "BRK.B", "AB1", ""]))
 

@@ -71,6 +71,7 @@ def datum(s: pd.Series) -> pd.Series:
         rest = d.isna() & s.ne("")
         if rest.any():
             d = d.where(~rest, pd.to_datetime(s.where(rest, ""), format="mixed", errors="coerce"))
+    d = d.where((d.dt.year >= 1900) & (d.dt.year <= 2100))  # Tippfehler wie 13-NOV-0019 werden leer
     return d.astype("datetime64[ns]")
 
 
@@ -123,6 +124,7 @@ def quartal(b: bytes) -> dict:
             "director": int(hat["director"].sum()), "officer": int(hat["officer"].sum()), "zehn_prozent": int(hat["tenpercent"].sum()),
             "nur_other": int((hat["other"] & ~ok).sum())}
     zahl["handelstag_gelesen"] = int(gut.sum())
+    zahl["ohne_betrag"] = int((g["usd"] <= 0).sum())
     return {"gesch": a, "melder": own[own["acc"].isin(a["acc"])], "hist": hist, "zahl": zahl, "proben": proben}
 
 
@@ -141,7 +143,7 @@ def insider() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict, list[str]
         del b
         if not teile:  # früh abbrechen, wenn das Format nicht passt
             z = x["zahl"]
-            print(f"SEC {j}q{q}: {x['proben']}", flush=True)
+            print(f"SEC {j}q{q}: {x['proben']} {z}", flush=True)
             if not (z["form4"] > 0 and z["director"] + z["officer"] + z["zehn_prozent"] > 0 and z["geschaefte"] > 0 and z["handelstag_gelesen"] > .9 * z["geschaefte"]):
                 raise RuntimeError(f"SEC-Format unerwartet: {z}")
         teile.append(x)
@@ -537,7 +539,7 @@ def rechnen() -> dict:
     hinweise += [
         f"Kurse: {k.doppelt} doppelte Zeilen entfernt, {len(k.splits)} Splits erkannt bei {k.spruenge} Sprüngen ab 30 %. Bekannte Splits gefunden: {bekannt}.",
         f"Von den Firmen mit gezielten Meldungen fanden sich {tr[:, 1].sum() / max(tr[:, 0].sum(), 1):.0%} unter demselben Kürzel in den Kursen, {tr[:, 2].sum() / max(tr[:, 0].sum(), 1):.0%} waren zugelassen.",
-        f"SEC: {zahl['verlorene_zeilen']} Zeilen nicht lesbar, {zahl['ohne_handelstag']} Geschäfte ohne gültigen Handelstag (zählen nur fürs Depot), {zahl['widerspruch_code']} mit Code und Richtung im Widerspruch (nach Code gezählt).",
+        f"SEC: {zahl['verlorene_zeilen']} Zeilen nicht lesbar, {zahl['ohne_handelstag']} Geschäfte ohne gültigen Handelstag (zählen nur fürs Depot), {zahl['widerspruch_code']} mit Code und Richtung im Widerspruch (nach Code gezählt), {zahl['ohne_betrag']} ab 2016 ohne Stückzahl.",
         f"{weg} Positionen endeten vor dem Monatsende im Handel, danach galt der letzte Kurs.",
         "Rendite-Monate laufen vom Schluss des ersten Handelstags nach dem Bildungstag bis zum Schluss des ersten Handelstags im Folgemonat, die Faktoren von Ken French nach Kalendermonat.",
         "Dividenden und Pleiten fehlen in den Kursen.",
