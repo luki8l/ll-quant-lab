@@ -11,7 +11,7 @@ export const artikel: Artikel = {
   gegen: { label: 'Kein starkes gefunden. Estrada (2026) kommt unabhängig zum gleichen Schluss', url: 'https://blog.iese.edu/jestrada/files/2026/06/BTD-USA.pdf' },
   antwort: `Ja. In ${k.laender_unter_null} von ${k.laender} Ländern war die typische Warte-Regel pro Risiko schlechter als einfaches Halten. Auf den Rücksetzer zu warten hat sich also nicht gelohnt.`,
   haken: 'Die Regel ist fast nicht zu verfehlen, und das gehört dazugesagt. Wir haben sie auf erfundenen Märkten ohne jedes Muster laufen lassen. Auch dort verlor das Warten in 83 bis 93 % der Fälle, je nach Annahme, einfach weil das Geld länger herumliegt. Der Test sagt also nicht, dass Rücksetzer schlechte Einstiege sind. Er sagt, dass Warten Zeit im Markt kostet.',
-  folge: 'Auf der Aktienseite heißt keine Zone „Kaufzone“. Wir zeigen, wie weit ein Kurs schwanken kann, und nicht, wo man einsteigen soll.', mehr: { label: 'Zu den Zielzonen', url: '#aktien' },
+  folge: 'Auf der Aktienseite heißt keine Zone „Kaufzone“. Wir zeigen, wie weit ein Kurs schwanken kann, und nicht, wo man einsteigen soll.', mehr: { label: 'Zu den Zielzonen', url: '#zonen' },
   kriterien: d.kriterien, zeigt: (x) => `${x.wert} Länder, nötig ${x.grenze}`, hinweise: d.hinweise,
   Bild: () => (
     <div className="bild">
