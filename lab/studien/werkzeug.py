@@ -220,4 +220,5 @@ def schreiben(name: str, d: dict) -> None:
     p.write_text(json.dumps(rund(d), ensure_ascii=False, separators=(",", ":")) + "\n")
     alle = {q.stem: json.loads(q.read_text()).get("urteil") for q in sorted(p.parent.glob("*.json"))}  # Verzeichnis für die Übersicht der App
     (p.parents[1] / "urteile.json").write_text(json.dumps({k: v for k, v in alle.items() if v}, indent=1) + "\n")
-    print(json.dumps(rund(d), ensure_ascii=False, indent=1)[:60000], flush=True)
+    text = json.dumps(rund(d), ensure_ascii=False, indent=1)
+    print(text[:60000] + ("\n(hier abgeschnitten, ganz als Download am Lauf)" if len(text) > 60000 else ""), flush=True)
