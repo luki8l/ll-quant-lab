@@ -43,6 +43,16 @@ Das Projekt wächst wie ein Blog: Lukas bringt ein Paper oder eine Idee, wir tes
 - Im Test waren Elliott, Haltezonen und Blasen-Formel nicht besser als Zufall. Neben jeder Dreh-Chance steht deshalb die Zufallsquote, und Texte versprechen nichts anderes.
 - Im Repo stehen nur gerechnete Zonen in Dollar und Abstände in Prozent, nie der Kurs selbst.
 
+## Für später gemerkt
+
+- **Langes Investment-Memo zu einer der 20 Aktien** (Lukas, 20.12.2026: erst mal aufschreiben). Geschäft, Konkurrenz, Bewertung, Risiken und was die These kippen würde. Welche Aktie, entscheidet Lukas.
+
+## Krisen-Simulator
+
+- Seite „Krisen“: `app/src/pages/Krisen.tsx`, Texte in `app/src/content/krisen.ts`, Rechenkern `app/src/lib/krisen.ts`, Daten `lab/studien/krisen.py`. Regeln in `REGELN.md`, kein Urteil.
+- Nur frei nutzbare Monatsreihen, keine Kurse von Yahoo. Wer den Rechenkern ändert, vergleicht ihn mit `pruef` im JSON (kommt aus `verlauf()` in Python).
+- Anlagen sind grau, nur unsere Fonds haben Farben.
+
 ## Stil der App
 
 - Gläser sind das durchgehende Bild: Füllstand heißt immer verbleibender Spielraum oder Menge.

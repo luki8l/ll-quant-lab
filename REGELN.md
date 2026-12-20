@@ -571,6 +571,14 @@ Festgeschrieben am 20.12.2026 vor der ersten Rechnung mit echten Kursen. Jiang, 
 
 **Folge.** Bei „Hält“ ein Kandidat für den Vergleich ab 2028 und ein Zusatz auf der Aktienseite. Sonst kommt nichts in einen Fonds oder in die Bewertung. Im Blog gibt es in jedem Fall ein Spiel „Mensch gegen KI“ mit 60 ausgelosten Testbildern, ohne Namen, Datum und Kurs, und ein Netz zum Selbermalen.
 
+**Nachträge zu Nr. 18** (20.12.2026, nach dem ersten Lauf)
+- Ergebnis: „Kippt“, alle drei Punkte fehlen. Die besten zehn Prozent der KI schlagen die schlechtesten um 3,6 % pro Jahr vor Kosten (Sharpe Ratio 0,27, Spanne −5,4 bis +13,4 %). Die beste einfache Regel, Verlierer des letzten Monats kaufen, kommt auf 16,1 % (0,60). Nach Kosten und einen Tag später verliert die KI 15,9 % pro Jahr.
+- Ein zweiter Agent hat Bilder, Netz und Auswertung selbst gebaut: KI 1,4 % pro Jahr (0,11), nach Kosten −15,3 %, gleiches Urteil.
+- Gerechnet wurde viermal, jedes Mal kam „Kippt“ heraus. Geändert haben wir nach seinen Hinweisen und eigenen Funden: Die letzte Woche zählt nicht, weil der Folgetag noch fehlt. Offensichtlich falsche Kurse von Yahoo fallen weg (SUPN am 23. und 25.11.2022, SNBRQ am 10.11.2026): ein bis drei Tage mehr als Faktor vier daneben, die Nachbarn bis auf 20 % gleich. Ein erster, gröberer Filter hatte auch echte Sprünge gestrichen und wurde ersetzt. Die gerade Formel hat keine zusätzliche Bremse mehr.
+- Die Sharpe Ratio der geraden Formel schwankt je nach gezogenen Lernwochen zwischen 0,15 und 0,5. Einzelne Netze liegen zwischen −0,03 und 0,51. So groß ist der Zufall hier.
+- Rund 5 % der Bilder unterscheiden sich zwischen den zwei Programmen am Rand der Durchschnittslinie. Das Urteil hängt nicht daran.
+- torch wird nur für diese Studie installiert. Ein voller Lauf dauert rund zwei Stunden auf GitHub.
+
 ### 19. Inflation: Hielten die Tipps von 2021, als die Inflation wirklich kam? (`inflation`)
 
 Festgeschrieben am 20.12.2026 vor der ersten Rechnung. Neville, Draaisma, Funnell, Harvey und Van Hemert (2021) untersuchen acht US-Inflationsphasen von 1926 bis 2020. Ihr Ergebnis nach Abzug der Inflation, pro Jahr: Rohstoffe +14 %, Trendfolge +25 %, Gold +13 %, inflationsgeschützte Anleihen (TIPS) +2 %, Energie-Aktien +1 %. Aktien −7 %, zehnjährige Staatsanleihen −5 %, 60/40 −6 %, Firmenanleihen und Hochzinsanleihen je −7 %. Das Paper erschien im Mai 2021. Die neunte Phase lief da gerade an, seine Daten enden 2020.
@@ -606,6 +614,69 @@ Festgeschrieben am 20.12.2026 vor der ersten Rechnung. Neville, Draaisma, Funnel
 - Ein zweiter Agent kam ohne den Lab-Code auf dieselben Zahlen und dasselbe Urteil. Nach seinen Hinweisen geändert, alles nur zur Ansicht: Die Jahresrate wird auf eine Stelle gerundet wie bei der Veröffentlichung (Kauf Ende Juni statt Ende Juli 2021), unsere Fonds werden am Wochenstand gemessen, der dem Monatsende am nächsten liegt, und die Fenster ohne 2007/08 stehen dabei.
 - Die Preise kommen direkt vom Statistikamt BLS (CUUR0000SA0). Es ist dieselbe Reihe wie CPIAUCNS, FRED antwortete von GitHub aus nicht.
 - Unsere Phasenregel trifft 2007 und 2021, macht aber aus 1966 bis 1980 eine einzige Phase. Für die Gegenprobe am Original gelten deshalb die Daten aus dem Paper. Die Gegenprobe passt: Aktien −7,5 % (Paper −7), Momentum +7,7 % (+8), Energie +0,5 % (+1).
+
+### 20. Fläche: Verdient man noch daran, Schwankung zu verkaufen? (`flaeche`)
+
+Festgeschrieben am 20.12.2026, nach Prüfung der Datenqualität, vor jeder Rendite. Optionen kosten meist mehr, als sie später wert sind. Wer sie verkauft und das Kursrisiko täglich absichert, verdient diese Prämie. Johnson (2017, JFQA) zeigt: Die Form der Volatilitäts-Kurve sagt, wann die Prämie hoch ist. Gegenseite: Dew-Becker und Giglio (2025, Fed Chicago WP 2025-17) finden, dass die Prämie nach Abzug des Aktienrisikos seit etwa 2010 bei null liegt. Beide geöffnet, Johnson nur die Zusammenfassung.
+
+**Daten.** Tagesschluss aller Optionen auf SPY (2008 bis 12.12.2025), QQQ (ab 2011) und IWM mit Geld- und Briefkurs: Philipp Dubach, „options-dataset-hist“ (MIT-Lizenz), Kopie auf GitHub (anahatsingh-ui). Das Original ist offline, die ursprüngliche Quelle nennt der Autor nicht. Die mitgelieferten Volatilitäten und Deltas sind lückenhaft, wir rechnen sie selbst. Ins Repo kommen nur gerechnete Ergebnisse, keine Optionskurse. Zins: dreimonatige US-Staatspapiere (aus `krisen.json`).
+
+**Rechnung je Tag und Laufzeit**
+- Terminkurs F aus der Put-Call-Parität am Strike mit dem kleinsten Abstand zwischen Call- und Put-Mitte. Implizite Volatilität nach Black-Scholes aus der Mitte von Geld und Brief, je Strike aus der Option aus dem Geld (Put unter F, Call ab F). Delta nach derselben Formel.
+- IV30 und IV90: Volatilität am Geld, Varianz mal Zeit linear zwischen den zwei nächsten Laufzeiten (mindestens 7 Tage).
+
+**Acht Bausteine**, jeweils am letzten Handelstag der Woche eröffnet. Kurze Laufzeit: Verfall mit 21 bis 45 Tagen, am nächsten an 30. Lange Laufzeit: 70 bis 120 Tage, am nächsten an 90. Fehlt eine passende Laufzeit oder ein Kurs, gibt es in der Woche keinen Handel. Verkaufte Optionen brauchen einen Geldkurs von mindestens 0,05 Dollar.
+1. `straddle`: Call und Put am Geld verkaufen (Strike am nächsten an F).
+2. `put25`: Put mit Delta −0,25 verkaufen.
+3. `put10`: Put mit Delta −0,10 verkaufen.
+4. `call25`: Call mit Delta 0,25 verkaufen.
+5. `schiefe`: Put 25 verkaufen, Call 25 kaufen.
+6. `kondor`: Straddle verkaufen, Put 10 und Call 10 kaufen. Der Verlust ist begrenzt.
+7. `lang`: Straddle mit langer Laufzeit verkaufen.
+8. `kalender`: kurzen Straddle verkaufen, langen kaufen, Menge so, dass das Vega beim Start null ist.
+
+Alles endet am letzten Handelstag vor oder am Verfall der kurzen Laufzeit. Kurze Optionen zahlen dann ihren inneren Wert zum Schlusskurs aus, lange werden zum Marktpreis geschlossen.
+
+**Vier Signale**, gemessen am Handelstag davor: `immer`; `kurve` (IV90 über IV30); `praemie` (IV30 über der Schwankung der letzten 21 Tage); `beides`. Macht 32 Varianten. Alle werden gespeichert.
+
+**Absicherung und Kosten.** Delta der Position jeden Tag zum Schlusskurs mit dem ETF auf null gestellt, Finanzierung zum Zins, Dividenden eingerechnet. Verkauf zum Geldkurs, Kauf zum Briefkurs, 0,65 Dollar je Kontrakt und Handel, 1 bp auf gehandelte ETF-Stücke. Dazwischen Bewertung zur Mitte. Fehlt an einem Tag der Kurs, gilt die letzte Volatilität weiter. Gewinn je Tag geteilt durch den ETF-Kurs beim Start, jede Wochenposition mit einem Viertel des Kapitals. Frühe Ausübung wird ignoriert.
+
+**Suchen und prüfen**
+- Gesucht wird nur auf SPY von 2008 bis Ende 2016: Es gewinnt die Variante mit der höchsten Sharpe Ratio nach Kosten (Wochenrenditen). Entscheidend ist der Tag des Gewinns, nicht der Start der Position.
+- Geprüft wird genau dieser eine Sieger von 2017 bis Ende 2025, auf SPY, QQQ und IWM.
+
+**Urteil**
+1. SPY: Sharpe Ratio nach Kosten über null, das 95-%-Intervall liegt ganz darüber (Block-Bootstrap, Blöcke im Mittel 13 Wochen, 10.000 Züge).
+2. SPY: Die Rendite nach Abzug des Aktienrisikos (Alpha aus Wochenrenditen gegen den ETF über Zins) ist positiv mit t-Wert ab 2 (Newey-West, 8 Wochen).
+3. QQQ und IWM: Sharpe Ratio nach Kosten jeweils über null.
+- **Hält:** alle drei. **Teils:** Sharpe Ratio nach Kosten in allen drei ETFs über null, aber 1 oder 2 fehlt. **Kippt:** sonst.
+
+**Nur zur Ansicht, zählt nicht**
+- Alle 32 Varianten früher gegen später, vor und nach Kosten, für alle drei ETFs. Rangkorrelation zwischen Suche und Prüfung.
+- Die Prämie über die Zeit: kurzer Straddle, immer, vor Kosten, Sharpe Ratio je drei Jahre.
+- Größter Verlust und schlechteste Woche, auf 10 % Schwankung skaliert (gemessen in der Suche).
+- Die Fläche selbst: SPY, jede Woche, Strikes von 80 bis 115 % des Kurses, Laufzeiten 14 bis 365 Tage, als gerechnete Volatilität.
+
+**Nicht blind.** Grob bekannt: Schwankung zu verkaufen lief von 2010 bis 2017 gut und verlor im Februar 2018 und im März 2020 viel. Nicht bekannt waren die Zahlen nach Geld-Brief-Spanne, die Wirkung der Signale und die Ergebnisse für QQQ und IWM.
+
+**Folge.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ wird der Sieger ein Kandidat für den Vergleich ab 2028.
+
+## Krisen-Simulator (festgeschrieben am 20.12.2026)
+
+Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
+
+- Nur frei nutzbare Quellen, alles Monatsmittel. So stehen keine Börsenkurse im Repo, und es gibt keine Nähte zwischen Fonds und Index.
+- **Aktien:** S&P 500 mit Dividenden (Robert Shiller, offener Datensatz „s-and-p-500“). Seit Oktober 2023 fehlen dort die Dividenden, die letzte wird fortgeschrieben.
+- **Staatsanleihen:** USA, zehn Jahre Laufzeit, aus dem Zins derselben Tabelle gerechnet.
+- **Gold:** bis Februar 1968 der amtliche US-Preis (20,67 Dollar, ab Februar 1934 35 Dollar), danach der offene Datensatz „gold-prices“. US-Bürger durften von 1933 bis 1974 kein Anlagegold halten.
+- **Rohstoffe:** bis Januar 1960 US-Großhandelspreise (BLS), danach der Gesamtindex der Weltbank (Pink Sheet, CC BY 4.0). Reine Preise: So konnte man das nicht kaufen, ein Fonds hätte zusätzlich Rollkosten und Zinsen.
+- **Cash:** dreimonatige US-Staatspapiere (Federal Reserve, H.15) ab 1934, davor ohne Zinsen.
+- **Preise:** US-Verbraucherpreise (BLS).
+- Monatsmittel glätten: An einzelnen Tagen war es schlimmer. Neben jeder Krise steht deshalb der größte Rückgang des S&P 500 nach Tagesschlüssen (Yahoo, eine Kennzahl, ohne Dividenden): vom Hoch im Fenster drei Monate vor bis drei Monate nach dem Start bis zum Tief der folgenden 36 Monate.
+- **Start:** Ende des letzten Monats vor dem Fall: September 1929, Januar 1973, August 1987, August 2000, Oktober 2007, Januar 2020, Dezember 2021. Gezeigt werden höchstens zehn Jahre.
+- Aussteigen heißt: alles in Cash, bis zum Ende.
+- Unsere Fonds laufen mit, wo es Kurven gibt: ab 2007 aus dem Rücktest (die Krisen kannten wir beim Bauen schon), bei 2000 aus der einmaligen Prüfung auf ungesehenen Daten bis Ende 2006. Vorher gibt es sie nicht.
+- Die Rechnung im Browser wird gegen die Rechnung in Python geprüft.
 
 ## Papers
 

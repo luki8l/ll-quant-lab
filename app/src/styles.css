@@ -366,3 +366,41 @@ td em { font-style: normal; font-weight: 650 }
 .paar { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 14px; text-align: center; font-size: 14px; line-height: 1.35; color: var(--soft) }
 .paar .bildchen { margin: 0 auto 10px; width: 120px; height: 256px }
 .paar b { display: block; color: var(--ink); font-size: 16px }
+
+.krisenseite { --t2: light-dark(#50535a, #b9bcc3); --t3: light-dark(#85888f, #8b8e96); --t4: light-dark(#b3b6bc, #63666d); --t5: light-dark(#d8dade, #44474d) }
+.krisenwahl { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 24px }
+@media (max-width: 860px) { .krisenwahl { grid-template-columns: repeat(3, minmax(0, 1fr)) } .krisenwahl button:last-child { grid-column: 1 / -1; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 10px } }
+.krisenwahl button { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; border-radius: 14px; border-color: var(--line); padding: 9px 12px; font-weight: 500; font-size: 14px; text-align: left }
+.krisenwahl b { font: 700 21px/1.1 'Gabarito Variable', sans-serif }
+.krisensatz { margin: 14px 0 18px; max-width: 60ch }
+.regler { margin-top: 16px; max-width: 560px }
+.krise { margin-top: 24px; padding-top: 10px; border-top: 1.5px solid var(--ink) }
+.krisenbuehne { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 18px clamp(18px, 5vw, 64px); align-items: center }
+.krisenbuehne canvas { display: block; width: 100%; height: clamp(200px, 30vw, 340px) }
+.unsere { margin-top: 12px }
+.unsere canvas { height: clamp(104px, 18vw, 190px); margin-top: 8px }
+@media (min-width: 860px) {
+  .krise { display: grid; grid-template: 'kbuehne unsere' auto 'tasten unsere' 1fr 'kurve kurve' auto 'fazit fazit' auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px }
+  .krise .krisenbuehne { grid-area: kbuehne; column-gap: 24px } .krise .tasten { grid-area: tasten; align-content: start } .krise .krisenkurve { grid-area: kurve } .krise .fazit { grid-area: fazit } .krise .unsere { grid-area: unsere }
+}
+.krisenbuehne .wann { font-weight: 600; font-variant-numeric: tabular-nums }
+.krisenbuehne .reststand { color: var(--soft); white-space: nowrap }
+.krisenbuehne .reststand strong { font: 800 clamp(54px, 10vw, 104px)/.95 'Gabarito Variable', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums }
+.krisenbuehne .hoch { font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 4px }
+.ereignis { margin-top: 10px; min-height: 4.2em; font-size: 14px; line-height: 1.4; color: var(--soft); animation: auf .35s }
+.ereignis b { color: var(--ink) }
+@keyframes auf { from { opacity: 0; transform: translateY(6px) } }
+.tasten { margin-top: 16px }
+.tasten .solid { min-width: 132px; min-height: 52px; font-size: 17px }
+.krisenkurve { display: block; width: 100%; margin-top: 16px; overflow: visible }
+.krisenkurve text { font: 13px 'Onest Variable', sans-serif; fill: var(--soft) }
+.fazit { margin-top: 16px; padding: 14px 16px; background: var(--wash); border-radius: 14px; line-height: 1.45; max-width: none }
+.krisentafel { margin-top: 22px }
+.krisentafel th, .krisentafel td { padding: 9px 0 9px 10px; text-align: right; border-bottom: 1px solid var(--line); font-weight: 400 }
+.krisentafel th:first-child { text-align: left; padding-left: 0; font-weight: 600 }
+.krisentafel thead th { color: var(--soft); font-weight: 400; font-size: 13px; vertical-align: bottom }
+.helfer td { padding: 3px 0 3px 3px; border: 0 }
+.helfer tbody th { border: 0; padding-block: 3px; line-height: 1.2 }
+.helfer thead th { border: 0; text-align: center; padding: 0 0 4px 3px }
+.helfer td span { display: block; text-align: center; padding: 11px 0; border-radius: 4px }
+.helfer small { display: block; font-size: 12px; font-weight: 400; color: var(--soft) }
