@@ -301,28 +301,34 @@ def repariert():
     return raum["_nachfolger"]
 
 
+def lesarten(d: pd.DataFrame, f: pd.DataFrame) -> dict:
+    """Urteilsfrage Nr. 15: Methode minus Vergleich A je Auswahl, Maßstab und Mitte, immer Mittel der beiden Startjahre. Dazu exakte Bänder ohne Zufallszahlen."""
+    out = {}
+    for auswahl, x in (("lab", f[f.op_da.astype(bool) & (f.k > 0)]), ("weit", f)):
+        je = x.groupby("s")[["C", "B", "Amittel", "Amedian", "Apunkt", "gC", "gB", "hMittel", "hMedian", "hPunkt"]].mean().mean()
+        out[auswahl] = {"log": {k: je[k] for k in ("C", "B", "Amittel", "Amedian", "Apunkt")}, "wachstum": {k: je[k] for k in ("gC", "gB", "hMittel", "hMedian", "hPunkt")}, "n": len(x)}
+        drin = []
+        for z in x.itertuples():
+            i = int((z.u0 >= ZG).sum())
+            zz = 0.0 if z.w is None or z.w != z.w else float(np.clip((100 * z.w - ZM[i]) / ZS[i], -2.5, 2.5))
+            lo, hi = logfaktor(zehn(norm.cdf(.25 * zz + (1 - .0625) ** .5 * norm.ppf(np.array([.1, .9]))), z.u0, .92 if z.s == 2010 else 1.0))
+            drin.append(lo <= z.y <= hi)
+        out[auswahl]["band_exakt"] = x.assign(q=np.array(drin, float)).groupby("s").q.mean().to_dict()
+    return out
+
+
+def margen_nachher(d: pd.DataFrame) -> dict:
+    M, out = tafel(d, "op") / tafel(d, "umsatz"), {}
+    for s in (2010, 2015, 2020):
+        x = M.loc[start(d, s, s + 5), [s - 1, s, s + 5]].dropna().set_axis(["v", "a", "e"], axis=1)
+        rest = lambda nach: (lambda t: (x.e[t].median() - x.e.median()) / (x.a[t].median() - x.a.median()))(rankdata(x[nach], "ordinal") > .8 * len(x))
+        y = M.loc[start(d, s, s + 5), [s, s + 5]].dropna().set_axis(["a", "e"], axis=1)
+        k = pd.DataFrame({c: kappen(y[c]) for c in y})
+        out[s] = {"n": len(x), "nach_startjahr": rest("a"), "nach_vorjahr": rest("v"), "pearson": k.a.corr(k.e), "pearson_ohne_unter_minus_50": k[(k.a > -.5) & (k.e > -.5)].corr().iloc[0, 1], "rang": rangkorr(y.a, y.e)}
+    return out | {"mittel": {k: float(np.mean([out[s][k] for s in (2010, 2015, 2020)])) for k in ("nach_startjahr", "nach_vorjahr", "pearson", "pearson_ohne_unter_minus_50", "rang")}}
+
+
 def rechnen() -> dict:
     d = secdaten.jahresdaten()
-    roh, sub = pd.read_parquet(secdaten.ORT / "sec_roh_v1.parquet"), pd.read_parquet(secdaten.ORT / "sec_branchen_v1.parquet")
-    r = roh.assign(jahr=secdaten.geschaeftsjahr(roh.ende))
-    kette = secdaten._nachfolger(r)
     n15, f = nr15(d)
-    out = {"nr12": nr12(d), "umsatzlaeufe": umsatzlaeufe(d), "nr13": nr13(d), "nr15": n15, "wie_lab": wie_lab(f)}
-    probe = stichprobe(d, kette)
-    g = [p for p in probe if "ok_umsatz" in p]
-    out["stichprobe"] = {"n": len(probe), "gefunden": len(g)} | {k: sum(p[k] for p in g) for k in ("ok_umsatz", "ok_op", "ok_datum", "ok_jahr")}
-    # Wirkung des verschluckten Entdoppelns, auch auf die Studien des Labs selbst
-    heil, alt = repariert(), secdaten._nachfolger
-    k2 = heil(r)
-    secdaten._nachfolger = heil
-    try:
-        d2 = secdaten.aufbereiten(roh, sub)
-    finally:
-        secdaten._nachfolger = alt
-    a, b = (x[x.jahr.between(2009, 2025) & (x.umsatz >= MIO100)].set_index(["cik", "name", "jahr"]).umsatz for x in (d, d2))
-    namen = r.groupby("cik").name.last()
-    out["kette"] = {"ist": len(kette), "soll": len(k2), "anders": [[namen[x], namen[y]] for x, y in set(kette.items()) ^ set(k2.items())], "zeilen": [str(z) for z in sorted(set(a.items()) ^ set(b.items()), key=str)]}
-    from . import ausdauer, langfrist, margen
-    for name, m in (("ausdauer", ausdauer), ("margen", margen), ("langfrist", langfrist)):
-        out["lab_" + name] = {v: [x["urteil"], *[k["wert"] for k in x["kriterien"]]] for v, x in (("ist", m.auswerten(d)), ("repariert", m.auswerten(d2)))}
-    return {"urteil": "gegenprobe"} | out
+    return {"urteil": "gegenprobe", "lesarten": lesarten(d, f), "margen_nachher": margen_nachher(d), "nr12": nr12(d), "umsatzlaeufe": umsatzlaeufe(d), "nr13": nr13(d), "nr15": n15, "wie_lab": wie_lab(f)}
