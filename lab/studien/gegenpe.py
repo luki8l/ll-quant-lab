@@ -54,6 +54,42 @@ def kassenbuch(korb: pd.Series, rf: pd.Series, start: pd.Period, einsatz: float 
     return pd.DataFrame(zeilen).set_index("m")
 
 
+def nachgestellt(korb: pd.Series, rf: pd.Series, start: pd.Period, einsatz: float = 2.0, kosten: float = 0.0, aufschlag: float = .005, n: int = N, ab: int = N, band: float = 0.0) -> pd.DataFrame:
+    """Nicht die Regel, sondern zum Vergleich: wie das Kassenbuch, aber ab Monat ab wird der ganze Bestand anteilig auf den Einsatz zurückgestellt.
+    band > 0: nur wenn der Einsatz um mehr als band daneben liegt. Teilverkäufe buchen ihren Gewinn."""
+    monate, kasse, tr, zeilen = korb.loc[start:].index, 1.0, [], []  # Tranche: [Wert, Preis, Monat]
+    for k, m in enumerate(monate):
+        if k:
+            kasse *= 1 + rf[m] + (aufschlag / 12 if kasse < 0 else 0)
+            for t in tr:
+                t[0] *= 1 + korb[m]
+        umsatz = 0.0
+        for t in [t for t in tr if k - t[2] == n]:
+            kasse += t[0]
+            umsatz += t[0]
+            tr.remove(t)
+        e = sum(t[0] for t in tr) + kasse - umsatz * kosten
+        if e <= 0:
+            zeilen.append({"m": m, "ek": 0.0, "buch": np.nan, "hebel": np.inf, "pleite": True, "umsatz": 0.0})
+            break
+        tr.append([e * einsatz / n, e * einsatz / n, k])
+        kasse -= e * einsatz / n
+        umsatz += e * einsatz / n
+        wert = sum(t[0] for t in tr)
+        if k >= ab and abs(wert / e - einsatz) > band:
+            f = e * einsatz / wert
+            umsatz += abs(f - 1) * wert
+            kasse -= (f - 1) * wert
+            for t in tr:
+                t[1] = t[1] * f if f < 1 else t[1] + (f - 1) * t[0]
+                t[0] *= f
+        kasse -= umsatz * kosten
+        wert = sum(t[0] for t in tr)
+        ek = wert + kasse
+        zeilen.append({"m": m, "ek": ek, "buch": sum(t[1] for t in tr) + kasse, "hebel": wert / ek, "pleite": ek <= 0, "umsatz": umsatz / ek})
+    return pd.DataFrame(zeilen).set_index("m")
+
+
 def schnell(korb: np.ndarray, rf: np.ndarray, einsatz: float, kosten: float, aufschlag: float, n: int = N) -> np.ndarray:
     """Eigenkapital je Monat, viele Pfade (Spalten) auf einmal. Zeile 0 ist der Startmonat ohne Rendite. Nach einer Pleite null."""
     index = np.cumprod(np.vstack([np.ones(korb.shape[1]), 1 + korb[1:]]), axis=0)
@@ -297,6 +333,98 @@ def rechnen() -> dict:
     alt = korb["A"].loc[ALT_VON:ALT_BIS]
     out["passung"] = {"korr_A_B": float(korb["A"].loc[VON:BIS].corr(korb["B"].loc[VON:BIS])), "korr_A_sp500": {str(s): float(korb["A"].loc[VON:BIS].corr(spx.shift(s).loc[VON:BIS])) for s in (-1, 0, 1)},
                       "korr_A_crsp_alt": float(alt.corr(mkt)), "firmen_je_monat_2016_2025": float(x["zahl"][billig].loc[VON:BIS].sum(axis=1).mean()), "korr_sp500_crsp": float(spx.loc[VON:BIS].corr(mkt))}
+    out["zusatz"] = zusatz(x, korb, kosten, latte, maerkte, mkt)
+    return out
+
+
+def zusatz(x: dict, korb: dict, kosten: dict, latte: float, maerkte: dict, mkt: pd.Series) -> dict:
+    """Zweiter Lauf: Pleite im Original, Einsatz nachgestellt, Nähe zur Messlatte, Tageswerte im März 2020."""
+    rf, spx, out = x["ff"]["RF"], x["spx"], {}
+    wert = lambda b, v=VON, e=BIS: -1.0 if b["pleite"].any() else pa(monatsrenditen(b["ek"], v, e))
+    # 1. Pleite im Original
+    roh = kassenbuch(korb["A"].loc[:ALT_BIS], rf, ALT_START, kosten=0, aufschlag=0)
+    out["orig_A_hebel"] = roh["hebel"].loc["2007-05":].round(2).astype(str).to_dict() | {}
+    out["orig_A_hebel"] = {str(k): v for k, v in out["orig_A_hebel"].items()}
+    out["orig_A_ek_relativ"] = {str(k): float(v) for k, v in (roh["ek"].loc["2007-05":] / roh["ek"].cummax().loc["2007-05":]).items()}
+    v07 = pd.Period("2007-12", "M")
+    r = monatsrenditen(roh["ek"], ALT_VON, v07)
+    out["orig_A_bis2007"] = profil(r, {"crsp": mkt}, rf) | {"ueber_tbill_geo": pa(r) - pa(rf.reindex(r.index))}
+    ueberlebt = {}
+    for e in (1.5, 1.6, 1.7, 1.75, 1.8, 1.85, 1.9, 1.95, 2.0):
+        b = kassenbuch(korb["A"].loc[:ALT_BIS], rf, ALT_START, einsatz=e, kosten=0, aufschlag=0)
+        ueberlebt[f"{e}"] = None if b["pleite"].any() else depotprofil(b, ALT_VON, ALT_BIS, {"crsp": mkt}, rf)["markt"]
+    out["orig_A_einsatz"] = ueberlebt
+    # Pleite im Test hängt am Startjahr: erster Kauf je Dezember, gezählt bis Ende 2025
+    out["pleite_nach_start"] = {k: {str(j): (lambda b: str(b.index[-1]) if b["pleite"].any() else None)(kassenbuch(korb[k].loc[:BIS], rf, pd.Period(f"{j}-12", "M"), kosten=kosten[k])) for j in range(2001, 2013)} for k in ("A", "B")}
+    # 2. Einsatz nachgestellt
+    ns = {}
+    for k in ("A", "Avw"):
+        b = nachgestellt(korb[k].loc[:ALT_BIS], rf, ALT_START, kosten=0, aufschlag=0)
+        if b["pleite"].any():
+            ns[f"orig_{k}"] = {"pleite": str(b.index[-1])}
+            continue
+        d = {}
+        for art, sp in (("markt", "ek"), ("kaufpreis", "buch")):
+            r = monatsrenditen(b[sp], ALT_VON, ALT_BIS)
+            z = rf.reindex(r.index)
+            d[art] = profil(r, {"crsp": mkt}, rf) | {"ueber_tbill_mittel12": float((r - z).mean() * 12), "ueber_tbill_geo": pa(r) - pa(z), "ueber_tbill_zinseszins": pa(r - z), "dd_ueber": tief(r - z)[0]}
+        ns[f"orig_{k}"] = d
+    for k in korb:
+        b = nachgestellt(korb[k].loc[:BIS], rf, START, kosten=kosten[k])
+        ns[f"test_{k}"] = depotprofil(b, VON, BIS, maerkte, rf) | {"umsatz_monat": float(b["umsatz"].loc[VON:BIS].mean()), "ohne_kosten": wert(nachgestellt(korb[k].loc[:BIS], rf, START)), "band_0.25": wert(nachgestellt(korb[k].loc[:BIS], rf, START, kosten=kosten[k], band=.25)),
+                                                                  "nur_obere_grenze_2.5": wert(nachgestellt(korb[k].loc[:BIS], rf, START, kosten=kosten[k], band=.5))}
+    ns["test_sp500"] = wert(nachgestellt(spx.loc[:BIS], rf, START, kosten=.001))
+    out["nachgestellt"] = ns
+    # 3. Wie knapp ist B? Andere Fonds, andere Messlatten, verschobene Fenster, Zinsaufschlag
+    f = {}
+    for t in ("IJS", "SLYV", "VBR", "IWN", "IJR", "IWM", "SPY"):
+        try:
+            m = monatsweise(yahoo(t)["Close"])
+            f[t] = {"nachbau": wert(kassenbuch(m.loc[:BIS], rf, START, kosten=.001)), "halten": pa(m.loc[VON:BIS])}
+        except Exception as e:  # noqa: BLE001
+            f[t] = str(e)[:80]
+    out["andere_fonds"] = f
+    out["latten"] = {"sp500": pa(spx.loc[VON:BIS]), "sp500+0.1": latte, "spy+0.1": f["SPY"]["halten"] + .001, "crsp+0.1": pa(mkt.loc[VON:BIS]) + .001, "sp500_nach_buch+0.1": wert(kassenbuch(spx.loc[:BIS], rf, START, einsatz=1.0)) + .001}
+    ver = {}
+    for s in range(-12, 11):
+        v, e = VON + s, BIS + s
+        z = {"latte": pa(spx.loc[v:e]) + VORSPRUNG, "B": wert(kassenbuch(korb["B"].loc[:e], rf, START + s, kosten=.001), v, e)}
+        if korb["A"].index[-1] >= e:
+            z["A"] = wert(kassenbuch(korb["A"].loc[:e], rf, START + s, kosten=.005), v, e)
+        ver[f"{v}..{e}"] = z
+    out["fenster_monatsweise"] = ver
+    out["kosten_B"] = {f"{c}": wert(kassenbuch(korb["B"].loc[:BIS], rf, START, kosten=c)) for c in (0, .00025, .0005, .001, .002)}
+    out["aufschlag"] = {k: {f"{a}": wert(kassenbuch(korb[k].loc[:BIS], rf, START, kosten=kosten[k], aufschlag=a)) for a in (0, .004, .005, .01, .02, .03, .04, .05)} for k in ("A", "B")}
+    out["sp500_einsatz"] = {f"{e}": depotprofil(kassenbuch(spx.loc[:BIS], rf, START, einsatz=e, kosten=.001), VON, BIS, maerkte, rf)["markt"] for e in (1.0, 1.1, 1.25, 1.5, 2.0)}
+    # CAPM: was bleibt nach dem Marktrisiko
+    import math
+    capm = {}
+    for k in korb:
+        r = monatsrenditen(kassenbuch(korb[k].loc[:BIS], rf, START, kosten=kosten[k])["ek"], VON, BIS)
+        z = rf.reindex(r.index)
+        for name, y in (("depot", r - z), ("korb", korb[k].reindex(r.index) - z)):
+            X = np.column_stack([np.ones(120), (spx.reindex(r.index) - z)])
+            c, *_ = np.linalg.lstsq(X, y.to_numpy(), rcond=None)
+            u = y.to_numpy() - X @ c
+            inv = np.linalg.inv(X.T @ X)
+            se = math.sqrt((inv @ (X.T @ (X * u[:, None] ** 2)) @ inv)[0, 0])
+            capm[f"{k}_{name}"] = {"alpha_jahr": float(c[0] * 12), "t": float(c[0] / se), "beta": float(c[1])}
+        capm[f"{k}_ohne_bestes_jahr"] = {str(j): pa(r[r.index.year != j]) - pa(spx.reindex(r.index)[r.index.year != j]) for j in (2016, 2020, 2021)}
+    out["capm"] = capm
+    # 4. Tageswerte im Frühjahr 2020: B zwischen den Monatsenden
+    b = kassenbuch(korb["B"].loc[:BIS], rf, START, kosten=.001)
+    t = yahoo("IJS")["Close"]
+    def tage(monat: str, vor: str, eq: pd.DataFrame, kurs: pd.Series) -> dict:
+        l = eq["hebel"][pd.Period(vor, "M")]
+        g = kurs.loc[monat] / kurs.loc[:vor].iloc[-1]
+        e = 1 + l * (g - 1)
+        return {"hebel_vorher": float(l), "tiefster_tag": str(e.idxmin().date()), "korb": float(g.min() - 1), "eigenkapital_seit_monatsende": float(e.min() - 1), "gegen_hoch": float(e.min() * eq["ek"][pd.Period(vor, "M")] / eq["ek"].loc[:vor].max() - 1), "hebel_am_tiefpunkt": float(l * g.min() / e.min())}
+    out["maerz2020"] = {"B": tage("2020-03", "2020-02", b, t)}
+    a = kassenbuch(korb["A"].loc[:BIS], rf, START, kosten=.005)
+    out["maerz2020"]["A_mit_IJS_Tagen"] = tage("2020-03", "2020-02", a, t)
+    out["maerz2020"]["A_korb"] = {str(m): float(korb["A"][m]) for m in pd.period_range("2020-01", "2020-04", freq="M")}
+    out["maerz2020"]["B_korb"] = {str(m): float(korb["B"][m]) for m in pd.period_range("2020-01", "2020-04", freq="M")}
+    out["hebel_A_2020"] = {str(m): float(a["hebel"][m]) for m in pd.period_range("2019-12", "2020-12", freq="M")}
     return out
 
 

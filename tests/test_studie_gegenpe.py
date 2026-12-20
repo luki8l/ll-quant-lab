@@ -52,3 +52,13 @@ def test_ziehung_und_tief():
         assert i.shape == (120, 500) and i.min() >= 0 and i.max() < 120
         assert 8 < 120 / ((np.diff(i, axis=0) % 120 != 1).sum(0).mean() + 1) < 15
     assert g.tief(reihe([.1, -.5, .2]))[0] == pytest.approx(-.5)
+
+
+def test_nachgestellt():
+    """Einsatz bleibt bei 2, ohne Kosten gleich der Formel 2r - z, sobald voll."""
+    z = np.random.default_rng(4)
+    korb, rf = reihe(z.normal(.01, .05, 150)), reihe(np.full(150, .002))
+    b = g.nachgestellt(korb, rf, korb.index[0], aufschlag=0)
+    assert np.allclose(b["hebel"].iloc[48:], 2)
+    r = (b["ek"] / b["ek"].shift(1) - 1).iloc[49:]
+    assert np.allclose(r, 2 * korb.iloc[49:] - .002)
