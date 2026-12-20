@@ -661,6 +661,13 @@ Alles endet am letzten Handelstag vor oder am Verfall der kurzen Laufzeit. Kurze
 
 **Folge.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ wird der Sieger ein Kandidat für den Vergleich ab 2028.
 
+**Nachträge zu Nr. 20** (20.12.2026, nach dem ersten Lauf)
+- Ergebnis: „Teils“. Sieger der Suche: `call25` mit `kurve` (Sharpe Ratio 1,61 nach Kosten bis 2016). Ab 2017: SPY 0,62 (Spanne −0,06 bis 1,34), QQQ 0,47, IWM 0,46. Alpha auf SPY 3,7 % pro Jahr bei 10 % Schwankung, t-Wert 1,2. „Teils“ heißt hier: positiv, aber nicht sicher von null zu unterscheiden. Über null lagen ab 2017 nach Kosten auch viele andere der 32 Varianten.
+- Ein zweiter Agent hat alles ohne unseren Code gerechnet: gleicher Sieger (1,71), SPY 0,59, QQQ 0,55, IWM 0,36 (noch ohne Dividenden), t-Wert 1,1, gleiches Urteil.
+- Er fand zwei Schwächen der Regel. Erstens stammen die Optionskurse wohl von etwa 16:15 Uhr, der ETF-Kurs von 16 Uhr, das Delta kennt also schon die nächste Viertelstunde. Zweitens lohnt es sich für Käufer, Calls im Geld vor der Dividende auszuüben. Deshalb gibt es jetzt eine strenge Rechnung, nur zur Ansicht: Delta mit dem Median der letzten fünf Abstände zwischen Terminkurs und ETF, dazu der Verlust durch frühe Ausübung. Der Sieger kommt so auf 0,40 (SPY), 0,37 (QQQ) und 0,37 (IWM). Das Urteil bliebe „Teils“.
+- Das Signal `kurve` war ab 2017 in 22 von 24 Fällen besser als `immer` (acht Bausteine, drei ETFs), streng gerechnet in 21. Das haben wir erst nach der Prüfung gezählt. Die Fälle hängen stark zusammen.
+- Daten: Bei IWM fehlen die Dividenden, sie kommen aus dem Abstand zwischen bereinigtem und unbereinigtem Yahoo-Kurs. Gegenprobe über die Put-Call-Parität: 0,50 statt 0,46 für den Sieger. Am 15.01.2024, einem Feiertag, gibt es zwei Zeilen ohne ETF-Kurs, sie fallen weg. Einzelne tote Kurse (Verfall 31.03.2009) betreffen nur Strikes außerhalb unseres Bereichs.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.

@@ -42,7 +42,7 @@ function Bild() {
 /** Zwei Punkte auf einer Linie von -1 bis 2. */
 function Paar({ name, a, b: z }: { name: string; a: number; b: number }) {
   const X = (v: number) => `${((Math.max(-1, Math.min(2, v)) + 1) / 3) * 100}%`
-  return <div className="paar"><span>{name}<b>{s2(a)} → {s2(z)}</b></span><div><em style={{ left: X(0) }} /><i style={{ left: X(Math.min(a, z)), width: `${(Math.abs(z - a) / 3) * 100}%`, background: z > a ? 'var(--green)' : 'var(--pink)' }} /><u style={{ left: X(a), background: 'var(--past)' }} /><u style={{ left: X(z), background: z > a ? 'var(--green)' : 'var(--pink)' }} /></div></div>
+  return <div className="signalpaar"><span>{name}<b>{s2(a)} → {s2(z)}</b></span><div><em style={{ left: X(0) }} /><i style={{ left: X(Math.min(a, z)), width: `${(Math.abs(z - a) / 3) * 100}%`, background: z > a ? 'var(--green)' : 'var(--pink)' }} /><u style={{ left: X(a), background: 'var(--past)' }} /><u style={{ left: X(z), background: z > a ? 'var(--green)' : 'var(--pink)' }} /></div></div>
 }
 
 const TEXTE = ['US-Markt: Der Gewinn ist sicher größer als null', 'US-Markt: Es ist kein verstecktes Aktienrisiko', 'Nasdaq und Nebenwerte: Auch dort bleibt nach Kosten etwas übrig']
