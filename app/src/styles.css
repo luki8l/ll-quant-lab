@@ -404,3 +404,21 @@ td em { font-style: normal; font-weight: 650 }
 .helfer thead th { border: 0; text-align: center; padding: 0 0 4px 3px }
 .helfer td span { display: block; text-align: center; padding: 11px 0; border-radius: 4px }
 .helfer small { display: block; font-size: 12px; font-weight: 400; color: var(--soft) }
+
+.landschaft canvas { display: block; width: 100%; height: clamp(300px, 46vw, 460px); touch-action: pan-y; cursor: grab }
+.landschaft canvas:active { cursor: grabbing }
+.landschaft .now { margin: 12px 0 0 }
+.landschaft .now strong { font-size: clamp(24px, 3.6vw, 34px) }
+.landschaft .when { text-align: center; min-height: 1.5em }
+.zeit .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.kurvenlage { display: flex; gap: 10px; margin-top: 14px; line-height: 1.45; min-height: 4.4em }
+.kurvenlage i { flex: none; width: 14px; height: 14px; margin-top: 4px; border-radius: 50% }
+.paare { margin-top: 12px }
+.paare .key span { display: flex; align-items: center; gap: 8px }
+.paar { margin-top: 11px }
+.paar span { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums }
+.paar div { position: relative; height: 16px; margin: 4px 7px 0 }
+.paar div::before { content: ''; position: absolute; inset: 7px -7px auto; border-top: 1.5px solid var(--line) }
+.paar i { position: absolute; top: 6px; height: 4px }
+.paar u { position: absolute; top: 1px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; outline: 2px solid var(--bg) }
+.paar em { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: var(--ink) }
