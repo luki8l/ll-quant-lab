@@ -80,7 +80,8 @@ def lauf(schub, b_schub):
     d = dateien(schub)
     basis = d[d["port"] == "01"].set_index(M)["ret"] / 100
     fakt = pd.DataFrame({"Mkt-RF": basis - .002, "RF": .002})
-    return pe.auswerten(d, d, DOC, basis + b_schub, basis, fakt)
+    kurs = 100 * (1 + basis + b_schub).cumprod().set_axis(M.to_timestamp(how="end").normalize())
+    return pe.auswerten(d, d, DOC, basis + b_schub, basis, fakt, kurs, basis + b_schub)
 
 
 def test_ganze_studie_mit_erfundenen_zahlen():
@@ -98,3 +99,19 @@ def test_verdrehte_zehntel_fallen_auf():
     d["signallag"] *= -1
     with pytest.raises(RuntimeError, match="billigste"):
         pe.korb(d, -1.0)
+
+
+def test_nachgestellter_einsatz_von_hand():
+    r, z = NULL.copy(), NULL + .002
+    r.iloc[1], r.iloc[2] = .1, -.5
+    n = pe.nachgestellt(r, z, 2.0, .01, 0.0, "1982-03")
+    erst = .2 - .002
+    assert n.iloc[1] == pytest.approx(1 + erst - .01 * abs(2 - 2.2 / (1 + erst))) and n.iloc[2] == 0 and n.iloc[-1] == 0
+
+
+def test_tagesverlust_von_hand():
+    """Wert 2, Schulden 1. Fällt der Kurs im Monat um 30 %, bleiben 0,4 übrig: 60 % weniger, Einsatz 3,5. Am Monatsende ist alles wieder da."""
+    tage = pd.to_datetime(["2015-12-31", "2016-01-15", "2016-01-29"])
+    d = pd.DataFrame({"wert": 2.0, "schulden": 1.0, "markt": 1.0}, pd.period_range("2015-12", "2016-01", freq="M"))
+    x = pe.taeglich(d, pd.Series([100.0, 70.0, 100.0], tage), "2016-01", "2016-01")
+    assert x["maxdd"] == pytest.approx(-.6) and x["tief"] == "2016-01-15" and x["einsatz_max"] == pytest.approx(3.5) and x["tage_ueber_4"] == 0

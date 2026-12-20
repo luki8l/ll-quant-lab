@@ -7,6 +7,8 @@ Festgelegt vor der ersten Rechnung, wo REGELN.md offen ist:
 - Rendite über T-Bills im Originalzeitraum: Rendite mit Zinseszins minus T-Bills mit Zinseszins. Monatsmittel mal 12 zusätzlich.
 - Bootstrap: Nachbau und S&P 500 ziehen dieselben Monate. Gezählt wird, wie oft der Nachbau die Rendite des S&P 500 plus 0,1 Punkte schafft.
 - Open Source Asset Pricing dreht das Signal um: Port 10 ist das billigste Zehntel.
+
+Nach dem ersten Lauf ergänzt, nur zur Ansicht: S&P 500 mit demselben Einsatz, Einsatz jeden Monat nachgestellt, Tagesverlust von B, B ohne Kosten und mit SLYV.
 """
 from __future__ import annotations
 
@@ -44,14 +46,36 @@ def depot(r: pd.Series, zins: pd.Series, einsatz: float, kosten: float, aufschla
         wert[platz] = buch[platz] = 0
         markt = wert.sum() - schulden
         if markt <= 0:
-            out.append((0.0, np.nan, np.nan))
+            out.append((0.0, np.nan, np.nan, 0.0, 0.0))
             break
         hebel = wert.sum() / markt
         kauf = markt * einsatz / TRANCHEN
         wert[platz] = buch[platz] = kauf
         schulden += kauf * (1 + kosten)
-        out.append((wert.sum() - schulden, buch.sum() - schulden, hebel))
-    return pd.DataFrame(out, pd.period_range(start, periods=len(out), freq="M"), ["markt", "buch", "hebel"])
+        out.append((wert.sum() - schulden, buch.sum() - schulden, hebel, wert.sum(), schulden))
+    return pd.DataFrame(out, pd.period_range(start, periods=len(out), freq="M"), ["markt", "buch", "hebel", "wert", "schulden"])
+
+
+def nachgestellt(r: pd.Series, zins: pd.Series, einsatz: float, kosten: float, aufschlag: float, kauf_ab: str) -> pd.Series:
+    """Nur zur Ansicht: Der Einsatz wird jeden Monat zurückgestellt, statt mit den Kursen zu schwanken. Werte je Monatsende, Start 1."""
+    start = pd.Period(kauf_ab, "M")
+    r = r.loc[start + 1:]
+    brutto = einsatz * r - (einsatz - 1) * (zins.reindex(r.index) + aufschlag / 12)
+    handel = (einsatz - einsatz * (1 + r) / (1 + brutto)).abs()
+    return pd.concat([pd.Series(1.0, [start]), (1 + brutto - kosten * handel).clip(lower=0).cumprod()])
+
+
+def taeglich(d: pd.DataFrame, kurs: pd.Series, von: str, bis: str) -> dict:
+    """Größter Verlust und höchster Einsatz aus Tageskursen. Innerhalb des Monats bleiben Stücke und Schulden, wie sie am Monatsende davor waren."""
+    m = kurs.index.to_period("M")
+    ende = kurs.groupby(m).last()
+    vor = d[["wert", "schulden"]].set_axis(d.index + 1)
+    ok = (m >= pd.Period(von, "M")) & (m <= pd.Period(bis, "M"))
+    k, mo = kurs[ok], m[ok]
+    wert = k.to_numpy() / ende.reindex(mo - 1).to_numpy() * vor["wert"].reindex(mo).to_numpy()
+    ek = pd.Series(wert - vor["schulden"].reindex(mo).to_numpy(), k.index)
+    dd, hebel = ek / np.maximum(ek.cummax(), d["markt"].loc[pd.Period(von, "M") - 1]) - 1, wert / ek
+    return {"maxdd": float(dd.min()), "tief": str(dd.idxmin().date()), "einsatz_max": float(hebel.max()), "tage_ueber_4": int((hebel > GRENZE_BROKER).sum())}
 
 
 def rendite(s: pd.Series) -> pd.Series:
@@ -108,7 +132,7 @@ def monatlich(s: pd.Series) -> pd.Series:
     return s.groupby(s.index.to_period("M")).last().pct_change().iloc[1:]
 
 
-def auswerten(ew: pd.DataFrame, vw: pd.DataFrame, doc: pd.DataFrame, b: pd.Series, sp: pd.Series, fakt: pd.DataFrame) -> dict:
+def auswerten(ew: pd.DataFrame, vw: pd.DataFrame, doc: pd.DataFrame, b: pd.Series, sp: pd.Series, fakt: pd.DataFrame, kurs: pd.Series, schwester: pd.Series) -> dict:
     v = float(doc.set_index("Acronym").loc["EntMult", "Sign"])
     (a, infos), (a_vw, _) = korb(ew, v), korb(vw, v)
     zins, markt = fakt["RF"], fakt["Mkt-RF"]
@@ -118,8 +142,10 @@ def auswerten(ew: pd.DataFrame, vw: pd.DataFrame, doc: pd.DataFrame, b: pd.Serie
     halten = mass((1 + sp.loc[KAUF_AB:BIS]).cumprod(), VON, BIS, zins, markt)
     latte = halten["rendite"] + PE - PE_GLEICH
     ra, rb = z["A"]["markt"]["rendite"], z["B"]["markt"]["rendite"]
-    regler = {n: [{"einsatz": L} | {x: y for x, y in beide(k(r, L, KOSTEN[n]), VON, BIS, zins, markt)["markt"].items() if x in ("rendite", "vola", "maxdd", "beta", "pleite")} for L in EINSAETZE] for n, r in (("A", a), ("B", b))}
+    regler = {n: [{"einsatz": L} | {x: y for x, y in beide(k(r, L, KOSTEN.get(n, 0.0)), VON, BIS, zins, markt)["markt"].items() if x in ("rendite", "vola", "maxdd", "beta", "pleite")} for L in EINSAETZE] for n, r in (("A", a), ("B", b), ("SP", sp))}
     alt = beide(depot(a.loc[:ALT[1]], zins, EINSATZ, 0.0, 0.0, ALT_KAUF_AB), *ALT, zins, markt)
+    neu_gestellt = {n: mass(nachgestellt(r.loc[:BIS], zins, EINSATZ, KOSTEN[n], AUFSCHLAG, KAUF_AB), VON, BIS, zins, markt) for n, r in (("A", a), ("B", b))}
+    alt["nachgestellt"] = mass(nachgestellt(a.loc[:ALT[1]], zins, EINSATZ, 0.0, 0.0, ALT_KAUF_AB), *ALT, zins, markt)
     lang = depot(a, zins, EINSATZ, KOSTEN["A"], AUFSCHLAG, ALT_KAUF_AB)
     halbjahr = lambda r: float((1 + r.loc["2022-01":"2022-06"]).prod() - 1)
     kurve = lambda s, von: (100 * s.loc[pd.Period(von, "M") - 1:] / s.loc[pd.Period(von, "M") - 1]).round(1).tolist()
@@ -130,7 +156,9 @@ def auswerten(ew: pd.DataFrame, vw: pd.DataFrame, doc: pd.DataFrame, b: pd.Serie
             {"text": "Nah am Paper: billigste drei Zehntel auf Kredit, Rendite pro Jahr", "wert": ra, "grenze": latte, "erfuellt": ra >= latte},
             {"text": "Wirklich kaufbar: ETF IJS auf Kredit, Rendite pro Jahr", "wert": rb, "grenze": latte, "erfuellt": rb >= latte}],
         "kennzahlen": {
-            "latte": latte, "depots": z, "sp500": halten, "ohne_kredit": ohne, "regler": regler,
+            "latte": latte, "nachgestellt": neu_gestellt, "taeglich_B": taeglich(d["B"], kurs, VON, BIS),
+            "knapp": {"B_ohne_kosten": beide(k(b, EINSATZ, 0.0), VON, BIS, zins, markt)["markt"]["rendite"], "SLYV": beide(k(schwester, EINSATZ, KOSTEN["B"]), VON, BIS, zins, markt)["markt"]["rendite"]},
+            "depots": z, "sp500": halten, "ohne_kredit": ohne, "regler": regler,
             "geschafft": {n: geschafft(rendite(d[n]["markt"]).loc[VON:BIS], sp.loc[VON:BIS], PE - PE_GLEICH) if not z[n]["markt"]["pleite"] else 0.0 for n in ("A", "B")},
             "boersenwert_gewichtet": beide(k(a_vw, EINSATZ, KOSTEN["A"]), VON, BIS, zins, markt)["markt"],
             "cambridge": {"zehn_jahre": PE, "sp500_gleiche_zahlungen": PE_GLEICH, "russell2000_gleiche_zahlungen": PE_RUSSELL, "halbjahr_2022": PE_HALBJAHR22},
@@ -138,7 +166,7 @@ def auswerten(ew: pd.DataFrame, vw: pd.DataFrame, doc: pd.DataFrame, b: pd.Serie
             "original": {"von": ALT[0], "bis": ALT[1], "nachbau": alt, "paper": PAPER}, "korb": infos,
             "lang": beide(lang, ALT[0], BIS, zins, markt) | {"pleite": None if str(lang.index[-1]) == BIS else str(lang.index[-1])}},
         "bild": {"start": str(pd.Period(VON, "M") - 1), "kurven": {n: {b_: kurve(x[b_], VON) for b_ in ("markt", "buch")} for n, x in d.items()},
-                 "lang": {"start": str(pd.Period(ALT[0], "M") - 1), "markt": kurve(lang["markt"], ALT[0])[::3], "buch": kurve(lang["buch"], ALT[0])[::3]}},
+                 "lang": {"start": str(pd.Period(ALT[0], "M") - 1), "ende": str(lang.index[-1]), "markt": kurve(lang["markt"], ALT[0])}},
         "hinweise": [
             "Die 15,2 % sind ein interner Zinsfuß über alle Fonds, keine Kursreihe. Deshalb zählt nur der Abstand zum S&P 500 mit denselben Ein- und Auszahlungen.",
             "Die Fonds melden freiwillig an Cambridge Associates. Schlechte Fonds können fehlen.",
@@ -149,10 +177,12 @@ def auswerten(ew: pd.DataFrame, vw: pd.DataFrame, doc: pd.DataFrame, b: pd.Serie
 
 def rechnen() -> dict:
     sp, ijs, roh, iwn = w.yahoo("^SP500TR")["Close"], w.yahoo("IJS")["Close"], w.yahoo("IJS", False)["Close"], w.yahoo("IWN")["Close"]
+    schwester = w.yahoo("SLYV")["Close"]
     datencheck("IJS", ijs, sp.index)
     ausschuettungen("IJS", ijs, roh)
     abstand("IJS gegen IWN", ijs, iwn)
+    abstand("IJS gegen SLYV, gleicher Index", ijs["2012":], schwester["2012":])
     fakt = next(iter(w.french("F-F_Research_Data_Factors_CSV.zip").values())) / 100
     fakt.index = fakt.index.to_period("M")
     ort = "Portfolios/Full Sets Alt/PredictorAltPorts_"
-    return auswerten(w.osap(ort + "DecilesEW.parquet"), w.osap(ort + "DecilesVW.parquet"), w.osap("SignalDoc.csv"), monatlich(ijs), monatlich(sp), fakt)
+    return auswerten(w.osap(ort + "DecilesEW.parquet"), w.osap(ort + "DecilesVW.parquet"), w.osap("SignalDoc.csv"), monatlich(ijs), monatlich(sp), fakt, ijs, monatlich(schwester))
