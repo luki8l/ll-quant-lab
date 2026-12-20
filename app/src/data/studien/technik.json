@@ -1,1 +1,1493 @@
-{"urteil":"kippt","von":"2018-06-01","bis":"2026-06-18","kurse_bis":"2026-12-18","kriterien":[{"text":"Elliott-Zonen: Vorsprung gegen Zufall mindestens 2 Punkte und 95-%-Intervall über null","wert":-0.0044222,"grenze":0.02,"erfuellt":false},{"text":"Haltezonen: Vorsprung gegen Zufall mindestens 2 Punkte und 95-%-Intervall über null","wert":0.0071713,"grenze":0.02,"erfuellt":false},{"text":"Blasen-Formel: Vorsprung gegen Zufall mindestens 2 Punkte und 95-%-Intervall über null","wert":-0.027331,"grenze":0.02,"erfuellt":false}],"kennzahlen":{"aktien":85,"wochen":421,"aktienwochen":35785,"anteil_mit_zone":{"elliott_kauf":0.43107,"elliott_verkauf":0.48534,"halt_kauf":0.74816,"halt_verkauf":0.58921},"getrennte_beruehrungen":{"elliott_kauf":1003,"elliott_verkauf":1100,"halt_kauf":1449,"halt_verkauf":1493},"d_median":0.089429},"bild":{"verfahren":{"elliott":{"vorsprung":-0.0044222,"von":-0.01916,"bis":0.010254,"besteht":false,"echt":0.49692,"zufall":0.50134,"zonen":32794,"beruehrt":12132},"halt":{"vorsprung":0.0071713,"von":0.00038232,"bis":0.014303,"besteht":false,"echt":0.50332,"zufall":0.49615,"zonen":47858,"beruehrt":25331},"blase":{"vorsprung":-0.027331,"von":-0.058769,"bis":0.0052696,"besteht":false,"echt":0.48222,"zufall":0.50955,"zonen":2247,"beruehrt":2247}},"ansicht":{"elliott":{"kauf":{"vorsprung":-0.010656,"von":-0.030256,"bis":0.0086071,"besteht":false,"echt":0.51448,"zufall":0.52514,"zonen":15426,"beruehrt":5765},"verkauf":{"vorsprung":0.0018116,"von":-0.014883,"bis":0.019175,"besteht":false,"echt":0.47935,"zufall":0.47754,"zonen":17368,"beruehrt":6367},"nachbarlinien":{"vorsprung":-0.0069736,"von":-0.020307,"bis":0.0067363,"besteht":false,"echt":0.49692,"zufall":0.50389,"zonen":32794,"beruehrt":12132},"gross":{"vorsprung":-0.0083415,"von":-0.025336,"bis":0.0096113,"besteht":false,"echt":0.49585,"zufall":0.50419,"zonen":20074,"beruehrt":7439},"klein":{"vorsprung":0.00086466,"von":-0.027033,"bis":0.029357,"besteht":false,"echt":0.49945,"zufall":0.49859,"zonen":12720,"beruehrt":4693},"jahre":{"2018":{"echt":0.49248,"zufall":0.50607},"2019":{"echt":0.48782,"zufall":0.50449},"2020":{"echt":0.37742,"zufall":0.35994},"2021":{"echt":0.54316,"zufall":0.57116},"2022":{"echt":0.59746,"zufall":0.58031},"2023":{"echt":0.50929,"zufall":0.48932},"2024":{"echt":0.49867,"zufall":0.51035},"2025":{"echt":0.45817,"zufall":0.48},"2026":{"echt":0.54621,"zufall":0.5575}},"grenze_075":{"vorsprung":-0.0080637,"von":-0.02339,"bis":0.008691,"besteht":false,"echt":0.49334,"zufall":0.50141,"zonen":32794,"beruehrt":12132},"grenze_150":{"vorsprung":0.00043918,"von":-0.012596,"bis":0.014437,"besteht":false,"echt":0.5008,"zufall":0.50036,"zonen":32794,"beruehrt":12132},"danach21":{"kauf":{"echt":-0.11044,"zufall":-0.10372},"verkauf":{"echt":0.06522,"zufall":0.053482}}},"halt":{"kauf":{"vorsprung":0.0020488,"von":-0.0077444,"bis":0.012395,"besteht":false,"echt":0.522,"zufall":0.51995,"zonen":26773,"beruehrt":12998},"verkauf":{"vorsprung":0.012294,"von":0.0025302,"bis":0.021923,"besteht":false,"echt":0.48463,"zufall":0.47234,"zonen":21085,"beruehrt":12333},"nachbarlinien":{"vorsprung":0.009287,"von":0.0008121,"bis":0.018069,"besteht":false,"echt":0.50332,"zufall":0.49403,"zonen":47858,"beruehrt":25331},"gross":{"vorsprung":0.00593,"von":-0.0049833,"bis":0.015873,"besteht":false,"echt":0.49762,"zufall":0.49169,"zonen":28427,"beruehrt":14882},"klein":{"vorsprung":0.0098725,"von":-0.0040498,"bis":0.023286,"besteht":false,"echt":0.51144,"zufall":0.50157,"zonen":19431,"beruehrt":10449},"jahre":{"2018":{"echt":0.48954,"zufall":0.47316},"2019":{"echt":0.51681,"zufall":0.51228},"2020":{"echt":0.41928,"zufall":0.40094},"2021":{"echt":0.55569,"zufall":0.5423},"2022":{"echt":0.53436,"zufall":0.53694},"2023":{"echt":0.46975,"zufall":0.47702},"2024":{"echt":0.53049,"zufall":0.51028},"2025":{"echt":0.50639,"zufall":0.48889},"2026":{"echt":0.51002,"zufall":0.51594}},"grenze_075":{"vorsprung":0.0096389,"von":0.0017025,"bis":0.017699,"besteht":false,"echt":0.50567,"zufall":0.49603,"zonen":47858,"beruehrt":25331},"grenze_150":{"vorsprung":0.0086791,"von":0.0024535,"bis":0.015362,"besteht":false,"echt":0.50492,"zufall":0.49624,"zonen":47858,"beruehrt":25331},"danach21":{"kauf":{"echt":-0.13012,"zufall":-0.12376},"verkauf":{"echt":0.057043,"zufall":0.028227}}},"wellen":{"W2":{"vorsprung":0.0036314,"von":-0.018352,"bis":0.024836,"besteht":false,"echt":0.50465,"zufall":0.50102,"zonen":8034,"beruehrt":4246},"W3":{"vorsprung":-0.023508,"von":-0.054451,"bis":0.0064976,"besteht":false,"echt":0.4685,"zufall":0.49201,"zonen":18150,"beruehrt":5081},"W4":{"vorsprung":0.031936,"von":-0.015257,"bis":0.075911,"besteht":false,"echt":0.55917,"zufall":0.52723,"zonen":1339,"beruehrt":742},"W5":{"vorsprung":0.02728,"von":-0.018625,"bis":0.068165,"besteht":false,"echt":0.52781,"zufall":0.50053,"zonen":4279,"beruehrt":1648},"N5":{"vorsprung":0.0021452,"von":-0.047496,"bis":0.049448,"besteht":false,"echt":0.53563,"zufall":0.53348,"zonen":992,"beruehrt":415}},"punkte":{"2":{"vorsprung":0.0034243,"von":-0.013933,"bis":0.019813,"besteht":false,"echt":0.50619,"zufall":0.50277,"zonen":16348,"beruehrt":8804},"3":{"vorsprung":0.0011842,"von":-0.012223,"bis":0.015798,"besteht":false,"echt":0.49615,"zufall":0.49496,"zonen":13887,"beruehrt":7266},"4 und mehr":{"vorsprung":0.016877,"von":-3.968e-05,"bis":0.03319,"besteht":false,"echt":0.50759,"zufall":0.49071,"zonen":17623,"beruehrt":9261}},"doppelt":{"vorsprung":-0.0093035,"von":-0.030655,"bis":0.011237,"besteht":false,"echt":0.49828,"zufall":0.50759,"zonen":8827,"beruehrt":3958}},"blase":{"grenze_oben":0.5,"grenze_unten":0.15385,"anteil_vorher":[0.060305,0.065793],"alarm_aktien":[31,68],"wochen_gemessen":35785,"seiten":{"oben":{"vorsprung":-0.050963,"von":-0.11673,"bis":0.019765,"besteht":false,"echt":0.44834,"zufall":0.4993,"zonen":571,"beruehrt":571},"unten":{"vorsprung":-0.0036993,"von":-0.039406,"bis":0.035969,"besteht":false,"echt":0.51611,"zufall":0.51981,"zonen":1676,"beruehrt":1676}},"muenzwurf":{"125":0.2845,"375":0.1425,"750":0.01975}},"eichtest":{"erreichen":{"bis 1 d":{"erwartet":0.70454,"echt":0.7128,"zonen":17827},"1 bis 2 d":{"erwartet":0.38811,"echt":0.40448,"zonen":16268},"über 2 d":{"erwartet":0.16907,"echt":0.16691,"zonen":11497}},"erreichen_ok":true,"drehen":0.75602,"drehen_faelle":332,"drehen_ok":true}},"app":{"erreichen":{"kauf":[{"abstand":0.25,"p":0.85843,"spanne90":[0.83507,0.88034]},{"abstand":0.5,"p":0.73341,"spanne90":[0.69504,0.77038]},{"abstand":0.75,"p":0.62238,"spanne90":[0.57653,0.66578]},{"abstand":1.0,"p":0.51893,"spanne90":[0.46922,0.56641]},{"abstand":1.25,"p":0.43476,"spanne90":[0.38449,0.48328]},{"abstand":1.5,"p":0.36144,"spanne90":[0.31295,0.4083]},{"abstand":1.75,"p":0.29856,"spanne90":[0.25203,0.34425]},{"abstand":2.0,"p":0.2465,"spanne90":[0.20277,0.29065]},{"abstand":2.25,"p":0.20252,"spanne90":[0.16124,0.24589]},{"abstand":2.5,"p":0.16717,"spanne90":[0.12827,0.21026]},{"abstand":2.75,"p":0.13956,"spanne90":[0.10275,0.18184]},{"abstand":3.0,"p":0.11823,"spanne90":[0.0828,0.16063]}],"verkauf":[{"abstand":0.25,"p":0.89297,"spanne90":[0.88079,0.90468]},{"abstand":0.5,"p":0.78709,"spanne90":[0.76627,0.8069]},{"abstand":0.75,"p":0.67841,"spanne90":[0.65078,0.70493]},{"abstand":1.0,"p":0.57398,"spanne90":[0.54274,0.60411]},{"abstand":1.25,"p":0.47389,"spanne90":[0.44032,0.50686]},{"abstand":1.5,"p":0.38835,"spanne90":[0.35512,0.42115]},{"abstand":1.75,"p":0.30915,"spanne90":[0.27774,0.34065]},{"abstand":2.0,"p":0.24317,"spanne90":[0.21364,0.27288]},{"abstand":2.25,"p":0.18938,"spanne90":[0.16359,0.21548]},{"abstand":2.5,"p":0.1447,"spanne90":[0.12228,0.16736]},{"abstand":2.75,"p":0.10957,"spanne90":[0.090932,0.1288]},{"abstand":3.0,"p":0.081319,"spanne90":[0.065417,0.097974]}]},"drehen":{"elliott":{"kauf":{"mittel":0.51448,"gedachte":1000.0,"zufall":0.52514,"ohne_geschichte":{"p":0.51522,"spanne90":[0.45722,0.57219]},"aktien":{"LLY":{"p":0.51661,"spanne90":[0.4592,0.57307],"beruehrungen":9,"eigene_quote":0.66667},"ATRC":{"p":0.51475,"spanne90":[0.45759,0.57095],"beruehrungen":12,"eigene_quote":0.47887},"IBM":{"p":0.51728,"spanne90":[0.4606,0.57309],"beruehrungen":15,"eigene_quote":0.64384},"RGTI":{"p":0.51491,"spanne90":[0.45794,0.57188],"beruehrungen":5,"eigene_quote":0.44444},"PLTR":{"p":0.51635,"spanne90":[0.45916,0.57245],"beruehrungen":6,"eigene_quote":0.73333},"SOUN":{"p":0.51509,"spanne90":[0.45752,0.57113],"beruehrungen":8,"eigene_quote":0.51613},"LMT":{"p":0.51541,"spanne90":[0.45701,0.57108],"beruehrungen":10,"eigene_quote":0.52055},"VVX":{"p":0.51868,"spanne90":[0.46189,0.57505],"beruehrungen":12,"eigene_quote":0.81081},"AAPL":{"p":0.51627,"spanne90":[0.45933,0.57215],"beruehrungen":13,"eigene_quote":0.63235},"ATEN":{"p":0.51742,"spanne90":[0.46081,0.57427],"beruehrungen":13,"eigene_quote":0.7013},"NVDA":{"p":0.5176,"spanne90":[0.4602,0.57396],"beruehrungen":11,"eigene_quote":0.74194},"POWI":{"p":0.51488,"spanne90":[0.45705,0.57108],"beruehrungen":13,"eigene_quote":0.50877},"CRWD":{"p":0.51441,"spanne90":[0.45721,0.57053],"beruehrungen":7,"eigene_quote":0.41026},"RPD":{"p":0.51038,"spanne90":[0.45341,0.56669],"beruehrungen":14,"eigene_quote":0.19149},"GEV":{"p":0.51527,"spanne90":[0.45719,0.57136],"beruehrungen":1,"eigene_quote":1.0},"PLPC":{"p":0.51283,"spanne90":[0.45635,0.56908],"beruehrungen":8,"eigene_quote":0.20588},"ROK":{"p":0.51599,"spanne90":[0.45892,0.57181],"beruehrungen":14,"eigene_quote":0.59184},"KAI":{"p":0.51601,"spanne90":[0.4592,0.57261],"beruehrungen":9,"eigene_quote":0.61111},"COST":{"p":0.51447,"spanne90":[0.4566,0.57136],"beruehrungen":10,"eigene_quote":0.43137},"COCO":{"p":0.51658,"spanne90":[0.45956,0.57299],"beruehrungen":4,"eigene_quote":0.93333}}},"verkauf":{"mittel":0.47935,"gedachte":90.087,"zufall":0.47754,"ohne_geschichte":{"p":0.48,"spanne90":[0.38416,0.576]},"aktien":{"LLY":{"p":0.4484,"spanne90":[0.36088,0.53742],"beruehrungen":14,"eigene_quote":0.24242},"ATRC":{"p":0.48044,"spanne90":[0.39117,0.56998],"beruehrungen":13,"eigene_quote":0.48},"IBM":{"p":0.45739,"spanne90":[0.37047,0.54481],"beruehrungen":14,"eigene_quote":0.31579},"RGTI":{"p":0.46889,"spanne90":[0.37406,0.5651],"beruehrungen":4,"eigene_quote":0.22222},"PLTR":{"p":0.47164,"spanne90":[0.3808,0.56306],"beruehrungen":9,"eigene_quote":0.38235},"SOUN":{"p":0.46527,"spanne90":[0.37206,0.55921],"beruehrungen":5,"eigene_quote":0.21277},"LMT":{"p":0.48153,"spanne90":[0.39293,0.56865],"beruehrungen":15,"eigene_quote":0.49153},"VVX":{"p":0.49247,"spanne90":[0.40374,0.58143],"beruehrungen":12,"eigene_quote":0.58904},"AAPL":{"p":0.45962,"spanne90":[0.3725,0.54862],"beruehrungen":15,"eigene_quote":0.33766},"ATEN":{"p":0.50364,"spanne90":[0.41609,0.59158],"beruehrungen":17,"eigene_quote":0.62921},"NVDA":{"p":0.4484,"spanne90":[0.36081,0.53712],"beruehrungen":14,"eigene_quote":0.24752},"POWI":{"p":0.49239,"spanne90":[0.40367,0.58248],"beruehrungen":13,"eigene_quote":0.57627},"CRWD":{"p":0.46818,"spanne90":[0.38025,0.56015],"beruehrungen":14,"eigene_quote":0.38889},"RPD":{"p":0.47455,"spanne90":[0.385,0.56437],"beruehrungen":14,"eigene_quote":0.4381},"GEV":{"p":0.47674,"spanne90":[0.38431,0.57234],"beruehrungen":3,"eigene_quote":0.38889},"PLPC":{"p":0.48462,"spanne90":[0.39457,0.57342],"beruehrungen":13,"eigene_quote":0.51402},"ROK":{"p":0.4984,"spanne90":[0.40953,0.58575],"beruehrungen":14,"eigene_quote":0.61364},"KAI":{"p":0.49223,"spanne90":[0.40342,0.58293],"beruehrungen":12,"eigene_quote":0.57831},"COST":{"p":0.43692,"spanne90":[0.35107,0.52378],"beruehrungen":17,"eigene_quote":0.2093},"COCO":{"p":0.47962,"spanne90":[0.38673,0.57127],"beruehrungen":7,"eigene_quote":0.47059}}}},"halt":{"kauf":{"mittel":0.522,"gedachte":1000.0,"zufall":0.51995,"ohne_geschichte":{"p":0.52277,"spanne90":[0.47507,0.56913]},"aktien":{"LLY":{"p":0.5253,"spanne90":[0.47921,0.57162],"beruehrungen":12,"eigene_quote":0.73333},"ATRC":{"p":0.52314,"spanne90":[0.47738,0.5688],"beruehrungen":21,"eigene_quote":0.54271},"IBM":{"p":0.52308,"spanne90":[0.47734,0.5693],"beruehrungen":18,"eigene_quote":0.53143},"RGTI":{"p":0.52254,"spanne90":[0.47619,0.56965],"beruehrungen":6,"eigene_quote":0.47727},"PLTR":{"p":0.52272,"spanne90":[0.47603,0.56889],"beruehrungen":5,"eigene_quote":0.54902},"SOUN":{"p":0.52225,"spanne90":[0.47647,0.5683],"beruehrungen":7,"eigene_quote":0.46774},"LMT":{"p":0.52393,"spanne90":[0.47778,0.57005],"beruehrungen":20,"eigene_quote":0.575},"VVX":{"p":0.52584,"spanne90":[0.47955,0.57166],"beruehrungen":19,"eigene_quote":0.68944},"AAPL":{"p":0.52529,"spanne90":[0.4792,0.57163],"beruehrungen":16,"eigene_quote":0.70455},"ATEN":{"p":0.52302,"spanne90":[0.47708,0.5694],"beruehrungen":19,"eigene_quote":0.54074},"NVDA":{"p":0.52327,"spanne90":[0.4774,0.56908],"beruehrungen":13,"eigene_quote":0.57647},"POWI":{"p":0.52257,"spanne90":[0.47578,0.56929],"beruehrungen":17,"eigene_quote":0.54494},"CRWD":{"p":0.52289,"spanne90":[0.47713,0.56893],"beruehrungen":13,"eigene_quote":0.54386},"RPD":{"p":0.52034,"spanne90":[0.47424,0.56691],"beruehrungen":11,"eigene_quote":0.29592},"GEV":{"p":0.52233,"spanne90":[0.47585,0.56899],"beruehrungen":0,"eigene_quote":null},"PLPC":{"p":0.52337,"spanne90":[0.47694,0.56962],"beruehrungen":15,"eigene_quote":0.55932},"ROK":{"p":0.5236,"spanne90":[0.47745,0.56875],"beruehrungen":17,"eigene_quote":0.5894},"KAI":{"p":0.52277,"spanne90":[0.47673,0.56889],"beruehrungen":17,"eigene_quote":0.52632},"COST":{"p":0.52407,"spanne90":[0.47771,0.57054],"beruehrungen":14,"eigene_quote":0.61165},"COCO":{"p":0.52322,"spanne90":[0.47704,0.56924],"beruehrungen":7,"eigene_quote":0.63158}}},"verkauf":{"mittel":0.48463,"gedachte":1000.0,"zufall":0.47234,"ohne_geschichte":{"p":0.48476,"spanne90":[0.43941,0.52833]},"aktien":{"LLY":{"p":0.48056,"spanne90":[0.43609,0.52217],"beruehrungen":12,"eigene_quote":0.10256},"ATRC":{"p":0.4847,"spanne90":[0.44033,0.52807],"beruehrungen":18,"eigene_quote":0.46853},"IBM":{"p":0.4849,"spanne90":[0.44101,0.52776],"beruehrungen":20,"eigene_quote":0.46995},"RGTI":{"p":0.48527,"spanne90":[0.43981,0.52821],"beruehrungen":5,"eigene_quote":0.52459},"PLTR":{"p":0.4839,"spanne90":[0.43858,0.52713],"beruehrungen":6,"eigene_quote":0.32432},"SOUN":{"p":0.48508,"spanne90":[0.44015,0.52776],"beruehrungen":8,"eigene_quote":0.50725},"LMT":{"p":0.48252,"spanne90":[0.43843,0.52517],"beruehrungen":17,"eigene_quote":0.3268},"VVX":{"p":0.4844,"spanne90":[0.43993,0.52595],"beruehrungen":20,"eigene_quote":0.45455},"AAPL":{"p":0.48134,"spanne90":[0.43641,0.52323],"beruehrungen":14,"eigene_quote":0.25},"ATEN":{"p":0.48419,"spanne90":[0.43966,0.52589],"beruehrungen":19,"eigene_quote":0.44974},"NVDA":{"p":0.48255,"spanne90":[0.43695,0.52543],"beruehrungen":12,"eigene_quote":0.28333},"POWI":{"p":0.48713,"spanne90":[0.44223,0.52929],"beruehrungen":19,"eigene_quote":0.58125},"CRWD":{"p":0.48405,"spanne90":[0.43903,0.52654],"beruehrungen":13,"eigene_quote":0.42308},"RPD":{"p":0.48449,"spanne90":[0.44006,0.52668],"beruehrungen":9,"eigene_quote":0.41463},"GEV":{"p":0.48471,"spanne90":[0.43995,0.52788],"beruehrungen":1,"eigene_quote":0.0},"PLPC":{"p":0.48518,"spanne90":[0.44037,0.52721],"beruehrungen":18,"eigene_quote":0.5119},"ROK":{"p":0.48431,"spanne90":[0.4403,0.52794],"beruehrungen":16,"eigene_quote":0.43827},"KAI":{"p":0.48353,"spanne90":[0.43933,0.52577],"beruehrungen":20,"eigene_quote":0.41899},"COST":{"p":0.48067,"spanne90":[0.43571,0.52363],"beruehrungen":13,"eigene_quote":0.17204},"COCO":{"p":0.48371,"spanne90":[0.43864,0.52633],"beruehrungen":6,"eigene_quote":0.25926}}}}},"blase":{"grenze_oben":0.5,"grenze_unten":0.15385}},"hinweise":["35 der 120 gezogenen Firmen fehlen bei Yahoo, meist nach Übernahme oder Pleite. Das betrifft echte Zonen und Zufallszonen gleich.","Unsere 20 Aktien sind im Dezember 2026 ausgesucht, nicht 2018. Ihre eigene Geschichte ist deshalb zu schön, zählt aber nur so stark, wie es die Streuung zwischen den Testaktien hergibt."]}
+{
+ "urteil": "kippt",
+ "von": "2018-06-01",
+ "bis": "2026-06-18",
+ "kurse_bis": "2026-12-18",
+ "kriterien": [
+  {
+   "text": "Elliott-Zonen: Vorsprung gegen Zufall mindestens 2 Punkte und 95-%-Intervall über null",
+   "wert": -0.0044222,
+   "grenze": 0.02,
+   "erfuellt": false
+  },
+  {
+   "text": "Haltezonen: Vorsprung gegen Zufall mindestens 2 Punkte und 95-%-Intervall über null",
+   "wert": 0.0071713,
+   "grenze": 0.02,
+   "erfuellt": false
+  },
+  {
+   "text": "Blasen-Formel: Vorsprung gegen Zufall mindestens 2 Punkte und 95-%-Intervall über null",
+   "wert": -0.027331,
+   "grenze": 0.02,
+   "erfuellt": false
+  }
+ ],
+ "kennzahlen": {
+  "aktien": 85,
+  "wochen": 421,
+  "aktienwochen": 35785,
+  "anteil_mit_zone": {
+   "elliott_kauf": 0.43107,
+   "elliott_verkauf": 0.48534,
+   "halt_kauf": 0.74816,
+   "halt_verkauf": 0.58921
+  },
+  "getrennte_beruehrungen": {
+   "elliott_kauf": 1003,
+   "elliott_verkauf": 1100,
+   "halt_kauf": 1449,
+   "halt_verkauf": 1493
+  },
+  "d_median": 0.089429
+ },
+ "bild": {
+  "verfahren": {
+   "elliott": {
+    "vorsprung": -0.0044222,
+    "von": -0.01916,
+    "bis": 0.010254,
+    "besteht": false,
+    "echt": 0.49692,
+    "zufall": 0.50134,
+    "zonen": 32794,
+    "beruehrt": 12132
+   },
+   "halt": {
+    "vorsprung": 0.0071713,
+    "von": 0.00038232,
+    "bis": 0.014303,
+    "besteht": false,
+    "echt": 0.50332,
+    "zufall": 0.49615,
+    "zonen": 47858,
+    "beruehrt": 25331
+   },
+   "blase": {
+    "vorsprung": -0.027331,
+    "von": -0.058769,
+    "bis": 0.0052696,
+    "besteht": false,
+    "echt": 0.48222,
+    "zufall": 0.50955,
+    "zonen": 2247,
+    "beruehrt": 2247
+   }
+  },
+  "ansicht": {
+   "elliott": {
+    "kauf": {
+     "vorsprung": -0.010656,
+     "von": -0.030256,
+     "bis": 0.0086071,
+     "besteht": false,
+     "echt": 0.51448,
+     "zufall": 0.52514,
+     "zonen": 15426,
+     "beruehrt": 5765
+    },
+    "verkauf": {
+     "vorsprung": 0.0018116,
+     "von": -0.014883,
+     "bis": 0.019175,
+     "besteht": false,
+     "echt": 0.47935,
+     "zufall": 0.47754,
+     "zonen": 17368,
+     "beruehrt": 6367
+    },
+    "nachbarlinien": {
+     "vorsprung": -0.0069736,
+     "von": -0.020307,
+     "bis": 0.0067363,
+     "besteht": false,
+     "echt": 0.49692,
+     "zufall": 0.50389,
+     "zonen": 32794,
+     "beruehrt": 12132
+    },
+    "gross": {
+     "vorsprung": -0.0083415,
+     "von": -0.025336,
+     "bis": 0.0096113,
+     "besteht": false,
+     "echt": 0.49585,
+     "zufall": 0.50419,
+     "zonen": 20074,
+     "beruehrt": 7439
+    },
+    "klein": {
+     "vorsprung": 0.00086466,
+     "von": -0.027033,
+     "bis": 0.029357,
+     "besteht": false,
+     "echt": 0.49945,
+     "zufall": 0.49859,
+     "zonen": 12720,
+     "beruehrt": 4693
+    },
+    "jahre": {
+     "2018": {
+      "echt": 0.49248,
+      "zufall": 0.50607
+     },
+     "2019": {
+      "echt": 0.48782,
+      "zufall": 0.50449
+     },
+     "2020": {
+      "echt": 0.37742,
+      "zufall": 0.35994
+     },
+     "2021": {
+      "echt": 0.54316,
+      "zufall": 0.57116
+     },
+     "2022": {
+      "echt": 0.59746,
+      "zufall": 0.58031
+     },
+     "2023": {
+      "echt": 0.50929,
+      "zufall": 0.48932
+     },
+     "2024": {
+      "echt": 0.49867,
+      "zufall": 0.51035
+     },
+     "2025": {
+      "echt": 0.45817,
+      "zufall": 0.48
+     },
+     "2026": {
+      "echt": 0.54621,
+      "zufall": 0.5575
+     }
+    },
+    "grenze_075": {
+     "vorsprung": -0.0080637,
+     "von": -0.02339,
+     "bis": 0.008691,
+     "besteht": false,
+     "echt": 0.49334,
+     "zufall": 0.50141,
+     "zonen": 32794,
+     "beruehrt": 12132
+    },
+    "grenze_150": {
+     "vorsprung": 0.00043918,
+     "von": -0.012596,
+     "bis": 0.014437,
+     "besteht": false,
+     "echt": 0.5008,
+     "zufall": 0.50036,
+     "zonen": 32794,
+     "beruehrt": 12132
+    },
+    "danach21": {
+     "kauf": {
+      "echt": -0.11044,
+      "zufall": -0.10372
+     },
+     "verkauf": {
+      "echt": 0.06522,
+      "zufall": 0.053482
+     }
+    }
+   },
+   "halt": {
+    "kauf": {
+     "vorsprung": 0.0020488,
+     "von": -0.0077444,
+     "bis": 0.012395,
+     "besteht": false,
+     "echt": 0.522,
+     "zufall": 0.51995,
+     "zonen": 26773,
+     "beruehrt": 12998
+    },
+    "verkauf": {
+     "vorsprung": 0.012294,
+     "von": 0.0025302,
+     "bis": 0.021923,
+     "besteht": false,
+     "echt": 0.48463,
+     "zufall": 0.47234,
+     "zonen": 21085,
+     "beruehrt": 12333
+    },
+    "nachbarlinien": {
+     "vorsprung": 0.009287,
+     "von": 0.0008121,
+     "bis": 0.018069,
+     "besteht": false,
+     "echt": 0.50332,
+     "zufall": 0.49403,
+     "zonen": 47858,
+     "beruehrt": 25331
+    },
+    "gross": {
+     "vorsprung": 0.00593,
+     "von": -0.0049833,
+     "bis": 0.015873,
+     "besteht": false,
+     "echt": 0.49762,
+     "zufall": 0.49169,
+     "zonen": 28427,
+     "beruehrt": 14882
+    },
+    "klein": {
+     "vorsprung": 0.0098725,
+     "von": -0.0040498,
+     "bis": 0.023286,
+     "besteht": false,
+     "echt": 0.51144,
+     "zufall": 0.50157,
+     "zonen": 19431,
+     "beruehrt": 10449
+    },
+    "jahre": {
+     "2018": {
+      "echt": 0.48954,
+      "zufall": 0.47316
+     },
+     "2019": {
+      "echt": 0.51681,
+      "zufall": 0.51228
+     },
+     "2020": {
+      "echt": 0.41928,
+      "zufall": 0.40094
+     },
+     "2021": {
+      "echt": 0.55569,
+      "zufall": 0.5423
+     },
+     "2022": {
+      "echt": 0.53436,
+      "zufall": 0.53694
+     },
+     "2023": {
+      "echt": 0.46975,
+      "zufall": 0.47702
+     },
+     "2024": {
+      "echt": 0.53049,
+      "zufall": 0.51028
+     },
+     "2025": {
+      "echt": 0.50639,
+      "zufall": 0.48889
+     },
+     "2026": {
+      "echt": 0.51002,
+      "zufall": 0.51594
+     }
+    },
+    "grenze_075": {
+     "vorsprung": 0.0096389,
+     "von": 0.0017025,
+     "bis": 0.017699,
+     "besteht": false,
+     "echt": 0.50567,
+     "zufall": 0.49603,
+     "zonen": 47858,
+     "beruehrt": 25331
+    },
+    "grenze_150": {
+     "vorsprung": 0.0086791,
+     "von": 0.0024535,
+     "bis": 0.015362,
+     "besteht": false,
+     "echt": 0.50492,
+     "zufall": 0.49624,
+     "zonen": 47858,
+     "beruehrt": 25331
+    },
+    "danach21": {
+     "kauf": {
+      "echt": -0.13012,
+      "zufall": -0.12376
+     },
+     "verkauf": {
+      "echt": 0.057043,
+      "zufall": 0.028227
+     }
+    }
+   },
+   "wellen": {
+    "W2": {
+     "vorsprung": 0.0036314,
+     "von": -0.018352,
+     "bis": 0.024836,
+     "besteht": false,
+     "echt": 0.50465,
+     "zufall": 0.50102,
+     "zonen": 8034,
+     "beruehrt": 4246
+    },
+    "W3": {
+     "vorsprung": -0.023508,
+     "von": -0.054451,
+     "bis": 0.0064976,
+     "besteht": false,
+     "echt": 0.4685,
+     "zufall": 0.49201,
+     "zonen": 18150,
+     "beruehrt": 5081
+    },
+    "W4": {
+     "vorsprung": 0.031936,
+     "von": -0.015257,
+     "bis": 0.075911,
+     "besteht": false,
+     "echt": 0.55917,
+     "zufall": 0.52723,
+     "zonen": 1339,
+     "beruehrt": 742
+    },
+    "W5": {
+     "vorsprung": 0.02728,
+     "von": -0.018625,
+     "bis": 0.068165,
+     "besteht": false,
+     "echt": 0.52781,
+     "zufall": 0.50053,
+     "zonen": 4279,
+     "beruehrt": 1648
+    },
+    "N5": {
+     "vorsprung": 0.0021452,
+     "von": -0.047496,
+     "bis": 0.049448,
+     "besteht": false,
+     "echt": 0.53563,
+     "zufall": 0.53348,
+     "zonen": 992,
+     "beruehrt": 415
+    }
+   },
+   "punkte": {
+    "2": {
+     "vorsprung": 0.0034243,
+     "von": -0.013933,
+     "bis": 0.019813,
+     "besteht": false,
+     "echt": 0.50619,
+     "zufall": 0.50277,
+     "zonen": 16348,
+     "beruehrt": 8804
+    },
+    "3": {
+     "vorsprung": 0.0011842,
+     "von": -0.012223,
+     "bis": 0.015798,
+     "besteht": false,
+     "echt": 0.49615,
+     "zufall": 0.49496,
+     "zonen": 13887,
+     "beruehrt": 7266
+    },
+    "4 und mehr": {
+     "vorsprung": 0.016877,
+     "von": -3.968e-05,
+     "bis": 0.03319,
+     "besteht": false,
+     "echt": 0.50759,
+     "zufall": 0.49071,
+     "zonen": 17623,
+     "beruehrt": 9261
+    }
+   },
+   "doppelt": {
+    "vorsprung": -0.0093035,
+    "von": -0.030655,
+    "bis": 0.011237,
+    "besteht": false,
+    "echt": 0.49828,
+    "zufall": 0.50759,
+    "zonen": 8827,
+    "beruehrt": 3958
+   }
+  },
+  "blase": {
+   "grenze_oben": 0.5,
+   "grenze_unten": 0.15385,
+   "anteil_vorher": [
+    0.060305,
+    0.065793
+   ],
+   "alarm_aktien": [
+    31,
+    68
+   ],
+   "wochen_gemessen": 35785,
+   "seiten": {
+    "oben": {
+     "vorsprung": -0.050963,
+     "von": -0.11673,
+     "bis": 0.019765,
+     "besteht": false,
+     "echt": 0.44834,
+     "zufall": 0.4993,
+     "zonen": 571,
+     "beruehrt": 571
+    },
+    "unten": {
+     "vorsprung": -0.0036993,
+     "von": -0.039406,
+     "bis": 0.035969,
+     "besteht": false,
+     "echt": 0.51611,
+     "zufall": 0.51981,
+     "zonen": 1676,
+     "beruehrt": 1676
+    }
+   },
+   "muenzwurf": {
+    "125": 0.2845,
+    "375": 0.1425,
+    "750": 0.01975
+   }
+  },
+  "eichtest": {
+   "erreichen": {
+    "bis 1 d": {
+     "erwartet": 0.70454,
+     "echt": 0.7128,
+     "zonen": 17827
+    },
+    "1 bis 2 d": {
+     "erwartet": 0.38811,
+     "echt": 0.40448,
+     "zonen": 16268
+    },
+    "über 2 d": {
+     "erwartet": 0.16907,
+     "echt": 0.16691,
+     "zonen": 11497
+    }
+   },
+   "erreichen_ok": true,
+   "drehen": 0.75602,
+   "drehen_faelle": 332,
+   "drehen_ok": true
+  }
+ },
+ "app": {
+  "erreichen": {
+   "kauf": [
+    {
+     "abstand": 0.25,
+     "p": 0.85843,
+     "spanne90": [
+      0.83507,
+      0.88034
+     ]
+    },
+    {
+     "abstand": 0.5,
+     "p": 0.73341,
+     "spanne90": [
+      0.69504,
+      0.77038
+     ]
+    },
+    {
+     "abstand": 0.75,
+     "p": 0.62238,
+     "spanne90": [
+      0.57653,
+      0.66578
+     ]
+    },
+    {
+     "abstand": 1.0,
+     "p": 0.51893,
+     "spanne90": [
+      0.46922,
+      0.56641
+     ]
+    },
+    {
+     "abstand": 1.25,
+     "p": 0.43476,
+     "spanne90": [
+      0.38449,
+      0.48328
+     ]
+    },
+    {
+     "abstand": 1.5,
+     "p": 0.36144,
+     "spanne90": [
+      0.31295,
+      0.4083
+     ]
+    },
+    {
+     "abstand": 1.75,
+     "p": 0.29856,
+     "spanne90": [
+      0.25203,
+      0.34425
+     ]
+    },
+    {
+     "abstand": 2.0,
+     "p": 0.2465,
+     "spanne90": [
+      0.20277,
+      0.29065
+     ]
+    },
+    {
+     "abstand": 2.25,
+     "p": 0.20252,
+     "spanne90": [
+      0.16124,
+      0.24589
+     ]
+    },
+    {
+     "abstand": 2.5,
+     "p": 0.16717,
+     "spanne90": [
+      0.12827,
+      0.21026
+     ]
+    },
+    {
+     "abstand": 2.75,
+     "p": 0.13956,
+     "spanne90": [
+      0.10275,
+      0.18184
+     ]
+    },
+    {
+     "abstand": 3.0,
+     "p": 0.11823,
+     "spanne90": [
+      0.0828,
+      0.16063
+     ]
+    }
+   ],
+   "verkauf": [
+    {
+     "abstand": 0.25,
+     "p": 0.89297,
+     "spanne90": [
+      0.88079,
+      0.90468
+     ]
+    },
+    {
+     "abstand": 0.5,
+     "p": 0.78709,
+     "spanne90": [
+      0.76627,
+      0.8069
+     ]
+    },
+    {
+     "abstand": 0.75,
+     "p": 0.67841,
+     "spanne90": [
+      0.65078,
+      0.70493
+     ]
+    },
+    {
+     "abstand": 1.0,
+     "p": 0.57398,
+     "spanne90": [
+      0.54274,
+      0.60411
+     ]
+    },
+    {
+     "abstand": 1.25,
+     "p": 0.47389,
+     "spanne90": [
+      0.44032,
+      0.50686
+     ]
+    },
+    {
+     "abstand": 1.5,
+     "p": 0.38835,
+     "spanne90": [
+      0.35512,
+      0.42115
+     ]
+    },
+    {
+     "abstand": 1.75,
+     "p": 0.30915,
+     "spanne90": [
+      0.27774,
+      0.34065
+     ]
+    },
+    {
+     "abstand": 2.0,
+     "p": 0.24317,
+     "spanne90": [
+      0.21364,
+      0.27288
+     ]
+    },
+    {
+     "abstand": 2.25,
+     "p": 0.18938,
+     "spanne90": [
+      0.16359,
+      0.21548
+     ]
+    },
+    {
+     "abstand": 2.5,
+     "p": 0.1447,
+     "spanne90": [
+      0.12228,
+      0.16736
+     ]
+    },
+    {
+     "abstand": 2.75,
+     "p": 0.10957,
+     "spanne90": [
+      0.090932,
+      0.1288
+     ]
+    },
+    {
+     "abstand": 3.0,
+     "p": 0.081319,
+     "spanne90": [
+      0.065417,
+      0.097974
+     ]
+    }
+   ]
+  },
+  "drehen": {
+   "elliott": {
+    "kauf": {
+     "mittel": 0.51448,
+     "gedachte": 1000.0,
+     "zufall": 0.52514,
+     "ohne_geschichte": {
+      "p": 0.51522,
+      "spanne90": [
+       0.45722,
+       0.57219
+      ]
+     },
+     "aktien": {
+      "LLY": {
+       "p": 0.51661,
+       "spanne90": [
+        0.4592,
+        0.57307
+       ],
+       "beruehrungen": 9,
+       "eigene_quote": 0.66667
+      },
+      "ATRC": {
+       "p": 0.51475,
+       "spanne90": [
+        0.45759,
+        0.57095
+       ],
+       "beruehrungen": 12,
+       "eigene_quote": 0.47887
+      },
+      "IBM": {
+       "p": 0.51728,
+       "spanne90": [
+        0.4606,
+        0.57309
+       ],
+       "beruehrungen": 15,
+       "eigene_quote": 0.64384
+      },
+      "RGTI": {
+       "p": 0.51491,
+       "spanne90": [
+        0.45794,
+        0.57188
+       ],
+       "beruehrungen": 5,
+       "eigene_quote": 0.44444
+      },
+      "PLTR": {
+       "p": 0.51635,
+       "spanne90": [
+        0.45916,
+        0.57245
+       ],
+       "beruehrungen": 6,
+       "eigene_quote": 0.73333
+      },
+      "SOUN": {
+       "p": 0.51509,
+       "spanne90": [
+        0.45752,
+        0.57113
+       ],
+       "beruehrungen": 8,
+       "eigene_quote": 0.51613
+      },
+      "LMT": {
+       "p": 0.51541,
+       "spanne90": [
+        0.45701,
+        0.57108
+       ],
+       "beruehrungen": 10,
+       "eigene_quote": 0.52055
+      },
+      "VVX": {
+       "p": 0.51868,
+       "spanne90": [
+        0.46189,
+        0.57505
+       ],
+       "beruehrungen": 12,
+       "eigene_quote": 0.81081
+      },
+      "AAPL": {
+       "p": 0.51627,
+       "spanne90": [
+        0.45933,
+        0.57215
+       ],
+       "beruehrungen": 13,
+       "eigene_quote": 0.63235
+      },
+      "ATEN": {
+       "p": 0.51742,
+       "spanne90": [
+        0.46081,
+        0.57427
+       ],
+       "beruehrungen": 13,
+       "eigene_quote": 0.7013
+      },
+      "NVDA": {
+       "p": 0.5176,
+       "spanne90": [
+        0.4602,
+        0.57396
+       ],
+       "beruehrungen": 11,
+       "eigene_quote": 0.74194
+      },
+      "POWI": {
+       "p": 0.51488,
+       "spanne90": [
+        0.45705,
+        0.57108
+       ],
+       "beruehrungen": 13,
+       "eigene_quote": 0.50877
+      },
+      "CRWD": {
+       "p": 0.51441,
+       "spanne90": [
+        0.45721,
+        0.57053
+       ],
+       "beruehrungen": 7,
+       "eigene_quote": 0.41026
+      },
+      "RPD": {
+       "p": 0.51038,
+       "spanne90": [
+        0.45341,
+        0.56669
+       ],
+       "beruehrungen": 14,
+       "eigene_quote": 0.19149
+      },
+      "GEV": {
+       "p": 0.51527,
+       "spanne90": [
+        0.45719,
+        0.57136
+       ],
+       "beruehrungen": 1,
+       "eigene_quote": 1.0
+      },
+      "PLPC": {
+       "p": 0.51283,
+       "spanne90": [
+        0.45635,
+        0.56908
+       ],
+       "beruehrungen": 8,
+       "eigene_quote": 0.20588
+      },
+      "ROK": {
+       "p": 0.51599,
+       "spanne90": [
+        0.45892,
+        0.57181
+       ],
+       "beruehrungen": 14,
+       "eigene_quote": 0.59184
+      },
+      "KAI": {
+       "p": 0.51601,
+       "spanne90": [
+        0.4592,
+        0.57261
+       ],
+       "beruehrungen": 9,
+       "eigene_quote": 0.61111
+      },
+      "COST": {
+       "p": 0.51447,
+       "spanne90": [
+        0.4566,
+        0.57136
+       ],
+       "beruehrungen": 10,
+       "eigene_quote": 0.43137
+      },
+      "COCO": {
+       "p": 0.51658,
+       "spanne90": [
+        0.45956,
+        0.57299
+       ],
+       "beruehrungen": 4,
+       "eigene_quote": 0.93333
+      }
+     }
+    },
+    "verkauf": {
+     "mittel": 0.47935,
+     "gedachte": 90.087,
+     "zufall": 0.47754,
+     "ohne_geschichte": {
+      "p": 0.48,
+      "spanne90": [
+       0.38416,
+       0.576
+      ]
+     },
+     "aktien": {
+      "LLY": {
+       "p": 0.4484,
+       "spanne90": [
+        0.36088,
+        0.53742
+       ],
+       "beruehrungen": 14,
+       "eigene_quote": 0.24242
+      },
+      "ATRC": {
+       "p": 0.48044,
+       "spanne90": [
+        0.39117,
+        0.56998
+       ],
+       "beruehrungen": 13,
+       "eigene_quote": 0.48
+      },
+      "IBM": {
+       "p": 0.45739,
+       "spanne90": [
+        0.37047,
+        0.54481
+       ],
+       "beruehrungen": 14,
+       "eigene_quote": 0.31579
+      },
+      "RGTI": {
+       "p": 0.46889,
+       "spanne90": [
+        0.37406,
+        0.5651
+       ],
+       "beruehrungen": 4,
+       "eigene_quote": 0.22222
+      },
+      "PLTR": {
+       "p": 0.47164,
+       "spanne90": [
+        0.3808,
+        0.56306
+       ],
+       "beruehrungen": 9,
+       "eigene_quote": 0.38235
+      },
+      "SOUN": {
+       "p": 0.46527,
+       "spanne90": [
+        0.37206,
+        0.55921
+       ],
+       "beruehrungen": 5,
+       "eigene_quote": 0.21277
+      },
+      "LMT": {
+       "p": 0.48153,
+       "spanne90": [
+        0.39293,
+        0.56865
+       ],
+       "beruehrungen": 15,
+       "eigene_quote": 0.49153
+      },
+      "VVX": {
+       "p": 0.49247,
+       "spanne90": [
+        0.40374,
+        0.58143
+       ],
+       "beruehrungen": 12,
+       "eigene_quote": 0.58904
+      },
+      "AAPL": {
+       "p": 0.45962,
+       "spanne90": [
+        0.3725,
+        0.54862
+       ],
+       "beruehrungen": 15,
+       "eigene_quote": 0.33766
+      },
+      "ATEN": {
+       "p": 0.50364,
+       "spanne90": [
+        0.41609,
+        0.59158
+       ],
+       "beruehrungen": 17,
+       "eigene_quote": 0.62921
+      },
+      "NVDA": {
+       "p": 0.4484,
+       "spanne90": [
+        0.36081,
+        0.53712
+       ],
+       "beruehrungen": 14,
+       "eigene_quote": 0.24752
+      },
+      "POWI": {
+       "p": 0.49239,
+       "spanne90": [
+        0.40367,
+        0.58248
+       ],
+       "beruehrungen": 13,
+       "eigene_quote": 0.57627
+      },
+      "CRWD": {
+       "p": 0.46818,
+       "spanne90": [
+        0.38025,
+        0.56015
+       ],
+       "beruehrungen": 14,
+       "eigene_quote": 0.38889
+      },
+      "RPD": {
+       "p": 0.47455,
+       "spanne90": [
+        0.385,
+        0.56437
+       ],
+       "beruehrungen": 14,
+       "eigene_quote": 0.4381
+      },
+      "GEV": {
+       "p": 0.47674,
+       "spanne90": [
+        0.38431,
+        0.57234
+       ],
+       "beruehrungen": 3,
+       "eigene_quote": 0.38889
+      },
+      "PLPC": {
+       "p": 0.48462,
+       "spanne90": [
+        0.39457,
+        0.57342
+       ],
+       "beruehrungen": 13,
+       "eigene_quote": 0.51402
+      },
+      "ROK": {
+       "p": 0.4984,
+       "spanne90": [
+        0.40953,
+        0.58575
+       ],
+       "beruehrungen": 14,
+       "eigene_quote": 0.61364
+      },
+      "KAI": {
+       "p": 0.49223,
+       "spanne90": [
+        0.40342,
+        0.58293
+       ],
+       "beruehrungen": 12,
+       "eigene_quote": 0.57831
+      },
+      "COST": {
+       "p": 0.43692,
+       "spanne90": [
+        0.35107,
+        0.52378
+       ],
+       "beruehrungen": 17,
+       "eigene_quote": 0.2093
+      },
+      "COCO": {
+       "p": 0.47962,
+       "spanne90": [
+        0.38673,
+        0.57127
+       ],
+       "beruehrungen": 7,
+       "eigene_quote": 0.47059
+      }
+     }
+    }
+   },
+   "halt": {
+    "kauf": {
+     "mittel": 0.522,
+     "gedachte": 1000.0,
+     "zufall": 0.51995,
+     "ohne_geschichte": {
+      "p": 0.52277,
+      "spanne90": [
+       0.47507,
+       0.56913
+      ]
+     },
+     "aktien": {
+      "LLY": {
+       "p": 0.5253,
+       "spanne90": [
+        0.47921,
+        0.57162
+       ],
+       "beruehrungen": 12,
+       "eigene_quote": 0.73333
+      },
+      "ATRC": {
+       "p": 0.52314,
+       "spanne90": [
+        0.47738,
+        0.5688
+       ],
+       "beruehrungen": 21,
+       "eigene_quote": 0.54271
+      },
+      "IBM": {
+       "p": 0.52308,
+       "spanne90": [
+        0.47734,
+        0.5693
+       ],
+       "beruehrungen": 18,
+       "eigene_quote": 0.53143
+      },
+      "RGTI": {
+       "p": 0.52254,
+       "spanne90": [
+        0.47619,
+        0.56965
+       ],
+       "beruehrungen": 6,
+       "eigene_quote": 0.47727
+      },
+      "PLTR": {
+       "p": 0.52272,
+       "spanne90": [
+        0.47603,
+        0.56889
+       ],
+       "beruehrungen": 5,
+       "eigene_quote": 0.54902
+      },
+      "SOUN": {
+       "p": 0.52225,
+       "spanne90": [
+        0.47647,
+        0.5683
+       ],
+       "beruehrungen": 7,
+       "eigene_quote": 0.46774
+      },
+      "LMT": {
+       "p": 0.52393,
+       "spanne90": [
+        0.47778,
+        0.57005
+       ],
+       "beruehrungen": 20,
+       "eigene_quote": 0.575
+      },
+      "VVX": {
+       "p": 0.52584,
+       "spanne90": [
+        0.47955,
+        0.57166
+       ],
+       "beruehrungen": 19,
+       "eigene_quote": 0.68944
+      },
+      "AAPL": {
+       "p": 0.52529,
+       "spanne90": [
+        0.4792,
+        0.57163
+       ],
+       "beruehrungen": 16,
+       "eigene_quote": 0.70455
+      },
+      "ATEN": {
+       "p": 0.52302,
+       "spanne90": [
+        0.47708,
+        0.5694
+       ],
+       "beruehrungen": 19,
+       "eigene_quote": 0.54074
+      },
+      "NVDA": {
+       "p": 0.52327,
+       "spanne90": [
+        0.4774,
+        0.56908
+       ],
+       "beruehrungen": 13,
+       "eigene_quote": 0.57647
+      },
+      "POWI": {
+       "p": 0.52257,
+       "spanne90": [
+        0.47578,
+        0.56929
+       ],
+       "beruehrungen": 17,
+       "eigene_quote": 0.54494
+      },
+      "CRWD": {
+       "p": 0.52289,
+       "spanne90": [
+        0.47713,
+        0.56893
+       ],
+       "beruehrungen": 13,
+       "eigene_quote": 0.54386
+      },
+      "RPD": {
+       "p": 0.52034,
+       "spanne90": [
+        0.47424,
+        0.56691
+       ],
+       "beruehrungen": 11,
+       "eigene_quote": 0.29592
+      },
+      "GEV": {
+       "p": 0.52233,
+       "spanne90": [
+        0.47585,
+        0.56899
+       ],
+       "beruehrungen": 0,
+       "eigene_quote": null
+      },
+      "PLPC": {
+       "p": 0.52337,
+       "spanne90": [
+        0.47694,
+        0.56962
+       ],
+       "beruehrungen": 15,
+       "eigene_quote": 0.55932
+      },
+      "ROK": {
+       "p": 0.5236,
+       "spanne90": [
+        0.47745,
+        0.56875
+       ],
+       "beruehrungen": 17,
+       "eigene_quote": 0.5894
+      },
+      "KAI": {
+       "p": 0.52277,
+       "spanne90": [
+        0.47673,
+        0.56889
+       ],
+       "beruehrungen": 17,
+       "eigene_quote": 0.52632
+      },
+      "COST": {
+       "p": 0.52407,
+       "spanne90": [
+        0.47771,
+        0.57054
+       ],
+       "beruehrungen": 14,
+       "eigene_quote": 0.61165
+      },
+      "COCO": {
+       "p": 0.52322,
+       "spanne90": [
+        0.47704,
+        0.56924
+       ],
+       "beruehrungen": 7,
+       "eigene_quote": 0.63158
+      }
+     }
+    },
+    "verkauf": {
+     "mittel": 0.48463,
+     "gedachte": 1000.0,
+     "zufall": 0.47234,
+     "ohne_geschichte": {
+      "p": 0.48476,
+      "spanne90": [
+       0.43941,
+       0.52833
+      ]
+     },
+     "aktien": {
+      "LLY": {
+       "p": 0.48056,
+       "spanne90": [
+        0.43609,
+        0.52217
+       ],
+       "beruehrungen": 12,
+       "eigene_quote": 0.10256
+      },
+      "ATRC": {
+       "p": 0.4847,
+       "spanne90": [
+        0.44033,
+        0.52807
+       ],
+       "beruehrungen": 18,
+       "eigene_quote": 0.46853
+      },
+      "IBM": {
+       "p": 0.4849,
+       "spanne90": [
+        0.44101,
+        0.52776
+       ],
+       "beruehrungen": 20,
+       "eigene_quote": 0.46995
+      },
+      "RGTI": {
+       "p": 0.48527,
+       "spanne90": [
+        0.43981,
+        0.52821
+       ],
+       "beruehrungen": 5,
+       "eigene_quote": 0.52459
+      },
+      "PLTR": {
+       "p": 0.4839,
+       "spanne90": [
+        0.43858,
+        0.52713
+       ],
+       "beruehrungen": 6,
+       "eigene_quote": 0.32432
+      },
+      "SOUN": {
+       "p": 0.48508,
+       "spanne90": [
+        0.44015,
+        0.52776
+       ],
+       "beruehrungen": 8,
+       "eigene_quote": 0.50725
+      },
+      "LMT": {
+       "p": 0.48252,
+       "spanne90": [
+        0.43843,
+        0.52517
+       ],
+       "beruehrungen": 17,
+       "eigene_quote": 0.3268
+      },
+      "VVX": {
+       "p": 0.4844,
+       "spanne90": [
+        0.43993,
+        0.52595
+       ],
+       "beruehrungen": 20,
+       "eigene_quote": 0.45455
+      },
+      "AAPL": {
+       "p": 0.48134,
+       "spanne90": [
+        0.43641,
+        0.52323
+       ],
+       "beruehrungen": 14,
+       "eigene_quote": 0.25
+      },
+      "ATEN": {
+       "p": 0.48419,
+       "spanne90": [
+        0.43966,
+        0.52589
+       ],
+       "beruehrungen": 19,
+       "eigene_quote": 0.44974
+      },
+      "NVDA": {
+       "p": 0.48255,
+       "spanne90": [
+        0.43695,
+        0.52543
+       ],
+       "beruehrungen": 12,
+       "eigene_quote": 0.28333
+      },
+      "POWI": {
+       "p": 0.48713,
+       "spanne90": [
+        0.44223,
+        0.52929
+       ],
+       "beruehrungen": 19,
+       "eigene_quote": 0.58125
+      },
+      "CRWD": {
+       "p": 0.48405,
+       "spanne90": [
+        0.43903,
+        0.52654
+       ],
+       "beruehrungen": 13,
+       "eigene_quote": 0.42308
+      },
+      "RPD": {
+       "p": 0.48449,
+       "spanne90": [
+        0.44006,
+        0.52668
+       ],
+       "beruehrungen": 9,
+       "eigene_quote": 0.41463
+      },
+      "GEV": {
+       "p": 0.48471,
+       "spanne90": [
+        0.43995,
+        0.52788
+       ],
+       "beruehrungen": 1,
+       "eigene_quote": 0.0
+      },
+      "PLPC": {
+       "p": 0.48518,
+       "spanne90": [
+        0.44037,
+        0.52721
+       ],
+       "beruehrungen": 18,
+       "eigene_quote": 0.5119
+      },
+      "ROK": {
+       "p": 0.48431,
+       "spanne90": [
+        0.4403,
+        0.52794
+       ],
+       "beruehrungen": 16,
+       "eigene_quote": 0.43827
+      },
+      "KAI": {
+       "p": 0.48353,
+       "spanne90": [
+        0.43933,
+        0.52577
+       ],
+       "beruehrungen": 20,
+       "eigene_quote": 0.41899
+      },
+      "COST": {
+       "p": 0.48067,
+       "spanne90": [
+        0.43571,
+        0.52363
+       ],
+       "beruehrungen": 13,
+       "eigene_quote": 0.17204
+      },
+      "COCO": {
+       "p": 0.48371,
+       "spanne90": [
+        0.43864,
+        0.52633
+       ],
+       "beruehrungen": 6,
+       "eigene_quote": 0.25926
+      }
+     }
+    }
+   },
+   "schwankung": {
+    "kauf": {
+     "mittel": 0.51772,
+     "zufall": 0.51772,
+     "ohne_geschichte": {
+      "p": 0.51772,
+      "spanne90": [
+       0.47949,
+       0.55764
+      ]
+     },
+     "aktien": {}
+    },
+    "verkauf": {
+     "mittel": 0.47093,
+     "zufall": 0.47093,
+     "ohne_geschichte": {
+      "p": 0.47093,
+      "spanne90": [
+       0.43033,
+       0.51099
+      ]
+     },
+     "aktien": {}
+    }
+   }
+  },
+  "blase": {
+   "grenze_oben": 0.5,
+   "grenze_unten": 0.15385
+  }
+ },
+ "hinweise": [
+  "35 der 120 gezogenen Firmen fehlen bei Yahoo, meist nach Übernahme oder Pleite. Das betrifft echte Zonen und Zufallszonen gleich.",
+  "Unsere 20 Aktien sind im Dezember 2026 ausgesucht, nicht 2018. Ihre eigene Geschichte ist deshalb zu schön, zählt aber nur so stark, wie es die Streuung zwischen den Testaktien hergibt."
+ ]
+}
