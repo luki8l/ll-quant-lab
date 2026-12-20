@@ -977,6 +977,7 @@ Festgeschrieben am 20.12.2026 vor der ersten Rendite. Der Grund: Wer eine Aktie 
 - Die erste Rendite ist die vom Februar 2018. Der erste Stichtag in den Daten ist der 29.12.2017, für Januar 2018 gibt es also keinen, der 14 Tage vor dem Monatsende liegt. Geprüft wurden 104 statt 105 Monate. Die erste Hälfte beginnt damit im Februar 2018.
 - Weniger Pleiten als gedacht: Nur 117 von 4.061 Kürzeln enden vor Oktober 2026. Der Datensatz enthält also kaum Firmen, die vom Markt verschwunden sind. Das wirkt gegen die Regel, weil solche Firmen öfter auf der leer verkauften Seite stehen. Dazu sind drei Fonds in der Auswahl (GLD, UNG, USO), weil die Kürzel-Regel sie nicht von Aktien trennt.
 - Ein zweiter Agent hat alles mit eigenem Code nachgerechnet: dasselbe Urteil, −0,03 % im Monat nach Kosten, t −0,08, Alpha −0,37 % im Monat. Vor Kosten +0,38 % (t 1,07). Er fand 520 Splits, ohne Split-Erkennung ändert sich fast nichts. Ohne Januar 2021 bleibt es bei null (t 0,07).
+- Die Split-Regel hat eine Lücke, die beim Festschreiben nicht auffiel: Läuft der Kurs am Tag des Splits stark, liegt der Sprung außerhalb der 3 % Spielraum. So fehlen Apple (4 zu 1, Kurs 499 auf 129, also 3,4 % daneben) und Tesla (5 zu 1) am 31.8.2020, und ein paar umgekehrte Splits. An diesem Tag sieht es dann aus, als wären die Aktien eingebrochen. Bei gleicher Gewichtung macht das wenig aus. Kein Urteil ändert sich, weil alle drei Studien weit unter einem t-Wert von 3 liegen und die Gegenrechnungen mit eigener Umsetzung dasselbe zeigen. Für künftige Studien gilt: entweder bereinigte Kurse oder ein Spielraum, der den Kurs des Tages mitrechnet. Die drei Studien werden nicht neu gerechnet.
 
 ### 30. Leerverkaufsfluss: Sagt der tägliche Anteil der Leerverkäufe noch etwas voraus? (`leerfluss`)
 
@@ -1033,6 +1034,12 @@ Festgeschrieben am 20.12.2026 vor der ersten Rendite. Der Grund: Vorstände und 
 **Nicht blind.** Unsere Zahlen kennen wir nicht. Bekannt ist, dass Insider-Käufe in Abstürzen wie März 2020 stark zunehmen.
 
 **Folge.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ kommen gezielte Insider-Käufe als Hinweis auf die Aktienseite und laufen als Papier-Test mit.
+
+**Nachträge zu Nr. 31** (21.12.2026, nach dem ersten Lauf)
+- Die SEC hat das zweite Quartal 2026 noch nicht veröffentlicht (Abruf am 20.12.2026: Datei nicht gefunden). Die Daten enden deshalb im März 2026. Gebildet wurde bis März 2026, die zweite Hälfte reicht nur bis zum Ende der Daten. Im Code steht das Ende jetzt aus den Daten, nicht fest.
+- Eine Meldung zählt nur, wenn ihr Kürzel in den Kursen vorkommt. Bei der Gegenrechnung fanden sich nur 57 % der Firmen mit gezielten Meldungen unter demselben Kürzel.
+- Die Lücke in der Split-Regel (siehe Nachträge zu Nr. 29) trifft hier auch den Vergleich „nur kaufen, gegen alle“, weil Apple und Tesla nach Börsenwert viel Gewicht haben. Diese Zahl ist deshalb unsicher.
+- Ein zweiter Agent hat alles mit eigenem Code nachgerechnet: dasselbe Urteil, −0,71 % im Monat nach Kosten, t −1,53, Alpha −0,59 %. Vor Kosten −0,32 %. 2024 kostete allein 52 %, vor allem wegen Nvidia auf der leer verkauften Seite, danach Apple, Microsoft und Broadcom. Ohne 2024 bleibt −0,17 % im Monat (t −0,42). Gleich gewichtet −0,57 % (t −1,91).
 
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
