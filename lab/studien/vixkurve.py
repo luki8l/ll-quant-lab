@@ -74,7 +74,15 @@ def rechnen() -> dict:
     # nur zur Ansicht
     pos = s.shift(2).loc[AB:]
     verzug = [{"tage": v, "sharpe": sharpe(woche(strategie(x["svxy"], e["svxy"], s, v).loc[AB:]).to_numpy()), "verlust": kurz(strategie(x["svxy"], e["svxy"], s, v).loc[AB:], cash)["verlust"]} for v in VERZUG]
-    crash = [{"tag": str(t.date()), "fonds": float(r["svxy"][t]), "an": bool(s[t]), "investiert": bool(s.shift(2)[t]), "wir": float(reihe["svxy", "signal"][t])} for t in tage[(tage >= "2018-02-01") & (tage <= "2018-02-12")]]
+    crash = [{"tag": str(t.date()), "fonds": float(r["svxy"][t]), "an": bool(s[t]), "investiert": bool(s.shift(2)[t]), "wir": float(reihe["svxy", "signal"][t]), "immer": float(reihe["svxy", "immer"][t])} for t in tage[(tage >= "2018-02-01") & (tage <= "2018-02-12")]]
+    roh = x["svxy"].loc[AB:] * np.where(x["svxy"].loc[AB:].index <= WECHSEL, .5, 1)
+    tagesschnitt = {"an": float(roh[pos == 1].mean()), "aus": float(roh[pos == 0].mean()), "aus_tage": int((pos == 0).sum())}
+    # Scheinsignale: dasselbe Muster aus An und Aus, im Kreis um 5, 10, 15 ... Tage verschoben
+    ziel, feld, ee, xx = h["signal"]["sharpe"], pos.to_numpy(), e["svxy"].loc[AB:], x["svxy"].loc[AB:]
+    def schein(k):
+        p = pd.Series(np.roll(feld, k), pos.index)
+        return sharpe(woche(p * ee * xx - p.diff().abs().fillna(0) * ee * KOSTEN).to_numpy())
+    zufall = float(np.mean([schein(k) >= ziel for k in range(21, len(feld) - 20, 5)]))
     q = (v3 / v1).reindex(tage).loc[AB:]
     danach = x["svxy"].mul(e["svxy"]).shift(-2).loc[AB:]
     f = pd.qcut(q, 5, labels=False)
@@ -92,5 +100,5 @@ def rechnen() -> dict:
                           {"text": "Mit Signal besser als immer, Anteil der Züge", "wert": h["besser"], "grenze": .95, "erfuellt": punkte[1]},
                           {"text": "Alpha gegen SPY, t-Wert ab 2", "wert": h["t"], "grenze": 2, "erfuellt": punkte[2]}],
             "kennzahlen": {**erg, "im_markt": float(pos.mean()), "wechsel": int(pos.diff().abs().sum()), "tage": len(pos), "heute": {"tag": str(s.index[-1].date()), "an": bool(s.iloc[-1])}},
-            "bild": {"neu": neu, "verzug": verzug, "crash": crash, "fuenftel": fuenftel, "lang": {"signal": kurz(lang, cash), "immer": kurz(immer_lang, cash)}, "depot": {"aktien": kurz(aktien, cash), "misch": kurz(misch, cash)}, "jahre": je_jahr,
-                     "kurve": {"monat": [str(m) for m in kv["signal"].index], **{a: y.round(1).tolist() for a, y in kv.items()}}}}
+            "bild": {"neu": neu, "tagesschnitt": tagesschnitt, "schein": zufall, "verzug": verzug, "crash": crash, "fuenftel": fuenftel, "lang": {"signal": kurz(lang, cash), "immer": kurz(immer_lang, cash)}, "depot": {"aktien": kurz(aktien, cash), "misch": kurz(misch, cash)}, "jahre": je_jahr,
+                     "kurve": {"start": str(kv["signal"].index[0]), "reihen": {a: y.round(1).tolist() for a, y in kv.items()}}}}

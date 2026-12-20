@@ -703,6 +703,13 @@ Signal an: investiert. Signal aus: Cash. Kosten: 10 bp auf das bewegte Geld bei 
 
 **Folge.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ wird das Signal ein Kandidat für den Vergleich ab 2028.
 
+**Nachträge zu Nr. 21** (20.12.2026, nach dem ersten Lauf)
+- Ergebnis: „Kippt“, alle drei Punkte fehlen. SVXY mit Signal: Sharpe Ratio 0,48 (Spanne −0,003 bis 1,01), immer dabei 0,49. Mit Signal besser in 43 % der Züge. Alpha −2,1 % pro Jahr, t-Wert −0,3, Beta 1,24. VIXM 0,467 gegen 0,468.
+- Ein zweiter Agent kam ohne unseren Code auf dieselben Zahlen und dasselbe Urteil.
+- Knapp oder nicht: Zwischen „Teils“ und „Kippt“ ist es dünn. Mit höchstens 5 bp Kosten oder zwei Tagen Verzögerung käme „Teils“ heraus, weil der Abstand zu `immer` fast null ist. „Hält“ ist in keiner Variante in Reichweite.
+- Nach seinen Hinweisen ergänzt, nur zur Ansicht: mittlere Tagesrendite an Tagen mit und ohne Signal, und Scheinsignale, also dasselbe Muster in der Zeit verschoben (Schritte von 5 Tagen, mindestens 21 Tage Abstand).
+- Daten geprüft: VIX3M fehlt an keinem Tag und ist nicht verschoben, die SVXY-Splits sind sauber, der Hebel gegen VIXY beträgt −0,99 und danach −0,50.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.

@@ -13,6 +13,7 @@ export interface Artikel {
 
 const ALT: Record<string, [string, Art]> = { endversion: ['Renaissance, Jim Simons', 'Handwerk'], umbau: ['Bridgewater (2012)', 'Depot'], faber: ['Faber (2007)', 'Depot'], tsmom: ['Moskowitz, Ooi, Pedersen (2012)', 'Depot'], volmanaged: ['Moreira, Muir (2017)', 'Depot'], hrp: ['López de Prado (2016)', 'Handwerk'] }
 const NEU: Eintrag[] = ([
+  ['vixkurve', 'Weiß die VIX-Kurve, wann man auf ruhige Märkte wetten darf?', 'Simon, Campasano (2013)', 'Handwerk'],
   ['flaeche', 'Verdient man noch daran, Schwankung zu verkaufen?', 'Johnson (2017)', 'Handwerk'],
   ['inflation', 'Hielten die Inflations-Tipps von 2021, als die Inflation wirklich kam?', 'Neville, Harvey und andere (2021)', 'Depot'],
   ['chartbild', 'Liest eine KI Charts besser als jede einfache Regel?', 'Jiang, Kelly, Xiu (2023)', 'Aktien'],
