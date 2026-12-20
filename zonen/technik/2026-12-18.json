@@ -1,0 +1,1212 @@
+{
+ "stand": "2026-12-18",
+ "methode": "Technik 1.0",
+ "aktien": {
+  "LLY": {
+   "d": 0.087195,
+   "blase": {
+    "oben": 2,
+    "unten": 0,
+    "fenster": 26,
+    "alarm": null
+   },
+   "zonen": [
+    {
+     "verfahren": "elliott",
+     "seite": "kauf",
+     "art": "W2",
+     "trend": 1,
+     "punkte": 2,
+     "nah": -0.028868,
+     "fern": -0.053942,
+     "erreichen": {
+      "p": 0.81545,
+      "spanne90": [
+       0.78693,
+       0.84254
+      ]
+     },
+     "drehen": {
+      "p": 0.51661,
+      "spanne90": [
+       0.4592,
+       0.57307
+      ]
+     }
+    },
+    {
+     "verfahren": "halt",
+     "seite": "kauf",
+     "art": "H",
+     "trend": 0,
+     "punkte": 5,
+     "nah": -0.14396,
+     "fern": -0.16606,
+     "erreichen": {
+      "p": 0.29177,
+      "spanne90": [
+       0.24561,
+       0.33726
+      ]
+     },
+     "drehen": {
+      "p": 0.5253,
+      "spanne90": [
+       0.47921,
+       0.57162
+      ]
+     }
+    }
+   ]
+  },
+  "ATRC": {
+   "d": 0.17698,
+   "blase": {
+    "oben": 0,
+    "unten": 0,
+    "fenster": 26,
+    "alarm": null
+   },
+   "zonen": [
+    {
+     "verfahren": "elliott",
+     "seite": "verkauf",
+     "art": "W3",
+     "trend": 1,
+     "punkte": 3,
+     "nah": 0.19979,
+     "fern": 0.26522,
+     "erreichen": {
+      "p": 0.56228,
+      "spanne90": [
+       0.53077,
+       0.59274
+      ]
+     },
+     "drehen": {
+      "p": 0.48044,
+      "spanne90": [
+       0.39117,
+       0.56998
+      ]
+     }
+    },
+    {
+     "verfahren": "halt",
+     "seite": "kauf",
+     "art": "H",
+     "trend": 0,
+     "punkte": 2,
+     "nah": -0.15484,
+     "fern": -0.19854,
+     "erreichen": {
+      "p": 0.53938,
+      "spanne90": [
+       0.49043,
+       0.58606
+      ]
+     },
+     "drehen": {
+      "p": 0.52314,
+      "spanne90": [
+       0.47738,
+       0.5688
+      ]
+     }
+    }
+   ]
+  },
+  "IBM": {
+   "d": 0.099585,
+   "blase": {
+    "oben": 0,
+    "unten": 0,
+    "fenster": 26,
+    "alarm": null
+   },
+   "zonen": [
+    {
+     "verfahren": "elliott",
+     "seite": "kauf",
+     "art": "W2",
+     "trend": 1,
+     "punkte": 2,
+     "nah": -0.081186,
+     "fern": -0.10823,
+     "erreichen": {
+      "p": 0.5809,
+      "spanne90": [
+       0.5335,
+       0.62594
+      ]
+     },
+     "drehen": {
+      "p": 0.51728,
+      "spanne90": [
+       0.4606,
+       0.57309
+      ]
+     }
+    },
+    {
+     "verfahren": "elliott",
+     "seite": "verkauf",
+     "art": "W3",
+     "trend": 1,
+     "punkte": 3,
+     "nah": 0.055815,
+     "fern": 0.087834,
+     "erreichen": {
+      "p": 0.76736,
+      "spanne90": [
+       0.7453,
+       0.78839
+      ]
+     },
+     "drehen": {
+      "p": 0.45739,
+      "spanne90": [
+       0.37047,
+       0.54481
+      ]
+     }
+    },
+    {
+     "verfahren": "halt",
+     "seite": "kauf",
+     "art": "H",
+     "trend": 0,
+     "punkte": 4,
+     "nah": -0.036434,
+     "fern": -0.064795,
+     "erreichen": {
+      "p": 0.79708,
+      "spanne90": [
+       0.76635,
+       0.82638
+      ]
+     },
+     "drehen": {
+      "p": 0.52308,
+      "spanne90": [
+       0.47734,
+       0.5693
+      ]
+     }
+    },
+    {
+     "verfahren": "halt",
+     "seite": "verkauf",
+     "art": "H",
+     "trend": 0,
+     "punkte": 2,
+     "nah": 0.030135,
+     "fern": 0.061376,
+     "erreichen": {
+      "p": 0.87258,
+      "spanne90": [
+       0.85874,
+       0.88585
+      ]
+     },
+     "drehen": {
+      "p": 0.4849,
+      "spanne90": [
+       0.44101,
+       0.52776
+      ]
+     }
+    }
+   ]
+  },
+  "RGTI": {
+   "d": 0.30685,
+   "blase": {
+    "oben": 0,
+    "unten": 0,
+    "fenster": 26,
+    "alarm": null
+   },
+   "zonen": [
+    {
+     "verfahren": "elliott",
+     "seite": "verkauf",
+     "art": "W2",
+     "trend": -1,
+     "punkte": 2,
+     "nah": 0.090652,
+     "fern": 0.19582,
+     "erreichen": {
+      "p": 0.87908,
+      "spanne90": [
+       0.86577,
+       0.89185
+      ]
+     },
+     "drehen": {
+      "p": 0.46889,
+      "spanne90": [
+       0.37406,
+       0.5651
+      ]
+     }
+    },
+    {
+     "verfahren": "halt",
+     "seite": "kauf",
+     "art": "H",
+     "trend": 0,
+     "punkte": 5,
+     "nah": -0.45765,
+     "fern": -0.50535,
+     "erreichen": {
+      "p": 0.24776,
+      "spanne90": [
+       0.20396,
+       0.29195
+      ]
+     },
+     "drehen": {
+      "p": 0.52254,
+      "spanne90": [
+       0.47619,
+       0.56965
+      ]
+     }
+    },
+    {
+     "verfahren": "halt",
+     "seite": "verkauf",
+     "art": "H",
+     "trend": 0,
+     "punkte": 3,
+     "nah": 0.52873,
+     "fern": 0.67614,
+     "erreichen": {
+      "p": 0.42832,
+      "spanne90": [
+       0.39493,
+       0.46119
+      ]
+     },
+     "drehen": {
+      "p": 0.48527,
+      "spanne90": [
+       0.43981,
+       0.52821
+      ]
+     }
+    }
+   ]
+  },
+  "PLTR": {
+   "d": 0.16251,
+   "blase": {
+    "oben": 0,
+    "unten": 0,
+    "fenster": 26,
+    "alarm": null
+   },
+   "zonen": [
+    {
+     "verfahren": "halt",
+     "seite": "kauf",
+     "art": "H",
+     "trend": 0,
+     "punkte": 4,
+     "nah": -0.36589,
+     "fern": -0.39606,
+     "erreichen": {
+      "p": 0.13503,
+      "spanne90": [
+       0.098509,
+       0.17733
+      ]
+     },
+     "drehen": {
+      "p": 0.52272,
+      "spanne90": [
+       0.47603,
+       0.56889
+      ]
+     }
+    }
+   ]
+  },
+  "SOUN": {
+   "d": 0.20475,
+   "blase": {
+    "oben": 0,
+    "unten": 0,
+    "fenster": 26,
+    "alarm": null
+   },
+   "zonen": [
+    {
+     "verfahren": "elliott",
+     "seite": "kauf",
+     "art": "W5",
+     "trend": -1,
+     "punkte": 5,
+     "nah": -0.29631,
+     "fern": -0.33823,
+     "erreichen": {
+      "p": 0.30702,
+      "spanne90": [
+       0.26023,
+       0.35287
+      ]
+     },
+     "drehen": {
+      "p": 0.51509,
+      "spanne90": [
+       0.45752,
+       0.57113
+      ]
+     }
+    }
+   ]
+  },
+  "LMT": {
+   "d": 0.099276,
+   "blase": {
+    "oben": 1,
+    "unten": 0,
+    "fenster": 26,
+    "alarm": null
+   },
+   "zonen": [
+    {
+     "verfahren": "elliott",
+     "seite": "kauf",
+     "art": "W3",
+     "trend": -1,
+     "punkte": 2,
+     "nah": -0.19621,
+     "fern": -0.21979,
+     "erreichen": {
+      "p": 0.2113,
+      "spanne90": [
+       0.16953,
+       0.25483
+      ]
+     },
+     "drehen": {
+      "p": 0.51541,
+      "spanne90": [
+       0.45701,
+       0.57108
+      ]
+     }
+    },
+    {
+     "verfahren": "elliott",
+     "seite": "verkauf",
+     "art": "W3",
+     "trend": 1,
+     "punkte": 3,
+     "nah": 0.18055,
+     "fern": 0.21624,
+     "erreichen": {
+      "p": 0.33388,
+      "spanne90": [
+       0.3019,
+       0.36579
+      ]
+     },
+     "drehen": {
+      "p": 0.48153,
+      "spanne90": [
+       0.39293,
+       0.56865
+      ]
+     }
+    },
+    {
+     "verfahren": "halt",
+     "seite": "kauf",
+     "art": "H",
+     "trend": 0,
+     "punkte": 5,
+     "nah": -0.1695,
+     "fern": -0.19387,
+     "erreichen": {
+      "p": 0.27339,
+      "spanne90": [
+       0.22822,
+       0.31834
+      ]
+     },
+     "drehen": {
+      "p": 0.52393,
+      "spanne90": [
+       0.47778,
+       0.57005
+      ]
+     }
+    }
+   ]
+  },
+  "VVX": {
+   "d": 0.12735,
+   "blase": {
+    "oben": 0,
+    "unten": 0,
+    "fenster": 26,
+    "alarm": null
+   },
+   "zonen": [
+    {
+     "verfahren": "elliott",
+     "seite": "kauf",
+     "art": "W3",
+     "trend": -1,
+     "punkte": 3,
+     "nah": -0.2257,
+     "fern": -0.25472,
+     "erreichen": {
+      "p": 0.24497,
+      "spanne90": [
+       0.20133,
+       0.2891
+      ]
+     },
+     "drehen": {
+      "p": 0.51868,
+      "spanne90": [
+       0.46189,
+       0.57505
+      ]
+     }
+    },
+    {
+     "verfahren": "elliott",
+     "seite": "verkauf",
+     "art": "W3",
+     "trend": 1,
+     "punkte": 2,
+     "nah": 0.38102,
+     "fern": 0.4348,
+     "erreichen": {
+      "p": 0.13978,
+      "spanne90": [
+       0.11789,
+       0.16196
+      ]
+     },
+     "drehen": {
+      "p": 0.49247,
+      "spanne90": [
+       0.40374,
+       0.58143
+      ]
+     }
+    },
+    {
+     "verfahren": "halt",
+     "seite": "kauf",
+     "art": "H",
+     "trend": 0,
+     "punkte": 3,
+     "nah": -0.05094,
+     "fern": -0.086514,
+     "erreichen": {
+      "p": 0.77813,
+      "spanne90": [
+       0.74513,
+       0.80972
+      ]
+     },
+     "drehen": {
+      "p": 0.52584,
+      "spanne90": [
+       0.47955,
+       0.57166
+      ]
+     }
+    },
+    {
+     "verfahren": "halt",
+     "seite": "verkauf",
+     "art": "H",
+     "trend": 0,
+     "punkte": 3,
+     "nah": 0.080404,
+     "fern": 0.12248,
+     "erreichen": {
+      "p": 0.74045,
+      "spanne90": [
+       0.71671,
+       0.76314
+      ]
+     },
+     "drehen": {
+      "p": 0.4844,
+      "spanne90": [
+       0.43993,
+       0.52595
+      ]
+     }
+    }
+   ]
+  },
+  "AAPL": {
+   "d": 0.063711,
+   "blase": {
+    "oben": 2,
+    "unten": 0,
+    "fenster": 26,
+    "alarm": null
+   },
+   "zonen": []
+  },
+  "ATEN": {
+   "d": 0.17975,
+   "blase": {
+    "oben": 0,
+    "unten": 0,
+    "fenster": 26,
+    "alarm": null
+   },
+   "zonen": []
+  },
+  "NVDA": {
+   "d": 0.23676,
+   "blase": {
+    "oben": 0,
+    "unten": 0,
+    "fenster": 26,
+    "alarm": null
+   },
+   "zonen": []
+  },
+  "POWI": {
+   "d": 0.22119,
+   "blase": {
+    "oben": 0,
+    "unten": 0,
+    "fenster": 26,
+    "alarm": null
+   },
+   "zonen": [
+    {
+     "verfahren": "elliott",
+     "seite": "kauf",
+     "art": "W3",
+     "trend": -1,
+     "punkte": 2,
+     "nah": -0.35942,
+     "fern": -0.40054,
+     "erreichen": {
+      "p": 0.24411,
+      "spanne90": [
+       0.20051,
+       0.28822
+      ]
+     },
+     "drehen": {
+      "p": 0.51488,
+      "spanne90": [
+       0.45705,
+       0.57108
+      ]
+     }
+    },
+    {
+     "verfahren": "halt",
+     "seite": "kauf",
+     "art": "H",
+     "trend": 0,
+     "punkte": 2,
+     "nah": -0.14423,
+     "fern": -0.19918,
+     "erreichen": {
+      "p": 0.64272,
+      "spanne90": [
+       0.59824,
+       0.68494
+      ]
+     },
+     "drehen": {
+      "p": 0.52257,
+      "spanne90": [
+       0.47578,
+       0.56929
+      ]
+     }
+    },
+    {
+     "verfahren": "halt",
+     "seite": "verkauf",
+     "art": "H",
+     "trend": 0,
+     "punkte": 2,
+     "nah": 0.47143,
+     "fern": 0.57238,
+     "erreichen": {
+      "p": 0.31036,
+      "spanne90": [
+       0.27892,
+       0.34188
+      ]
+     },
+     "drehen": {
+      "p": 0.48713,
+      "spanne90": [
+       0.44223,
+       0.52929
+      ]
+     }
+    }
+   ]
+  },
+  "CRWD": {
+   "d": 0.19332,
+   "blase": {
+    "oben": 0,
+    "unten": 0,
+    "fenster": 26,
+    "alarm": null
+   },
+   "zonen": [
+    {
+     "verfahren": "elliott",
+     "seite": "kauf",
+     "art": "W4",
+     "trend": 1,
+     "punkte": 4,
+     "nah": -0.27031,
+     "fern": -0.31143,
+     "erreichen": {
+      "p": 0.3287,
+      "spanne90": [
+       0.28123,
+       0.37495
+      ]
+     },
+     "drehen": {
+      "p": 0.51441,
+      "spanne90": [
+       0.45721,
+       0.57053
+      ]
+     }
+    },
+    {
+     "verfahren": "elliott",
+     "seite": "verkauf",
+     "art": "W5",
+     "trend": 1,
+     "punkte": 4,
+     "nah": 0.3099,
+     "fern": 0.38812,
+     "erreichen": {
+      "p": 0.42379,
+      "spanne90": [
+       0.39042,
+       0.45666
+      ]
+     },
+     "drehen": {
+      "p": 0.46818,
+      "spanne90": [
+       0.38025,
+       0.56015
+      ]
+     }
+    },
+    {
+     "verfahren": "halt",
+     "seite": "kauf",
+     "art": "H",
+     "trend": 0,
+     "punkte": 3,
+     "nah": -0.10396,
+     "fern": -0.15445,
+     "erreichen": {
+      "p": 0.70329,
+      "spanne90": [
+       0.66289,
+       0.74201
+      ]
+     },
+     "drehen": {
+      "p": 0.52289,
+      "spanne90": [
+       0.47713,
+       0.56893
+      ]
+     }
+    }
+   ]
+  },
+  "RPD": {
+   "d": 0.24251,
+   "blase": {
+    "oben": 0,
+    "unten": 0,
+    "fenster": 26,
+    "alarm": null
+   },
+   "zonen": [
+    {
+     "verfahren": "elliott",
+     "seite": "verkauf",
+     "art": "W3",
+     "trend": 1,
+     "punkte": 3,
+     "nah": 0.13804,
+     "fern": 0.22392,
+     "erreichen": {
+      "p": 0.77266,
+      "spanne90": [
+       0.75093,
+       0.79336
+      ]
+     },
+     "drehen": {
+      "p": 0.47455,
+      "spanne90": [
+       0.385,
+       0.56437
+      ]
+     }
+    },
+    {
+     "verfahren": "halt",
+     "seite": "kauf",
+     "art": "H",
+     "trend": 0,
+     "punkte": 3,
+     "nah": -0.31366,
+     "fern": -0.36182,
+     "erreichen": {
+      "p": 0.34836,
+      "spanne90": [
+       0.30028,
+       0.39498
+      ]
+     },
+     "drehen": {
+      "p": 0.52034,
+      "spanne90": [
+       0.47424,
+       0.56691
+      ]
+     }
+    }
+   ]
+  },
+  "GEV": {
+   "d": 0.18917,
+   "blase": {
+    "oben": 0,
+    "unten": 0,
+    "fenster": 23,
+    "alarm": null
+   },
+   "zonen": [
+    {
+     "verfahren": "elliott",
+     "seite": "kauf",
+     "art": "W2",
+     "trend": 1,
+     "punkte": 2,
+     "nah": -0.36956,
+     "fern": -0.40434,
+     "erreichen": {
+      "p": 0.17582,
+      "spanne90": [
+       0.13634,
+       0.21898
+      ]
+     },
+     "drehen": {
+      "p": 0.51527,
+      "spanne90": [
+       0.45719,
+       0.57136
+      ]
+     }
+    },
+    {
+     "verfahren": "elliott",
+     "seite": "verkauf",
+     "art": "W3",
+     "trend": 1,
+     "punkte": 2,
+     "nah": 0.35976,
+     "fern": 0.43916,
+     "erreichen": {
+      "p": 0.3489,
+      "spanne90": [
+       0.31657,
+       0.38105
+      ]
+     },
+     "drehen": {
+      "p": 0.47674,
+      "spanne90": [
+       0.38431,
+       0.57234
+      ]
+     }
+    },
+    {
+     "verfahren": "halt",
+     "seite": "kauf",
+     "art": "H",
+     "trend": 0,
+     "punkte": 2,
+     "nah": -0.1513,
+     "fern": -0.19812,
+     "erreichen": {
+      "p": 0.57387,
+      "spanne90": [
+       0.52621,
+       0.61919
+      ]
+     },
+     "drehen": {
+      "p": 0.52233,
+      "spanne90": [
+       0.47585,
+       0.56899
+      ]
+     }
+    },
+    {
+     "verfahren": "halt",
+     "seite": "verkauf",
+     "art": "H",
+     "trend": 0,
+     "punkte": 2,
+     "nah": 0.41338,
+     "fern": 0.49591,
+     "erreichen": {
+      "p": 0.2883,
+      "spanne90": [
+       0.25749,
+       0.31924
+      ]
+     },
+     "drehen": {
+      "p": 0.48471,
+      "spanne90": [
+       0.43995,
+       0.52788
+      ]
+     }
+    }
+   ]
+  },
+  "PLPC": {
+   "d": 0.20531,
+   "blase": {
+    "oben": 0,
+    "unten": 0,
+    "fenster": 26,
+    "alarm": null
+   },
+   "zonen": [
+    {
+     "verfahren": "elliott",
+     "seite": "kauf",
+     "art": "W2",
+     "trend": 1,
+     "punkte": 2,
+     "nah": -0.14908,
+     "fern": -0.19991,
+     "erreichen": {
+      "p": 0.60735,
+      "spanne90": [
+       0.56094,
+       0.65134
+      ]
+     },
+     "drehen": {
+      "p": 0.51283,
+      "spanne90": [
+       0.45635,
+       0.56908
+      ]
+     }
+    },
+    {
+     "verfahren": "halt",
+     "seite": "kauf",
+     "art": "H",
+     "trend": 0,
+     "punkte": 2,
+     "nah": -0.066232,
+     "fern": -0.12201,
+     "erreichen": {
+      "p": 0.81654,
+      "spanne90": [
+       0.78815,
+       0.8435
+      ]
+     },
+     "drehen": {
+      "p": 0.52337,
+      "spanne90": [
+       0.47694,
+       0.56962
+      ]
+     }
+    }
+   ]
+  },
+  "ROK": {
+   "d": 0.13014,
+   "blase": {
+    "oben": 0,
+    "unten": 2,
+    "fenster": 26,
+    "alarm": null
+   },
+   "zonen": [
+    {
+     "verfahren": "elliott",
+     "seite": "kauf",
+     "art": "W2",
+     "trend": 1,
+     "punkte": 2,
+     "nah": -0.20293,
+     "fern": -0.23345,
+     "erreichen": {
+      "p": 0.30035,
+      "spanne90": [
+       0.25376,
+       0.34607
+      ]
+     },
+     "drehen": {
+      "p": 0.51599,
+      "spanne90": [
+       0.45892,
+       0.57181
+      ]
+     }
+    },
+    {
+     "verfahren": "halt",
+     "seite": "kauf",
+     "art": "H",
+     "trend": 0,
+     "punkte": 2,
+     "nah": -0.21357,
+     "fern": -0.24368,
+     "erreichen": {
+      "p": 0.27854,
+      "spanne90": [
+       0.23309,
+       0.32364
+      ]
+     },
+     "drehen": {
+      "p": 0.5236,
+      "spanne90": [
+       0.47745,
+       0.56875
+      ]
+     }
+    }
+   ]
+  },
+  "KAI": {
+   "d": 0.11561,
+   "blase": {
+    "oben": 0,
+    "unten": 3,
+    "fenster": 26,
+    "alarm": null
+   },
+   "zonen": [
+    {
+     "verfahren": "elliott",
+     "seite": "kauf",
+     "art": "W3",
+     "trend": -1,
+     "punkte": 3,
+     "nah": -0.27741,
+     "fern": -0.30204,
+     "erreichen": {
+      "p": 0.1344,
+      "spanne90": [
+       0.097928,
+       0.17671
+      ]
+     },
+     "drehen": {
+      "p": 0.51601,
+      "spanne90": [
+       0.4592,
+       0.57261
+      ]
+     }
+    },
+    {
+     "verfahren": "halt",
+     "seite": "verkauf",
+     "art": "H",
+     "trend": 0,
+     "punkte": 5,
+     "nah": 0.043601,
+     "fern": 0.080431,
+     "erreichen": {
+      "p": 0.84251,
+      "spanne90": [
+       0.82621,
+       0.85808
+      ]
+     },
+     "drehen": {
+      "p": 0.48353,
+      "spanne90": [
+       0.43933,
+       0.52577
+      ]
+     }
+    }
+   ]
+  },
+  "COST": {
+   "d": 0.056881,
+   "blase": {
+    "oben": 11,
+    "unten": 0,
+    "fenster": 26,
+    "alarm": null
+   },
+   "zonen": [
+    {
+     "verfahren": "elliott",
+     "seite": "kauf",
+     "art": "W2",
+     "trend": 1,
+     "punkte": 2,
+     "nah": -0.048524,
+     "fern": -0.064623,
+     "erreichen": {
+      "p": 0.57087,
+      "spanne90": [
+       0.5231,
+       0.6163
+      ]
+     },
+     "drehen": {
+      "p": 0.51447,
+      "spanne90": [
+       0.4566,
+       0.57136
+      ]
+     }
+    },
+    {
+     "verfahren": "halt",
+     "seite": "kauf",
+     "art": "H",
+     "trend": 0,
+     "punkte": 6,
+     "nah": -0.032334,
+     "fern": -0.048706,
+     "erreichen": {
+      "p": 0.69884,
+      "spanne90": [
+       0.65814,
+       0.73781
+      ]
+     },
+     "drehen": {
+      "p": 0.52407,
+      "spanne90": [
+       0.47771,
+       0.57054
+      ]
+     }
+    }
+   ]
+  },
+  "COCO": {
+   "d": 0.15771,
+   "blase": {
+    "oben": 0,
+    "unten": 0,
+    "fenster": 26,
+    "alarm": null
+   },
+   "zonen": [
+    {
+     "verfahren": "elliott",
+     "seite": "kauf",
+     "art": "W3",
+     "trend": -1,
+     "punkte": 2,
+     "nah": -0.3452,
+     "fern": -0.37546,
+     "erreichen": {
+      "p": 0.14674,
+      "spanne90": [
+       0.10939,
+       0.18924
+      ]
+     },
+     "drehen": {
+      "p": 0.51658,
+      "spanne90": [
+       0.45956,
+       0.57299
+      ]
+     }
+    },
+    {
+     "verfahren": "elliott",
+     "seite": "verkauf",
+     "art": "W3",
+     "trend": 1,
+     "punkte": 2,
+     "nah": 0.5115,
+     "fern": 0.58473,
+     "erreichen": {
+      "p": 0.12791,
+      "spanne90": [
+       0.1073,
+       0.14893
+      ]
+     },
+     "drehen": {
+      "p": 0.47962,
+      "spanne90": [
+       0.38673,
+       0.57127
+      ]
+     }
+    },
+    {
+     "verfahren": "halt",
+     "seite": "kauf",
+     "art": "H",
+     "trend": 0,
+     "punkte": 3,
+     "nah": -0.18169,
+     "fern": -0.2195,
+     "erreichen": {
+      "p": 0.42847,
+      "spanne90": [
+       0.37836,
+       0.47685
+      ]
+     },
+     "drehen": {
+      "p": 0.52322,
+      "spanne90": [
+       0.47704,
+       0.56924
+      ]
+     }
+    }
+   ]
+  }
+ }
+}
