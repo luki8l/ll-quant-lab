@@ -154,7 +154,9 @@ def test_zufallswelt_besteht_nicht(ergebnis):
 def test_zahlen_fuer_die_app(ergebnis):
     e = ergebnis["app"]["erreichen"]["kauf"]
     assert [x["abstand"] for x in e] == [.25 * i for i in range(1, 13)] and all(a["p"] > b["p"] for a, b in zip(e, e[1:]))
-    for x in ergebnis["app"]["drehen"].values():
+    m = ergebnis["app"]["drehen"]["schwankung"]["kauf"]["ohne_geschichte"]
+    assert .3 < m["spanne90"][0] < m["p"] < m["spanne90"][1] < .7
+    for x in (ergebnis["app"]["drehen"][a] for a in ("elliott", "halt")):
         for y in x.values():
             assert set(y["aktien"]) == {"A12", "A13"} and all(v["spanne90"][0] < v["p"] < v["spanne90"][1] for v in y["aktien"].values())
 

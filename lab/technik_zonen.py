@@ -54,8 +54,9 @@ def heute(d: z.Daten, test: dict) -> dict[str, dict]:
         if a is None:
             continue
         liste = []
-        for name in ("elliott", "halt"):
-            for seite, y in sorted(a[name].items()):
+        leer = {q: k.Zone(q, a["c"] + q * (1 + k.HALB) * a["d"], a["d"], "S") for q in (-1, 1) if q not in a["elliott"] and q not in a["halt"]}
+        for name, gruppe in (("elliott", a["elliott"]), ("halt", a["halt"]), ("schwankung", leer)):
+            for seite, y in sorted(gruppe.items()):
                 q, m = studie.SEITEN[seite], y.abstand(a["c"])
                 breite = abs(math.exp(y.fern) - math.exp(y.nah))
                 dollar = lambda v: runden(math.exp(v), breite)
@@ -100,7 +101,7 @@ def stand_der_zone(x: dict, e: int, nah: float, d: float, seite: int) -> tuple[s
 def kontrolle(d: z.Daten, ordner: Path = ORDNER) -> tuple[dict, list[dict]]:
     """Alle eingefrorenen Zonen mit denselben Regeln wie im Test. Dazu die Zonen, in denen gerade etwas läuft."""
     r, zeile = studie.reihen(d), {str(t.date()): i for i, t in enumerate(d.tage)}
-    aus = {a: {s: 0 for s in ("offen", "nicht erreicht", "berührt", "gedreht", "gebrochen")} for a in ("elliott", "halt")}
+    aus = {a: {s: 0 for s in ("offen", "nicht erreicht", "berührt", "gedreht", "gebrochen")} for a in ("elliott", "halt", "schwankung")}
     laeuft: dict[tuple, dict] = {}
     for p in sorted(ordner.glob("*.json")):
         f = json.loads(p.read_text())

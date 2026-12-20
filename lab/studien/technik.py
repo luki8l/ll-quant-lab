@@ -179,6 +179,18 @@ def erreichen(s: dict, W: int, K: int, bis: int | None = None) -> np.ndarray:
     return aus
 
 
+def marke(s: dict, W: int, K: int, zug: np.ndarray) -> dict:
+    """Ersatz, wenn es auf einer Seite keine Zone gibt: naher Rand genau 1 d vom Kurs. Drehquote über alle Aktienwochen der Testaktien."""
+    f, aus = s["faelle"], {}
+    ok = (f.aktie < K).to_numpy()
+    for q, name in SEITEN.items():
+        tag, dreh = k.ausgang(s["weg"][ok], np.ones(ok.sum()), q)
+        x = np.stack([je_woche(f.woche.to_numpy()[ok], tag >= 0, W), je_woche(f.woche.to_numpy()[ok], dreh, W)])
+        p = float(quoten(x, None))
+        aus[name] = {"mittel": p, "zufall": p, "ohne_geschichte": {"p": p, "spanne90": np.quantile(quoten(x, zug), [.05, .95]).tolist()}, "aktien": {}}
+    return aus
+
+
 def eichtest(s: dict, teile: dict, W: int, K: int, grenze: int) -> dict:
     """Schätzen mit Zonen bis Ende 2021, prüfen ab 2022."""
     rng = np.random.default_rng(SAAT + 5)
@@ -268,6 +280,7 @@ def auswerten(d: z.Daten, seite_der: list[str]) -> dict:
                 je[d.namen[i]] = {"p": float(v.mean()), "spanne90": np.quantile(v, [.05, .95]).tolist(), "beruehrungen": int(n), "eigene_quote": float(p) if n else None}
             v = ziehen(mu + streu, kappa, 0, 0, zr)
             alle.setdefault(name, {})[SEITEN[q]] = {"mittel": mu, "gedachte": kappa, "zufall": float(quoten(x["zufall"], None)), "ohne_geschichte": {"p": float(v.mean()), "spanne90": np.quantile(v, [.05, .95]).tolist()}, "aktien": je}
+    alle["schwankung"] = marke(s, W, K, zug)
     eich = eichtest(s, teile, W, K, int(np.searchsorted(d.tage[t], pd.Timestamp(TRENNUNG), side="right")))
     urteil = urteilen({a: v["besteht"] for a, v in ergebnis.items()})
     namen = {"elliott": "Elliott-Zonen", "halt": "Haltezonen", "blase": "Blasen-Formel"}

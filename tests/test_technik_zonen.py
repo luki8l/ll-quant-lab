@@ -15,7 +15,7 @@ def tafel(c: np.ndarray, rand: float = 0) -> z.Daten:
 
 
 TEST = {"app": {"erreichen": {q: [{"abstand": .25, "p": .9, "spanne90": [.8, 1.0]}, {"abstand": 3.0, "p": .1, "spanne90": [.0, .2]}] for q in ("kauf", "verkauf")},
-                "drehen": {a: {q: {"zufall": .5, "aktien": {}, "ohne_geschichte": {"p": .51, "spanne90": [.4, .6]}} for q in ("kauf", "verkauf")} for a in ("elliott", "halt")}, "blase": {"grenze_oben": .5, "grenze_unten": .2}}}
+                "drehen": {a: {q: {"zufall": .5, "aktien": {}, "ohne_geschichte": {"p": .51, "spanne90": [.4, .6]}} for q in ("kauf", "verkauf")} for a in ("elliott", "halt", "schwankung")}, "blase": {"grenze_oben": .5, "grenze_unten": .2}}}
 
 
 def test_runden():
@@ -55,10 +55,17 @@ def test_heute_passt_zum_rechenkern(tmp_path):
     a = tz.heute(d, TEST)["AAA"]
     x = s.reihen(d)[1]
     kern = k.zonen(x["h"], x["l"], x["c"], 899)
-    assert len(a["zonen"]) == len(kern["elliott"]) + len(kern["halt"]) > 0
+    assert sum(y["verfahren"] != "schwankung" for y in a["zonen"]) == len(kern["elliott"]) + len(kern["halt"]) > 0
     for y in a["zonen"]:
         kurs = d.c[-1, 1]
         rand = kurs * (1 + y["nah"])
         assert (rand < kurs) == (y["seite"] == "kauf") and y["dollar"][0] < y["dollar"][1] and min(abs(v - rand) for v in y["dollar"]) < rand * .01
         assert (y["gebrochen"] < rand < y["gedreht"]) if y["seite"] == "kauf" else (y["gedreht"] < rand < y["gebrochen"])
     assert all(j <= 0 for j, _ in a["wellen"]["linie"]) and tz.einfrieren("2026-01-01", {"AAA": a}, tmp_path) and not tz.einfrieren("2026-01-01", {}, tmp_path)
+
+
+def test_jede_aktie_bekommt_beide_seiten():
+    """Ohne Elliott- und Haltezone steht dort die Schwankungsmarke, genau eine Monatsbewegung entfernt."""
+    d = tafel(np.exp(4 + np.arange(400) * .01 + np.tile([0, .004], 200)), .001)  # steigt immer nur: keine Wendepunkte
+    a = tz.heute(d, TEST)["AAA"]
+    assert [(y["verfahren"], y["seite"], y["abstand_d"]) for y in a["zonen"]] == [("schwankung", "kauf", pytest.approx(1)), ("schwankung", "verkauf", pytest.approx(1))]
