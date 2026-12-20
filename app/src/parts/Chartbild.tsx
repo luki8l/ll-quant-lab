@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { ausBits, BREITE, type Gewichte, HOEHE, malen, netz } from '../lib/chartnetz'
 import { pct } from '../lib/fmt'
 
@@ -47,7 +47,7 @@ export function Malen({ g, grenzen }: { g: Gewichte; grenzen: [number, number] }
     const c = [0.5, 0.5, 0.5, 0.5, ...k]
     return malen(k.map((x, i) => { const o = c[i + 3]; return { o, c: x, h: Math.max(o, x) + 0.05, l: Math.min(o, x) - 0.05, m: (c[i] + c[i + 1] + c[i + 2] + c[i + 3] + x) / 5, v: 0.6 + Math.abs(x - o) } }))
   }, [k])
-  const p = useMemo(() => rechnen(bild), [rechnen, bild]), X = (i: number) => ((i + 0.5) / 5) * W, Y = (x: number) => 14 + (1 - x) * (H - 28)
+  const spaet = useDeferredValue(bild), p = useMemo(() => rechnen(spaet), [rechnen, spaet]), X = (i: number) => ((i + 0.5) / 5) * W, Y = (x: number) => 14 + (1 - x) * (H - 28)
   const setze = (i: number, x: number) => setK((a) => a.map((v, j) => (j === i ? Math.max(0, Math.min(1, x)) : v)))
   const ziehen = (e: React.PointerEvent) => { if (zieht == null) return; const r = svg.current!.getBoundingClientRect(); setze(zieht, 1 - (e.clientY - r.top - 14) / (H - 28)) }
   return (

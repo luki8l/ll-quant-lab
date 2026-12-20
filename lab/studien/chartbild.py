@@ -13,7 +13,7 @@ from lab.studien.zone import STICHTAG, ZWANZIG, firma, liste_gross, liste_klein,
 
 AB, SAAT, NETZE, KOSTEN = "2004-12-01", 20261220, 5, .001
 BLOCK, ZUEGE, PRUEFWOCHEN = 13, 10_000, .3
-NUR_DATEN = True  # Probelauf: Daten laden und zählen, ohne ein Ergebnis anzusehen
+NUR_DATEN = False  # Probelauf: Daten laden und zählen, ohne ein Ergebnis anzusehen
 REGELN = {"momentum": "Momentum", "monat": "Monats-Umkehr", "woche": "Wochen-Umkehr"}
 
 
