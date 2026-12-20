@@ -6,8 +6,8 @@ Ein Labor für Anlagestrategien: Modellfonds mit festen Verlustgrenzen, nachgeba
 
 - **Fonds:** Vier Gläser, deren Füllstand zeigt, wie viel Verlust ein Fonds noch verträgt. Mit Zeitregler durch 2008, 2018, 2020 und 2022.
 - **Mischen:** Eigenes Gesamtportfolio aus den Fonds, dazu 1.000 simulierte Zukünfte.
-- **Papers:** Ein Blog aus 22 nachgebauten Fragen. Erst tippen, dann auflösen: Hält, Teils oder Kippt?
-- **Aktien:** Zehn Duelle, je ein Großer gegen einen Kleinen. Wie viel Wachstum steckt im Preis, und wie oft haben Firmen das geschafft? Mit Reglern für Marge und Rendite und einem Rechner für eigene Firmen. Dazu Zielzonen: wie weit der Kurs in einer Woche, einem Monat und drei Monaten laufen kann, und in wie vielen von 100 Zukünften der Preis reicht.
+- **Papers:** Ein Blog aus 23 nachgebauten Fragen. Erst tippen, dann auflösen: Hält, Teils oder Kippt?
+- **Aktien:** Zehn Duelle, je ein Großer gegen einen Kleinen. Wie viel Wachstum steckt im Preis, und wie oft haben Firmen das geschafft? Mit Reglern für Marge und Rendite und einem Rechner für eigene Firmen. Dazu Kauf- und Verkaufszonen aus Elliott-Wellen und alten Wendepunkten, jede mit Unsicherheit und Zufallsquote. Und Zielzonen: wie weit der Kurs in einer Woche, einem Monat und drei Monaten laufen kann, und in wie vielen von 100 Zukünften der Preis reicht.
 
 ## Wie wir arbeiten
 
@@ -25,7 +25,7 @@ Ein Labor für Anlagestrategien: Modellfonds mit festen Verlustgrenzen, nachgeba
 | `journal/` | Eingefrorene Entscheidungen des Vorwärts-Tests |
 | `lab/studien/` | Die Paper-Studien der zweiten Runde, je Frage eine Datei |
 | `thesen/` | Eingefrorene Aktienbewertungen vom Starttag |
-| `zonen/` | Eingefrorene Zielzonen, jede Woche eine Datei |
+| `zonen/` | Eingefrorene Zielzonen, jede Woche eine Datei. In `zonen/technik/` die Kauf- und Verkaufszonen |
 | `research/` | Nachgebaute Experimente aus Papers |
 | `app/` | Webapp: React, TypeScript, Vite, ohne Server |
 
