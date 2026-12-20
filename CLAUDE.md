@@ -32,7 +32,14 @@ Das Projekt wächst wie ein Blog: Lukas bringt ein Paper oder eine Idee, wir tes
 
 - Rechenkerne `lab/zone.py` (Wochen, Monate) und `lab/langfrist.py` (zehn Jahre), wöchentlicher Lauf `lab/zonen.py` über `zonen.yml`, Anzeige `app/src/parts/Zonen.tsx`.
 - `zonen/` nie ändern oder löschen. Die Nachkontrolle zählt sich selbst.
-- Zonen sind Spannen, keine Kursziele und keine Kaufsignale. So auch in Texten schreiben.
+- Zielzonen sind Spannen, keine Kursziele und keine Kaufsignale. So auch in Texten schreiben.
+
+## Kauf- und Verkaufszonen
+
+- Auf Wunsch von Lukas seit 20.12.2026. Regeln in `REGELN.md`, Nr. 17. Rechenkern `lab/technik.py`, Test `lab/studien/technik.py`, Wochenlauf `lab/technik_zonen.py` (läuft in `lab/zonen.py` mit), Anzeige `app/src/parts/Kaufzonen.tsx`.
+- `zonen/technik/` nie ändern oder löschen.
+- Im Test waren Elliott, Haltezonen und Blasen-Formel nicht besser als Zufall. Neben jeder Dreh-Chance steht deshalb die Zufallsquote, und Texte versprechen nichts anderes.
+- Im Repo stehen nur gerechnete Zonen in Dollar und Abstände in Prozent, nie der Kurs selbst.
 
 ## Stil der App
 
