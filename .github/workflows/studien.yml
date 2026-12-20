@@ -76,14 +76,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: {name: ergebnisse, path: /tmp/erg, run-id: 50635674331, github-token: "${{ github.token }}"}
-      - uses: actions/cache/restore@v4
-        with: {path: data/cache/studien, key: studien-studie/chartbild-50635674331, restore-keys: studien-studie/chartbild-}
-      - run: pip install -q pandas pyarrow
+      - run: pip install -q pandas yfinance
       - run: |
           python - <<'PY'
-          import pandas as pd
+          import yfinance as yf
           for t, a, b in (("SUPN", "2022-11-14", "2022-12-12"), ("DRH", "2020-03-12", "2020-03-25"), ("GIII", "2020-03-12", "2020-03-25"), ("FOSL", "2021-01-22", "2021-02-02")):
-              d = pd.read_parquet(f"data/cache/studien/chart_{t}.parquet").loc[a:b]
+              d = yf.Ticker(t).history(start=a, end=b, auto_adjust=True)
               print(t, {str(i.date()): (round(x.Close / d.Close.iloc[0] * 100), round(x.High / d.Close.iloc[0] * 100), round(x.Low / d.Close.iloc[0] * 100)) for i, x in d.iterrows()})
           PY
           cp /tmp/erg/chartbild.json app/src/data/studien/chartbild.json
