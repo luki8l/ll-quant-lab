@@ -138,11 +138,21 @@ def auswerten(r: pd.DataFrame, grp: dict, fak: pd.DataFrame | None, extra: dict 
 
 
 def rechnen() -> dict:
-    gs, os_ = [], []
+    gs, os_, letztes = [], [], None
     for q in QUARTALE:
-        g, o = quartal(q)
+        try:
+            g, o = quartal(q)
+        except RuntimeError as e:  # die neuesten Quartale stellt die SEC erst später bereit
+            if q < "2025q4":
+                raise
+            print("Quartal fehlt, Daten enden davor:", q, str(e)[:80], flush=True)
+            break
         gs.append(g)
         os_.append(o)
+        letztes = q
+    global BIS
+    j, n = int(letztes[:4]), int(letztes[-1])
+    BIS = str((pd.Period(f"{j}-{3 * n:02d}", "M") + 1).to_timestamp(how="end").date())
     g, ow = pd.concat(gs, ignore_index=True).drop_duplicates("sk"), pd.concat(os_, ignore_index=True).drop_duplicates()
     art = einteilen(g, ow)
     m = meldungen(g, ow, art)
@@ -163,7 +173,8 @@ def rechnen() -> dict:
     aus = auswerten(r, grp, faktoren(enden), extra)
     gez = m[(m["art"] == "gezielt") & (m["kauf"] > 0)]
     zahl = gez.groupby(gez["gemeldet"].dt.to_period("M")).size()
-    aus["bild"]["kaeufe_monat"] = {"start": "2016-01", "zahl": [int(zahl.get(p, 0)) for p in pd.period_range("2016-01", "2026-06", freq="M")]}
+    aus["bild"]["kaeufe_monat"] = {"start": "2016-01", "zahl": [int(zahl.get(p, 0)) for p in pd.period_range("2016-01", f"{j}-{3 * n:02d}", freq="M")]}
+    aus["kennzahlen"]["letztes_quartal"] = letztes
     aus["kennzahlen"]["splits"] = n_split
     aus["kennzahlen"]["meldungen"] = int(len(m))
     return aus
