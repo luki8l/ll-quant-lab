@@ -37,3 +37,25 @@ def test_weltbank_liest_die_richtige_spalte(tmp_path):
     t.to_excel(tmp_path / "x.xlsx", sheet_name="Monthly Indices", header=False, index=False)
     s = k.weltbank((tmp_path / "x.xlsx").read_bytes())
     assert s.tolist() == [10, 11] and str(s.index[0].date()) == "1960-01-31"
+
+
+def test_fed_und_tagestief():
+    s = k.fed(b'"Series Description","3-month"\n"Time Period","RIFSGFSM03_N.M"\n1934-01,0.72\n1934-02,0.62\n1934-03,ND\n')
+    assert s.tolist() == [.72, .62] and str(s.index[0].date()) == "1934-01-31"
+    t = pd.bdate_range("2000-01-03", "2004-12-31")
+    x = pd.Series(100.0, t)
+    x["2001-01-15"] = 200
+    x["2002-06-03"], x["2004-10-01"] = 80, 10  # das zweite Tief liegt nach den 36 Monaten
+    assert k.tagestief(x, "2000-12") == pytest.approx(-.6)
+
+
+def test_bauen_ohne_luecken():
+    t = monate(30, "1959-01-31")
+    sh = pd.DataFrame({"SP500": np.linspace(100, 130, 30), "Dividend": [12.0] * 20 + [np.nan] * 10, "Long Interest Rate": 5.0}, t)
+    eins = pd.Series(np.linspace(1, 2, 30), t)
+    k_ab, k.AB = k.AB, "1959-02-28"
+    r = k.bauen(sh, eins, eins, eins[t >= "1960-01-31"], pd.Series(6.0, t[5:]), eins)
+    k.AB = k_ab
+    assert len(r) == 29 and r.notna().all().all()
+    assert r["cash"].iloc[4] == 0 and r["cash"].iloc[5] == pytest.approx(.005)
+    assert r["aktien"].iloc[-1] == pytest.approx((130 + 1) / sh["SP500"].iloc[-2] - 1)

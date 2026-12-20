@@ -611,15 +611,17 @@ Festgeschrieben am 20.12.2026 vor der ersten Rechnung. Neville, Draaisma, Funnel
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
 
-- **Aktien:** S&P 500 mit Dividenden. Bis Januar 1980 Monatsmittel von Robert Shiller, danach der Indexfonds VFINX zum Monatsende. Monatsmittel glätten: Die Tiefs vor 1980 waren in Wahrheit etwas tiefer.
-- **Staatsanleihen:** zehn Jahre Laufzeit, aus dem Zins gerechnet (bis Januar 1962 Shiller, dann ^TNX), ab September 2002 der ETF IEF.
-- **Gold:** Monatspreis aus dem offenen Datensatz „gold-prices“, ab Dezember 2004 GLD. Bis 1968 war der Preis staatlich festgelegt, und US-Bürger durften von 1933 bis 1974 kein Anlagegold halten.
-- **Rohstoffe:** bis Januar 1960 US-Großhandelspreise (BLS), dann der Gesamtindex der Weltbank (Pink Sheet), ab September 2006 das Mittel aus GSG, DBC und DJP. Vor 2006 konnte man das so nicht kaufen.
-- **Cash:** dreimonatige US-Staatspapiere (^IRX), vor 1960 ohne Zinsen.
+- Nur frei nutzbare Quellen, alles Monatsmittel. So stehen keine Börsenkurse im Repo, und es gibt keine Nähte zwischen Fonds und Index.
+- **Aktien:** S&P 500 mit Dividenden (Robert Shiller, offener Datensatz „s-and-p-500“). Seit Oktober 2023 fehlen dort die Dividenden, die letzte wird fortgeschrieben.
+- **Staatsanleihen:** USA, zehn Jahre Laufzeit, aus dem Zins derselben Tabelle gerechnet.
+- **Gold:** offener Datensatz „gold-prices“. Bis 1968 war der Preis staatlich festgelegt, und US-Bürger durften von 1933 bis 1974 kein Anlagegold halten.
+- **Rohstoffe:** bis Januar 1960 US-Großhandelspreise (BLS), danach der Gesamtindex der Weltbank (Pink Sheet, CC BY 4.0). Reine Preise: So konnte man das nicht kaufen, ein Fonds hätte zusätzlich Rollkosten und Zinsen.
+- **Cash:** dreimonatige US-Staatspapiere (Federal Reserve, H.15) ab 1934, davor ohne Zinsen.
 - **Preise:** US-Verbraucherpreise (BLS).
+- Monatsmittel glätten: An einzelnen Tagen war es schlimmer. Neben jeder Krise steht deshalb der größte Rückgang des S&P 500 nach Tagesschlüssen (Yahoo, eine Kennzahl, ohne Dividenden): vom Hoch im Fenster drei Monate vor bis drei Monate nach dem Start bis zum Tief der folgenden 36 Monate.
 - **Start:** Ende des letzten Monats vor dem Fall: September 1929, Januar 1973, August 1987, August 2000, Oktober 2007, Januar 2020, Dezember 2021. Gezeigt werden höchstens zehn Jahre.
 - Aussteigen heißt: alles in Cash, bis zum Ende.
-- Unsere Fonds laufen nur in den Krisen ab 2007 mit, aus dem Rücktest. Sie kannten diese Krisen schon, das steht daneben.
+- Unsere Fonds laufen mit, wo es Kurven gibt: ab 2007 aus dem Rücktest (die Krisen kannten wir beim Bauen schon), bei 2000 aus der einmaligen Prüfung auf ungesehenen Daten bis Ende 2006. Vorher gibt es sie nicht.
 - Die Rechnung im Browser wird gegen die Rechnung in Python geprüft.
 
 ## Papers

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 
 import numpy as np
 import pandas as pd
@@ -14,7 +15,7 @@ SHILLER = "https://raw.githubusercontent.com/datasets/s-and-p-500/main/data/data
 GOLD = "https://raw.githubusercontent.com/datasets/gold-prices/main/data/monthly-processed.csv"
 WELTBANK = ["https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx",
             "https://thedocs.worldbank.org/en/doc/18675f1d1639c7a34d463f59263ba0a2-0050012025/related/CMO-Historical-Data-Monthly.xlsx"]
-ROHSTOFFE = ("GSG", "DBC", "DJP")
+FED = "https://www.federalreserve.gov/datadownload/Output.aspx?rel=H15&series=30846b728b43bf9854ca9f1f28ede894&lastObs=&from=&to=&filetype=csv&label=include&layout=seriescolumn"
 KRISEN = {"1929": "1929-09", "1973": "1973-01", "1987": "1987-08", "2000": "2000-08", "2008": "2007-10", "2020": "2020-01", "2022": "2021-12"}  # letzter Monat vor dem Fall
 
 
@@ -57,26 +58,32 @@ def stueckeln(teile: list[tuple[str | None, pd.Series]]) -> pd.Series:
     return pd.concat(aus)
 
 
-def yahoo(t: str) -> pd.Series:
-    return w.yahoo(t, ab="1959-12-01" if t.startswith("^") else "1980-01-01")["Close"].resample("ME").last()
+def fed(b: bytes) -> pd.Series:
+    """Zins dreimonatiger US-Staatspapiere, Monatsmittel ab 1934 (Federal Reserve, H.15)."""
+    z = [x.replace('"', "").split(",") for x in b.decode("utf-8-sig").splitlines()]
+    s = {pd.Timestamp(x[0] + "-01") + pd.offsets.MonthEnd(0): float(x[1]) for x in z if re.fullmatch(r"\d{4}-\d{2}", x[0]) and re.fullmatch(r"-?[\d.]+", x[1])}
+    return pd.Series(s).sort_index()
 
 
-def bauen(sh: pd.DataFrame, gold: pd.Series, rohstoffe_alt: pd.Series, rohstoffe_mitte: pd.Series, preise: pd.Series, kurs) -> pd.DataFrame:
-    """sh: Shiller mit Spalten SP500, Dividend, Long Interest Rate. kurs: Ticker -> Monatsschluss."""
+def bauen(sh: pd.DataFrame, gold: pd.Series, grosshandel: pd.Series, welt: pd.Series, zins: pd.Series, preise: pd.Series) -> pd.DataFrame:
+    """Alles Monatsmittel. sh: Shiller mit Spalten SP500, Dividend, Long Interest Rate."""
     p = sh["SP500"]
     r = lambda s: s.pct_change(fill_method=None)
-    roh = pd.DataFrame({t: r(kurs(t)) for t in ROHSTOFFE})
-    irx = kurs("^IRX")
     t = pd.DataFrame({
-        "aktien": stueckeln([("1980-01-31", (p + sh["Dividend"].ffill() / 12) / p.shift(1) - 1), (None, r(kurs("VFINX")))]),
-        "staat": stueckeln([("1962-01-31", anleihe(sh["Long Interest Rate"])), ("2002-08-31", anleihe(kurs("^TNX"))), (None, r(kurs("IEF")))]),
-        "gold": stueckeln([("2004-11-30", r(gold)), (None, r(kurs("GLD")))]),
-        "rohstoffe": stueckeln([("1960-01-31", r(rohstoffe_alt)), ("2006-08-31", r(rohstoffe_mitte)), (None, roh.mean(axis=1))]),
-        "cash": stueckeln([("1960-01-31", pd.Series(0.0, p.index)), (None, (irx.shift(1) / 1200))]),
-        "preise": r(preise)})
-    t = t.loc[AB:]
-    ende = min(t[k].last_valid_index() for k in t)
-    return t.loc[:ende]
+        "aktien": (p + sh["Dividend"].ffill() / 12) / p.shift(1) - 1,
+        "staat": anleihe(sh["Long Interest Rate"]),
+        "gold": r(gold),
+        "rohstoffe": stueckeln([("1960-01-31", r(grosshandel)), (None, r(welt))]),
+        "cash": stueckeln([(str(zins.index[0].date()), pd.Series(0.0, p.index)), (None, zins.shift(1) / 1200)]),
+        "preise": r(preise)}).loc[AB:]
+    return t.loc[:min(t[k].last_valid_index() for k in t)]
+
+
+def tagestief(kurs: pd.Series, start: str) -> float:
+    """Größter Rückgang nach Tagesschlüssen, ohne Dividenden: vom Hoch rund um den Start (drei Monate davor und danach) bis zum Tief der 36 Monate danach."""
+    m = pd.Timestamp(start) + pd.offsets.MonthEnd(0)
+    x = kurs[m - pd.DateOffset(months=3):m + pd.DateOffset(months=3)]
+    return float(kurs[x.idxmax():x.idxmax() + pd.DateOffset(months=36)].min() / x.max() - 1)
 
 
 def verlauf(r: pd.DataFrame, mix: dict[str, float], start: str, monate: int = 120, real: bool = False) -> np.ndarray:
@@ -97,11 +104,13 @@ def rechnen() -> dict:
             break
         except Exception as e:  # noqa: BLE001
             print("Weltbank", i, str(e)[:200])
-    r = bauen(sh, g, bls("WPU00000000", 1920), wb, bls("CUUR0000SA0", 1920), yahoo)
-    assert r.notna().all().all(), r.isna().sum()
-    fertig = r[r.index <= w.yahoo("VFINX").index[-1]]
+    heute = pd.Timestamp.now().normalize()
+    fertig = bauen(sh, g, bls("WPU00000000", 1920), wb, fed(w.holen(FED, "fed_tb3.csv", tage=5)), bls("CUUR0000SA0", 1920))
+    fertig = fertig[fertig.index < heute]
+    assert fertig.notna().all().all(), fertig.isna().sum()
+    tage = w.yahoo("^GSPC", False, "1927-12-01")["Close"]
     mixe = {"aktien": {"aktien": 1}, "depot": {"aktien": .6, "staat": .4}, "viertel": {"aktien": .25, "staat": .25, "gold": .25, "cash": .25}}
     pruef = {k: {m: {("real" if q else "nominal"): (lambda v: [float(v.min() / 100 - 1), int(v.argmin()), float(v[-1])])(verlauf(fertig, x, s, real=q)) for q in (False, True)} for m, x in mixe.items()} for k, s in KRISEN.items()}
     je = {k: {"rendite": float((1 + fertig[k]).prod() ** (12 / len(fertig)) - 1), "schwankung": float(fertig[k].std() * 12**.5)} for k in fertig}
     print("Weltbank bis", wb.index[-1].date(), "Monate", len(fertig), fertig.index[0].date(), fertig.index[-1].date())
-    return {"start": str(fertig.index[0].date())[:7], "ende": str(fertig.index[-1].date())[:7], "krisen": KRISEN, "pruef": pruef, "je_jahr": je, "renditen": {k: [round(float(x), 4) for x in fertig[k]] for k in fertig}}
+    return {"start": str(fertig.index[0].date())[:7], "ende": str(fertig.index[-1].date())[:7], "krisen": KRISEN, "tagestief": {k: tagestief(tage, s) for k, s in KRISEN.items()}, "pruef": pruef, "je_jahr": je, "renditen": {k: [round(float(x), 4) for x in fertig[k]] for k in fertig}}
