@@ -13,6 +13,7 @@ export interface Artikel {
 
 const ALT: Record<string, [string, Art]> = { endversion: ['Renaissance, Jim Simons', 'Handwerk'], umbau: ['Bridgewater (2012)', 'Depot'], faber: ['Faber (2007)', 'Depot'], tsmom: ['Moskowitz, Ooi, Pedersen (2012)', 'Depot'], volmanaged: ['Moreira, Muir (2017)', 'Depot'], hrp: ['López de Prado (2016)', 'Handwerk'] }
 const NEU: Eintrag[] = ([
+  ['pe', 'Kann man Private Equity mit billigen Aktien und Kredit nachbauen?', 'Stafford (2022)', 'Depot'],
   ['verfall', 'Verliert ein Börsentrick mehr als die Hälfte, sobald ihn alle kennen?', 'McLean, Pontiff (2016)', 'Handwerk'],
   ['nacht', 'Verdient man mit Aktien nur, wenn die Börse zu ist?', 'Haghani, Ragulin, Dewey (2022)', 'Depot'],
   ['zone', 'Stimmt eine 80-Prozent-Zone für den Kurs in einem Monat?', 'Bollerslev und andere (2018)', 'Aktien'],

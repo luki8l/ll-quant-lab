@@ -32,7 +32,6 @@ export const VERDICT: Record<Verdict, string> = { haelt: 'Hält', teils: 'Teils'
 export const QUEUE = [
   ['Was half, als 2021 die Inflation kam?', 'Neville, Draaisma, Funnell, Harvey, Van Hemert (2021)', 'https://www.evidenceinvestor.com/wp-content/uploads/2021/12/SSRN-id3813202.pdf'],
   ['Soll man verkaufen, wenn die Zinskurve kippt?', 'Fama, French (2019)', 'https://www.pwlcapital.com/wp-content/uploads/2023/11/inverted-yield-curves-and-expected-stock-returns-july-28-2019.pdf'],
-  ['Private Equity zum Selberbauen', 'Stafford (2022)', 'https://conference.nber.org/conf_papers/f88021/f88021.pdf'],
   ['Eine Auszahlung, die nie gekürzt wird', 'Dybvig (1999)', 'https://phildybvig.com/research/papers/ratchet2p.pdf'],
   ['12 % Ausschüttung, aber zu welchem Preis?', 'Israelov, Ndong (2023)', 'https://alphaarchitect.com/covered-calls/'],
   ['Laufen Kurse nach Quartalszahlen noch wochenlang weiter?', 'Martineau (2022)', 'https://cfr.ivo-welch.org/forthcoming/papers/martineau2021rest.pdf'],

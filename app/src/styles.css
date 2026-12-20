@@ -327,3 +327,4 @@ td em { font-style: normal; font-weight: 650 }
 .kurs input { width: 100%; max-width: 220px; font: 700 22px/1 'Gabarito Variable', sans-serif; color: var(--ink); background: var(--wash); border: 1.5px solid transparent; border-radius: 12px; height: 52px; padding: 0 14px }
 .kurs input:focus { border-color: var(--ink) }
 .zonen { border-top: 1.5px solid var(--ink) }
+.reihe + .chart { margin-top: 20px }

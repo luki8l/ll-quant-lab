@@ -6,7 +6,7 @@ Ein Labor für Anlagestrategien: Modellfonds mit festen Verlustgrenzen, nachgeba
 
 - **Fonds:** Vier Gläser, deren Füllstand zeigt, wie viel Verlust ein Fonds noch verträgt. Mit Zeitregler durch 2008, 2018, 2020 und 2022.
 - **Mischen:** Eigenes Gesamtportfolio aus den Fonds, dazu 1.000 simulierte Zukünfte.
-- **Papers:** Ein Blog aus 21 nachgebauten Fragen. Erst tippen, dann auflösen: Hält, Teils oder Kippt?
+- **Papers:** Ein Blog aus 22 nachgebauten Fragen. Erst tippen, dann auflösen: Hält, Teils oder Kippt?
 - **Aktien:** Zehn Duelle, je ein Großer gegen einen Kleinen. Wie viel Wachstum steckt im Preis, und wie oft haben Firmen das geschafft? Mit Reglern für Marge und Rendite und einem Rechner für eigene Firmen. Dazu Zielzonen: wie weit der Kurs in einer Woche, einem Monat und drei Monaten laufen kann, und in wie vielen von 100 Zukünften der Preis reicht.
 
 ## Wie wir arbeiten

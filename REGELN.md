@@ -473,6 +473,12 @@ Festgeschrieben am 20.12.2026 vor der ersten Rechnung. Stafford (2022), gelesen 
 - Folge: Bei „Hält“ ein Kandidat für den Vergleich ab 2028. Sonst kommt nichts in einen Fonds. In jedem Fall gilt: Wo das Lab Private Equity zeigt, nie mit der gemeldeten Schwankung allein.
 - Stärkste Gegenseite: Ang, Chen, Goetzmann, Phalippou (2018) finden einen Teil der Rendite, den börsengehandelte Faktoren nicht abdecken. Akers, Arya (Morningstar und PitchBook, 2025) sehen große Buyout-Fonds vor gehebelten kleinen Aktien.
 
+**Nachträge zu Nr. 16** (20.12.2026, nach dem ersten Lauf)
+- Ergebnis: „Teils“. A schafft 19,5 %, B 14,85 %, die Messlatte liegt bei 14,92 %. Ein zweiter Agent kam ohne den Lab-Code auf dieselben Zahlen.
+- B scheitert an 0,07 Punkten. Ohne Handelskosten (14,94 %) oder mit dem ETF SLYV auf denselben Index (14,98 %) hätte B bestanden, das Urteil wäre „Hält“. Wird der Einsatz jeden Monat auf 2,0 zurückgestellt, verfehlen A und B die Messlatte, das Urteil wäre „Kippt“. Es bleibt bei der Regel von oben, weil das Paper die Tranchen liegen lässt.
+- Gegenprobe am Original: Korb A ist im Februar 2009 pleite, im Paper blieben rund 10 % übrig. Mit monatlich nachgestelltem Einsatz passt das Risiko zum Paper (Schwankung 35,5 %, größter Verlust 86,8 %, Beta 1,88), die Rendite liegt aber 9 Punkte zu hoch. Korb A ist also kein treuer Nachbau, sondern rechnet sich zu gut.
+- Nach dem ersten Lauf ergänzt, nur zur Ansicht: S&P 500 mit demselben Einsatz (24,5 % pro Jahr), nachgestellter Einsatz, Tagesverlust von B, B ohne Kosten und mit SLYV.
+
 ## Papers
 
 Jedes Paper bekommt eine Ja-Nein-Frage für die Zeit **nach der Veröffentlichung**:
