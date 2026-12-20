@@ -1,4 +1,5 @@
 {
+ "auktionen": "teils",
  "ausdauer": "haelt",
  "bitcoin": "teils",
  "carry": "kippt",
@@ -23,6 +24,7 @@
  "verwaesserung": "teils",
  "vixkurve": "kippt",
  "vorlauf": "teils",
+ "waehrung": "kippt",
  "zone": "haelt",
  "zwang": "kippt"
 }
