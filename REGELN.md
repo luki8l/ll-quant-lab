@@ -754,6 +754,43 @@ Festgeschrieben am 20.12.2026 nach einer reinen Datenprobe, vor der ersten Rendi
 
 **Folge.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ wird der Sieger ein Kandidat für Digital Assets ab 2028 und läuft bis dahin im Schatten mit.
 
+### 23. Zwangsverkäufe: Wird man bezahlt, wenn man kauft, was andere verkaufen müssen? (`zwang`)
+
+Festgeschrieben am 20.12.2026 vor der ersten Rechnung. Nummer 22 (Carry) ist gerade gekippt. Das hier ist der nächste Versuch, einen Vorteil mit einem echten Grund zu finden: Wenn ein Coin abstürzt, schließt die Börse gehebelte Positionen zwangsweise. Diese Verkäufer achten nicht auf den Preis. Nagel (2012, Zusammenfassung gelesen): Wer in solchen Momenten Liquidität gibt, verdient deutlich mehr als sonst. Bianchi, Babiak und Dickerson (Riksbank 2022, teilweise gelesen): Bei Krypto steckt das vor allem in kleinen, wenig gehandelten Coins, und dort ist die Gefahr groß, dass der Absturz einen guten Grund hat. Gewichtet nach Größe bleibt nach Kosten nichts übrig. Das ist die Gegenseite.
+
+**Weil wir suchen, gilt eine höhere Hürde.** Wer viele Ideen testet, findet irgendwann eine nur durch Glück. Deshalb verlangen wir hier einen t-Wert von 3 statt 2.
+
+**Daten.** Binance, offenes Archiv, Stundenkerzen und Funding aller Perps gegen USDT, die ein Spot-Paar haben (damit es Krypto ist), auch der toten Coins. Januar 2020 bis November 2026. Ohne Stablecoins und Währungen. Zugelassen ist ein Coin, wenn der Median seines Tagesumsatzes der letzten 30 Tage mindestens 20 Mio. Dollar beträgt, gemessen bis zum Vortag.
+
+**Ereignis.** Die Stundenkerze schließt um X unter dem Schluss der Stunde davor. Bitcoin selbst zählt nicht als Coin. Nach einem Ereignis ist derselbe Coin 24 Stunden gesperrt, auch wenn nicht gekauft wurde, und solange er gehalten wird.
+
+**Handel.** Gekauft wird in der Stunde danach zum Durchschnittspreis dieser ganzen Stunde (Umsatz in Dollar geteilt durch Stückzahl), nie zum Tief. Verkauft wird H Stunden später, wieder zum Durchschnitt der Stunde. 20 Plätze zu je 5 % des Kapitals, kein Hebel. Gibt es mehr Ereignisse als freie Plätze, zählen die größten Abstürze. Endet der Handel eines Coins vorher, gilt der letzte Schlusskurs.
+
+**Kosten.** Coin 15 bp je Seite (5 bp Gebühr, 10 bp Abschlag), Bitcoin-Absicherung 6 bp je Seite, echtes Funding auf beiden Seiten, sicherer Zins auf das gebundene Geld.
+
+**36 Varianten.** X = 5, 10 oder 15 %. Umsatz der Stunde egal oder mindestens das Fünffache des Stundenschnitts der sieben Tage davor. H = 4, 24 oder 72 Stunden. Ohne Absicherung oder mit gleich viel Bitcoin-Perp dagegen verkauft. Alle werden gespeichert.
+
+**Suchen und prüfen.** Gesucht wird bis Ende 2022: höchste Sharpe Ratio der Wochengewinne, Wochen ohne Handel zählen als null, mindestens 100 Käufe. Geprüft wird nur dieser Sieger, 2.1.2023 bis 30.11.2026.
+
+**Urteil**
+1. Der Vorteil ist echt: Alpha gegen Bitcoin aus Wochengewinnen nach allen Kosten positiv, t-Wert ab 3 (Newey-West, 8 Wochen).
+2. Er hält durch: In jedem der vier Jahre 2023, 2024, 2025 und 2026 bleibt nach Kosten ein Plus.
+3. Er hängt nicht an Glückstreffern: Ohne das beste Hundertstel der Käufe ist der mittlere Gewinn je Kauf immer noch positiv.
+- **Hält:** alle drei. **Teils:** nicht alle drei, aber mittlerer Gewinn positiv und t-Wert ab 2. **Kippt:** sonst.
+
+**Nur zur Ansicht, zählt nicht**
+- Alle 36 Varianten, Suche gegen Prüfung, Rangkorrelation.
+- Frisches Material: 1. bis 19. Dezember 2026 mit dem Absturz vom 3. bis 5. Dezember, dieselbe Regel.
+- Eine Stunde später gekauft, doppelte Kosten, 10 statt 20 Plätze.
+- Der mittlere Weg 72 Stunden nach dem Absturz, für alle Coins, für große (Umsatz ab 200 Mio.) und kleine, je Jahr.
+- Zum Vergleich Käufe desselben Coins zu zufälligen Stunden im selben Monat.
+- Die schlechtesten Käufe (zum Beispiel Luna), Trefferquote, größter Verlust, Kapital im Einsatz.
+- Nur Coins, die heute noch gehandelt werden: So groß wird der Fehler, wenn man die toten weglässt.
+
+**Nicht blind.** Beim Suchen gelesen: Ein Blog (deanding, Dezember 2026) testet 51 heute lebende Coins mit 30-Minuten-Kerzen ab 4 % Minus. Nach 24 Stunden waren im Schnitt 1,4 bis 2,6 % übrig, im Jahr 2022 nichts, und wenige Treffer machten fast den ganzen Gewinn. Wir wissen also, dass es einen Rückprall gibt. Nicht bekannt sind die Zahlen mit allen toten Coins, mit realistischem Kaufpreis und mit Absicherung.
+
+**Folge.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ läuft der Sieger ab sofort als Papier-Test mit eingefrorenen Regeln mit und wird ein Kandidat für Digital Assets ab 2028.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
