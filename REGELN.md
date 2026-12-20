@@ -840,6 +840,32 @@ Rahmen festgeschrieben am 20.12.2026 vor der ersten Rendite. Dieselbe Idee von d
 
 **Folge für 24 und 25.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ läuft die Regel als Papier-Test mit eingefrorenen Regeln mit.
 
+### 26. Endspurt: Drehen die Verlierer des Tages in der letzten halben Stunde? (`endspurt`)
+
+Festgeschrieben am 20.12.2026 vor der ersten Rendite. Nr. 24 und 25 haben mit drei ETFs zu wenig Wetten, um einen kleinen Vorteil von Glück zu trennen. Hier sind es Hunderte Aktien an jedem Tag. Der Grund: Gegen Schluss kaufen Privatanleger gern die Verlierer des Tages nach, und Leerverkäufer decken sich vor der Nacht ein. Beides drückt die Verlierer nach oben. Baltussen, Da und Soebhag („End-of-Day Reversal“, 2024) finden genau das. Das Paper haben wir nur im Suchergebnis gesehen, nicht geöffnet. Wir lesen es vor dem Artikel. Ein Gegenpaper haben wir noch nicht gelesen.
+
+**Daten.** Minutenkerzen von Hugging Face (syncster-data), 4.1.2016 bis 23.10.2026. Mitglieder des S&P 500 an jedem Tag aus der offenen Liste von fja05680 (GitHub). Ins Repo kommen nur Ergebnisse.
+
+**Bekannte Lücken, vor dem Rechnen geprüft.** Für 620 der 771 Firmen, die seit 2016 im Index waren, gibt es Minutenkurse. Es fehlen vor allem übernommene und pleitegegangene Firmen (zum Beispiel Twitter, Celgene, SVB, First Republic) und Firmen, die später umbenannt wurden. 2017 sind so 79 % der Mitglieder dabei, 2026 98 %. Weil Pleiten fehlen, sieht das Kaufen von Verlierern eher zu gut aus. Splits sind in den Kursen nicht herausgerechnet: Ein Aktientag fällt weg, wenn der Kurs über Nacht um mindestens 30 % springt und das Verhältnis zu einem üblichen Split passt (2, 3, 4, 5, 8, 10, 15, 20, 3/2 und umgekehrt, 3 % Spielraum). Dividenden fehlen. Kurse unter 5 Dollar zählen nicht.
+
+**Handel.** Um die Uhrzeit Z: Rendite jeder Aktie seit dem Schluss des Vortags (oder seit der Eröffnung) aus dem letzten Kurs vor Z. Gekauft werden die schlechtesten A % der Mitglieder, leer verkauft die besten A %, beide Seiten gleich gewichtet, zusammen 100 % des Kapitals. Einstieg zum Mittel der Schlusskurse der fünf Minuten nach Z, Ausstieg zum letzten Kurs vor 16 Uhr. Nichts über Nacht. Eine Aktie braucht an dem Tag Kurse vor Z, im Einstieg und nach 15:55 Uhr. Tage mit verkürztem Handel zählen nicht. Kosten 2 bp beim Einstieg, 1 bp beim Ausstieg (Schlussauktion), also 3 bp je Seite.
+
+**12 Varianten.** Z = 15:00, 15:30 oder 15:45 Uhr. Rendite seit dem Vortag oder seit der Eröffnung. A = 10 oder 20 %. Alle werden gespeichert.
+
+**Suchen und prüfen.** Gesucht wird 2016 bis 2019: höchste Sharpe Ratio der Tagesgewinne nach Kosten. Geprüft wird nur dieser Sieger, 2.1.2020 bis 23.10.2026.
+
+**Urteil**
+1. Der Vorteil ist echt: Tagesgewinn nach Kosten positiv, t-Wert ab 3 (Newey-West, 10 Tage).
+2. Er hält durch: In mindestens 5 der 7 Jahre 2020 bis 2026 ein Plus, und 2024 bis 2026 zusammen ein Plus.
+3. Er hängt nicht an wenigen Tagen: Ohne das beste Hundertstel der Tage bleibt ein Plus.
+- **Hält:** alle drei. **Teils:** nicht alle drei, aber Gewinn positiv und t-Wert ab 2. **Kippt:** sonst.
+
+**Nur zur Ansicht, zählt nicht.** Alle Varianten, Suche gegen Prüfung. Je Jahr. Nur die Verlierer gekauft und mit SPY abgesichert. Vor Kosten, doppelte Kosten. Große gegen kleinere Firmen (Umsatz). Die schlechtesten Tage. Der mittlere Weg von Verlierern und Gewinnern in der letzten Stunde. Wie viele Mitglieder je Jahr Kurse hatten.
+
+**Nicht blind.** Aus dem Gedächtnis bekannt: Das Paper berichtet einen deutlichen Rückprall in der letzten halben Stunde, vor allem bei Verlierern. Unsere Zahlen kennen wir nicht. Ob nach realistischen Kosten etwas übrig bleibt, ist offen.
+
+**Folge.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ läuft die Regel als Papier-Test mit eingefrorenen Regeln mit.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
