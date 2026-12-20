@@ -826,6 +826,8 @@ Rahmen festgeschrieben am 20.12.2026 vor der ersten Rendite. Dieselbe Idee von d
 
 **Handel.** Kauf und Verkauf zum Schlusskurs, je ein Drittel des Kapitals pro ETF, bei drei Tagen Haltezeit in drei Tranchen. Kein Hebel. Kosten 1 bp je Seite. Gerechnet wird über dem sicheren Zins.
 
+**Eingefroren am 20.12.2026 nach der Suche, vor der ersten Rendite ab 2017.** Suchzeit 16.10.2008 bis 30.12.2016 (davor fehlt die Vorgeschichte für Schwankung und Rang). Sieger: **`tief_negativ_3_kauf`**. Das heißt: Schluss im untersten Fünftel der Tagesspanne, GEX beim Schlusskurs negativ, nur kaufen, drei Tage in drei Tranchen. Sharpe Ratio 1,04 nach Kosten gegen 0,78 fürs Halten, Alpha 2,7 % pro Jahr, t-Wert 2,2. Fast gleichauf ohne Gamma-Filter (1,01). Gamma war in der Suche also kaum eine Hilfe. Der Sieger gilt auch dann, wenn sich die Reihenfolge noch leicht verschiebt: Bei IWM fehlten in der Suche die Dividenden, im endgültigen Lauf kommen sie dazu.
+
 **Urteil**
 1. Der Vorteil ist echt: Alpha gegen Halten derselben drei ETFs nach Kosten, t-Wert ab 3 (Newey-West, 10 Tage).
 2. Er hält durch: über dem Zins ein Plus in beiden Hälften, 2017 bis Juni 2021 und Juli 2021 bis 2025.
