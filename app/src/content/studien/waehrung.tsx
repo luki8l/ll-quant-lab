@@ -16,7 +16,7 @@ function Bild() {
       <p className="note">Gezählt sind Monate ab 2013, in denen die Regel mindestens sieben von neun Währungen gegen den Dollar leer verkaufte.</p>
       <h3>Jahr für Jahr nach Kosten</h3>
       <Balken zeig={(x) => vz(x)} reihen={Object.entries(k.jahre).filter(([j]) => Number(j) >= 2007).map(([j, x]) => ({ name: j === '2013' ? '2013 (ganzes Jahr)' : j === '2026' ? '2026 (bis November)' : j, wert: x, farbe: x > 0 ? ROSA : GRAU }))} />
-      <h3>Die schlimmen Monate</h3>
+      <h3>Die Krisenmonate</h3>
       <Zahlen liste={Object.entries(k.schlimm).map(([m, x]) => [MONAT[m] ?? m, vz(x)])} />
       <h3>Im Depot</h3>
       <Zahlen liste={[['60/40 allein', s2(k.depot.ohne.sharpe)], ['Mit 10 % Carry', s2(k.depot.mit.sharpe)], ['Korrelation', num(k.depot.korrelation)]]} />
@@ -32,7 +32,7 @@ export const artikel: Artikel = {
   gegen: { label: 'Dasselbe Paper: Ohne die Wette auf den Dollar bleibt wenig' },
   antwort: `Nein. Nach Kosten brachte die Regel seit September 2013 ${vz(h.pro_jahr)} pro Jahr, Sharpe Ratio ${s2(h.sharpe)}, t-Wert ${num(h.t)}. Ohne die Wette auf den Dollar blieben ${vz(k.varianten.ohne_dollar.pruefung.pro_jahr)} pro Jahr.`,
   haken: `In ${pct(k.dollar_oben, 0)} der Monate gehörte der Dollar selbst zu den Währungen mit hohem Zins. Die Regel hat dann fast alles gegen den Dollar leer verkauft, also auf den Dollar gesetzt. Vor 2013 kam sie mit unseren Daten auf eine Sharpe Ratio von ${s2(k.paperzeit.sharpe)} vor Kosten, aber mit einem Absturz von ${pct(-k.paperzeit.verlust, 0)}.`,
-  folge: `Neben einem gemischten Depot half Carry ein wenig, weil es oft gegen Aktien lief (Sharpe Ratio ${s2(k.depot.ohne.sharpe)} statt ${s2(k.depot.mit.sharpe)}). Für einen eigenen Baustein ist das zu wenig. In die Fonds kommt nichts.`, mehr: { label: 'Zu den Anleihe-Auktionen', url: '#auktionen' },
+  folge: `Neben einem gemischten Depot half Carry ein wenig, weil es oft gegen Aktien lief (Sharpe Ratio ${s2(k.depot.mit.sharpe)} statt ${s2(k.depot.ohne.sharpe)}). Für einen eigenen Baustein ist das zu wenig. In die Fonds kommt nichts.`, mehr: { label: 'Zu den Anleihe-Auktionen', url: '#auktionen' },
   kriterien: d.kriterien.map((x, i) => ({ ...x, text: TEXTE[i] })), zeigt: (x) => (x.grenze === 3 ? `t-Wert ${num(x.wert)}, nötig 3` : x.text.includes('Hälften') ? `${vz(x.wert)} pro Jahr in der schwächeren Hälfte` : `${vz(x.wert)} pro Jahr`),
   hinweise: ['Wechselkurse der EZB, Leitzinsen der BIS. Das Paper rechnet mit Termingeschäften und Zinsen am Geldmarkt, wir mit Leitzinsen.', `Mit Dreimonatszinsen der OECD statt Leitzinsen: Sharpe Ratio ${s2(k.geldmarkt.sharpe)}.`, `Kosten 3 Basispunkte je Handel und 1 Basispunkt im Monat für jede offene Position. Doppelte Kosten: Sharpe Ratio ${s2(k.doppelte_kosten.sharpe)}.`, `Drei Währungen mit dem höchsten Zins gegen die drei mit dem tiefsten: Sharpe Ratio ${s2(k.varianten.drei.pruefung.sharpe)}.`, 'GEGENRECHNUNG'], Bild,
 }
