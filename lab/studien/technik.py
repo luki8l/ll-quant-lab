@@ -128,13 +128,19 @@ def muenzwurf(n: int = 4000) -> dict:
 
 # --- Zahlen je Aktie ----------------------------------------------------------------------------------------------------
 
-def beruehrungen(s: dict, wahl: pd.DataFrame, tag: np.ndarray, dreh: np.ndarray) -> pd.DataFrame:
-    """Ein eigener Berührungstag je Aktie zählt einmal, mit dem Mittel seiner Zonenwochen. Dazu die erste Zonenwoche."""
+def beruehrungen(s: dict, wahl: pd.DataFrame, tag: np.ndarray, dreh: np.ndarray, sperre: int = k.LAUFEN) -> pd.DataFrame:
+    """Berührungen je Aktie, deren 63 Tage danach sich überschneiden, zählen zusammen einmal, mit ihrem Mittel. Ein Tag zählt vorher einmal. Dazu die erste Zonenwoche."""
     f = s["faelle"]
     da = tag >= 0
     fall = wahl.fall.to_numpy()[da]
     x = pd.DataFrame({"aktie": f.aktie.to_numpy()[fall], "am": f.tag.to_numpy()[fall] + 1 + tag[da], "woche": f.woche.to_numpy()[fall], "dreh": dreh[da].astype(float)})
-    return x.groupby(["aktie", "am"], as_index=False).agg(woche=("woche", "min"), dreh=("dreh", "mean"))
+    x = x.groupby(["aktie", "am"], as_index=False).agg(woche=("woche", "min"), dreh=("dreh", "mean"))
+    start, aktie, beginn = np.empty(len(x), int), -1, 0
+    for n, (i, am) in enumerate(zip(x.aktie, x.am)):
+        if i != aktie or am >= beginn + sperre:
+            aktie, beginn = i, am
+        start[n] = beginn
+    return x.assign(am=start).groupby(["aktie", "am"], as_index=False).agg(woche=("woche", "min"), dreh=("dreh", "mean"))
 
 
 def staerke(n: np.ndarray, p: np.ndarray) -> tuple[float, float]:
@@ -263,7 +269,8 @@ def auswerten(d: z.Daten, seite_der: list[str]) -> dict:
     return {
         "urteil": urteil, "von": str(d.tage[t[0]].date()), "bis": str(d.tage[t[-1]].date()), "kurse_bis": str(d.tage[-1].date()),
         "kriterien": [{"text": f"{namen[a]}: Vorsprung gegen Zufall mindestens 2 Punkte und 95-%-Intervall über null", "wert": v["vorsprung"], "grenze": MINDEST_PUNKTE, "erfuellt": v["besteht"]} for a, v in ergebnis.items()],
-        "kennzahlen": {"aktien": K, "wochen": W, "aktienwochen": int((f.aktie < K).sum()), "anteil_mit_zone": {f"{a}_{SEITEN[q]}": len(x["wahl"]) / int((f.aktie < K).sum()) for (a, q), x in teile.items()}, "beruehrungstage": {f"{a}_{SEITEN[q]}": len(beruehrungen(s, x["wahl"], x["tag"], x["dreh"])) for (a, q), x in teile.items()}},
+        "kennzahlen": {"aktien": K, "wochen": W, "aktienwochen": int((f.aktie < K).sum()), "anteil_mit_zone": {f"{a}_{SEITEN[q]}": len(x["wahl"]) / int((f.aktie < K).sum()) for (a, q), x in teile.items()}, "beruehrungstage": {f"{a}_{SEITEN[q]}": len(beruehrungen(s, x["wahl"], x["tag"], x["dreh"], 1)) for (a, q), x in teile.items()},
+                       "getrennte_beruehrungen": {f"{a}_{SEITEN[q]}": len(beruehrungen(s, x["wahl"], x["tag"], x["dreh"])) for (a, q), x in teile.items()}, "d_median": float(f.d[f.aktie < K].median())},
         "bild": {"verfahren": ergebnis, "ansicht": ansicht, "blase": blase, "eichtest": eich}, "app": {"erreichen": chance, "drehen": alle, "blase": {"grenze_oben": blase["grenze_oben"], "grenze_unten": blase["grenze_unten"]}}, "hinweise": []}
 
 

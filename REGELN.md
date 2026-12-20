@@ -523,6 +523,10 @@ Festgeschrieben am 20.12.2026 vor der ersten Rechnung. Lukas möchte je Aktie ei
 
 **Folge.** Die App zeigt Kauf- und Verkaufszonen in jedem Fall, weil Lukas sie sehen will. Neben jeder Chance steht die Zufallsquote. Besteht ein Verfahren nicht, steht „nicht besser als Zufall“ dabei. Nichts davon geht in einen Fonds oder in die Bewertung.
 
+**Nachträge zu Nr. 17** (20.12.2026, nach dem ersten Lauf)
+- Ergebnis: „Kippt“. Vorsprung gegen Zufall: Elliott −0,4 Punkte (−1,9 bis +1,0), Haltezonen +0,7 (0,0 bis +1,5), Blasen-Formel −2,5 (−5,5 bis +0,6). Keines schafft 2 Punkte.
+- Der Eichtest für das Erreichen ist bestanden. Beim Drehen lagen nur 68 % der Quoten im 80-%-Intervall, die Spannen waren zu eng. Grund: Berührungen an verschiedenen Tagen teilen sich oft denselben weiteren Kursverlauf und wurden trotzdem als eigene Fälle gezählt. Geändert: Berührungen einer Aktie, deren 63 Tage danach sich überschneiden, zählen zusammen als eine mit ihrem Mittelwert. Das ändert nur die Zahlen je Aktie, nicht das Urteil. Der Eichtest wird damit wiederholt, er ist dann aber kein unberührter Test mehr.
+
 ### Kauf- und Verkaufszonen in der App (festgeschrieben am 20.12.2026, vor der ersten Zone)
 
 - Jeden Samstag neue Zonen für unsere 20 Aktien, je Seite höchstens eine von Elliott und eine Haltezone. Dazu der Wert der Blasen-Formel. Gespeichert in `zonen/technik/<Stand>.json`, nie geändert.

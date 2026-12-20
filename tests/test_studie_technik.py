@@ -125,6 +125,14 @@ def test_staerke():
     assert 12 < kappa < 30
 
 
+def test_beruehrungen_im_selben_fenster_zaehlen_einmal():
+    faelle = pd.DataFrame({"aktie": [0, 0, 0, 0, 1], "tag": [10, 10, 40, 90, 40], "woche": [0, 1, 2, 3, 2]})
+    wahl = pd.DataFrame({"fall": [0, 1, 2, 3, 4]})
+    b = s.beruehrungen({"faelle": faelle}, wahl, np.array([0, 0, 5, 3, -1]), np.array([1, 0, 1, 0, 1], bool))  # Tage 11, 11, 46, 94
+    assert b.values.tolist() == [[0, 11, 0, .75], [0, 94, 3, 0]]
+    assert len(s.beruehrungen({"faelle": faelle}, wahl, np.array([0, 0, 5, 3, -1]), np.array([1, 0, 1, 0, 1], bool), 1)) == 3
+
+
 def test_urteil():
     assert [s.urteilen(dict(zip(("elliott", "halt", "blase"), x))) for x in ((1, 1, 0), (1, 0, 0), (0, 0, 1), (0, 0, 0))] == ["haelt", "teils", "teils", "kippt"]
 
