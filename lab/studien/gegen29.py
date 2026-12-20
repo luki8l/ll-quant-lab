@@ -719,7 +719,8 @@ def auswerten(d: Daten, ff_t: pd.DataFrame, ff_m: pd.DataFrame, pr: dict | None 
     ff_bis = str(ff_t.index[-1].date())
     tf = set(ff_t.index)
     ueber = (d.tage >= ff_t.index[0]) & (d.tage <= ff_t.index[-1])
-    pr["kalender_gegen_french"] = {"nur_bei_uns": int(sum(t not in tf for t in d.tage[ueber])), "nur_bei_french": int(len(tf - set(d.tage[ueber])))}
+    tf_hier = {t for t in tf if d.tage[0] <= t <= d.tage[-1]}
+    pr["kalender_gegen_french"] = {"nur_bei_uns": int(sum(t not in tf for t in d.tage[ueber])), "nur_bei_french": int(len(tf_hier - set(d.tage[ueber])))}
     pr["splits"] = {k: v for k, v in sp.items() if k != "ereignisse"}
     pr["riesige_tagesrenditen_nach_korrektur"] = gross
     pr["leerverkaufsquote_ueber_1"] = float(np.nanmean(sir)) if sir else None
