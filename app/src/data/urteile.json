@@ -1,13 +1,17 @@
 {
+ "ausdauer": "haelt",
  "bitcoin": "teils",
  "dip": "haelt",
  "glueck": "teils",
  "hebel": "kippt",
  "kredit": "teils",
+ "langfrist": "teils",
  "lotterie": "kippt",
+ "margen": "kippt",
  "nacht": "teils",
  "verfall": "haelt",
  "versicherung": "kippt",
  "verwaesserung": "teils",
- "vorlauf": "teils"
+ "vorlauf": "teils",
+ "zone": "haelt"
 }
