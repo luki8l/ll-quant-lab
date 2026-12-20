@@ -356,6 +356,10 @@ def studie(kalender: pd.DatetimeIndex, tafeln: dict, seite: dict, p: Plan, ablag
     a = auswerten(f, i, signal, je_netz, kalender[f.enden], klein, p)
     a["gerade_alle_wochen"] = zahlen(formel_alles[0] + x[i] @ formel_alles[1:], f, i)[0]
     a["ki_alle_testfaelle"] = zahlen(je_netz_alle.mean(0), f, teil["test_alle"])[0]
+    wild = np.flatnonzero(np.abs(f.r[i]) > 1)                     # nur zur Diagnose: Wochen über 100 Prozent
+    a["wilde"] = [[list(tafeln)[f.aktie[i[j]]], str(kalender[f.enden[f.woche[i[j]]]].date()), float(f.r[i[j]]), float(f.r_spaet[i[j]])] for j in wild]
+    zahm = np.abs(f.r[i]) <= 1
+    a["ohne_wilde"] = {name: zahlen(s[zahm], f, i[zahm])[0] for name, s in signal.items()}
     ki, beste = a["signale"]["ki"], a["signale"][a["beste_regel"]]
     ok = [ki["rendite"] > 0 and ki["intervall"][0] > 0, ki["sharpe"] > beste["sharpe"] and a["sicher"] >= .8, ki["hausregel"] > 0]
     bild = malen(f.kerzen[i])
@@ -374,7 +378,7 @@ def studie(kalender: pd.DatetimeIndex, tafeln: dict, seite: dict, p: Plan, ablag
             "hinweise": ["Nur Aktien, die Yahoo noch kennt: Pleiten und Übernahmen fehlen zum Teil."]}
 
 
-NUR_ZAEHLEN = True  # Probelauf: Daten laden und zählen, kein Netz
+NUR_ZAEHLEN = False  # Probelauf: Daten laden und zählen, kein Netz
 
 
 def rechnen() -> dict:
