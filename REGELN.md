@@ -973,6 +973,11 @@ Festgeschrieben am 20.12.2026 vor der ersten Rendite. Der Grund: Wer eine Aktie 
 
 **Folge.** Die Fonds bleiben bis Ende 2027, wie sie sind. Bei „Hält“ kommen die Eindeckungstage als Warnhinweis auf die Aktienseite und laufen als Papier-Test mit.
 
+**Nachträge zu Nr. 29** (20.12.2026, nach dem ersten Lauf)
+- Die erste Rendite ist die vom Februar 2018. Der erste Stichtag in den Daten ist der 29.12.2017, für Januar 2018 gibt es also keinen, der 14 Tage vor dem Monatsende liegt. Geprüft wurden 104 statt 105 Monate. Die erste Hälfte beginnt damit im Februar 2018.
+- Weniger Pleiten als gedacht: Nur 117 von 4.061 Kürzeln enden vor Oktober 2026. Der Datensatz enthält also kaum Firmen, die vom Markt verschwunden sind. Das wirkt gegen die Regel, weil solche Firmen öfter auf der leer verkauften Seite stehen. Dazu sind drei Fonds in der Auswahl (GLD, UNG, USO), weil die Kürzel-Regel sie nicht von Aktien trennt.
+- Ein zweiter Agent hat alles mit eigenem Code nachgerechnet: dasselbe Urteil, −0,03 % im Monat nach Kosten, t −0,08, Alpha −0,37 % im Monat. Vor Kosten +0,38 % (t 1,07). Er fand 520 Splits, ohne Split-Erkennung ändert sich fast nichts. Ohne Januar 2021 bleibt es bei null (t 0,07).
+
 ### 30. Leerverkaufsfluss: Sagt der tägliche Anteil der Leerverkäufe noch etwas voraus? (`leerfluss`)
 
 Festgeschrieben am 20.12.2026 vor der ersten Rendite, bevor das Ergebnis von Nr. 29 bekannt war. Der Grund wie bei Nr. 29: Leerverkäufer wissen oft mehr. Hier zählt nicht der Bestand, sondern der tägliche Fluss. Wang, Yan und Zheng (2020, gelesen) nehmen den Anteil der Leerverkäufe am Tagesumsatz aus den täglichen Dateien der FINRA, gemittelt über fünf Tage. Von 2010 bis 2015 lagen die Aktien mit dem höchsten Anteil in den 20 Tagen danach deutlich hinter denen mit dem tiefsten: gleich gewichtet 5,0 bp pro Tag (rund 12,6 % im Jahr, t = 6,0, gegen drei Faktoren), bei großen Firmen 2,2 bp (t = 5,0). Wichtig: Diese Daten sind seit 2009 jeden Abend öffentlich, der Vorteil hielt also trotzdem. Gegenseite im selben Paper: Plötzliche Sprünge im Anteil sagen nichts voraus.
@@ -996,6 +1001,10 @@ Festgeschrieben am 20.12.2026 vor der ersten Rendite, bevor das Ergebnis von Nr.
 **Nicht blind.** Bekannt ist nur das Paper bis 2015. Unsere Zahlen kennen wir nicht.
 
 **Folge.** Wie bei Nr. 29.
+
+**Nachträge zu Nr. 30** (20.12.2026, nach dem ersten Lauf)
+- Unser Anteil zählt nur die Geschäfte, die der FINRA außerhalb der Börsen gemeldet werden (im Median 48 % Leerverkäufe). Das Paper zählte die Börsen dazu. Das haben wir beim Festschreiben nicht genau geprüft. Es kann den Unterschied zum Paper zum Teil erklären.
+- Ein zweiter Agent hat alles mit eigenem Code nachgerechnet: dasselbe Urteil, −1,16 bp am Tag nach Kosten, t −1,46, Alpha −1,38 bp. Vor Kosten +1,13 bp, Handel und Leihgebühr kosten zusammen 2,3 bp. Halb Nr. 29, halb Nr. 30 bringt nach Kosten −0,04 % im Monat, die beiden laufen eng zusammen (Korrelation 0,68).
 
 ### 31. Insider: Wird man bezahlt, wenn man den Käufen der Chefs folgt, die nur selten kaufen? (`insider`)
 
