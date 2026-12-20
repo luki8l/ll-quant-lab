@@ -9,7 +9,7 @@ export const artikel: Artikel = {
   titel: 'McLean, Pontiff (2016): Does Academic Research Destroy Stock Return Predictability?', url: 'https://econpapers.repec.org/RePEc:bla:jfinan:v:71:y:2016:i:1:p:5-32',
   gegen: { label: 'Jacobs, Müller (2020): Den Rückgang gibt es verlässlich nur in den USA', url: 'https://econpapers.repec.org/RePEc:eee:jfinec:v:135:y:2020:i:1:p:213-230' },
   antwort: `Ja. Im Schnitt sind ${pct(k.rueckgang, 0)} der Rendite weg. In der Zeit der Originalstudien brachten die Tricks ${num(k.original)} % pro Monat, seit März 2016 noch ${num(k.test)} %, und das vor Handelskosten.`,
-  haken: `Schon zwischen dem Ende der Daten und der Veröffentlichung verschwinden ${pct(1 - b.glaeser[1], 0)}. Das spricht dafür, dass ein Teil nie echt war, sondern eine zu schöne Rückrechnung. Ganz sicher ist „mehr als die Hälfte“ nicht: Die Spanne reicht von ${pct(k.intervall[0], 0)} bis ${pct(k.intervall[1], 0)} (95-%-Intervall).`,
+  haken: `Schon zwischen dem Ende der Daten und der Veröffentlichung verschwinden ${pct(1 - b.glaeser[1], 0)}. Das spricht dafür, dass ein Teil nie echt war, sondern eine zu schöne Rückrechnung. Unsere Zahl mischt also beides: Schönrechnen und Abnutzung. Ganz sicher ist „mehr als die Hälfte“ nicht: Die Spanne reicht von ${pct(k.intervall[0], 0)} bis ${pct(k.intervall[1], 0)} (95-%-Intervall).`,
   folge: 'Das wird unsere Hausregel: Jede Rückrechnung wird im Kopf halbiert, auch die eigene. In einen Fonds kommt davon nichts.',
   kriterien: d.kriterien, zeigt: (x) => pct(x.wert, 0), hinweise: d.hinweise,
   Bild: () => (

@@ -1,5 +1,10 @@
 # Zone lang: Methode
 
+**Berichtigungen vom 20.12.2026** (Faktencheck nach dem Eichtest, der Text unten bleibt wie festgeschrieben):
+- Schritt 2, μ für Große: Die Zahlen 8,0 bis 19,3 sind Mediane **vor** Steuern (Base Rate Book, Exhibit 8, S. 65). Im Code 1.0 fehlte der Faktor 0,79, den die Tabelle nennt. Seit 1.1 ist er drin. Der Probelauf unten ist noch mit den Werten vor Steuern gerechnet.
+- Schritt 2, c für Kleine: Nissims Werte sind Regressionssteigungen, keine Korrelationen. Er nennt auch Jahr 5 bis 7 (0,388 / 0,349 / 0,329), unsere Formel liegt dort mit 0,445 / 0,434 / 0,428 zu hoch. Wirkung auf die Zonen höchstens ein Punkt. Bewusst nicht geändert, weil der Eichtest schon gelaufen ist.
+- Schritt 4: Die 6 % Verwässerung der kleinsten Firmen gelten laut Quelle für drei Jahre zusammen, nicht pro Jahr. Die Grenze von 6 % pro Jahr ist damit unsere eigene Setzung.
+
 Festgeschrieben in der Nacht auf den 20.12.2026, vor dem Eichtest und vor jeder Rechnung mit echten Firmen. Regeln und Urteil: `REGELN.md`, Zweite Paper-Runde, Nr. 15.
 
 **Name:** Langfrist-Zone. **Idee:** 20.000 mögliche Zukünfte je Firma. Wachstum kommt aus der Grundrate der Größenklasse, die eigene Vergangenheit verschiebt nur ein wenig. Margen laufen zum Branchenwert zurück. Wachstum kostet Kapital. Heraus kommt kein Kursziel, sondern eine Verteilung.

@@ -21,8 +21,8 @@ function Bild() {
   )
 }
 export const artikel: Artikel = {
-  idee: 'Ein Paper rechnete schon 2013 vor: 3 % Bitcoin reichen, um ein normales Depot deutlich besser zu machen. Wir nehmen genau diese 3 %, mischen sie in 60 % Aktien und 40 % Anleihen und schauen, was seit 2016 daraus wurde.',
-  titel: 'Brière, Oosterlinck, Szafarz (2015): Virtual Currency, Tangible Return', url: 'https://ideas.repec.org/p/sol/wpaper/2013-149159.html',
+  idee: 'Ein Paper mit Daten bis 2013 rechnete vor: 3 % Bitcoin machen ein breites Depot pro Risiko doppelt so gut. Dieselbe Tabelle warnt aber: Rechnet man Extremfälle ein, kippt das Ergebnis ins Minus. Wir nehmen genau diese 3 %, mischen sie in 60 % Aktien und 40 % Anleihen und schauen, was seit 2016 daraus wurde.',
+  titel: 'Brière, Oosterlinck, Szafarz (2015): Virtual Currency, Tangible Return', url: 'https://scispace.com/pdf/virtual-currency-tangible-return-portfolio-diversification-8evsh1ii8j.pdf',
   gegen: { label: 'Borri, Liu, Tsyvinski, Wu (2026): Coming of Age', url: 'https://arxiv.org/pdf/2510.14435' },
   antwort: `Teils. Seit 2016 stieg die Rendite von ${pct(k.alles.basis.rendite)} auf ${pct(k.alles.mit3.rendite)} pro Jahr, auch pro Risiko war es klar besser. Seit 2021 ist der Vorteil winzig: Sharpe Ratio ${num(k.ab2021.mit3.sharpe)} statt ${num(k.ab2021.basis.sharpe)}. Und der größte Verlust wurde etwas tiefer, als unsere Messlatte erlaubt.`,
   haken: `Das alte Argument bröckelt. Früher hing Bitcoin nur lose am restlichen Depot, jetzt stärker: Die Korrelation stieg von ${num(b.korrelation.vor2021)} auf ${num(b.korrelation.ab2021)}. Null hieße kein Zusammenhang, eins Gleichschritt. Bei so wenigen Jahren kann auch der Anstieg Zufall sein. Und 3 % vom Geld sind mehr als 3 % vom Risiko. Seit 2016 waren es ${pct(b.regler.alles[3].risikoanteil, 0)}.`,

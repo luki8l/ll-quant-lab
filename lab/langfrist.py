@@ -22,7 +22,8 @@ GROSS_AB = 5e9  # ab diesem Umsatz gelten die Margenwerte für Große, festgeleg
 BLEIBT = {True: (.624, .761), False: (.422, .526)}  # was vom Abstand zum Normalwert bleibt: c_t = a + (1 - a) * q^t
 STREUT = {True: .043, False: .083}
 KLEIN_NORMAL = .049
-NORMAL = {"Basiskonsum": .080, "Zyklischer Konsum": .080, "Industrie": .085, "Material": .114, "Energie": .121, "IT": .149, "Gesundheit": .157, "Telekom": .193}  # nach Steuern
+VOR_STEUER = {"Basiskonsum": .080, "Zyklischer Konsum": .080, "Industrie": .085, "Material": .114, "Energie": .121, "IT": .149, "Gesundheit": .157, "Telekom": .193}  # Median je Branche, Base Rate Book, Exhibit 8, S. 65
+NORMAL = {k: STEUER * v for k, v in VOR_STEUER.items()}  # 1.1: in 1.0 fehlte hier die Steuer
 YAHOO = {"Consumer Defensive": "Basiskonsum", "Consumer Cyclical": "Zyklischer Konsum", "Industrials": "Industrie", "Basic Materials": "Material", "Energy": "Energie", "Technology": "IT", "Healthcare": "Gesundheit", "Communication Services": "Telekom"}
 UMSATZ_AB, NOTAUSGANG, AUSSTIEG, VERWAESSERT = 100e6, 5, .5, .06
 

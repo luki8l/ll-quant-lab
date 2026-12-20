@@ -38,7 +38,7 @@ def einfrieren(stand: str, kurz: dict, lang: dict, ordner: Path = ORDNER) -> boo
     if p.exists():
         return False
     ordner.mkdir(exist_ok=True)
-    daten = {"stand": stand, "methode": {"kurz": "Zone 1.0", "lang": "Langfrist 1.0"},
+    daten = {"stand": stand, "methode": {"kurz": "Zone 1.0", "lang": "Langfrist 1.1"},
              "kurz": {t: {"zone": x["zone"], "taschenrechner": x["taschenrechner"]} for t, x in kurz.items()},
              "lang": {t: {"zone": x["zone"]} | ({"chance": x["chance"], "rendite": x["rendite"][2], "umsatz_jahr1": x["umsatz_jahr1"], "rang": x["rang"]} if x["zone"] else {}) for t, x in lang.items()}}
     p.write_text(json.dumps(w.rund(daten), ensure_ascii=False, indent=1) + "\n")

@@ -62,14 +62,14 @@ def test_eigene_vergangenheit_verschiebt_nur_wenig():
     assert l.auffaellig(7e9, 5.0) == 2.5 and g(.33, .25) == pytest.approx(.093, abs=.004)  # Beispiel aus dem Dossier
 
 
-# Tabelle „Probelauf mit erfundenen Firmen“ aus METHODE.md. Kapitalumschlag und Nettocash je Dollar Umsatz stehen dort nicht, die letzten beiden Spalten sind passend gewählt.
+# Tabelle „Probelauf mit erfundenen Firmen“ aus METHODE.md, gerechnet noch mit den Branchenwerten vor Steuern. Kapitalumschlag und Nettocash je Dollar Umsatz stehen dort nicht, die letzten beiden Spalten sind passend gewählt.
 @pytest.mark.parametrize("umsatz,w3,m,preis,branche,zins,soll,chance,null,ku,netto", [
     (400, .08, .25, 8, "IT", .095, [1.9, 2.5, 3.4, 4.5, 5.9], 3, 0, 2.1, 0), (9, .02, .14, 4, "Industrie", .095, [.3, .8, 1.2, 1.8, 2.6], 3, 2, .9, -.2),
     (7, .33, .20, 20, "IT", .095, [2.7, 3.4, 4.4, 5.9, 8.5], 1, 0, 1.5, .7), (.8, .06, .09, 1.5, "Industrie", .115, [0, .1, .4, 1.3, 2.7], 21, 23, 1.2, 0),
     (30, .05, .11, 3, "Industrie", .095, [.1, .5, .9, 1.5, 2.3], 5, 8, 1.4, -.4)])
 def test_probelauf_kommt_heraus(umsatz, w3, m, preis, branche, zins, soll, chance, null, ku, netto):
     gross = umsatz * 1e9 >= l.GROSS_AB
-    v = l.werte(1.0, l.jahre(l.wachstum(umsatz * 1e9, w3, ZUG[0])), l.margen(m, l.NORMAL[branche] if gross else l.KLEIN_NORMAL, gross, ZUG[1]), ku, netto, zins)
+    v = l.werte(1.0, l.jahre(l.wachstum(umsatz * 1e9, w3, ZUG[0])), l.margen(m, l.VOR_STEUER[branche] if gross else l.KLEIN_NORMAL, gross, ZUG[1]), ku, netto, zins)
     assert np.quantile(v, l.QUANTILE) == pytest.approx(soll, abs=.14)
     assert 100 * (v >= preis).mean() == pytest.approx(chance, abs=1) and 100 * (v == 0).mean() == pytest.approx(null, abs=2)
 
@@ -87,3 +87,10 @@ def test_firma_und_zone():
     assert l.firma(FIRMA | {"umsatz": 9e7}, .095, *ZUG)["zone"] is None and l.firma(FIRMA | {"op_marge": -.1, "op_jahre": [-.1, -.2, .1]}, .095, *ZUG)["grund"].startswith("in den letzten Jahren")
     assert l.umschlag(10, -3) == 2.5 and l.umschlag(10, 100) == .5
     assert [l.zone(c) for c in (.75, .5, .25, .2)] == ["guenstig", "fair", "ambitioniert", "hoffnung"]
+
+
+def test_branchenwerte_nach_steuern():
+    """Fehler in 1.0: Die Firma stand nach Steuern in der Rechnung, der Branchenwert davor. Eine Firma genau auf dem Branchenwert muss dort bleiben."""
+    assert l.NORMAL["IT"] == pytest.approx(.149 * .79)
+    x = l.firma(FIRMA | {"op_marge": .085, "op_jahre": [.085] * 4}, .095, *ZUG)
+    assert x["marge"][2] == pytest.approx(x["marge0"], abs=1e-3)

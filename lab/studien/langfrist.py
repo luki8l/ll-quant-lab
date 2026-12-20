@@ -12,6 +12,8 @@ Vergleich B    Dieselbe Methode mit rho = 0.
 CRPS           Mittel über die Firmen je Startjahr, dann Mittel der beiden Startjahre. Das entscheidet.
 Gegenprobe     Dieselben Zahlen ohne Firmen, deren Umsatz im Startjahr, in den drei Jahren davor oder im Zieljahr ein Ausreißer um mehr als Faktor 2 ist (zacken). Nur zur Ansicht.
 Branche        Nur für Firmen ab 5 Mrd. Dollar Umsatz nötig, aus dem SIC-Code nach der Tabelle unten. Was nirgends passt, zählt zur Industrie.
+
+Nach dem ersten Lauf behoben (Langfrist 1.1): Die Branchenmargen für Große stehen jetzt nach Steuern, wie METHODE.md es sagt.
 """
 from __future__ import annotations
 

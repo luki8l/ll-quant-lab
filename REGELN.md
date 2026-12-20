@@ -429,6 +429,14 @@ Vorlagen: Base Rate Book (2016), Nissim (2023), Bottazzi und andere (2020). Alle
 - Nr. 12, 13, 15: Nach der unabhängigen Nachrechnung einen Codefehler im SEC-Lader behoben. Sortieren und Entdoppeln der Nachfolgefirmen standen hinter einem Kommentarzeichen, dadurch fehlte Broadcom 2009 bis 2013. Die Zahlen ändern sich ab der dritten Stelle, die Urteile nicht.
 - Nr. 12: „Dauerhaft profitabel“ prüft jetzt alle sechs Jahre statt fünf. Dazu neu der faire Zufallswert, weil Verlustjahre nie über dem Median zählen und 3,1 % deshalb zu hoch gegriffen ist. Nr. 13: Rangkorrelation und Abstieg aus der obersten Gruppe ergänzt. Alles nur zur Ansicht.
 - Nr. 12 bis 15: Alle Urteile von einem zweiten Agent ohne den Rechencode des Labs bestätigt.
+- Nr. 2, 5, 6: Nach dem ersten Lauf nur Zusatzzahlen ergänzt (Sharpe Ratio aus Tagesrenditen, weil das Paper so rechnet).
+- Nr. 11: Die Regel war fast nicht zu verfehlen. In simulierten Märkten ohne jedes Muster lag der Median je nach Annahme in 83 bis 93 % der Fälle unter null, weil jede Variante seltener investiert ist (`research/dip/zufall.py`). „Hält“ heißt deshalb: Warten kostet Zeit im Markt. Es heißt nicht, dass Rücksetzer schlechte Einstiege sind.
+- **Gegenrechnung:** Zwei getrennte Prüfer haben die Studien 1 bis 11 nur nach diesen Regeln und ohne den Lab-Code neu programmiert. Alle elf Urteile sind gleich, kein Rechenfehler. Bei Nr. 10 hängt „Teils“ am Handelstag: Mit Kalender-Regeln einen Tag später oder Handel am Signalschluss läge die Korrelation bei −0,30 beziehungsweise −0,28.
+- Nr. 9: Die Gruppe „alle Aktien“ enthält 2025 rund 10.100 Papiere, vermutlich auch ETFs und Fonds.
+- Nr. 10: Auf reinen Zufallskursen liefern die 57 Regeln im Mittel 23 % PBO, nicht 50 %, weil Kosten und Aufwärtsdrang sie sortieren.
+- **Faktencheck der fremden Zahlen** (20.12.2026, nach dem Blog-Start): Die Kernzahlen aus den Papers stimmen. Ein echter Fehler kam heraus, bei Nr. 15: Für große Firmen standen die Branchenmargen vor Steuern in der Rechnung, die Margen der Firmen nach Steuern. `METHODE.md` nennt den fehlenden Faktor 0,79. Behoben als Langfrist 1.1, Eichtest neu gerechnet. Die Zehn-Jahres-Zonen in `zonen/2026-12-18.json` tragen noch den alten Wert. Die Datei bleibt, die Nachkontrolle benutzt daraus nur `umsatz_jahr1`, und der hängt nicht an der Marge.
+- Nr. 8: Linnainmaa und Roberts messen ab dem Ende der Originaldaten (2004), nicht ab der Veröffentlichung.
+- Nr. 10: Ein Sieger genau auf dem mittleren Platz zählt bei uns nicht als überangepasst. Das Paper lässt den Fall offen. Die Stufen 20 und 40 % sind unsere, üblich sind laut Paper 5 %.
 
 ## Zielzonen in der App (festgeschrieben am 20.12.2026, vor der ersten abgelaufenen Zone)
 
@@ -439,11 +447,31 @@ Vorlagen: Base Rate Book (2016), Nissim (2023), Bottazzi und andere (2020). Alle
 - Die Fenster überlappen, und die 20 Aktien laufen oft gemeinsam. Eine Aussage zur Trefferquote gibt es deshalb frühestens nach einem Jahr. Grenze dann wie in Studie 14: Monatszone zwischen 70 und 90 % (breiter, weil nur 20 Aktien).
 - Nachkontrolle lang: `umsatz_jahr1` gegen den echten Umsatz, zusammen mit den Thesen am 18.12.2027.
 - Die Zonen ändern nichts an `thesen/` und nichts an den Fonds.
-- Nr. 2, 5, 6: Nach dem ersten Lauf nur Zusatzzahlen ergänzt (Sharpe Ratio aus Tagesrenditen, weil das Paper so rechnet).
-- Nr. 11: Die Regel war fast nicht zu verfehlen. In simulierten Märkten ohne jedes Muster lag der Median je nach Annahme in 83 bis 93 % der Fälle unter null, weil jede Variante seltener investiert ist (`research/dip/zufall.py`). „Hält“ heißt deshalb: Warten kostet Zeit im Markt. Es heißt nicht, dass Rücksetzer schlechte Einstiege sind.
-- **Gegenrechnung:** Zwei getrennte Prüfer haben die Studien 1 bis 11 nur nach diesen Regeln und ohne den Lab-Code neu programmiert. Alle elf Urteile sind gleich, kein Rechenfehler. Bei Nr. 10 hängt „Teils“ am Handelstag: Mit Kalender-Regeln einen Tag später oder Handel am Signalschluss läge die Korrelation bei −0,30 beziehungsweise −0,28.
-- Nr. 9: Die Gruppe „alle Aktien“ enthält 2025 rund 10.100 Papiere, vermutlich auch ETFs und Fonds.
-- Nr. 10: Auf reinen Zufallskursen liefern die 57 Regeln im Mittel 23 % PBO, nicht 50 %, weil Kosten und Aufwärtsdrang sie sortieren.
+- Seit 1.1 (20.12.2026) rechnet die lange Zone die Branchenmarge großer Firmen nach Steuern.
+
+## Dritte Paper-Runde
+
+### 16. Private Equity: Kann man es mit billigen Aktien und Kredit nachbauen? (`pe`)
+
+Festgeschrieben am 20.12.2026 vor der ersten Rechnung. Stafford (2022), gelesen in der NBER-Fassung vom März 2016 mit Daten bis Juni 2015. Seine Aussage: Private-Equity-Fonds bringen weniger als ein Depot aus kleinen, billigen Börsenfirmen auf Kredit.
+
+**Nachbau, für beide Fassungen gleich.** Alles in Monatsschritten.
+- 48 Tranchen: Am Ende jedes Monats wird für Eigenkapital × 2,0 ÷ 48 gekauft. Jede Tranche läuft 48 Monate mit der Monatsrendite ihres Korbs, dann wird sie verkauft. Dazwischen wird nichts angepasst, der Einsatz schwankt also.
+- Ablauf am Monatsende: Renditen und Zinsen buchen, alte Tranche verkaufen, Eigenkapital messen, neue kaufen. Schulden kosten T-Bill plus 0,5 % pro Jahr, Guthaben bringt T-Bill (RF von Ken French). Erster Kauf Ende Dezember 2011 mit Eigenkapital 1, damit das Depot Ende 2015 voll ist.
+- Fällt das Eigenkapital an einem Monatsende auf null oder darunter, ist alles weg. Die Fassung hat dann nicht bestanden.
+
+**Zwei Körbe**
+- A, nah am Paper: Open Source Asset Pricing, Signal `EntMult` (Firmenwert geteilt durch EBITDA), Mittel der drei billigsten Zehntel, gleich gewichtet. Kosten 0,5 % je Kauf und Verkauf. Gleich gewichtete Monatsportfolios aus Kleinstfirmen rechnen sich etwas zu schön. Das hilft dem Paper und bleibt so.
+- B, wirklich kaufbar: der ETF IJS (S&P SmallCap 600 Value), mit Dividenden. Kosten 0,1 %.
+
+**Messlatte.** Januar 2016 bis Dezember 2025. Laut Cambridge Associates brachten US-Private-Equity-Fonds in diesen zehn Jahren 15,2 % pro Jahr nach Gebühren. Dieselben Ein- und Auszahlungen im S&P 500 brachten 15,1 %. Weil die 15,2 % ein interner Zinsfuß sind, vergleichen wir nur den Vorsprung: Die Messlatte ist die Rendite des S&P 500 mit Dividenden plus 0,1 Punkte.
+
+- **Hält:** A und B erreichen die Messlatte. **Teils:** nur eine Fassung. **Kippt:** keine.
+- Nur zur Ansicht, zählt nicht: dieselben Depots zum Kaufpreis gebucht (Tranchen stehen mit ihrem Kaufbetrag im Buch, Gewinn erst beim Verkauf), dazu der S&P 500 ohne Kredit in beiden Buchungen. Schwankung, größter Verlust, Beta. Einsatz 1,0 / 1,25 / 1,5 / 1,75 / 2,0 / 2,5. Korb A nach Börsenwert gewichtet. Monate mit Einsatz über 4, weil dann das Eigenkapital unter 25 % liegt. Anteil der Block-Bootstraps (12 Monate, 10.000 Züge), in denen der Nachbau die Messlatte schafft. Das erste Halbjahr 2022 gegen die gemeldeten −5,3 % der Fonds.
+- Gegenprobe am Original: Korb A ohne Kosten und ohne Zinsaufschlag, April 1986 bis Juni 2015, erster Kauf Ende März 1982. Paper: 15,5 % pro Jahr über T-Bills mit Zinseszins, Schwankung 36,7 %, größter Verlust 89,9 %, Beta 1,91. Zum Kaufpreis gebucht Schwankung 12,2 %, größter Verlust 17,6 %, Beta rund null.
+- **Nicht blind:** Bekannt war, dass kleine Aktien in dem Zeitraum hinten lagen (Cambridge Associates nennt 9,9 % für den Russell 2000 mit denselben Zahlungen) und dass ein anderer Nachbau seit 2015 schwächelte (Rabener 2020). Ein „Kippt“ ist wahrscheinlich. Gerechnet war von A und B noch nichts.
+- Folge: Bei „Hält“ ein Kandidat für den Vergleich ab 2028. Sonst kommt nichts in einen Fonds. In jedem Fall gilt: Wo das Lab Private Equity zeigt, nie mit der gemeldeten Schwankung allein.
+- Stärkste Gegenseite: Ang, Chen, Goetzmann, Phalippou (2018) finden einen Teil der Rendite, den börsengehandelte Faktoren nicht abdecken. Akers, Arya (Morningstar und PitchBook, 2025) sehen große Buyout-Fonds vor gehebelten kleinen Aktien.
 
 ## Papers
 
