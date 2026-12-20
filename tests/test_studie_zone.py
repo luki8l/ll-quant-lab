@@ -133,6 +133,17 @@ def test_gruppen_gleich_gross(d, e):
     assert s[g == 0].max() < s[g == 1].min() and s[g == 1].max() < s[g == 2].min()
 
 
+def test_quantile_von_hand(d, e):
+    n, t = 21, 2300
+    for j in range(3):
+        fehler = []
+        for tag in range(0, t - n + 1):
+            s_heute = e.s[n][tag, :d.n_test]
+            if np.isfinite(s_heute).all():
+                fehler += [np.log(d.kurs[tag + n, i] / d.kurs[tag, i]) / s_heute[i] for i in np.argsort(s_heute)[12 * j:12 * (j + 1)]]
+        assert z.quantile(e, n, t)[j] == pytest.approx(np.quantile(fehler, [.1, .9]))
+
+
 def test_kein_blick_in_die_zukunft(d, e):
     """Alles nach dem Stichtag verfälschen, auch Termine: Zonen, Vergleiche und Prognosen bis dahin bleiben gleich."""
     t = 2001

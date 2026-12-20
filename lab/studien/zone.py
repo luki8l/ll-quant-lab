@@ -147,14 +147,7 @@ def firma(ticker: str, name: str, cik: int | None, boerse: dict[str, dict]) -> d
 
 def kerzen(ticker: str, kalender: pd.DatetimeIndex, start: str | None = None) -> tuple[pd.DataFrame, dict]:
     """Bereinigte Tageskerze und Schlusskurs ohne Dividenden auf dem Börsenkalender, unmögliche Zeilen gestrichen."""
-    leer = w.ORT / f"leer_{ticker}"
-    if leer.exists():
-        raise RuntimeError(f"{ticker}: Yahoo liefert nichts")
-    try:
-        b, r = (w.yahoo(ticker, x) for x in (True, False))
-    except RuntimeError:
-        leer.touch()
-        raise
+    b, r = (w.yahoo(ticker, x) for x in (True, False))
     d = b.join(r["Close"].rename("Kurs"), how="inner")[start or AB:]
     d = d[d.index.isin(kalender)]
     ok = z.saeubern(*(d[k].to_numpy(float) for k in ("Open", "High", "Low", "Close"))) & (d["Kurs"].to_numpy() > 0)
@@ -184,9 +177,15 @@ def laden() -> tuple[z.Daten, dict]:
         m = pd.concat([meldungen(c) for c in f["cik"]]) if f["cik"] else None
         mantel = None if m is None else m[m.punkte.map(lambda p: "5.06" in p) & (m.reportDate > AB)].reportDate.max()
         start = MANTEL.get(t) or (mantel if isinstance(mantel, str) else None)
+        weg, leer = f["art"] in ("nicht mehr notiert", "ohne CIK"), w.ORT / f"leer_{f['ticker']}"
         try:
+            if weg and leer.exists():
+                raise RuntimeError(f"{t}: Yahoo liefert nichts")
             k, i = kerzen(f["ticker"], kalender, start)
         except RuntimeError as e:
+            if not weg:  # notierte Firma ohne Kurse ist eine Störung bei Yahoo, kein fehlender Titel
+                raise
+            leer.touch()
             fehlend[t] = f | {"grund": str(e)}
             continue
         if gruppe != "zwanzig" and not (i["von"] < STICHTAG <= i["bis"]):
@@ -267,7 +266,10 @@ def paper(e: z.Zonen, n: int = 21) -> dict:
     ziel, alt = z.ziel(e, n), (np.arange(len(tage)) + n <= tage.searchsorted(pd.Timestamp("2014-09-30")))[:, None]
     alt = alt & ok & np.isfinite(ziel)
     r2 = {a: float(1 - ((ziel - p[n])[alt] ** 2).sum() / ((ziel[alt] - ziel[alt].mean()) ** 2).sum()) for a, p in (("gemeinsam", e.prognose), ("je_aktie", e.eigene))}
-    return {"qlike": {a: float(np.nanmean(m)) for a, m in mass.items()}, "faktor": faktor, "fenster": int(test.sum()), "r2_bis_2014": r2, "besser_als": {a: float((zug["gemeinsam"] < zug[a]).mean()) for a in ("je_aktie", "tage63")}}
+    roh = {a: float(np.mean(z.qlike(y[t][test], x[t][test]))) for a, x in f.items()}
+    jahr = tage[t].year.to_numpy()
+    je_jahr = {str(j): {a: float(np.nanmean(m[jahr == j])) for a, m in mass.items()} for j in np.unique(jahr[hat])}
+    return {"qlike": {a: float(np.nanmean(m)) for a, m in mass.items()}, "nur_ansicht": {"ohne_niveau_anpassung": roh, "jahre": je_jahr}, "faktor": faktor, "fenster": int(test.sum()), "r2_bis_2014": r2, "besser_als": {a: float((zug["gemeinsam"] < zug[a]).mean()) for a in ("je_aktie", "tage63")}}
 
 
 def heute(e: z.Zonen, niveau: float) -> dict:
@@ -339,7 +341,7 @@ def rechnen() -> dict:
     ende = [t for t, v in test.items() if v["bis"] < str(d.tage[-5].date())]
     aus["hinweise"] = [
         f"Die Liste der Kleinen gibt es bei Wikipedia erst seit dem {info['listen']['klein']['zeit'][:10]}, nicht vor dem 01.06.2018. Sie entstand aus einer Liste aller 1.000 mittleren und kleinen Firmen ohne die 400 mittleren.",
-        f"{len(fehlt)} der {len(info['gezogen'])} gezogenen Firmen fehlen bei Yahoo, meist nach Übernahme oder Pleite. Getestet wird also an {k} Firmen, die fast alle überlebt haben. Die Ränder wirken deshalb zu brav.",
+        f"{len(fehlt)} der {len(info['gezogen'])} gezogenen Firmen fehlen bei Yahoo, meist nach Übernahme oder Pleite. Getestet wird also an {k} Firmen, die alle bis heute notiert sind. Die Ränder wirken deshalb zu brav.",
         f"{len(umbenannt)} Firmen laufen heute unter neuem Ticker: {', '.join(umbenannt)}." if umbenannt else "", f"{len(ohne)} Firmen ohne SEC-Nummer, dort ohne Quartalstage gerechnet: {', '.join(ohne)}." if ohne else "",
         f"Bei {', '.join(ende)} enden die Kurse vorzeitig." if ende else "",
         f"{sum(v['gestrichen'] for v in test.values())} Tageszeilen mit unmöglichen Spannen gestrichen.", "Künftige Quartalstermine werden auch heute nur aus dem Vorjahr geschätzt, wie im Test.",
