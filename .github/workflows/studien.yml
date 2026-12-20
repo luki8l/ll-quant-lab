@@ -22,6 +22,7 @@ concurrency:
 
 jobs:
   rechnen:
+    if: github.ref_name != 'studie/abholen'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
