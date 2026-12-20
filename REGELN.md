@@ -479,6 +479,58 @@ Festgeschrieben am 20.12.2026 vor der ersten Rechnung. Stafford (2022), gelesen 
 - Gegenprobe am Original: Korb A ist im Februar 2009 pleite, im Paper blieben rund 10 % übrig. Mit monatlich nachgestelltem Einsatz passt das Risiko zum Paper (Schwankung 35,5 %, größter Verlust 86,8 %, Beta 1,88), die Rendite liegt aber 9 Punkte zu hoch. Korb A ist also kein treuer Nachbau, sondern rechnet sich zu gut.
 - Nach dem ersten Lauf ergänzt, nur zur Ansicht: S&P 500 mit demselben Einsatz (24,5 % pro Jahr), nachgestellter Einsatz, Tagesverlust von B, B ohne Kosten und mit SLYV.
 
+### 17. Technik: Dreht der Kurs an Elliott- und Haltezonen öfter als an Zufallszonen? (`technik`)
+
+Festgeschrieben am 20.12.2026 vor der ersten Rechnung. Lukas möchte je Aktie eine Kauf- und eine Verkaufszone aus der Charttechnik, mit Unsicherheit. Drei Verfahren liefern Zonen oder Warnungen, alle nach festen Regeln und ohne Augenmaß. Geprüft wird gegen Zufall, so wie Osler (2000) es mit den Linien von sechs Devisenhäusern tat: Dort drehte der Kurs in 60,8 % der Fälle, an zufälligen Linien in 56,2 %.
+
+**Daten.** Dieselben 85 zufällig gezogenen Testaktien wie in Nr. 14, mit derselben Säuberung. Dazu laufen unsere 20 Aktien mit, sie zählen nicht für das Urteil. Kurse nur um Splits bereinigt, nicht um Dividenden, weil man Charts so liest. Alle Rechnungen mit logarithmierten Kursen. Zonen entstehen am letzten Handelstag jeder Woche ab 1.6.2018, nur aus Kursen bis zu diesem Tag, solange danach noch 126 Handelstage folgen. Eine Aktie braucht 252 Tage Historie.
+
+**Maß.** Eine Monatsbewegung d ist die Standardabweichung der letzten 63 Tagesrenditen mal Wurzel 21. Eine Zone ist 0,3 d breit, 0,15 d auf jeder Seite ihrer Mitte. Naher Rand heißt der Rand, den der Kurs zuerst erreicht. Er muss 0,25 bis 3 d vom Schlusskurs entfernt sein. Kaufzonen liegen darunter, Verkaufszonen darüber.
+
+**Wendepunkte (ZigZag).** Über die letzten 504 Tage mit Tageshoch und Tagestief. Ein Hoch gilt als bestätigt, sobald ein späteres Tagestief um die Schwelle darunter liegt, ein Tief umgekehrt. Am Anfang zählt, was zuerst kommt. Macht ein Tag ein neues Extrem, wird an diesem Tag keine Umkehr geprüft.
+
+**Verfahren 1: Elliott.** Schwellen 2,0 d, dann 1,4 d, dann 1,0 d. Aufwärtszählung aus den letzten bestätigten Wendepunkten P0 (Tief), P1 (Hoch) und so weiter, W1 = P1 − P0, W3 = P3 − P2, W5 = P5 − P4. Regeln: P2 über P0, P3 über P1, P4 über P1, P5 über P3, Welle 3 nicht kürzer als Welle 1 und 5 zugleich. „Läuft“ heißt: seit dem letzten bestätigten Punkt, das bisherige Extrem dort darf keine Regel verletzen.
+- Sechs Punkte, nach Welle 5: Kaufzone Mitte P4.
+- Fünf Punkte, Welle 5 läuft: Verkaufszone Mitte P4 + W1, höchstens P4 + W3.
+- Vier Punkte, Welle 4 läuft: Kaufzone Mitte P3 − 0,382 W3, nur wenn sie über P1 liegt. Verkaufszone Mitte dieser Kaufzone + W1.
+- Drei Punkte, Welle 3 läuft: Verkaufszone Mitte P2 + 1,618 W1.
+- Zwei Punkte, Welle 2 läuft: Kaufzone Mitte P1 − 0,559 W1 (Mitte aus 50 und 61,8 %). Verkaufszone Mitte dieser Kaufzone + 1,618 W1.
+- Abwärtszählung genau gespiegelt, Kauf und Verkauf vertauscht.
+- Auswahl je Seite: größte Schwelle zuerst, darin die Zählung mit den meisten Punkten. Die erste Zone, die den Abstand einhält, gewinnt. Hat der Kurs den nahen Rand seit dem letzten bestätigten Punkt schon berührt, zählt die Zone nicht.
+
+**Verfahren 2: Haltezonen.** Nach Garzarelli und anderen (2014): Wo der Kurs schon öfter gedreht hat, soll er wieder drehen. Bestätigte Wendepunkte bei Schwelle 1,0 d, Hochs und Tiefs zusammen. Um jeden Punkt werden alle Punkte im Abstand bis 0,15 d gesammelt, ihr Mittel ist die Mitte der Zone. Nötig sind mindestens zwei. Je Seite gewinnt die Zone mit den meisten Punkten, bei Gleichstand die nähere.
+
+**Verfahren 3: Blasen-Formel (LPPLS).** Nach Shu und Zhu (2019) und der Gruppe um Sornette. Die Formel ln p = A + B(tc−t)^m + C1(tc−t)^m cos(ω ln(tc−t)) + C2(tc−t)^m sin(ω ln(tc−t)) sucht einen Anstieg, der sich immer schneller beschleunigt und dabei schwingt.
+- 26 Fenster von 125 bis 750 Handelstagen in Schritten von 25, alle enden am Stichtag t2. Raster: tc = t2 + f × Fensterlänge mit f = 0,01/0,04/0,08/0,12/0,16/0,20/0,26/0,33, m = 0,1/0,3/0,5/0,7/0,9, ω = 2 bis 25 in Einerschritten, dazu 30/40/50. Rest durch kleinste Quadrate, das beste Rasterfeld zählt.
+- Ein Fenster schlägt an, wenn f ≤ 0,20, ω ≤ 25, (ω/π) ln((tc−t1)/(tc−t2)) ≥ 2,5, m|B| ÷ (ω Wurzel(C1²+C2²)) ≥ 1, größter Fehler höchstens 15 % des Kurses und die Reste zur Null zurückkehren (Dickey-Fuller ohne Konstante, t ≤ −1,62). Der Lomb-Test des Papers fehlt. B < 0 ist eine Blase nach oben, B > 0 ein Absturz, der sich beschleunigt.
+- Wert = Anteil der vorhandenen Fenster, die anschlagen. Mindestens zehn Fenster nötig. Alarm, wenn der Wert die Grenze erreicht, die von Juni 2014 bis Mai 2018 in 5 % der Aktienwochen erreicht wurde, aber mindestens zwei Fenster. Grenzen für oben und unten getrennt.
+
+**Was als Drehung zählt.** Berührt: In den nächsten 63 Handelstagen erreicht das Tagestief den nahen Rand der Kaufzone (Tageshoch bei der Verkaufszone). Danach zählen Schlusskurse ab dem Tag der Berührung, höchstens 63 Tage. Gedreht: Der Kurs schließt zuerst mindestens 1 d auf der richtigen Seite des nahen Rands. Gebrochen: zuerst 1 d auf der falschen. Passiert beides nicht, entscheidet der letzte Schlusskurs. Reiner Zufall ohne Trend ergibt 50 %.
+
+**Zufallszonen.** Für jedes Verfahren und jede Seite werden die Abstände der nahen Ränder in d zwischen allen Aktienwochen vertauscht, 100-mal. So bleiben Aktien, Wochen und Abstände gleich, nur passt die Linie nicht mehr zum Chart. Bei der Blasen-Formel gibt es keine Linie: Dort zählt die Drehung gegen die Blasenrichtung ab dem Schlusskurs. Vergleich sind in derselben Woche die zehn Testaktien ohne Alarm, deren Jahresrendite geteilt durch d am nächsten liegt.
+
+**Urteil.** Vorsprung = Drehquote minus Zufallsquote, Kauf- und Verkaufsseite je zur Hälfte (hat eine Alarmseite der Blasen-Formel unter 100 Aktienwochen, zählt nur die andere). 95-%-Intervall aus 10.000 Block-Bootstraps mit Blöcken von 26 Wochen, alle Aktien einer Woche bleiben zusammen. Ein Verfahren besteht, wenn der Vorsprung mindestens 2 Punkte beträgt und das Intervall über null liegt.
+- **Hält:** Elliott und Haltezonen bestehen. **Teils:** mindestens eines der drei Verfahren besteht. **Kippt:** keines.
+- Bei drei Versuchen besteht eines in rund 7 von 100 Fällen aus purem Glück.
+- Nur zur Ansicht, zählt nicht: jede Welle einzeln, Haltezonen nach Zahl der Punkte, Elliott-Zonen mit einer Haltezone höchstens 0,3 d daneben, Nachbarlinien im selben Chart (Abstand ± 0,4 bis 1,0 d, mindestens 0,1), Kursbewegung 21 Tage nach der Berührung, Große gegen Kleine, einzelne Jahre, 0,75 d und 1,5 d als Grenze für Drehung und Bruch.
+
+**Zahlen je Aktie, für die App**
+- Chance, dass der Kurs die Zone in 63 Tagen erreicht: Anteil aller Aktienwochen der Testaktien, in denen eine Linie in diesem Abstand erreicht wurde. Tabelle von 0,25 bis 3 d in Schritten von 0,25, dazwischen linear. 90-%-Intervall aus denselben Bootstraps.
+- Chance, dass er dort dreht: je Verfahren und Seite. Die eigene Geschichte der Aktie wird zum Mittel der Testaktien gezogen (Beta-Verteilung). Eine Berührung ist ein eigener Tag je Aktie, Seite und Verfahren, mehrere Zonenwochen mit demselben Berührungstag zählen zusammen als eine mit ihrem Mittelwert. Die Stärke des Ziehens folgt aus der Streuung der Quoten zwischen den Testaktien: Streuung minus erwartetes Zufallsrauschen, begrenzt auf 10 bis 1.000 gedachte Berührungen. Das 90-%-Intervall mischt die Bootstraps des Mittels mit der Beta-Verteilung.
+- Eichtest: Alles mit Zonen bis Ende 2021 schätzen und ab 2022 prüfen. (1) Erreichen: In drei Abstandsgruppen (bis 1, 1 bis 2, über 2 d) liegt die echte Quote höchstens 5 Punkte neben der Vorhersage. (2) Drehen: Das 80-%-Intervall je Testaktie samt Zufallsrauschen enthält die Quote ab 2022 bei 70 bis 90 % der Aktien, mit mindestens fünf Berührungen. Besteht ein Teil nicht, steht das in der App neben den Zahlen.
+
+**Nicht blind.** Bekannt war vor der Rechnung: Tsinaslanidis, Guijarro und Voukelatos (2022) fanden zwischen Fibonacci- und anderen Zonen keinen Unterschied (gelesen: nur Zusammenfassung). Kempen und Maier-Paape (2016) finden in 27 Jahren Tageskursen keine bevorzugten Fibonacci-Rückläufe. Garzarelli und andere sehen das Gedächtnis der Kurse nur bis etwa eine Minute. Bajgrowicz und Scaillet (2012) finden, dass man gute Chartregeln nie vorher erkannt hätte. Ein „Kippt“ ist wahrscheinlich.
+
+**Folge.** Die App zeigt Kauf- und Verkaufszonen in jedem Fall, weil Lukas sie sehen will. Neben jeder Chance steht die Zufallsquote. Besteht ein Verfahren nicht, steht „nicht besser als Zufall“ dabei. Nichts davon geht in einen Fonds oder in die Bewertung.
+
+### Kauf- und Verkaufszonen in der App (festgeschrieben am 20.12.2026, vor der ersten Zone)
+
+- Jeden Samstag neue Zonen für unsere 20 Aktien, je Seite höchstens eine von Elliott und eine Haltezone. Dazu der Wert der Blasen-Formel. Gespeichert in `zonen/technik/<Stand>.json`, nie geändert.
+- Angezeigt werden Zone, Abstand, beide Chancen mit 90-%-Intervall, die Zufallsquote sowie die Kurse für Drehung und Bruch (1 d um den nahen Rand).
+- Zonen stehen in Dollar, gerundet auf höchstens ein Fünftel ihrer Breite. Das sind gerechnete Werte, keine Kursreihe. Der Schlusskurs selbst steht nicht im Repo. Die Wellen zeigt die App nur als gerundete Abstände in Prozent.
+- Nachkontrolle mit denselben Regeln wie im Test: offen, berührt, gedreht, gebrochen, nicht erreicht. Nach Splits wird umgerechnet.
+- Eine Zone ist kein Rat zum Kauf oder Verkauf.
+
 ## Papers
 
 Jedes Paper bekommt eine Ja-Nein-Frage für die Zeit **nach der Veröffentlichung**:
