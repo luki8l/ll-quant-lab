@@ -40,9 +40,13 @@ jobs:
           if [ -n "$NAMEN" ]; then n="$NAMEN"
           else
             if [ "$GITHUB_REF_NAME" = "main" ]; then basis="${{ github.event.before }}"; else basis=$(git merge-base origin/main HEAD); fi
-            n=""; for f in $(git diff --name-only "$basis" HEAD -- lab/studien); do if [ -f "$f" ] && grep -q "^def rechnen" "$f"; then n="$n $(basename "$f" .py)"; fi; done
+            # Liegt das Ergebnis einer Studie schon im selben Push auf main, wird sie nicht noch einmal gerechnet.
+            fertig=""; if [ "$GITHUB_REF_NAME" = "main" ]; then fertig=$(git diff --name-only "$basis" HEAD -- app/src/data/studien); fi
+            n=""; for f in $(git diff --name-only "$basis" HEAD -- lab/studien); do if [ -f "$f" ] && grep -q "^def rechnen" "$f" && ! echo "$fertig" | grep -q "/$(basename "$f" .py).json$"; then n="$n $(basename "$f" .py)"; fi; done
           fi
           echo "namen=$n" >> "$GITHUB_OUTPUT"; echo "Studien: $n"
+      - if: contains(steps.was.outputs.namen, 'bild')
+        run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu
       - uses: actions/cache@v4
         with:
           path: data/cache/studien
