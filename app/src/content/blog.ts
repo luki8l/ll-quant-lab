@@ -13,6 +13,7 @@ export interface Artikel {
 
 const ALT: Record<string, [string, Art]> = { endversion: ['Renaissance, Jim Simons', 'Handwerk'], umbau: ['Bridgewater (2012)', 'Depot'], faber: ['Faber (2007)', 'Depot'], tsmom: ['Moskowitz, Ooi, Pedersen (2012)', 'Depot'], volmanaged: ['Moreira, Muir (2017)', 'Depot'], hrp: ['López de Prado (2016)', 'Handwerk'] }
 const NEU: Eintrag[] = ([
+  ['leitplanken', 'Darf man mehr entnehmen, wenn man in schlechten Jahren kürzt?', 'Guyton, Klinger (2006)', 'Depot'],
   ['insider', 'Wird man bezahlt, wenn man den Käufen der Chefs folgt, die nur selten kaufen?', 'Cohen, Malloy, Pomorski (2012)', 'Aktien'],
   ['leerfluss', 'Sagt der tägliche Anteil der Leerverkäufe noch etwas voraus?', 'Wang, Yan, Zheng (2020)', 'Aktien'],
   ['eindeckung', 'Fallen Aktien, aus denen Leerverkäufer schwer wieder herauskommen?', 'Hong und andere (2016)', 'Aktien'],
