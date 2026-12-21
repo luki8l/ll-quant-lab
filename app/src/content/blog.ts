@@ -12,7 +12,10 @@ export interface Artikel {
 }
 
 const ALT: Record<string, [string, Art]> = { endversion: ['Renaissance, Jim Simons', 'Handwerk'], umbau: ['Bridgewater (2012)', 'Depot'], faber: ['Faber (2007)', 'Depot'], tsmom: ['Moskowitz, Ooi, Pedersen (2012)', 'Depot'], volmanaged: ['Moreira, Muir (2017)', 'Depot'], hrp: ['López de Prado (2016)', 'Handwerk'] }
+/** Datum, an dem eine Frage gerechnet wurde, wenn nicht der 20.12.2026. */
+const AM: Record<string, string> = { leitplanken: '2026-12-21', risikoplanken: '2026-12-21' }
 const NEU: Eintrag[] = ([
+  ['risikoplanken', 'Kürzen Leitplanken nach dem Risiko des Plans weniger tief?', 'Fitzpatrick, Tharp (Kitces)', 'Depot'],
   ['leitplanken', 'Darf man mehr entnehmen, wenn man in schlechten Jahren kürzt?', 'Guyton, Klinger (2006)', 'Depot'],
   ['insider', 'Wird man bezahlt, wenn man den Käufen der Chefs folgt, die nur selten kaufen?', 'Cohen, Malloy, Pomorski (2012)', 'Aktien'],
   ['leerfluss', 'Sagt der tägliche Anteil der Leerverkäufe noch etwas voraus?', 'Wang, Yan, Zheng (2020)', 'Aktien'],
@@ -45,7 +48,7 @@ const NEU: Eintrag[] = ([
   ['lotterie', 'Enttäuschen Aktien nach einem riesigen Tagessprung?', 'Bali, Cakici, Whitelaw (2011)', 'Aktien'],
   ['verwaesserung', 'Laufen Firmen mit Rückkäufen besser als Firmen, die ständig Aktien ausgeben?', 'Pontiff, Woodgate (2008)', 'Aktien'],
   ['glueck', 'Kann eine Formel warnen, dass ein Rücktest nur Glück war?', 'Bailey und andere (2017)', 'Handwerk'],
-] as const).map(([id, frage, wer, art]) => ({ id, frage, wer, art, datum: '2026-12-20' }))
+] as const).map(([id, frage, wer, art]) => ({ id, frage, wer, art, datum: AM[id] ?? '2026-12-20' }))
 
 export const EINTRAEGE: Eintrag[] = [...NEU.filter((e) => e.id in urteile), ...PAPERS.map((p) => ({ id: p.id, frage: p.frage, wer: ALT[p.id][0], art: ALT[p.id][1], datum: '2026-12-19' }))]
 export const urteilVon = (id: string): Verdict => (urteile as Record<string, Verdict>)[id] ?? verdictOf(id as never)

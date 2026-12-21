@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import d from '../data/fallstudie.json'
 import lp from '../data/studien/leitplanken.json'
+import rp from '../data/studien/risikoplanken.json'
 import { NAMEN, TEXTE } from '../content/krisen'
 import { num, pct, usd } from '../lib/fmt'
 import { Glaeser, GRAU, Zahlen } from '../parts/Bilder'
@@ -79,7 +80,8 @@ export function Fallstudie() {
         <h2>Und mit Leitplanken?</h2>
         <p className="lead">Nachgetragen am 21.12.2026, die Regel oben bleibt, wie sie war. Wir haben eine bekannte Entnahmeregel getestet, die in schlechten Jahren kürzt und in guten mehr auszahlt.</p>
         <p>{lp.familie.kandidaten.every((x) => x.ziel1) ? 'Mit Leitplanken reicht das Geld bei allen sechs Mixen in jedem Startmonat.' : 'Mit Leitplanken reicht das Geld öfter.'} Die Schmerzgrenze hält aber weiter keiner, beim besten Mix fiel der Depotauszug 1929 auf {num(Math.max(...lp.familie.kandidaten.map((x) => x.krisentief)), 0)}. Und das Einkommen fiel bei jedem Mix irgendwann tief, im besten Fall auf {pct(Math.max(...lp.familie.kandidaten.map((x) => x.tief)), 0)} des ersten Jahres. {lp.familie.antwort ? `Alles schafft: ${lp.familie.welche.join(', ')}.` : 'Ein Mix, der alles schafft, ist auch damit nicht dabei.'}</p>
-        <p className="memolink"><a href="#leitplanken">Zur Studie über Leitplanken</a></p>
+        <p>Auch Leitplanken nach dem Risiko des Plans helfen nicht. Sie zielen darauf, das Geld bis zum Schluss auszugeben: Das Vermögen blieb damit im besten Fall in {pct(Math.max(...rp.familie.kandidaten.map((x) => x.erhalten)), 0)} der Starts erhalten.{rp.familie.antwort ? '' : ' Alle drei Ziele schafft auch damit kein Mix.'}</p>
+        <p className="memolink"><a href="#leitplanken">Zur Studie über Leitplanken</a> · <a href="#risikoplanken">Leitplanken nach Risiko</a></p>
       </section>
 
       <section className="pad">

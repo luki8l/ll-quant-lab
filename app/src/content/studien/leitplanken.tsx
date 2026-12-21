@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
 import d from '../../data/studien/leitplanken.json'
 import { monthYear, num, pct } from '../../lib/fmt'
 import { Balken, GRAU, Zahlen } from '../../parts/Bilder'
+import { Wege } from '../../parts/Wege'
 import type { Artikel } from '../blog'
 
 const k = d.kennzahlen, b = d.bild, f = d.familie
@@ -10,24 +10,6 @@ const tiefe = b.tief_je_start
 const anteil = (lo: number, hi: number) => tiefe.filter((x) => x >= lo && x < hi).length / tiefe.length
 const STUFEN: [string, number, number][] = [['Nie unter 90 %', 0.9, 9], ['75 bis 90 %', 0.75, 0.9], ['60 bis 75 %', 0.6, 0.75], ['40 bis 60 %', 0.4, 0.6], ['Unter 40 %', 0, 0.4]]
 const ALLE_REICHEN = f.kandidaten.every((x) => x.ziel1)
-
-/** Einkommen in Kaufkraft je Jahr für einige Startjahre, 100 = erstes Jahr. */
-function Wege() {
-  const ref = useRef<SVGSVGElement>(null), [W, setW] = useState(640)
-  useEffect(() => { const ro = new ResizeObserver(() => setW(ref.current?.clientWidth || 640)); ro.observe(ref.current!); return () => ro.disconnect() }, [])
-  const reihen = Object.entries(b.pfade), n = reihen[0][1].length - 1, H = 240, T = 18, B = H - 26, L = 46, R = W - 54
-  const hoch = Math.max(1.2, ...reihen.flatMap(([, v]) => v)), X = (t: number) => L + (t / n) * (R - L), Y = (v: number) => B - (v / hoch) * (B - T)
-  const schlimm = reihen.reduce((a, c) => (Math.min(...c[1]) < Math.min(...a[1]) ? c : a))[0]
-  const marke: Record<string, number> = {}
-  reihen.map(([j, v]) => [j, Y(v[n])] as const).sort((a, c) => a[1] - c[1]).reduce((vorher, [j, y]) => { const z = Math.max(y, vorher + 14); marke[j] = z; return z }, -Infinity)
-  return (
-    <svg ref={ref} className="streuung" height={H} role="img" aria-label={reihen.map(([j, v]) => `Start ${j}: tiefstes Einkommen ${p0(Math.min(...v))}`).join('. ')}>
-      {[0, 0.5, 1].map((v) => <g key={v}><line x1={L} x2={R} y1={Y(v)} y2={Y(v)} stroke="var(--line)" strokeDasharray={v === 1 ? '5 4' : undefined} /><text x={L - 6} y={Y(v) + 4} textAnchor="end" fontSize="12" fill="var(--soft)">{pct(v, 0)}</text></g>)}
-      {[0, 10, 20, 30, 40].filter((t) => t <= n).map((t) => <text key={t} x={X(t)} y={H - 6} textAnchor="middle" fontSize="12" fill="var(--soft)">{t ? `${t} J.` : 'Start'}</text>)}
-      {reihen.map(([j, v]) => <g key={j}><path d={v.map((y, t) => `${t ? 'L' : 'M'}${X(t).toFixed(1)} ${Y(y).toFixed(1)}`).join('')} fill="none" stroke={j === schlimm ? 'var(--ink)' : 'var(--past)'} strokeWidth={j === schlimm ? 2.5 : 1.5} /><text x={R + 6} y={marke[j] + 4} fontSize="12" fill={j === schlimm ? 'var(--ink)' : 'var(--soft)'}>{j}</text></g>)}
-    </svg>
-  )
-}
 
 function Bild() {
   return (
@@ -39,7 +21,7 @@ function Bild() {
       <Balken zeig={(x) => p0(x)} reihen={STUFEN.map(([name, lo, hi]) => ({ name, wert: anteil(lo, hi), farbe: lo >= 0.75 ? GRAU : 'var(--ink)' }))} />
       <p className="note">Tiefstes Jahreseinkommen in Kaufkraft im Vergleich zum ersten Jahr, Anteil der Startmonate. Dunkel: mehr als 25 % gekürzt.</p>
       <h3>Vier Ruhestände</h3>
-      <Wege />
+      <Wege pfade={b.pfade} />
       <p className="note">Einkommen in Kaufkraft je Jahr, Start jeweils im Januar, 100 % ist das erste Jahr. Dunkel: der Start mit dem tiefsten Einkommen.</p>
       <h3>Und Familie Berger?</h3>
       <div className="memotabelle kandidaten" role="table" aria-label="Die sechs Mixe der Fallstudie mit Leitplanken">
