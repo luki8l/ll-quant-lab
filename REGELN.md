@@ -1164,6 +1164,20 @@ Die drei Ziele scheitern an einem einzigen Ereignis, dem Absturz von 1929 bis 19
 - **Nur zum Vergleich, nicht für die Auswahl:** jeder Mix ohne Filter, derselbe Filter mit Signal schon im nächsten Monat, und mit zwölf statt zehn Monaten. Dazu der Anteil der Monate in Cash, die Wechsel pro Jahr und der tiefste Depotauszug je Krise.
 - **Was schon bekannt war:** Teil 1, Nr. 32 und 33 und unser Faber-Test ab 2007. Dass Trendfilter in langen Abstürzen oft geholfen haben, ist allgemein bekannt. Mit den Monatsmitteln aus `krisen.json` haben wir den Filter nie gerechnet.
 
+## Familien-Fallstudie, Teil 3: Der Preis jeder Lösung (festgeschrieben am 21.12.2026, vor der ersten Rechnung)
+
+Der Trendfilter aus Teil 2 rettet zwar 1929, kostet aber so viel Rendite, dass das Geld nicht mehr immer reicht. Bevor wir weiter an einzelnen Mixen drehen, durchsuchen wir alle. Das ist eine Suche über die Geschichte, kein Test: Was sie findet, hätte seit 1926 funktioniert, mehr nicht. Gerechnet wird in `lab/preis.py`.
+
+- **Suchraum:** jeder Mix aus Aktien, Staatsanleihen, Gold, Rohstoffen und Cash in Schritten von 10 Prozentpunkten (1.001 Mixe), jeweils ohne und mit dem Trendfilter aus Teil 2. Zusammen 2.002 Varianten.
+- **Familie wie in Teil 1:** fester Betrag mit den Preisen, 0,6 % Kosten, 50 Jahre, Ziele 1 bis 3 und Schmerzgrenze 70 wie dort.
+- **Frage:** Erfüllt irgendeine Variante mit 3,0 % Ziel 1 und Ziel 2?
+- **Preis 1, weniger entnehmen:** der höchste Satz in Schritten von 0,1 Prozentpunkten, bei dem mindestens eine Variante Ziel 1 und Ziel 2 erfüllt, die Schmerzgrenze mit genau diesem Satz gerechnet.
+- **Preis 2, mehr Schwankung aushalten:** bei 3,0 % unter den Varianten mit Ziel 1 der beste schlimmste Krisenstand. Auf diesen Wert müsste die Familie ihre Schmerzgrenze senken.
+- **Preis 3, billiger anlegen:** dasselbe wie die Frage oben, aber mit 0,2 % statt 0,6 % Kosten. Schafft es keine Variante, gilt dafür dieselbe Rechnung wie bei Preis 2.
+- **Auswahl, wenn mehrere passen:** höchster Anteil bei Ziel 3. Liegen Varianten innerhalb eines Prozentpunkts, gewinnt die mit weniger Aktien, dann die ohne Filter.
+- **Gemeldet:** für jeden Preis der Mix, Filter ja oder nein, alle drei Ziele und das Krisentief je Krise. Dazu, wie viele Varianten bei 3,0 % Ziel 1 und wie viele Ziel 2 erfüllen.
+- **Was schon bekannt war:** Teil 1 und 2, Nr. 32 und 33. Daraus wissen wir, dass von den zwölf Varianten aus Teil 1 und 2 keine beide Ziele schafft.
+
 ## Papers
 
 Jedes Paper bekommt eine Ja-Nein-Frage für die Zeit **nach der Veröffentlichung**:
