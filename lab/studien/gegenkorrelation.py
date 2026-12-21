@@ -162,6 +162,28 @@ def je_x(rm: pd.Series, kk: pd.Series, kl: pd.Series, bp: float, bis=None) -> li
     return out
 
 
+def abgleich(er: pd.DataFrame, spy: pd.Series) -> dict:
+    """Nachtrag nach dem Vergleich: rollende Summen gegen Paar-für-Paar mit pandas, Tage mit anderem Anteil im Bereich."""
+    out = {}
+    for kurz, lang in ((20, 60), (10, 60), (60, 252)):
+        a, b = korrelationen(er, kurz, lang)
+        paar = lambda n: pd.concat([er[x].rolling(n).corr(er[y]) for i, x in enumerate(er) for y in list(er)[i + 1:]], axis=1).mean(axis=1, skipna=False)
+        c, e = paar(kurz), paar(lang)
+        h1, h2 = anteil(a, b, BEREICH), anteil(c, e, BEREICH)
+        ok = h1.notna() & h2.notna()
+        anders = ok & (h1 != h2)
+        tage = []
+        for t in h1.index[anders][:5]:
+            r = er.loc[:t].tail(kurz)
+            tage.append({"tag": f"{t:%Y-%m-%d}", "anteil_summen": h1[t], "anteil_paare": h2[t], "kurz_summen": a[t], "kurz_paare": c[t],
+                         "lang_summen": b[t], "lang_paare": e[t], "verhaeltnis": a[t] / b[t],
+                         "kleinste_schwankung": float(r.std().min()), "spy_folgetag": float(spy.shift(-1)[t])})
+        out[f"{kurz}/{lang}"] = {"tage_anders": int(anders.sum()), "nur_summen_nan": int((h1.isna() & h2.notna()).sum()),
+                                 "nur_paare_nan": int((h2.isna() & h1.notna()).sum()), "max_abw_kurz": float((a - c).abs().max()),
+                                 "beispiele": tage}
+    return out
+
+
 # --- Studie ---------------------------------------------------------------------------------------------------------
 
 def rechnen() -> dict:
@@ -198,6 +220,7 @@ def rechnen() -> dict:
     hin.append(f"Tage mit mittlerer 60-Tage-Korrelation höchstens null: ETFs {neg['etf']}, French {neg['french']}. Die Regel wird dort wörtlich angewandt.")
 
     kennzahlen = {
+        "abgleich_paarweise": abgleich(er, spy),
         "frage1_french_vor1998": alt, "frage2_etf": etf,
         "signaltag": {"etf": signaltage(d_etf), "french_vor1998": signaltage(d_alt)},
         "absicherung_allein": {"etf_2bp": werte(d_etf, "kurz"), "french_vor1998_0bp": werte(d_alt, "kurz")},
