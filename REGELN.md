@@ -1205,6 +1205,21 @@ Festgeschrieben am 21.12.2026, vor der ersten Rechnung. Vojtko und Dujava (2026,
 - **Nachtrag vor der ersten Rechnung (21.12.2026):** Es sind 24 Einzelregeln (A1 bis A3, B1 bis B3, C1 bis C4, D1 bis D4, E1 bis E5, F1 bis F5), nicht 26. Beim Schreiben der Tests aufgefallen. An Regel, Fragen und Urteil ändert das nichts.
 - **Was schon bekannt war:** die Zahlen von Vojtko, Dujava, Guo, Wachter und Sullivan oben, darunter die Halbierung bei Guo und Wachter: 1926 bis 1973 und 1974 bis 2024 zeigen dasselbe Vorzeichen. Beim Bau der Fonds und in Studie `glueck` hatten wir Kalenderregeln auf Tagesbasis, aber keine nach dem Monat im Quartal. Studie `sektorzyklus` (Nr. 37) lief heute und kippte.
 
+### 40. Faktor-Momentum: Reicht bei Faktoren ein einziger Monat Momentum? (`faktormomentum`)
+
+Festgeschrieben am 21.12.2026, vor der ersten Rechnung. Rönkkö und Holmi (2026, SSRN 5333744, Zusammenfassung geöffnet; das PDF war nicht erreichbar, Angaben zu den Daten aus der Zusammenfassung von CXO Advisory, geöffnet): Auf 138 wertgewichteten US-Faktoren ohne Momentum-Faktoren, Juli 1963 bis Dezember 2024, setzt man jeden Monat auf jeden Faktor lang oder kurz, je nach Vorzeichen seiner Rendite im letzten Monat statt im letzten Jahr. Das bringt ein deutliches Alpha, auch wenn man herausrechnet, dass man ohnehin meist auf Faktoren mit positivem Mittel setzt. Der Anteil der Faktoren mit deutlichem Momentum steigt von etwa 20 % auf etwa 40 %. Gegenstimme: Fan, Li, Liao und Liu (2022, Financial Review, geöffnet): Nur 22 bis 27 % der Faktoren zeigen Fortsetzung, und Faktor-Momentum schlägt das einfache Halten derselben Faktoren nicht.
+
+- **Daten:** Open Source Asset Pricing (Chen und Zimmermann, Ausgabe Oktober 2026, CC BY 4.0), wertgewichtete Zehntel, die Lang-kurz-Seite (`PredictorAltPorts_DecilesVW`, port LS), nur Signale der Art „Predictor“. Für das Alpha die Faktoren von Ken French (fünf Faktoren und Momentum, monatlich).
+- **Ohne Momentum:** Weg fallen alle Signale, deren Kürzel „mom“ enthält (Groß- und Kleinschreibung egal), und alle, deren wirtschaftliche Kategorie in SignalDoc Momentum nennt. Die Liste steht im Ergebnis.
+- **Faktoren:** jedes übrige Signal mit mindestens 120 Monaten Daten. Ein Faktor zählt in Monat t, wenn es für t eine Rendite gibt und für die zwölf Monate davor auch.
+- **Strategien, jeden Monat, alle zählenden Faktoren zu gleichen Teilen:** **Ein Monat:** lang, wenn die Rendite in t−1 über null lag, sonst kurz. **Zwölf Monate:** dasselbe mit der Summe von t−12 bis t−1. **Fester Hang (der Tilt):** dasselbe mit dem Mittel aller Monate bis t−1. Ohne Kosten, wie im Paper.
+- **Maßstab:** Alpha in der Regression der Monatsrendite auf die fünf Faktoren von French, Momentum (UMD) und den festen Hang. t-Werte mit Newey-West und 6 Lags. Vor Juli 1963 gibt es nur Markt, SMB, HML und UMD, dann nur diese.
+- **Frage 1, Nachbau:** Hat die Ein-Monat-Strategie von Juli 1963 bis Dezember 2024 ein Alpha über null mit t ≥ 2?
+- **Frage 2, Jahre vor dem Paper:** Hat sie dasselbe von Januar 1927 bis Juni 1963, mit Markt, SMB, HML, UMD und festem Hang, in den Monaten mit mindestens zehn zählenden Faktoren?
+- **Urteil:** Hält, wenn Frage 1 und 2 Ja. Teils, wenn genau eine Ja. Kippt, wenn beide Nein.
+- **Gemeldet dazu:** dasselbe für die Zwölf-Monate-Strategie; Ein Monat minus fester Hang mit t-Wert (die Frage von Fan und Kollegen); der Anteil der Faktoren, deren eigene Ein-Monat- und Zwölf-Monate-Wette t ≥ 2 hat; die Jahre ab 2001; die Monate ab Januar 2025; wie oft ein Faktor die Seite wechselt; Zahl der Faktoren je Zeitraum.
+- **Was schon bekannt war:** die Zahlen aus den beiden Zusammenfassungen oben. Studie `verfall` (Nr. 1) hat mit denselben Daten gezeigt, dass Börsentricks nach der Veröffentlichung schwächer werden. Faktor-Momentum haben wir noch nie gerechnet.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
