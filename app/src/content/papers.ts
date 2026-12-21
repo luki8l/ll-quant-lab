@@ -30,7 +30,6 @@ export const PAPERS: PaperText[] = [
 ]
 export const VERDICT: Record<Verdict, string> = { haelt: 'Hält', teils: 'Teils', kippt: 'Kippt' }
 export const QUEUE = [
-  ['Warnt es, wenn alle Sektoren plötzlich gleich laufen?', 'Mesicek (2026)', 'https://quantpedia.com/correlation-acceleration-detecting-market-stress-through-rising-etf-correlations/'],
   ['Welchen Monat im Quartal sollte man Aktien halten?', 'Vojtko, Dujava (2026)', 'https://quantpedia.com/earnings-calendar-seasonality-in-spy-which-month-of-the-quarter-to-own/'],
   ['Reicht bei Faktoren ein einziger Monat Momentum?', 'Rönkkö, Holmi (2026)', 'https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5333744'],
   ['Soll man verkaufen, wenn die Zinskurve kippt?', 'Fama, French (2019)', 'https://www.pwlcapital.com/wp-content/uploads/2023/11/inverted-yield-curves-and-expected-stock-returns-july-28-2019.pdf'],
