@@ -31,7 +31,6 @@ export const PAPERS: PaperText[] = [
 export const VERDICT: Record<Verdict, string> = { haelt: 'Hält', teils: 'Teils', kippt: 'Kippt' }
 export const QUEUE = [
   ['Soll man verkaufen, wenn die Zinskurve kippt?', 'Fama, French (2019)', 'https://www.pwlcapital.com/wp-content/uploads/2023/11/inverted-yield-curves-and-expected-stock-returns-july-28-2019.pdf'],
-  ['Eine Auszahlung, die nie gekürzt wird', 'Dybvig (1999)', 'https://phildybvig.com/research/papers/ratchet2p.pdf'],
   ['12 % Ausschüttung, aber zu welchem Preis?', 'Israelov, Ndong (2023)', 'https://alphaarchitect.com/covered-calls/'],
   ['Laufen Kurse nach Quartalszahlen noch wochenlang weiter?', 'Martineau (2022)', 'https://cfr.ivo-welch.org/forthcoming/papers/martineau2021rest.pdf'],
   ['Schätzt eine KI die Schwankung besser als eine alte Formel?', 'Brini (2026)', 'https://arxiv.org/pdf/2607.05291'],

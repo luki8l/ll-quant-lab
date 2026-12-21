@@ -537,3 +537,5 @@ svg text.halo { fill: var(--soft); stroke: var(--bg); stroke-width: 4px; paint-o
 .memotabelle.kaufbar small { display: block; color: var(--soft); font-size: 13px; margin-top: 2px }
 .memotabelle.kaufbar span:first-child b { margin-right: 6px }
 .grenze .chips { margin-bottom: 10px }
+.pfade { margin: 14px 0 0 }
+.pfade svg { display: block; width: 100%; margin-top: 10px }

@@ -13,8 +13,9 @@ export interface Artikel {
 
 const ALT: Record<string, [string, Art]> = { endversion: ['Renaissance, Jim Simons', 'Handwerk'], umbau: ['Bridgewater (2012)', 'Depot'], faber: ['Faber (2007)', 'Depot'], tsmom: ['Moskowitz, Ooi, Pedersen (2012)', 'Depot'], volmanaged: ['Moreira, Muir (2017)', 'Depot'], hrp: ['López de Prado (2016)', 'Handwerk'] }
 /** Datum, an dem eine Frage gerechnet wurde, wenn nicht der 20.12.2026. */
-const AM: Record<string, string> = { leitplanken: '2026-12-21', risikoplanken: '2026-12-21' }
+const AM: Record<string, string> = { leitplanken: '2026-12-21', risikoplanken: '2026-12-21', ratsche: '2026-12-21' }
 const NEU: Eintrag[] = ([
+  ['ratsche', 'Schützt Dybvigs Ratsche die Ausgaben, ohne zu viel zu kosten?', 'Dybvig (1999)', 'Depot'],
   ['risikoplanken', 'Kürzen Leitplanken nach dem Risiko des Plans weniger tief?', 'Fitzpatrick, Tharp (Kitces)', 'Depot'],
   ['leitplanken', 'Darf man mehr entnehmen, wenn man in schlechten Jahren kürzt?', 'Guyton, Klinger (2006)', 'Depot'],
   ['insider', 'Wird man bezahlt, wenn man den Käufen der Chefs folgt, die nur selten kaufen?', 'Cohen, Malloy, Pomorski (2012)', 'Aktien'],

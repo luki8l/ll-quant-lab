@@ -34,7 +34,7 @@ def ratsche(a: np.ndarray, s: np.ndarray, p: np.ndarray, starts: np.ndarray, mon
     n, k = monate, len(starts)
     w, preis, S = np.full(k, 100.0), np.ones(k), np.full(k, 100.0 * satz)  # S: Jahresausgabe in Kaufkraft vom Start
     ok, weg = np.ones(k, bool), np.full(k, -1)
-    real, depot, unter, anteil = np.zeros((n, k)), np.zeros((n, k)), np.zeros(k), np.zeros(k)
+    real, depot, unter, anteil, leben = np.zeros((n, k)), np.zeros((n, k)), np.zeros(k), np.zeros(k), np.zeros(k)
     for t in range(n):
         i = starts + t
         S = np.where(ok & (S * preis < R_STERN * w), R_STERN * w / preis, S)
@@ -44,13 +44,19 @@ def ratsche(a: np.ndarray, s: np.ndarray, p: np.ndarray, starts: np.ndarray, mon
         rest = np.where(ok, w - jahr / 12, 0.0)
         geschuetzt = jahr / R
         aktien = np.minimum(K * np.maximum(rest - geschuetzt, 0.0), np.maximum(rest, 0.0))
+        leben += ok
         unter += ok & (rest < geschuetzt)
         anteil += np.where(ok & (rest > 0), aktien / np.where(rest > 0, rest, 1.0), 0.0)
         w = np.where(ok, (aktien * (1 + a[i]) + (rest - aktien) * (1 + s[i])) * (1 - kosten / 12), 0.0)
         real[t] = np.where(ok, S / 12, 0.0)
         depot[t] = w
         preis = preis * (1 + p[i])
-    return {"weg": weg, "real": real, "depot": depot, "unter": unter / n, "anteil": anteil / n, "ende": w / preis}
+    return {"weg": weg, "real": real, "depot": depot, "unter": unter, "anteil": anteil, "leben": leben, "ende": w / preis}
+
+
+def gepoolt(e: dict, name: str) -> float:
+    """Über alle Starts und alle Monate, in denen noch Geld da ist."""
+    return float(e[name].sum() / e["leben"].sum())
 
 
 def klassisch(m: np.ndarray, p: np.ndarray, starts: np.ndarray, monate: int) -> dict:
@@ -98,7 +104,7 @@ def familie(r: dict, d: dict) -> dict:
             tief = min(kr.values())
             zeilen.append({"satz": satz, "reicht": float((e["weg"] < 0).mean()), "erhalten": float((e["ende"] >= 100).mean()), "krisen": {k: round(v, 2) for k, v in kr.items()},
                            "krisentief": tief, "ziel1": bool((e["weg"] < 0).all()), "ziel2": bool(tief >= f["grenze"] * 100),
-                           "anteil": float(np.median(e["anteil"])), "ausgabe_ende": float(np.median(jahre(e["real"])[-1] / jahre(e["real"])[0]))})
+                           "anteil": gepoolt(e, "anteil"), "ausgabe_ende": float(np.mean(jahre(e["real"])[-1] / jahre(e["real"])[0]))})
         beide = [z for z in zeilen if z["ziel1"] and z["ziel2"]]
         aus[name] = {"saetze": zeilen, "hoechster": max(z["satz"] for z in beide) if beide else None,
                      "bei_3": next(z for z in zeilen if abs(z["satz"] - f["satz"]) < 1e-9)}
@@ -123,12 +129,12 @@ def rechnen() -> dict:
         e = ratsche(a, sicher, p, starts, n, satz)
         je = jahre(e["real"])
         vergleich[name] = {"satz": satz, "reicht": float((e["weg"] < 0).mean()), "weniger": float((je.sum(axis=0) < jk.sum(axis=0)).mean()),
-                           "ausgabe_ende": float(np.median(je[-1] / je[0])), "unter": float(np.mean(e["unter"])), "anteil": float(np.median(e["anteil"]))}
+                           "ausgabe_ende": float(np.mean(je[-1] / je[0])), "unter": gepoolt(e, "unter"), "anteil": gepoolt(e, "anteil")}
     # Nachtrag: Starts im Jahr 1950, 40 Jahre bis 1990, etwa der Zeitraum der Bilder im Paper. Ändert kein Urteil.
     o = (int(d["start"][:4]), 1950)
     i50 = (o[1] - o[0]) * 12
     sel = slice(i50, i50 + 12)
-    original = {"starts": "1950", "reicht": float((haupt["weg"][sel] < 0).mean()), "unter": float(haupt["unter"][sel].max()),
+    original = {"starts": "1950", "reicht": float((haupt["weg"][sel] < 0).mean()), "unter": float(haupt["unter"][sel].sum() / haupt["leben"][sel].sum()),
                 "ausgabe_ende_min": float((jr[-1, sel] / jr[0, sel]).min()), "ausgabe_ende_max": float((jr[-1, sel] / jr[0, sel]).max()),
                 "klassisch_tief": float((jk[:, sel].min(axis=0) / jk[0, sel]).max()), "summe_verhaeltnis": float(np.median(jr[:, sel].sum(axis=0) / jk[:, sel].sum(axis=0)))}
     real = lambda x, i, j: float(np.prod(1 + x[i:j]) ** (12 / (j - i)) / np.prod(1 + p[i:j]) ** (12 / (j - i)) - 1)  # noqa: E731
@@ -138,10 +144,11 @@ def rechnen() -> dict:
         "starts": len(starts), "jahre": JAHRE, "satz": SATZ, "r": R, "r_stern": R_STERN, "k": K,
         "reicht": reicht, "weniger": weniger, "aufgebraucht": int((haupt["weg"] >= 0).sum()),
         "frueheste_pleite": int(haupt["weg"][schlimm]) if haupt["weg"][schlimm] >= 0 else None, "frueheste_pleite_start": monat(d["start"], schlimm) if haupt["weg"][schlimm] >= 0 else None,
-        "ausgabe_ende_ratsche": float(np.median(jr[-1] / jr[0])), "ausgabe_ende_klassisch": float(np.median(jk[-1] / jk[0])),
+        "ausgabe_ende_ratsche": float(np.mean(jr[-1] / jr[0])), "ausgabe_ende_klassisch": float(np.mean(jk[-1] / jk[0])),
+        "ausgabe_ende_ueberlebende": float(np.mean((jr[-1] / jr[0])[haupt["weg"] < 0])), "summe_verhaeltnis": float(np.median(jr.sum(axis=0) / jk.sum(axis=0))),
         "summe_ratsche": float(np.median(jr.sum(axis=0))), "summe_klassisch": float(np.median(jk.sum(axis=0))),
         "klassisch_minus10": float((fall < 0.90).mean()), "klassisch_minus25": float((fall < 0.75).mean()), "klassisch_tief": float(fall.min()),
-        "unter": float(np.mean(haupt["unter"])), "unter_je": float((haupt["unter"] > 0).mean()), "anteil": float(np.median(haupt["anteil"])),
+        "unter": gepoolt(haupt, "unter"), "unter_je": float((haupt["unter"] > 0).mean()), "anteil": gepoolt(haupt, "anteil"),
         "erhalten_ratsche": float((haupt["ende"] >= 100).mean()), "erhalten_klassisch": float((klass["ende"] >= 100).mean()),
         "vergleich": vergleich, "original": original, "cash_real": cash_real, "erster_start": monat(d["start"], 0), "letzter_start": monat(d["start"], len(starts) - 1),
     }

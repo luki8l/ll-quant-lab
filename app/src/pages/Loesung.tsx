@@ -3,6 +3,7 @@ import t1 from '../data/fallstudie.json'
 import t2 from '../data/loesung.json'
 import t3 from '../data/preis.json'
 import kb from '../data/kaufbar.json'
+import { familie as rf, urteil as rUrteil } from '../data/studien/ratsche.json'
 import { num, pct, usd } from '../lib/fmt'
 import { Glaeser, GRAU, Wahl, Zahlen } from '../parts/Bilder'
 
@@ -30,7 +31,7 @@ export function Loesung() {
   return (
     <article className="fallstudie loesung">
       <section className="pad">
-        <p className="kicker">Fallstudie · Teil 2 bis 4 · Familie erfunden, Zahlen echt</p>
+        <p className="kicker">Fallstudie · Teil 2 bis 5 · Familie erfunden, Zahlen echt</p>
         <h1>Die Lösung für Familie Berger</h1>
         <p className="lead">In <a href="#fallstudie">Teil 1</a> hat kein Mix alle drei Ziele geschafft. Hier gehen wir das Problem zweimal an: erst mit einem Notausgang für den Crash, dann mit jedem Mix, den es gibt. Am Ende steht keine Wunderformel, sondern der genaue Preis, den die Familie zahlen muss.</p>
         <Zahlen liste={[['Varianten gerechnet', num(t3.varianten, 0)], [`Mit Ziel 1 und 2 bei ${pct(f.satz, 1)}`, num(t3.beide_bei_3, 0)], ['Höchste Entnahme mit kaufbaren Anlagen', KP1 ? pct(KP1.satz, 1) : 'keine']]} />
@@ -103,6 +104,14 @@ export function Loesung() {
       </section>
 
       <section className="pad">
+        <p className="kicker">Teil 5</p>
+        <h2>Und eine Ausgabe, die nie gekürzt wird?</h2>
+        <p className="lead">Dybvig (1999) schlägt vor, die Ausgabe nie zu kürzen. Ein Teil des Depots liegt sicher und bezahlt sie, nur der Rest liegt in Aktien. Wir haben das als eigene Studie nachgebaut{rUrteil === 'kippt' ? ', und sie kippt' : ''}.</p>
+        <p>{rf.cash.hoechster == null ? `Für die Bergers schafft die Regel bei keinem Satz zwischen 1,0 und 3,5 % die ersten beiden Ziele.` : `Für die Bergers schafft die Regel beide Ziele bis ${pct(rf.cash.hoechster, 1)}.`} Bei {pct(rf.cash.bei_3.satz, 1)} hält zwar die Schmerzgrenze, weil fast alles in Cash liegt. Aber Cash brachte über die Inflation hinaus fast nichts, und das Geld reicht dann {rf.cash.bei_3.reicht === 0 ? 'in keinem einzigen Start' : `nur in ${p1(rf.cash.bei_3.reicht)} der Starts`}. {rf.antwort ? '' : `Die ${pct(rf.teil4, 1)} aus Teil 4 bleiben der bessere Weg.`}</p>
+        <p className="memolink"><a href="#ratsche">Zur Studie über die Ratsche</a></p>
+      </section>
+
+      <section className="pad dark">
         <h2>Die fertige Anlagerichtlinie</h2>
         <p className="lead">So legen wir sie der Familie vor, nur mit Anlagen, die man kaufen kann. Sie unterschreibt eine von zwei Varianten. Die dritte, gefühlte Variante, {pct(f.satz, 1)} Entnahme und ein ruhiges Depot, gibt es nicht.</p>
         <dl className="richtlinie">
@@ -116,7 +125,7 @@ export function Loesung() {
         <p className="note">Notausgang und Überprüfung sind unser Vorschlag für das Gespräch, sie wurden nicht gerechnet.</p>
       </section>
 
-      <section className="pad dark">
+      <section className="pad">
         <h2>Was du dabei wissen musst</h2>
         <ul className="punkte">
           <li>Wer {num(t3.varianten, 0)} Varianten prüft, findet immer eine, die zufällig gut aussieht. Deshalb zählen wir offen, wie viele Varianten ein Ziel schaffen, und nicht nur die beste.</li>
@@ -124,7 +133,7 @@ export function Loesung() {
           <li>1929 ist ein einziger Pfad. Ein neuer Crash kann schneller kommen, als jeder Notausgang reagiert.</li>
           <li>Die Startmonate überlappen sich. Es gibt also viel weniger wirklich verschiedene Fälle, als die Zahl der Startmonate vermuten lässt.</li>
           <li>Vor 1934 bringt Cash in den Daten keine Zinsen. Damals gab es kleine Zinsen, der Notausgang sieht 1929 also eher etwas zu schlecht aus.</li>
-          <li>Ein zweiter Agent hat Teil 2, 3 und 4 unabhängig nachgerechnet, nur nach den Regeln.</li>
+          <li>Ein zweiter Agent hat Teil 2 bis 5 unabhängig nachgerechnet, nur nach den Regeln.</li>
           <li>Die Familie ist erfunden. Nichts davon ist eine Anlageberatung.</li>
         </ul>
         <p className="note">Weiter: <a href="#fallstudie">Teil 1 der Fallstudie</a>, <a href="#entnahme">Entnahme-Rechner</a> für eigene Mixe, <a href="#krisen">Krisen-Simulator</a> für 1929 Monat für Monat.</p>
