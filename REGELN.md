@@ -1066,6 +1066,23 @@ Festgeschrieben am 21.12.2026, vor der ersten Rechnung. Guyton und Klinger (2006
 - Lesarten: Die Entnahmeregel lässt die Anpassung auch bei fallenden Preisen ausfallen, der Betrag bleibt dann gleich. Der tiefste Depotauszug zählt den Startwert 100 mit.
 - Ein zweiter Agent hat alles mit eigenem Code nachgerechnet und kam auf dieselben Zahlen: Das Geld reicht in 100 % der Starts, das Einkommen fiel in 60,4 % um mehr als 25 %, am tiefsten auf 30,0 % (Start März 1965). Familienfrage: Nein. Er zählt den Startwert beim Depotauszug nicht mit, deshalb steht bei Vier Viertel 1973 bei ihm 102,3 statt 100. Der Deckel von 6 % bei der Inflation griff in 19,6 % der Jahre.
 
+### 33. Risiko-Leitplanken: Kürzen Leitplanken nach dem Risiko des Plans weniger tief? (`risikoplanken`)
+
+Festgeschrieben am 21.12.2026, vor der ersten Rechnung. Fitzpatrick und Tharp (Kitces, geöffnet) schlagen statt fester Grenzen beim Entnahmesatz Leitplanken nach der Erfolgswahrscheinlichkeit des ganzen Plans vor: Start bei 80 %, steigt die Wahrscheinlichkeit auf 100 %, wird die Entnahme auf das 80-%-Niveau erhöht, fällt sie auf 25 %, wird sie auf das 45-%-Niveau gekürzt. In ihren vier Beispielen kürzt das viel weniger als Guyton und Klinger, etwa 8 % statt 45 % bei Start 1936. Gegenseite: die Regeln von Guyton und Klinger aus Nr. 32, und dass die Methode an Annahmen über künftige Renditen hängt. Wie sie die Wahrscheinlichkeit rechnen, steht im Artikel nicht. Wir legen es hier fest.
+
+- **Daten und Mix wie Nr. 32:** Monatsrenditen aus `krisen.json`, 65 % US-Aktien und 35 % US-Staatsanleihen, jeden Monat zurückgestellt, keine Kosten, 40 Jahre, jeder Startmonat mit 40 vollen Jahren.
+- **Erfolgswahrscheinlichkeit P(w, h):** Anteil von 10.000 erfundenen Verläufen, in denen eine gleichbleibende Entnahme in Kaufkraft von w des heutigen Depots h Jahre lang reicht. Jährliche Schritte, Entnahme am Jahresanfang. Die Jahresrenditen in Kaufkraft sind unabhängig und lognormal, Mittel und Schwankung der logarithmierten Monatsrenditen des Mix in Kaufkraft über die ganzen Daten (Januar 1926 bis November 2026), mal 12 und mal Wurzel aus 12. Kosten werden vom Mittel abgezogen. Fester Zufallsstart 33. Gitter für w: 0 bis 20 % in Schritten von 0,05 Prozentpunkten.
+- **Das weiß zu viel:** Die Kennzahlen kommen aus der ganzen Geschichte, auch aus Jahren nach dem jeweiligen Start. So haben es auch Guyton und Klinger gemacht. Als Gegenprobe rechnen wir alles noch einmal mit einem Prozentpunkt weniger Rendite im Jahr. Die Gegenprobe zählt nicht fürs Urteil.
+- **Start:** Die erste Jahresentnahme ist der größte Satz auf dem Gitter mit P ≥ 80 % über 40 Jahre, mal 100.
+- **Am Anfang jedes Jahres ab dem zweiten:** Erst steigt der Jahresbetrag voll mit den Verbraucherpreisen der letzten zwölf Monate. Dann wird P für den heutigen Satz (Jahresbetrag geteilt durch Depot) und die Restjahre gerechnet. Ist P = 100 %, wird der Betrag auf den größten Satz mit P ≥ 80 % gesetzt. Ist P ≤ 25 %, auf den größten Satz mit P ≥ 45 %. Sonst bleibt er.
+- **Auszahlung:** jeden Monat ein Zwölftel am Monatsanfang. Reicht das Depot nicht für eine volle Rate, ist das Geld aufgebraucht.
+- **Frage 1:** Reicht das Geld 40 Jahre lang in mindestens 99 % der Starts?
+- **Frage 2:** Liegt das Einkommen in Kaufkraft in höchstens 10 % der Starts irgendwann mehr als 25 % unter dem ersten Jahr?
+- **Urteil:** Hält, wenn Frage 1 und Frage 2 Ja. Teils, wenn Frage 1 Ja und Frage 2 Nein, aber der Anteil mit mehr als 25 % Kürzung kleiner ist als bei Guyton und Klinger in Nr. 32 (60,4 %). Kippt sonst.
+- **Zum Vergleich:** Startsatz, tiefstes Einkommen und Median des tiefsten Einkommens, Anteil „Vermögen erhalten“, und dieselben Zahlen für Nr. 32.
+- **Familienfrage wie in Nr. 32,** nicht Teil des Urteils: Familie Berger startet mit ihrem Bedarf von 3,0 %, dann dieselben Risiko-Leitplanken mit P für ihren Mix, 0,6 % Kosten, 50 Jahre. Ja, wenn mindestens ein Mix alles drei schafft: Das Geld reicht in allen Starts, die Schmerzgrenze hält (Depotauszug in den ersten fünf Jahren jeder Krise nie unter 70, Startwert zählt mit), das Einkommen fällt in Kaufkraft in keinem Start unter 75 % des ersten Jahres.
+- **Was schon bekannt war:** alle Ergebnisse von Nr. 32 und der Fallstudie. Mit Guyton und Klinger fiel das Depot 1929 bei jedem Mix fast genauso tief wie mit festem Betrag, und das Einkommen fiel bei jedem Mix unter 75 %.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
