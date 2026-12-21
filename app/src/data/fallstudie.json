@@ -1,0 +1,365 @@
+{
+ "start": "1926-01",
+ "ende": "2026-11",
+ "familie": {
+  "vermoegen": 40000000,
+  "bedarf": 1200000,
+  "kosten": 0.006,
+  "jahre": 50,
+  "grenze": 0.7,
+  "krisenmonate": 60,
+  "satz": 0.03
+ },
+ "kandidaten": [
+  {
+   "name": "Nur Aktien",
+   "mix": [
+    100,
+    0,
+    0,
+    0,
+    0
+   ],
+   "reicht": 0.993464,
+   "erhalten": 0.957516,
+   "sicher": 0.026,
+   "sicher90": 0.035,
+   "schlimmster": 45,
+   "schlimmster_weg": 302,
+   "mitte_ende": 759.9585,
+   "krisen": {
+    "1929": {
+     "tief": 15.2098,
+     "wann": 33,
+     "monate": 60
+    },
+    "1973": {
+     "tief": 55.4776,
+     "wann": 23,
+     "monate": 60
+    },
+    "1987": {
+     "tief": 72.9778,
+     "wann": 4,
+     "monate": 60
+    },
+    "2000": {
+     "tief": 51.6877,
+     "wann": 30,
+     "monate": 60
+    },
+    "2008": {
+     "tief": 47.6709,
+     "wann": 17,
+     "monate": 60
+    },
+    "2020": {
+     "tief": 80.6903,
+     "wann": 2,
+     "monate": 60
+    },
+    "2022": {
+     "tief": 78.0276,
+     "wann": 10,
+     "monate": 59
+    }
+   },
+   "schlimmste_krise": "1929",
+   "krisentief": 15.2098,
+   "ziel1": false,
+   "ziel2": false
+  },
+  {
+   "name": "80/20",
+   "mix": [
+    80,
+    20,
+    0,
+    0,
+    0
+   ],
+   "reicht": 1.0,
+   "erhalten": 0.906863,
+   "sicher": 0.03,
+   "sicher90": 0.034,
+   "schlimmster": 45,
+   "schlimmster_weg": null,
+   "mitte_ende": 415.6037,
+   "krisen": {
+    "1929": {
+     "tief": 23.0956,
+     "wann": 33,
+     "monate": 60
+    },
+    "1973": {
+     "tief": 62.6383,
+     "wann": 23,
+     "monate": 60
+    },
+    "1987": {
+     "tief": 78.0852,
+     "wann": 4,
+     "monate": 60
+    },
+    "2000": {
+     "tief": 61.9393,
+     "wann": 30,
+     "monate": 60
+    },
+    "2008": {
+     "tief": 57.4453,
+     "wann": 17,
+     "monate": 60
+    },
+    "2020": {
+     "tief": 86.0837,
+     "wann": 2,
+     "monate": 60
+    },
+    "2022": {
+     "tief": 78.3715,
+     "wann": 10,
+     "monate": 59
+    }
+   },
+   "schlimmste_krise": "1929",
+   "krisentief": 23.0956,
+   "ziel1": true,
+   "ziel2": false
+  },
+  {
+   "name": "60/40",
+   "mix": [
+    60,
+    40,
+    0,
+    0,
+    0
+   ],
+   "reicht": 0.995098,
+   "erhalten": 0.776144,
+   "sicher": 0.029,
+   "sicher90": 0.032,
+   "schlimmster": 479,
+   "schlimmster_weg": 592,
+   "mitte_ende": 187.9177,
+   "krisen": {
+    "1929": {
+     "tief": 34.2141,
+     "wann": 33,
+     "monate": 60
+    },
+    "1973": {
+     "tief": 69.8611,
+     "wann": 20,
+     "monate": 60
+    },
+    "1987": {
+     "tief": 83.3673,
+     "wann": 4,
+     "monate": 60
+    },
+    "2000": {
+     "tief": 73.7595,
+     "wann": 30,
+     "monate": 60
+    },
+    "2008": {
+     "tief": 68.8433,
+     "wann": 17,
+     "monate": 60
+    },
+    "2020": {
+     "tief": 91.5252,
+     "wann": 2,
+     "monate": 60
+    },
+    "2022": {
+     "tief": 78.6746,
+     "wann": 10,
+     "monate": 59
+    }
+   },
+   "schlimmste_krise": "1929",
+   "krisentief": 34.2141,
+   "ziel1": false,
+   "ziel2": false
+  },
+  {
+   "name": "40/60",
+   "mix": [
+    40,
+    60,
+    0,
+    0,
+    0
+   ],
+   "reicht": 0.848039,
+   "erhalten": 0.30719,
+   "sicher": 0.025,
+   "sicher90": 0.029,
+   "schlimmster": 473,
+   "schlimmster_weg": 488,
+   "mitte_ende": 52.0679,
+   "krisen": {
+    "1929": {
+     "tief": 49.6307,
+     "wann": 33,
+     "monate": 60
+    },
+    "1973": {
+     "tief": 77.3846,
+     "wann": 20,
+     "monate": 60
+    },
+    "1987": {
+     "tief": 88.8247,
+     "wann": 4,
+     "monate": 60
+    },
+    "2000": {
+     "tief": 87.1555,
+     "wann": 23,
+     "monate": 60
+    },
+    "2008": {
+     "tief": 82.0814,
+     "wann": 17,
+     "monate": 60
+    },
+    "2020": {
+     "tief": 89.8257,
+     "wann": 33,
+     "monate": 60
+    },
+    "2022": {
+     "tief": 78.9365,
+     "wann": 10,
+     "monate": 59
+    }
+   },
+   "schlimmste_krise": "1929",
+   "krisentief": 49.6307,
+   "ziel1": false,
+   "ziel2": false
+  },
+  {
+   "name": "Vier Viertel",
+   "mix": [
+    25,
+    25,
+    25,
+    0,
+    25
+   ],
+   "reicht": 0.673203,
+   "erhalten": 0.098039,
+   "sicher": 0.019,
+   "sicher90": 0.022,
+   "schlimmster": 134,
+   "schlimmster_weg": 345,
+   "mitte_ende": 39.6736,
+   "krisen": {
+    "1929": {
+     "tief": 62.0217,
+     "wann": 33,
+     "monate": 60
+    },
+    "1973": {
+     "tief": 100.0,
+     "wann": 0,
+     "monate": 60
+    },
+    "1987": {
+     "tief": 93.4338,
+     "wann": 13,
+     "monate": 60
+    },
+    "2000": {
+     "tief": 91.7383,
+     "wann": 26,
+     "monate": 60
+    },
+    "2008": {
+     "tief": 88.4818,
+     "wann": 13,
+     "monate": 60
+    },
+    "2020": {
+     "tief": 93.8825,
+     "wann": 33,
+     "monate": 60
+    },
+    "2022": {
+     "tief": 86.2161,
+     "wann": 10,
+     "monate": 59
+    }
+   },
+   "schlimmste_krise": "1929",
+   "krisentief": 62.0217,
+   "ziel1": false,
+   "ziel2": false
+  },
+  {
+   "name": "Familienmix",
+   "mix": [
+    50,
+    30,
+    10,
+    0,
+    10
+   ],
+   "reicht": 0.982026,
+   "erhalten": 0.635621,
+   "sicher": 0.028,
+   "sicher90": 0.033,
+   "schlimmster": 134,
+   "schlimmster_weg": 532,
+   "mitte_ende": 134.9258,
+   "krisen": {
+    "1929": {
+     "tief": 40.5686,
+     "wann": 33,
+     "monate": 60
+    },
+    "1973": {
+     "tief": 82.0959,
+     "wann": 20,
+     "monate": 60
+    },
+    "1987": {
+     "tief": 86.4188,
+     "wann": 4,
+     "monate": 60
+    },
+    "2000": {
+     "tief": 78.5665,
+     "wann": 30,
+     "monate": 60
+    },
+    "2008": {
+     "tief": 74.2329,
+     "wann": 17,
+     "monate": 60
+    },
+    "2020": {
+     "tief": 92.7759,
+     "wann": 2,
+     "monate": 60
+    },
+    "2022": {
+     "tief": 81.5815,
+     "wann": 10,
+     "monate": 59
+    }
+   },
+   "schlimmste_krise": "1929",
+   "krisentief": 40.5686,
+   "ziel1": false,
+   "ziel2": false
+  }
+ ],
+ "sieger": "Vier Viertel",
+ "weg": "keiner"
+}

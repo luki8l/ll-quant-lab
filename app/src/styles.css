@@ -479,3 +479,32 @@ svg text.halo { fill: var(--soft); stroke: var(--bg); stroke-width: 4px; paint-o
 .stuecke a:hover { border-color: var(--ink) }
 .stuecke strong { display: block; font-size: 18px; margin-bottom: 4px }
 .stuecke span { color: var(--soft); font-size: 15px; line-height: 1.45 }
+.fallstudie section > p, .fallstudie .kasten, .fallstudie .ziele, .fallstudie .richtlinie { max-width: 720px }
+.fallstudie section > p + p { margin-top: 12px }
+.fallstudie .kicker { color: var(--soft); font-size: 14px; font-weight: 500; margin-bottom: 6px }
+.ziele { display: grid; gap: 10px; margin-top: 12px; padding-left: 22px }
+.fallstudie .kasten { margin-top: 24px; padding: 18px 20px; border: 1.5px solid var(--ink); border-radius: 16px }
+.fallstudie .kasten p + p { margin-top: 8px }
+.memotabelle.kandidaten > div { grid-template-columns: 1.7fr 1fr 1fr 0.8fr }
+.memotabelle.kandidaten small { display: block; color: var(--soft); font-size: 13px; margin-top: 2px }
+.memotabelle.kandidaten .sieger b { text-decoration: underline; text-underline-offset: 3px }
+.memotabelle i { font-style: normal; font-weight: 700; margin-right: 4px; color: var(--soft) }
+.memotabelle i.ja { color: var(--ink) }
+.memotabelle.krisentabelle { max-width: 860px }
+.memotabelle.krisentabelle > div { grid-template-columns: 1.4fr repeat(7, 1fr) }
+.memotabelle.krisentabelle .unter { background: var(--line); border-radius: 6px; font-weight: 600 }
+.memotabelle.krisentabelle span { padding: 2px 4px }
+@media (max-width: 520px) { .memotabelle.kandidaten > div { grid-template-columns: 1.3fr 1fr 0.9fr 0.8fr } .memotabelle.krisentabelle > div { font-size: 12px; gap: 2px; grid-template-columns: 1.2fr repeat(7, 1fr) } }
+.streuung { display: block; width: 100%; margin-top: 18px }
+.optionen { margin-top: 18px }
+.optionen > li > div { height: 100%; padding: 16px 18px; border: 1.5px solid var(--line); border-radius: 16px }
+.optionen strong { display: block; font-size: 17px; margin-bottom: 6px }
+.optionen span { color: var(--soft); font-size: 15px; line-height: 1.5 }
+.richtlinie { display: grid; margin-top: 16px }
+.richtlinie > div { display: grid; grid-template-columns: 150px 1fr; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line) }
+.richtlinie dt { font-weight: 600 }
+@media (max-width: 520px) { .richtlinie > div { grid-template-columns: 1fr; gap: 4px } }
+.richtlinie dd, .richtlinie dt { white-space: normal; min-width: 0; font-size: 16px; font-family: inherit; font-weight: inherit }
+.richtlinie dt { font-weight: 600 }
+.memotabelle > div > span { min-width: 0; overflow-wrap: anywhere }
+.streuung + p { margin-top: 14px }

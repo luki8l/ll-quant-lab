@@ -60,6 +60,11 @@ Das Projekt wächst wie ein Blog: Lukas bringt ein Paper oder eine Idee, wir tes
 - Seit 21.12.2026, unter dem Krisen-Tab (`#entnahme`), Umschalter `app/src/parts/Umschalter.tsx`. Seite `app/src/pages/Entnahme.tsx`, Rechenkern `app/src/lib/entnahme.ts`, derselbe in `lab/entnahme.py`. Regeln in `REGELN.md`, kein Urteil.
 - Wer einen Kern ändert, ändert beide: `python -m lab.entnahme` schreibt die Prüfwerte nach `app/src/data/entnahme.json`, dann in `app/`: `npx esbuild scripts/pruef-entnahme.ts --bundle --platform=node --outfile=/tmp/p.cjs && node /tmp/p.cjs`. Test `tests/test_entnahme.py`.
 
+## Familien-Fallstudie
+
+- Seit 21.12.2026, unter dem Mischen-Tab (`#fallstudie`), Seite `app/src/pages/Fallstudie.tsx`. Rechnung `lab/fallstudie.py` (nutzt `lab/entnahme.py`), Ergebnis `app/src/data/fallstudie.json`, Test `tests/test_fallstudie.py`. Regeln in `REGELN.md`, die Familie ist erfunden.
+- Ergebnis nach der Regel: Kein Mix hält die Schmerzgrenze (1929), deshalb gewinnt die Notlösung. Die Regel nicht nachträglich ändern, Änderungen nur als Nachtrag.
+
 ## Projekt-Seite
 
 - `#projekt`, `app/src/pages/Projekt.tsx`, Link „Über das Projekt“ oben im Kopf. Für Bewerbungen gedacht. Zahlen kommen aus `blog.ts`, `urteile.json` und `bilanz.json`, nie abtippen.

@@ -36,6 +36,7 @@ export function Mischen({ live }: { live: Live }) {
       <section className="pad">
         <h1>Misch dein Familienportfolio</h1>
         <p className="lead">Vier Fonds, ein Becher. Schieb die Anteile und sieh sofort, was mit Rendite und Risiko passiert.</p>
+        <p className="memolink"><a href="#fallstudie">Fallstudie: Eine Familie, ihr Vermögen und drei Ziele, die sich beißen</a></p>
         <div className="mixer">
           <canvas ref={glass} role="img" aria-label={`Mischung: ${TX.map((t, i) => `${t.name} ${pct(w[i], 0)}`).join(', ')}`} />
           <div className="taps">

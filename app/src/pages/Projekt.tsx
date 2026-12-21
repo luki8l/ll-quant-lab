@@ -24,6 +24,7 @@ const STUECKE: [string, string, string][] = [
   ['#krisen', 'Krisen-Simulator', `${Object.keys(TEXTE).length} Krisen seit 1929 durchspielen, mit einem Knopf zum Aussteigen.`],
   ['#entnahme', 'Entnahme-Rechner', 'Wie viel eine Familie jedes Jahr entnehmen kann, geprüft an jedem Startmonat seit 1926.'],
   ['#aktien', 'Aktien-Duelle', `${aktien.duelle.length * 2} Aktien in ${aktien.duelle.length} Branchen: Wie viel Wachstum steckt im Preis?`],
+  ['#fallstudie', 'Fallstudie Familie Berger', 'Eine erfundene Familie, echte Daten seit 1926: Ziele, sechs Mixe, eine Anlagerichtlinie und ein ehrlicher Zielkonflikt.'],
   ['#memo-cost', 'Memo: Costco', 'Geschäft, Konkurrenz, Bewertung, Risiken und sechs Kipp-Punkte, die sich nicht mehr ändern lassen.'],
 ]
 
