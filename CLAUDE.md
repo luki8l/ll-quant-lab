@@ -43,15 +43,26 @@ Das Projekt wächst wie ein Blog: Lukas bringt ein Paper oder eine Idee, wir tes
 - Im Test waren Elliott, Haltezonen und Blasen-Formel nicht besser als Zufall. Neben jeder Dreh-Chance steht deshalb die Zufallsquote, und Texte versprechen nichts anderes.
 - Im Repo stehen nur gerechnete Zonen in Dollar und Abstände in Prozent, nie der Kurs selbst.
 
-## Für später gemerkt
+## Aktien-Memos
 
-- **Langes Investment-Memo zu einer der 20 Aktien** (Lukas, 20.12.2026: erst mal aufschreiben). Geschäft, Konkurrenz, Bewertung, Risiken und was die These kippen würde. Welche Aktie, entscheidet Lukas.
+- Seit 21.12.2026: Costco (Lukas hat gewählt). Text `app/src/content/memos/cost.tsx`, Route `#memo-cost`, Link auf der Aktienseite. Regeln in `REGELN.md`, Abschnitt Aktien-Memo.
+- Jede Zahl zum Geschäft steht mit Quelle in `app/src/data/memo/cost.json`, nur geöffnete Quellen. Bewertung nur aus `aktien.json`.
+- Kipp-Punkte stehen in `REGELN.md` und werden nie geändert. Prüfen am 18.06.2027 und 18.12.2027, zusammen mit `thesen/`.
 
 ## Krisen-Simulator
 
 - Seite „Krisen“: `app/src/pages/Krisen.tsx`, Texte in `app/src/content/krisen.ts`, Rechenkern `app/src/lib/krisen.ts`, Daten `lab/studien/krisen.py`. Regeln in `REGELN.md`, kein Urteil.
 - Nur frei nutzbare Monatsreihen, keine Kurse von Yahoo. Wer den Rechenkern ändert, vergleicht ihn mit `pruef` im JSON (kommt aus `verlauf()` in Python).
 - Anlagen sind grau, nur unsere Fonds haben Farben.
+
+## Entnahme-Rechner
+
+- Seit 21.12.2026, unter dem Krisen-Tab (`#entnahme`), Umschalter `app/src/parts/Umschalter.tsx`. Seite `app/src/pages/Entnahme.tsx`, Rechenkern `app/src/lib/entnahme.ts`, derselbe in `lab/entnahme.py`. Regeln in `REGELN.md`, kein Urteil.
+- Wer einen Kern ändert, ändert beide: `python -m lab.entnahme` schreibt die Prüfwerte nach `app/src/data/entnahme.json`, dann in `app/`: `npx esbuild scripts/pruef-entnahme.ts --bundle --platform=node --outfile=/tmp/p.cjs && node /tmp/p.cjs`. Test `tests/test_entnahme.py`.
+
+## Projekt-Seite
+
+- `#projekt`, `app/src/pages/Projekt.tsx`, Link „Über das Projekt“ oben im Kopf. Für Bewerbungen gedacht. Zahlen kommen aus `blog.ts`, `urteile.json` und `bilanz.json`, nie abtippen.
 
 ## Stil der App
 

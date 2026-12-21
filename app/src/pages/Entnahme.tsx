@@ -55,7 +55,7 @@ export function Entnahme() {
           ]} />
           <p className="note">{anteil ? `Links: Wie weit das Einkommen in Kaufkraft im schlimmsten Monat unter dem ersten Monat lag, über alle ${num(e.starts, 0)} Starts.` : `Links: Bei wie vielen der ${num(e.starts, 0)} Starts das Geld ${w.jahre} Jahre lang gereicht hat.`} Rechts: Wie oft am Ende in Kaufkraft noch mindestens die 100 Dollar vom Start da waren. Das ist das Ziel, wenn das Vermögen auch die nächste Generation tragen soll.</p>
           <Zahlen liste={[['Höchster sicherer Satz', pct(e.sicher, 1)], ['Reicht in 90 % der Fälle', pct(e.sicher90, 1)], ['Schlechtester Start', monthYear(`${monat(e.schlimmster)}-01`)]]} />
-          <p className="note">Sicher heißt hier: Mit festem Betrag hätte das Geld bei jedem Start seit 1926 {w.jahre} Jahre gereicht, mit diesem Mix und diesen Kosten. {e.schlimmster_weg == null ? 'Beim schlechtesten Start war am Ende am wenigsten übrig.' : `Beim schlechtesten Start war das Geld nach ${jahre(e.schlimmster_weg)} weg.`}</p>
+          <p className="note">{anteil ? 'Diese drei Zahlen gelten zum Vergleich für den festen Betrag. ' : ''}Sicher heißt hier: Mit festem Betrag hätte das Geld bei jedem Start seit 1926 {w.jahre} Jahre gereicht, mit diesem Mix und diesen Kosten. {e.schlimmster_weg == null ? 'Beim schlechtesten Start war am Ende am wenigsten übrig.' : `Beim schlechtesten Start war das Geld nach ${jahre(e.schlimmster_weg)} weg.`}</p>
         </>}
       </section>
       {summe > 0 && <section className="pad dark">

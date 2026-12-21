@@ -6,6 +6,7 @@ import { Aktien } from './pages/Aktien'
 import { Fonds } from './pages/Fonds'
 import { Mischen } from './pages/Mischen'
 import { Papers } from './pages/Papers'
+import { Projekt } from './pages/Projekt'
 
 const Krisen = lazy(() => import('./pages/Krisen').then((m) => ({ default: m.Krisen })))
 const MemoCost = lazy(() => import('./content/memos/cost').then((m) => ({ default: m.MemoCost })))
@@ -18,6 +19,7 @@ const read = (): [Tab, string | null] => {
   if (EINTRAEGE.some((p) => p.id === h) || h === 'warteschlange') return ['papers', h]
   if (h === 'zonen' || h === 'kaufzonen' || h === 'memo-cost') return ['aktien', h]
   if (h === 'entnahme') return ['krisen', h]
+  if (h === 'projekt') return ['fonds', h]
   return [TABS.some((t) => t[0] === h) ? (h as Tab) : 'fonds', null]
 }
 
@@ -26,13 +28,14 @@ export function App() {
   useEffect(() => { const f = () => setRoute(read()); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
   useEffect(() => { loadLive().then(setLive, () => setErr(true)) }, [])
   useEffect(() => { if (target === 'warteschlange' || target === 'zonen' || target === 'kaufzonen') document.getElementById(target)?.scrollIntoView(); else scrollTo(0, 0) }, [tab, target])
-  const entnahme = tab === 'krisen' && target === 'entnahme', needs = tab === 'fonds' || tab === 'mischen' || (tab === 'krisen' && !entnahme)
+  const projekt = target === 'projekt', entnahme = tab === 'krisen' && target === 'entnahme', needs = (tab === 'fonds' && !projekt) || tab === 'mischen' || (tab === 'krisen' && !entnahme)
   return (
     <>
-      <header><a className="brand" href="#fonds">LL Quant Lab</a><nav aria-label="Bereiche">{TABS.map(([id, n, p]) => <a key={id} href={`#${id}`} aria-current={tab === id ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={p} /></svg>{n}</a>)}</nav></header>
+      <header><div className="kopfzeile"><a className="brand" href="#fonds">LL Quant Lab</a><a className="ueber" href="#projekt" aria-current={projekt ? 'page' : undefined}>Über das Projekt</a></div><nav aria-label="Bereiche">{TABS.map(([id, n, p]) => <a key={id} href={`#${id}`} aria-current={tab === id && !projekt ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={p} /></svg>{n}</a>)}</nav></header>
       <main>
         {needs && !live && <section className="pad"><h1>{err ? 'Die Fondsdaten fehlen gerade' : 'Das Labor wird aufgebaut'}</h1><p className="lead">{err ? 'Bitte lade die Seite neu.' : 'Einen Moment, die Fondsdaten werden geladen.'}</p></section>}
-        {live && tab === 'fonds' && <Fonds live={live} />}
+        {projekt && <Projekt />}
+        {live && tab === 'fonds' && !projekt && <Fonds live={live} />}
         {live && tab === 'mischen' && <Mischen live={live} />}
         {entnahme && <Suspense fallback={<section className="pad"><h1>Wie viel darf die Familie entnehmen?</h1></section>}><Entnahme /></Suspense>}
         {live && tab === 'krisen' && !entnahme && <Suspense fallback={<section className="pad"><h1>Dein Geld in der Krise</h1></section>}><Krisen live={live} /></Suspense>}
