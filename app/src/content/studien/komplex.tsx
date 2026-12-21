@@ -74,6 +74,7 @@ export const artikel: Artikel = {
     `Ohne Schrumpfung, wie bei Nagel, kommt die Strategie auf t = ${t2(k.ridgeless.alles.alpha_t)}. Mit Rohrenditen statt standardisierter Zielrendite auf t = ${t2(k.roh.alles.alpha_t)}, mit Momentum dazu auf ${t2(k.roh.alles.alpha_t_mom)}. In jeder Variante fällt das Alpha unter 2, sobald Momentum in der Regression steht.`,
     `Die Datei von Goyal, die wir laden, endet im ${jm(k.datei_bis)}. Neuere Daten gibt es auf seiner Seite in einer anderen Datei, die haben wir nicht genommen.`,
     `KMZ mitteln ihre Kennzahlen über 1.000 Ziehungen, wir mitteln die Vorhersage über ${k.ziehungen}. Bei ${num(k.p, 0)} Merkmalen unterscheiden sich die Ziehungen kaum.`,
+    'Ein zweiter Agent hat alles mit eigenem Code nachgerechnet und kommt zum selben Urteil. Er teilt die Prädiktoren durch ihre Streuung seit dem ersten Monat in der Datei, teils ab 1871, wir wie KMZ erst ab 1926. Damit liegt sein Alpha etwas höher, fällt mit Momentum aber ebenfalls unter 2. Mit reinen Irrfahrten als Eingaben fand er wieder ein Alpha, das mit Momentum verschwindet. Die Trägheit der Eingaben reicht also schon.',
     'Nur Kennzahlen, keine Reihen: Die Renditen stammen aus CRSP über die Datei von Goyal.',
   ], Bild,
 }
