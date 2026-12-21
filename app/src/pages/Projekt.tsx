@@ -25,7 +25,7 @@ const STUECKE: [string, string, string][] = [
   ['#entnahme', 'Entnahme-Rechner', 'Wie viel eine Familie jedes Jahr entnehmen kann, geprüft an jedem Startmonat seit 1926.'],
   ['#aktien', 'Aktien-Duelle', `${aktien.duelle.length * 2} Aktien in ${aktien.duelle.length} Branchen: Wie viel Wachstum steckt im Preis?`],
   ['#fallstudie', 'Fallstudie Familie Berger', 'Eine erfundene Familie, echte Daten seit 1926: Ziele, sechs Mixe, eine Anlagerichtlinie und ein ehrlicher Zielkonflikt.'],
-  ['#loesung', 'Die Lösung für Familie Berger', 'Ein Notausgang für den Crash und jeder mögliche Mix durchgerechnet: was es kostet, alle Ziele zu erreichen.'],
+  ['#loesung', 'Die Lösung für Familie Berger', 'Ein Notausgang für den Crash, jeder mögliche Mix durchgerechnet und am Ende eine Richtlinie nur mit kaufbaren Anlagen.'],
   ['#memo-cost', 'Memo: Costco', 'Geschäft, Konkurrenz, Bewertung, Risiken und sechs Kipp-Punkte, die sich nicht mehr ändern lassen.'],
 ]
 

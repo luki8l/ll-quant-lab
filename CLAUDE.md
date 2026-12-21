@@ -65,6 +65,7 @@ Das Projekt wächst wie ein Blog: Lukas bringt ein Paper oder eine Idee, wir tes
 - Seit 21.12.2026, unter dem Mischen-Tab (`#fallstudie`), Seite `app/src/pages/Fallstudie.tsx`. Rechnung `lab/fallstudie.py` (nutzt `lab/entnahme.py`), Ergebnis `app/src/data/fallstudie.json`, Test `tests/test_fallstudie.py`. Regeln in `REGELN.md`, die Familie ist erfunden.
 - Ergebnis nach der Regel: Kein Mix hält die Schmerzgrenze (1929), deshalb gewinnt die Notlösung. Die Regel nicht nachträglich ändern, Änderungen nur als Nachtrag.
 - Teil 2 und 3 seit 21.12.2026: `#loesung`, Seite `app/src/pages/Loesung.tsx`. Teil 2 (Trendfilter) in `lab/loesung.py` → `app/src/data/loesung.json`, Teil 3 (alle 2.002 Mixe, Preis jeder Lösung) in `lab/preis.py` → `app/src/data/preis.json` (rechnet rund drei Minuten, nur lokal, nur Repo-Daten). Tests `tests/test_loesung.py`, `tests/test_preis.py`. Beide unabhängig nachgerechnet. Ergebnis: Mit 3,0 % schafft kein Mix Ziel 1 und 2. Preise: 2,0 % Entnahme, oder Schmerzgrenze 37. Die Reihenfolge der Mixe in `Loesung.tsx` (`MIXE`) muss zu `lab/preis.mixe()` passen.
+- Teil 4 seit 21.12.2026: dieselbe Suche nur mit kaufbaren Anlagen, `lab/kaufbar.py` (nutzt `suche()` aus `lab/preis.py`) → `app/src/data/kaufbar.json`, Test `tests/test_kaufbar.py`. Ohne Rohstoffe 1,9 % (16 Varianten), ohne Rohstoffe und Gold auch 1,9 % (40/60 mit Filter). Die Anlagerichtlinie auf `#loesung` nimmt nach der Regel die Mixe aus Teil 4.
 
 ## Projekt-Seite
 

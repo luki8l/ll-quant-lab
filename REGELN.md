@@ -1200,6 +1200,13 @@ Die Gegenrechnung zu Teil 3 hat einen wunden Punkt gefunden: Alle drei Mixe aus 
 - **Was daraus folgt:** Die fertige Anlagerichtlinie auf der Seite „Die Lösung“ nimmt ab jetzt die Mixe der Hauptrechnung, weil man nur die umsetzen kann. Die Karte und die Preise aus Teil 3 bleiben stehen, als Bild dafür, was mit allen Anlagen ginge. Weicht die strenge Rechnung ab, steht das daneben.
 - **Was schon bekannt war:** alles aus Teil 3. Aus seiner Grenze wissen wir schon: Bei 1,8 % schafft 30 % Aktien, 70 % Staatsanleihen mit Filter beide Ziele, ganz ohne Rohstoffe und Gold. Bei 2,0 % schafft das nur eine Variante, und die enthält Rohstoffe. Preis 1 liegt in beiden Rechnungen also bei 1,8 oder 1,9 %. Wie viele Varianten ohne Rohstoffe bei 1,9 % beide Ziele schaffen, und die Preise 2 und 3 ohne Rohstoffe, haben wir nicht angesehen.
 
+**Nachträge**
+- Erster Lauf am 21.12.2026, Hauptrechnung ohne Rohstoffe: Bei 3,0 % erfüllen 18 Varianten Ziel 1 und 306 Ziel 2, beide keine. Preis 1: 1,9 %, 16 Varianten schaffen beide Ziele, gewählt wird 40/30/30/0/0 (Aktien, Staatsanleihen, Gold) mit Filter, Ziel 3 in 77,5 % der Starts, schlimmster Stand 72,19. Preis 2: 33,90 (60/30/10/0/0 ohne Filter, Ziel 3 in 90,5 %). Preis 3: nicht gelöst, bester Stand 41,79 (50/50 ohne Filter).
+- Strenge Rechnung ohne Rohstoffe und Gold: 5 Varianten mit Ziel 1, 61 mit Ziel 2, beide keine. Preis 1: ebenfalls 1,9 %, 5 Varianten, gewählt wird 40/60 mit Filter (Ziel 3 in 71,2 %, schlimmster Stand 75,22). Preis 2: 33,90 (60/30/0/0/10 ohne Filter). Preis 3: wie oben.
+- Gegenrechnung durch denselben zweiten Agenten mit seinem eigenen Code aus Teil 3: alle Preise, Mixe, Zahlen der Varianten und Krisenstände stimmen überein. In der beschreibenden Grenze zählt er bei 2,1 % 131 statt 132 Varianten mit Ziel 1, eine Variante auf der Kippe, wie in Teil 2 wegen der Buchung der Handelskosten. Den Ziel-3-Anteil des Siegers schreibt er als 77,4 statt 77,5 % (474 von 612 Starts). Kein Preis ändert sich.
+- Sein Einwand, den wir übernehmen: Gold bringt 1929 bis Januar 1934 wie Cash nichts, deshalb sind die beiden Preis-2-Stände gleich. Der Vorteil von Gold im Sieger kommt aus dem Sprung auf 35 Dollar im Februar 1934, den US-Bürger nicht mitnehmen konnten. Die strenge Rechnung zeigt aber, dass der Satz von 1,9 % nicht am Gold hängt.
+- Nach der Regel nimmt die Anlagerichtlinie die Mixe der Hauptrechnung. Die Mixe ohne Gold stehen jeweils daneben.
+
 ## Papers
 
 Jedes Paper bekommt eine Ja-Nein-Frage für die Zeit **nach der Veröffentlichung**:

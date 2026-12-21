@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import t1 from '../data/fallstudie.json'
 import t2 from '../data/loesung.json'
 import t3 from '../data/preis.json'
+import kb from '../data/kaufbar.json'
 import { num, pct, usd } from '../lib/fmt'
 import { Glaeser, GRAU, Wahl, Zahlen } from '../parts/Bilder'
 
@@ -11,9 +12,15 @@ const WORT = { aktien: 'Aktien', staat: 'Staatsanleihen', gold: 'Gold', rohstoff
 const mixText = (m: number[]) => m.map((x, i) => [x, ANL[i]] as const).filter(([x]) => x).map(([x, a]) => `${x}\u00a0% ${WORT[a]}`).join(', ')
 const p1 = (x: number) => (x === 1 ? '100\u00a0%' : pct(x, 1))
 const tief = (x: number) => num(Math.floor(x), 0)
+const dollar = (x: number) => (Math.abs(x) < 1e6 ? `${num(x, 0)}\u00a0Dollar` : usd(x))
 const H = t2.haupt, OHNE = t1.kandidaten, MIT = H.kandidaten, sieger = MIT.find((x) => x.name === H.sieger)!, nm = t2.vergleich.naechster_monat.kandidaten
-const G = t3.grenze.filter((g) => g.ziel1 > 0) as { satz: number; ziel1: number; ziel2: number; beide: number; bestes_tief: number; mix: number[]; filter: boolean }[]
-const g3 = G.find((g) => Math.abs(g.satz - f.satz) < 1e-9)!, P1 = t3.preis1, P2 = t3.preis2, P3 = t3.preis3
+type Punkt = { satz: number; ziel1: number; ziel2: number; beide: number; bestes_tief: number; mix: number[]; filter: boolean }
+const nurZiel1 = (g: { ziel1: number }[]) => g.filter((x) => x.ziel1 > 0) as Punkt[]
+const G = nurZiel1(t3.grenze), GA = G, GK = nurZiel1(kb.haupt.grenze), beiSatz = (L: Punkt[], s: number) => L.find((g) => Math.abs(g.satz - s) < 1e-9)
+const g3 = beiSatz(G, f.satz)!, P1 = t3.preis1, P2 = t3.preis2, P3 = t3.preis3
+const KH = kb.haupt, KS = kb.streng, KP1 = KH.preis1, KP2 = KH.preis2, KP3 = KH.preis3, SP1 = KS.preis1, SP2 = KS.preis2, SP3 = KS.preis3
+const kPuffer = KP1 ? GK.filter((g) => g.satz < KP1.satz - 1e-9).sort((a, b) => b.satz - a.satz)[0] : undefined
+const gleich = (a: number[], b: number[]) => a.every((x, i) => x === b[i])
 const nachP1 = G.filter((g) => g.satz < P1.satz - 1e-9).sort((a, b) => b.satz - a.satz).slice(0, 2)
 const mitFilter = G.filter((g) => g.filter), ohneFilter = G.filter((g) => !g.filter)
 const filterSchwelle = mitFilter.length && ohneFilter.length && Math.max(...mitFilter.map((g) => g.satz)) < Math.min(...ohneFilter.map((g) => g.satz)) ? Math.max(...mitFilter.map((g) => g.satz)) : null
@@ -23,10 +30,10 @@ export function Loesung() {
   return (
     <article className="fallstudie loesung">
       <section className="pad">
-        <p className="kicker">Fallstudie · Teil 2 und 3 · Familie erfunden, Zahlen echt</p>
+        <p className="kicker">Fallstudie · Teil 2 bis 4 · Familie erfunden, Zahlen echt</p>
         <h1>Die Lösung für Familie Berger</h1>
         <p className="lead">In <a href="#fallstudie">Teil 1</a> hat kein Mix alle drei Ziele geschafft. Hier gehen wir das Problem zweimal an: erst mit einem Notausgang für den Crash, dann mit jedem Mix, den es gibt. Am Ende steht keine Wunderformel, sondern der genaue Preis, den die Familie zahlen muss.</p>
-        <Zahlen liste={[['Varianten gerechnet', num(t3.varianten, 0)], [`Mit Ziel 1 und 2 bei ${pct(f.satz, 1)}`, num(t3.beide_bei_3, 0)], ['Höchste Entnahme, die beides schafft', P1 ? pct(P1.satz, 1) : 'keine']]} />
+        <Zahlen liste={[['Varianten gerechnet', num(t3.varianten, 0)], [`Mit Ziel 1 und 2 bei ${pct(f.satz, 1)}`, num(t3.beide_bei_3, 0)], ['Höchste Entnahme mit kaufbaren Anlagen', KP1 ? pct(KP1.satz, 1) : 'keine']]} />
         <p className="note">Die Ziele aus Teil 1 bleiben: Das Geld reicht {f.jahre} Jahre in jedem Startmonat seit 1926 (Ziel 1), der Depotauszug fällt in keiner Krise unter {num(GRENZE, 0)} von 100 (Ziel 2), und möglichst oft bleibt die Kaufkraft für die Kinder erhalten (Ziel 3). Alle Regeln standen fest, bevor gerechnet wurde.</p>
       </section>
 
@@ -71,7 +78,7 @@ export function Loesung() {
         <h2>Drei Preise, eine Wahl</h2>
         <p className="lead">Diese drei Wege standen vorher fest. Wir haben für jeden ausgerechnet, was er kostet.</p>
         <ul className="stuecke optionen preise">
-          {P1 && <li><div><small>Preis 1</small><strong>Weniger entnehmen: {pct(P1.satz, 1)}</strong><span>{usd(P1.satz * f.vermoegen)} statt {usd(f.bedarf)} im ersten Jahr. Mix: {mixText(P1.mix)}, {P1.filter ? 'mit' : 'ohne'} Notausgang. Das Geld reicht immer, 1929 fällt der Auszug auf {num(P1.krisentief, 1)}, knapp über der Grenze. In {pct(P1.erhalten, 0)} der Starts bleibt die Kaufkraft erhalten.</span><span className="haken">{P1.anzahl === 1 ? 'Aber: Nur eine einzige von' : `Aber: Nur ${num(P1.anzahl, 0)} von`} {num(t3.varianten, 0)} Varianten schafft das. Das ist zu knapp, um sich darauf zu verlassen.{nachP1.length ? ` Mit ${nachP1.map((g) => `${pct(g.satz, 1)} sind es ${num(g.beide, 0)}`).join(', mit ')}.` : ''}</span></div></li>}
+          {P1 && <li><div><small>Preis 1</small><strong>Weniger entnehmen: {pct(P1.satz, 1)}</strong><span>{dollar(P1.satz * f.vermoegen)} statt {dollar(f.bedarf)} im ersten Jahr. Mix: {mixText(P1.mix)}, {P1.filter ? 'mit' : 'ohne'} Notausgang. Das Geld reicht immer, 1929 fällt der Auszug auf {num(P1.krisentief, 1)}, knapp über der Grenze. In {pct(P1.erhalten, 0)} der Starts bleibt die Kaufkraft erhalten.</span><span className="haken">{P1.anzahl === 1 ? 'Aber: Nur eine einzige von' : `Aber: Nur ${num(P1.anzahl, 0)} von`} {num(t3.varianten, 0)} Varianten schafft das. Das ist zu knapp, um sich darauf zu verlassen.{nachP1.length ? ` Mit ${nachP1.map((g) => `${pct(g.satz, 1)} sind es ${num(g.beide, 0)}`).join(', mit ')}.` : ''}</span></div></li>}
           {P2 && <li><div><small>Preis 2</small><strong>Mehr aushalten: {tief(P2.krisentief)} statt {num(GRENZE, 0)}</strong><span>Die {pct(f.satz, 1)} bleiben. Mix: {mixText(P2.mix)}, {P2.filter ? 'mit' : 'ohne'} Notausgang. Das Geld reicht immer, in {pct(P2.erhalten, 0)} der Starts bleibt die Kaufkraft erhalten.</span><span className="haken">Dafür muss die Familie einen Depotauszug von {tief(P2.krisentief)} von 100 ertragen, ohne zu verkaufen. Wie 1929.</span></div></li>}
           <li><div><small>Preis 3</small><strong>Billiger anlegen: {pct(P3.kosten, 1)} statt {pct(f.kosten, 1)}</strong><span>{P3.geloest ? `Das reicht: Mit ${mixText(P3.mix)} schafft die Familie beide Ziele.` : `Hilft, reicht aber nicht. Mit weniger Kosten fällt der beste Mix 1929 auf ${tief(P3.krisentief)} statt ${tief(g3.bestes_tief)}.`}</span><span className="haken">Trotzdem gehört es in jede Variante: Weniger Kosten nehmen der Familie weder Einkommen noch Ruhe.</span></div></li>
         </ul>
@@ -80,12 +87,28 @@ export function Loesung() {
       </section>
 
       <section className="pad dark">
+        <p className="kicker">Teil 4</p>
+        <h2>Nur mit Anlagen, die man kaufen konnte</h2>
+        <p className="lead">Die Gegenrechnung hat einen Haken gefunden: In allen drei Mixen oben stecken Rohstoffe. In unseren Daten sind das reine Preise, so konnte man sie nicht kaufen. Also das Ganze noch einmal ohne, und zur Sicherheit auch noch ohne Gold.</p>
+        <div className="memotabelle kaufbar" role="table" aria-label="Die drei Preise mit allen Anlagen, ohne Rohstoffe und ohne Rohstoffe und Gold">
+          <div role="row" className="kopf"><span role="columnheader">Preis</span><span role="columnheader">Alle</span><span role="columnheader">Ohne Rohst.</span><span role="columnheader">Ohne Gold</span></div>
+          <div role="row"><span role="cell"><b>1</b> Höchste Entnahme</span>{[P1, KP1, SP1].map((x, i) => <span role="cell" key={i}>{x ? <><b>{pct(x.satz, 1)}</b><small>{num(x.anzahl, 0)} {x.anzahl === 1 ? 'Variante' : 'Varianten'}</small></> : 'keine'}</span>)}</div>
+          <div role="row"><span role="cell"><b>2</b> Aushalten bei {pct(f.satz, 1)}</span>{[P2, KP2, SP2].map((x, i) => <span role="cell" key={i}><b>{tief(x.krisentief)}</b></span>)}</div>
+          <div role="row"><span role="cell"><b>3</b> Mit {pct(P3.kosten, 1)} Kosten</span>{[P3, KP3, SP3].map((x, i) => <span role="cell" key={i}>{x.geloest ? 'gelöst' : <><b>{tief(x.krisentief)}</b><small>nicht gelöst</small></>}</span>)}</div>
+        </div>
+        <p className="note">Preis 1: höchster Satz, bei dem das Geld immer reicht und die Schmerzgrenze hält, darunter die Zahl der Varianten, die das schaffen. Preis 2 und 3: bester schlimmster Stand, wenn das Geld immer reichen soll. „Ohne Gold“ heißt ohne Rohstoffe und ohne Gold. {num(KH.varianten, 0)} und {num(KS.varianten, 0)} Varianten.</p>
+        {KP1 && <p>{KP1.satz < P1.satz - 1e-9 ? `Ohne Rohstoffe kostet Variante A einen Hauch mehr: ${pct(KP1.satz, 1)} statt ${pct(P1.satz, 1)}.` : `Ohne Rohstoffe bleibt Preis 1 bei ${pct(KP1.satz, 1)}.`} Dafür steht sie viel fester: {num(KP1.anzahl, 0)} Varianten schaffen beide Ziele statt {P1.anzahl === 1 ? 'einer einzigen' : num(P1.anzahl, 0)}, und der schlimmste Stand liegt mit {num(KP1.krisentief, 1)} weiter über der Grenze als die {num(P1.krisentief, 1)} oben.{SP1 && Math.abs(SP1.satz - KP1.satz) < 1e-9 ? ` Selbst ohne Gold bleibt es bei ${pct(SP1.satz, 1)}, mit dem einfachsten Mix von allen: ${mixText(SP1.mix)}, Aktienteil ${SP1.filter ? 'mit' : 'ohne'} Notausgang.` : ''}</p>}
+        <p>{KP2.krisentief < P2.krisentief ? `Wer bei ${pct(f.satz, 1)} bleiben will, muss ohne Rohstoffe sogar mehr aushalten: ${tief(KP2.krisentief)} statt ${tief(P2.krisentief)}.` : `Wer bei ${pct(f.satz, 1)} bleiben will, muss ohne Rohstoffe ${tief(KP2.krisentief)} aushalten.`} Billiger anlegen löst es auch hier nicht.</p>
+        <p>Gold ist ein Grenzfall. Bis 1934 hatte es einen festen amtlichen Preis und brachte in der Krise so viel wie Cash ohne Zinsen, nämlich nichts{Math.abs(KP2.krisentief - SP2.krisentief) < 1e-6 ? '. Deshalb ist Preis 2 mit und ohne Gold genau gleich' : ''}. Dann hob die Regierung den Preis von 20,67 auf 35 Dollar. Diesen Sprung konnten US-Bürger nicht mitnehmen, denn sie durften ab 1933 kein Anlagegold halten.</p>
+      </section>
+
+      <section className="pad">
         <h2>Die fertige Anlagerichtlinie</h2>
-        <p className="lead">So legen wir sie der Familie vor. Sie unterschreibt eine von zwei Varianten. Die dritte, gefühlte Variante, {pct(f.satz, 1)} Entnahme und ein ruhiges Depot, gibt es nicht.</p>
+        <p className="lead">So legen wir sie der Familie vor, nur mit Anlagen, die man kaufen kann. Sie unterschreibt eine von zwei Varianten. Die dritte, gefühlte Variante, {pct(f.satz, 1)} Entnahme und ein ruhiges Depot, gibt es nicht.</p>
         <dl className="richtlinie">
           <div><dt>Zweck</dt><dd>Lebensunterhalt der Familie heute und ein Vermögen für die nächste Generation.</dd></div>
-          {P1 && <div><dt>Variante A: Ruhe zuerst</dt><dd>Entnahme höchstens {pct(P1.satz, 1)}, also {usd(P1.satz * f.vermoegen)} im ersten Jahr, danach mit den Preisen. {mixText(P1.mix)}, Aktienteil {P1.filter ? 'mit' : 'ohne'} Notausgang. {nachP1.length ? `Besser mit Puffer: Bei ${pct(nachP1[nachP1.length - 1].satz, 1)} gibt es ${num(nachP1[nachP1.length - 1].beide, 0)} Varianten, die beide Ziele schaffen, nicht nur eine.` : ''}</dd></div>}
-          {P2 && <div><dt>Variante B: Einkommen zuerst</dt><dd>Entnahme {pct(f.satz, 1)}, also {usd(f.bedarf)} im ersten Jahr, danach mit den Preisen. {mixText(P2.mix)}, {P2.filter ? 'mit' : 'ohne'} Notausgang. Die Familie erklärt schriftlich, dass sie einen Depotauszug von {tief(P2.krisentief)} von 100 aushält, ohne den Mix zu ändern.</dd></div>}
+          {KP1 && <div><dt>Variante A: Ruhe zuerst</dt><dd>Entnahme höchstens {pct(KP1.satz, 1)}, also {dollar(KP1.satz * f.vermoegen)} im ersten Jahr, danach mit den Preisen. {mixText(KP1.mix)}, Aktienteil {KP1.filter ? 'mit' : 'ohne'} Notausgang.{SP1 && !gleich(SP1.mix, KP1.mix) ? ` Wer kein Gold will: ${mixText(SP1.mix)}, ${SP1.filter ? 'mit' : 'ohne'} Notausgang, ${Math.abs(SP1.satz - KP1.satz) < 1e-9 ? 'beim selben Satz' : `höchstens ${pct(SP1.satz, 1)}`}.` : ''}{kPuffer ? ` Mit Puffer: Bei ${pct(kPuffer.satz, 1)} schaffen ${num(kPuffer.beide, 0)} Varianten beide Ziele.` : ''}</dd></div>}
+          <div><dt>Variante B: Einkommen zuerst</dt><dd>Entnahme {pct(f.satz, 1)}, also {dollar(f.bedarf)} im ersten Jahr, danach mit den Preisen. {mixText(KP2.mix)}, {KP2.filter ? 'mit' : 'ohne'} Notausgang.{!gleich(SP2.mix, KP2.mix) ? ` Wer kein Gold will: ${mixText(SP2.mix)}${Math.abs(SP2.krisentief - KP2.krisentief) < 1e-6 ? ', derselbe schlimmste Stand' : ''}.` : ''} Die Familie erklärt schriftlich, dass sie einen Depotauszug von {tief(KP2.krisentief)} von 100 aushält, ohne den Mix zu ändern.</dd></div>
           <div><dt>Kosten</dt><dd>Höchstens {pct(f.kosten, 1)} pro Jahr, alles zusammen. Ziel: weniger.</dd></div>
           <div><dt>Notausgang</dt><dd>Nur in Variante A. Signal am Monatsende, Umschichtung einen Monat später. Er wird nie ausgesetzt, auch wenn er Fehlalarme gibt.</dd></div>
           <div><dt>Überprüfung</dt><dd>Einmal im Jahr und nach jedem Verlust von mehr als 20 %. Ein Wechsel von B nach A ist jederzeit möglich, zurück nur nach einem Jahr Bedenkzeit.</dd></div>
@@ -93,15 +116,15 @@ export function Loesung() {
         <p className="note">Notausgang und Überprüfung sind unser Vorschlag für das Gespräch, sie wurden nicht gerechnet.</p>
       </section>
 
-      <section className="pad">
+      <section className="pad dark">
         <h2>Was du dabei wissen musst</h2>
         <ul className="punkte">
           <li>Wer {num(t3.varianten, 0)} Varianten prüft, findet immer eine, die zufällig gut aussieht. Deshalb zählen wir offen, wie viele Varianten ein Ziel schaffen, und nicht nur die beste.</li>
-          <li>{[P1, P2, P3].every((x) => x && x.mix[3] > 0) ? 'Alle drei Mixe aus den Preisen enthalten Rohstoffe.' : 'In den Mixen aus den Preisen stecken auch Rohstoffe.'} In den Daten ist das eine reine Preisreihe, bis 1960 US-Großhandelspreise. So konnte man das nicht kaufen, ein echter Fonds hätte zusätzlich Rollkosten und Zinsen.</li>
+          <li>Rohstoffe sind in den Daten eine reine Preisreihe, bis 1960 US-Großhandelspreise. Ein echter Fonds hätte zusätzlich Rollkosten und Zinsen. Deshalb nimmt die Richtlinie nur die Mixe aus Teil 4.</li>
           <li>1929 ist ein einziger Pfad. Ein neuer Crash kann schneller kommen, als jeder Notausgang reagiert.</li>
           <li>Die Startmonate überlappen sich. Es gibt also viel weniger wirklich verschiedene Fälle, als die Zahl der Startmonate vermuten lässt.</li>
           <li>Vor 1934 bringt Cash in den Daten keine Zinsen. Damals gab es kleine Zinsen, der Notausgang sieht 1929 also eher etwas zu schlecht aus.</li>
-          <li>Ein zweiter Agent hat Teil 2 und 3 unabhängig nachgerechnet, nur nach den Regeln.</li>
+          <li>Ein zweiter Agent hat Teil 2, 3 und 4 unabhängig nachgerechnet, nur nach den Regeln.</li>
           <li>Die Familie ist erfunden. Nichts davon ist eine Anlageberatung.</li>
         </ul>
         <p className="note">Weiter: <a href="#fallstudie">Teil 1 der Fallstudie</a>, <a href="#entnahme">Entnahme-Rechner</a> für eigene Mixe, <a href="#krisen">Krisen-Simulator</a> für 1929 Monat für Monat.</p>
@@ -175,10 +198,12 @@ const MIXE = (() => { const aus: number[][] = []; const r = (rest: number, teil:
 
 /** Grenze des Möglichen: je Entnahmesatz der beste schlimmste Stand, dazu zwei Gläser. */
 function Grenze() {
-  const [k, setK] = useState(G.indexOf(g3)), g = G[k], [ref, W] = useBreite(640), Hh = 240, L = 40, R = W - 14, T = 14, B = Hh - 40
+  const [welt, setWelt] = useState<'alle' | 'kaufbar'>('alle'), [satz, setSatz] = useState(g3.satz), [ref, W] = useBreite(640), Hh = 240, L = 40, R = W - 14, T = 14, B = Hh - 40
+  const G = welt === 'alle' ? GA : GK, k = Math.max(0, G.findIndex((x) => Math.abs(x.satz - satz) < 1e-9)), g = G[k], setK = (j: number) => setSatz(G[j].satz)
   const a = G[0].satz, z = G[G.length - 1].satz, X = (s: number) => L + ((s - a) / (z - a)) * (R - L), Y = (v: number) => B - (v / 100) * (B - T)
   return (
     <div className="grenze">
+      <Wahl name="Anlagen" werte={[['alle', 'Alle Anlagen'], ['kaufbar', 'Ohne Rohstoffe']]} an={welt} setzen={setWelt} />
       <svg ref={ref} height={Hh} role="img" aria-label={G.map((x) => `${pct(x.satz, 1)}: bester Stand ${tief(x.bestes_tief)}`).join(', ')}>
         {[0, 25, 50, 75, 100].map((v) => <g key={v}><line x1={L} x2={R} y1={Y(v)} y2={Y(v)} stroke="var(--line)" /><text x={L - 6} y={Y(v) + 4} textAnchor="end" fontSize="13" fill="var(--soft)">{v}</text></g>)}
         {G.filter((_, j) => j % 5 === 0).map((x) => <text key={x.satz} x={X(x.satz)} y={B + 18} textAnchor="middle" fontSize="13" fill="var(--soft)">{pct(x.satz, 1)}</text>)}
@@ -189,7 +214,7 @@ function Grenze() {
         <line x1={X(g.satz)} x2={X(g.satz)} y1={Y(g.bestes_tief) + 8} y2={B} stroke="var(--ink)" strokeWidth={1} opacity={0.4} />
       </svg>
       <p className="note">Waagrecht: Entnahme im ersten Jahr. Senkrecht: bester schlimmster Stand unter allen Varianten, bei denen das Geld immer reicht. Gefüllte Punkte: Mindestens eine Variante schafft beide Ziele.</p>
-      <label className="regler"><span>Entnahme<b>{pct(g.satz, 1)} · {usd(g.satz * f.vermoegen)}</b></span><input type="range" min={0} max={G.length - 1} step={1} value={k} aria-valuetext={`${pct(g.satz, 1)}, ${usd(g.satz * f.vermoegen)}`} onChange={(e) => setK(Number(e.target.value))} /></label>
+      <label className="regler"><span>Entnahme<b>{pct(g.satz, 1)} · {dollar(g.satz * f.vermoegen)}</b></span><input type="range" min={0} max={G.length - 1} step={1} value={k} aria-valuetext={`${pct(g.satz, 1)}, ${dollar(g.satz * f.vermoegen)}`} onChange={(e) => setK(Number(e.target.value))} /></label>
       <div className="zwei">
         <Glaeser liste={[{ name: 'Einkommen, gemessen am Wunsch', stand: g.satz / f.satz, wert: pct(g.satz / f.satz, 0), farbe: GRAU }]} />
         <Glaeser strich={f.grenze} liste={[{ name: 'Depot im schlimmsten Crash', stand: g.bestes_tief / 100, wert: tief(g.bestes_tief), farbe: GRAU }]} />

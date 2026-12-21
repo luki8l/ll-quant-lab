@@ -532,3 +532,8 @@ svg text.halo { fill: var(--soft); stroke: var(--bg); stroke-width: 4px; paint-o
 .landkarte + p, .grenze + p { margin-top: 16px }
 .landkarte .note { margin-top: 6px }
 .grenze .ergebnis + * { margin-top: 0 }
+.memotabelle.kaufbar { max-width: 640px }
+.memotabelle.kaufbar > div { grid-template-columns: 1.5fr 1fr 1fr 1fr }
+.memotabelle.kaufbar small { display: block; color: var(--soft); font-size: 13px; margin-top: 2px }
+.memotabelle.kaufbar span:first-child b { margin-right: 6px }
+.grenze .chips { margin-bottom: 10px }

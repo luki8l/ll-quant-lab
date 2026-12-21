@@ -87,6 +87,12 @@ def rechnen() -> dict:
     liste = basis + basis
     filt = np.array([0] * len(basis) + [1] * len(basis))
     M = np.vstack([reihen(r, basis, False), reihen(r, basis, True)])
+    return {"start": d["start"], "ende": d["ende"], "familie": f, **suche(M, p, d, liste, filt)}
+
+
+def suche(M: np.ndarray, p: np.ndarray, d: dict, liste: list, filt: np.ndarray) -> dict:
+    """Frage bei 3,0 %, die drei Preise und die Grenze für die Varianten in M (eine Zeile je Variante)."""
+    f = FAMILIE
     # Grenze des Möglichen (Nachtrag, rein beschreibend): je Satz von 1,5 bis 3,5 %
     grenze, e3, p1 = [], None, None
     for z in range(35, 14, -1):
@@ -128,7 +134,7 @@ def rechnen() -> dict:
     # Bild: alle Varianten bei 3,0 %, schlimmster Krisenstand gegen Vermögen erhalten
     aus["wolke"] = {"krisentief": [round(float(x), 1) for x in e3["krisentief"]], "erhalten": [round(float(x), 3) for x in e3["erhalten"]], "reicht": [round(float(x), 3) for x in e3["reicht"]],
                     "ziel1": [int(x) for x in e3["ziel1"]], "filter": [int(x) for x in filt], "aktien": [x[0] for x in liste]}
-    return {"start": d["start"], "ende": d["ende"], "familie": f, **aus}
+    return aus
 
 
 if __name__ == "__main__":
