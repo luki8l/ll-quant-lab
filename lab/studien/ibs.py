@@ -77,7 +77,8 @@ def werte(r: pd.Series) -> dict:
 
 
 def zeitraeume(x: pd.Series) -> dict:
-    return {"vor": werte(x[x.index <= SCHNITT]), "nach": werte(x[x.index > SCHNITT]), "nach_quantpedia": werte(x[x.index > QP_ENDE]), "alles": werte(x)}
+    return {"vor": werte(x[x.index <= SCHNITT]), "nach": werte(x[x.index > SCHNITT]), "nach_quantpedia": werte(x[x.index > QP_ENDE]), "alles": werte(x),
+            "wie_quantpedia": werte(x[(x.index > SCHNITT) & (x.index <= QP_ENDE)])}
 
 
 def rechnen() -> dict:
