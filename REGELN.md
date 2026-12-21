@@ -1058,6 +1058,30 @@ Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Mon
 - Unsere Fonds laufen mit, wo es Kurven gibt: ab 2007 aus dem Rücktest (die Krisen kannten wir beim Bauen schon), bei 2000 aus der einmaligen Prüfung auf ungesehenen Daten bis Ende 2006. Vorher gibt es sie nicht.
 - Die Rechnung im Browser wird gegen die Rechnung in Python geprüft.
 
+## Entnahme-Rechner (festgeschrieben am 21.12.2026)
+
+Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Die Frage: Wie viel kann eine Familie jedes Jahr aus ihrem Vermögen nehmen, ohne dass das Geld zu früh aufgebraucht ist? Dieselben Monatsrenditen wie im Krisen-Simulator (`krisen.json`, ab Januar 1926), in Dollar, vor Steuern.
+
+- **Starts:** jeder Monat, für den die ganze Dauer in den Daten liegt. Bei 30 Jahren sind das alle Starts von Januar 1926 bis Dezember 1996.
+- **Ablauf je Monat:** zuerst die Entnahme am Monatsanfang, dann die Rendite des Mix, dann die Kosten (ein Zwölftel des Jahressatzes). Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
+- **Fester Betrag:** im ersten Jahr der gewählte Satz vom Startvermögen, verteilt auf zwölf Monate. Danach steigt der Betrag jeden Monat mit den Verbraucherpreisen. Reicht das Vermögen nicht mehr für eine volle Entnahme, ist das Geld aufgebraucht.
+- **Fester Anteil:** jeden Monat ein Zwölftel des Satzes vom aktuellen Vermögen. Das Geld geht nie aus, dafür schwankt das Einkommen. Gezeigt wird das kleinste Monatseinkommen in Kaufkraft im Vergleich zum ersten Monat.
+- **Geld reicht:** Anteil der Starts, bei denen das Geld mit festem Betrag bis zum Ende reicht.
+- **Vermögen erhalten:** Anteil der Starts, bei denen das Vermögen am Ende in Kaufkraft mindestens so groß ist wie am Start. Gilt für die gewählte Regel.
+- **Höchster sicherer Satz:** der größte Satz in Schritten von 0,1 Prozentpunkten, bei dem das Geld mit festem Betrag in allen Starts reicht. Daneben derselbe Satz für 90 % der Starts.
+- **Voreinstellung:** 60 % Aktien und 40 % Staatsanleihen, fester Betrag von 4 %, 30 Jahre, Kosten 0,5 % pro Jahr. Wählbar: Satz 1 bis 10 %, Dauer 20, 30, 40 oder 50 Jahre, Kosten 0 bis 2 %.
+- **Schwächen:** Nur US-Daten, also der Markt, der im 20. Jahrhundert besonders gut lief. Die Starts überlappen sich: 852 Starts über 30 Jahre sind keine 852 unabhängigen Versuche. Monatsmittel glätten, Gold und Rohstoffe wie im Krisen-Simulator. Keine Steuern.
+- Die Rechnung im Browser wird gegen `lab/entnahme.py` geprüft.
+
+## Aktien-Memo (festgeschrieben am 21.12.2026)
+
+Ein langes Memo zu einer der 20 Aktien. Lukas hat Costco (COST) gewählt. Kein Test, kein Urteil, keine Empfehlung.
+
+- **Aufbau:** Geschäft, Konkurrenz, Zahlen, Bewertung, Risiken, was die These kippen würde.
+- **Bewertung:** nur aus `aktien.json` (Stand 18.12.2026). Der Rechenkern bleibt unverändert.
+- **Fakten zum Geschäft:** nur aus Quellen, die wirklich geöffnet wurden, vor allem Geschäftsbericht und Mitteilungen der Firma. Jede Zahl steht mit Quelle und Datum in `app/src/data/memo/cost.json`. Was nicht belegt ist, kommt nicht hinein.
+- **Kipp-Punkte:** messbar, mit dem Memo festgeschrieben und danach nicht mehr geändert. Geprüft bei den Nachkontrollen am 18.06.2027 und 18.12.2027, zusammen mit `thesen/`.
+
 ## Papers
 
 Jedes Paper bekommt eine Ja-Nein-Frage für die Zeit **nach der Veröffentlichung**:
