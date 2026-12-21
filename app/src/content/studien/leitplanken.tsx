@@ -66,6 +66,6 @@ export const artikel: Artikel = {
     'Vereinfacht: Das Paper nutzt sechs Aktienklassen und eine eigene Regel, welche Anlage zuerst verkauft wird. Wir nehmen nur US-Aktien und US-Staatsanleihen und stellen jeden Monat zurück.',
     'Die Startmonate überlappen sich. Über 40 Jahre gibt es nur wenige wirklich verschiedene Zeitalter.',
     `Ohne Regeln, mit festem Betrag, blieb in ${p0(k.erhalten_fest)} der Starts die Kaufkraft erhalten, mit Regeln in ${p0(k.erhalten)}.`,
-    'GEGENRECHNUNG',
+    'Ein zweiter Agent hat alles mit eigenem Code nachgerechnet, nur nach unseren Regeln. Er kam auf dieselben Zahlen: Das Geld reichte immer, das Einkommen fiel in 60,4 % der Starts um mehr als 25 %, am tiefsten auf 30,0 %.',
   ], Bild,
 }

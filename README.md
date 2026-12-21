@@ -9,7 +9,7 @@ Ein Labor für Anlagestrategien: Modellfonds mit festen Verlustgrenzen, nachgeba
 - **Krisen:** Eigener Mix aus fünf Anlagen gegen sieben Krisen seit 1929. Das Glas läuft Monat für Monat leer, aussteigen geht einmal, unsere Fonds laufen mit. Nur frei nutzbare Daten.
 - **Fallstudie:** Eine erfundene Familie mit 40 Mio. Dollar bekommt eine Anlagerichtlinie. Drei Ziele, sechs Mixe, eine vorher festgelegte Regel und ein offener Zielkonflikt.
 - **Entnahme:** Wie viel eine Familie jedes Jahr aus ihrem Vermögen nehmen kann, geprüft an jedem Startmonat seit 1926. Mit festem Betrag oder festem Anteil, Kosten und Dauer bis 50 Jahre.
-- **Papers:** Ein Blog aus 37 nachgebauten Fragen. Erst tippen, dann auflösen: Hält, Teils oder Kippt?
+- **Papers:** Ein Blog aus 38 nachgebauten Fragen. Erst tippen, dann auflösen: Hält, Teils oder Kippt?
 - **Aktien:** Zehn Duelle, je ein Großer gegen einen Kleinen. Wie viel Wachstum steckt im Preis, und wie oft haben Firmen das geschafft? Mit Reglern für Marge und Rendite und einem Rechner für eigene Firmen. Dazu Kauf- und Verkaufszonen aus Elliott-Wellen und alten Wendepunkten, jede mit Unsicherheit und Zufallsquote. Und Zielzonen: wie weit der Kurs in einer Woche, einem Monat und drei Monaten laufen kann, und in wie vielen von 100 Zukünften der Preis reicht.
 - **Memo:** Ein langes Investment-Memo zu Costco mit belegten Zahlen aus den Berichten der Firma und sechs festen Kipp-Punkten.
 - **Projekt:** Eine Seite, die zeigt, wie hier gearbeitet wird und was dabei herauskam.

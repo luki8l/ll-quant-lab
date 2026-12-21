@@ -1061,6 +1061,11 @@ Festgeschrieben am 21.12.2026, vor der ersten Rechnung. Guyton und Klinger (2006
 - **Familienfrage, für die Fallstudie und nicht Teil des Urteils:** Familie Berger mit denselben Regeln, 3,0 % Anfang, 0,6 % Kosten, 50 Jahre, die sechs Mixe der Fallstudie. Ja, wenn mindestens ein Mix alles drei schafft: Das Geld reicht in allen Starts. Die Schmerzgrenze hält wie in der Fallstudie (Depotauszug in den ersten fünf Jahren jeder der sieben Krisen nie unter 70 von 100). Das Einkommen fällt in Kaufkraft in keinem Start unter 75 % des ersten Jahres. Für jeden Mix stehen alle Werte und der Anteil „Vermögen erhalten“ im Ergebnis.
 - **Was schon bekannt war:** die Fallstudie (mit festem Betrag hält kein Mix die Schmerzgrenze, wegen 1929), die Zahlen von Fitzpatrick und Tharp und, nur im Suchergebnis gesehen, Jeske (2017): Bei Start 1966 und 4 % fiel das Einkommen um 59 %.
 
+**Nachträge zu Nr. 32** (21.12.2026)
+- Ein Fehler vor dem ersten Ergebnis: Der erste Lauf brach ab, weil das Fünf-Jahres-Fenster der Krise 2022 über das Ende der Daten hinausreichte. Behoben, die Restjahre für den Kapitalschutz zählen dabei vom ganzen 50-Jahres-Plan.
+- Lesarten: Die Entnahmeregel lässt die Anpassung auch bei fallenden Preisen ausfallen, der Betrag bleibt dann gleich. Der tiefste Depotauszug zählt den Startwert 100 mit.
+- Ein zweiter Agent hat alles mit eigenem Code nachgerechnet und kam auf dieselben Zahlen: Das Geld reicht in 100 % der Starts, das Einkommen fiel in 60,4 % um mehr als 25 %, am tiefsten auf 30,0 % (Start März 1965). Familienfrage: Nein. Er zählt den Startwert beim Depotauszug nicht mit, deshalb steht bei Vier Viertel 1973 bei ihm 102,3 statt 100. Der Deckel von 6 % bei der Inflation griff in 19,6 % der Jahre.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
