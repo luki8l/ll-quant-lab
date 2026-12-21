@@ -154,3 +154,15 @@ def test_rechnen_ganz_mit_erfundener_datei(monkeypatch):
     assert e["von"] == "1904-07" and e["bis"] == "1974-12"
     assert set(k["haupt"]) == {"ganz", "1930-2020", "1930-1974"} and k["haupt"]["ganz"]["monate"] == k["test"]["monate"]
     assert all(v == 0 for v in k["pruef"]["fehlend_im_test"].values())
+
+
+def test_diagnose_wie_lab_und_ab_1926():
+    # Mit vollständigen Prädiktoren ab Zeile 0 ist "ab 1926" dasselbe wie die Hauptzeile; wie_lab zieht dieselben Zahlen anders geordnet
+    z = np.random.default_rng(9)
+    gg, y = z.normal(size=(60, 3)), z.normal(size=60)
+    st = g.stellen(gg, [y])
+    a = g.kmz(gg, {"y": y}, st, {"l": 12.0}, richtungen=10, ziehungen=1, wie_lab=True)["y", "l"]
+    W = np.random.default_rng(g.SEED).standard_normal((10, 3))
+    A = g.GAMMA * gg @ W.T
+    K, k = g.gram(np.hstack([np.sin(A), np.cos(A)]), st)
+    assert np.allclose(a, g.ridge(K, k, np.stack([y[t - 11:t + 1] for t in st]), 12.0))

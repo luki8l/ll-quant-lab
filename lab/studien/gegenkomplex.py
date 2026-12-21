@@ -125,15 +125,17 @@ def ridge(K: np.ndarray, k: np.ndarray, y: np.ndarray, lam: float) -> np.ndarray
 
 
 def kmz(g: np.ndarray, ziele: dict[str, np.ndarray], st: np.ndarray, lams: dict[str, float],
-        richtungen: int = RICHTUNGEN, ziehungen: int = ZIEHUNGEN, seed: int = SEED) -> dict[tuple[str, str], np.ndarray]:
-    """Mittlere Vorhersage über die Ziehungen, je Ziel und Strafe, für jeden Signalmonat in st."""
+        richtungen: int = RICHTUNGEN, ziehungen: int = ZIEHUNGEN, seed: int = SEED, wie_lab: bool = False) -> dict[tuple[str, str], np.ndarray]:
+    """Mittlere Vorhersage über die Ziehungen, je Ziel und Strafe, für jeden Signalmonat in st.
+    wie_lab: Zufallsrichtungen in der Reihenfolge des Lab-Codes gezogen (nur zur Diagnose der Abweichung)."""
     rng = np.random.default_rng(seed)
     lo = int(st.min()) - T
     gn, s = np.nan_to_num(g[lo:]), st - lo
     yw = {n: np.stack([y[t - T + 1:t + 1] for t in st]) for n, y in ziele.items()}  # Ziele R(s+1) für s = t-12 bis t-1
     summe = {(n, l): np.zeros(len(st)) for n in ziele for l in lams}
     for _ in range(ziehungen):
-        a = GAMMA * (gn @ rng.standard_normal((g.shape[1], richtungen)))
+        w = rng.standard_normal((richtungen, g.shape[1])).T if wie_lab else rng.standard_normal((g.shape[1], richtungen))
+        a = GAMMA * (gn @ w)
         K, k = gram(np.hstack([np.sin(a), np.cos(a)]), s)
         for l, lam in lams.items():
             for n, y in yw.items():
@@ -237,6 +239,7 @@ def auswerten(d: pd.DataFrame, hinweise: list[str], richtungen: int = RICHTUNGEN
         "zusatz_lambda_gleich_z": zeiten(echt["std", "z1e3_ohne_1durchT"], mom_s, ys, jahre),
         "zusatz_roh_ridgeless": zeiten(echt["roh", "z1e-3"], mom_r, yr, jahre),
     }
+    k["diagnose"] = diagnose(d, x, rs, st, jahre, richtungen, ziehungen)
     h = k["haupt"]["ganz"]
     k["datei"] = {"erster": str(d.index[0]), "letzter": str(d.index[-1]), "monate": len(d),
                   "letzter_mit_rendite": str(r.dropna().index[-1]), "erster_mit_allen_praediktoren": str(x.dropna().index[0])}
@@ -256,6 +259,28 @@ def auswerten(d: pd.DataFrame, hinweise: list[str], richtungen: int = RICHTUNGEN
                 {"text": "Alpha bleibt gegen Markt und Momentum nach Nagel, t-Wert", "wert": h["alpha_t_markt_mom"], "grenze": 2, "erfuellt": h["alpha_t_markt_mom"] >= 2},
             ],
             "kennzahlen": k, "bild": {}, "hinweise": hinweise}
+
+
+def diagnose(d: pd.DataFrame, x: pd.DataFrame, rs: np.ndarray, st: np.ndarray, jahre: np.ndarray, richtungen: int, ziehungen: int) -> dict:
+    """Nach dem ersten Lauf ergänzt, nur um die Abweichung zum Lab zu erklären. Hauptzeile mit
+    (a) Skalierung erst ab dem ersten Monat mit allen Prädiktoren, (b) dazu Zufallsrichtungen wie im Lab-Code,
+    (c) anderen Zufallsstarts (Streuung durch die Ziehungen)."""
+    ys, out = rs[st + 1], {}
+    x26 = x.copy()
+    x26.loc[x26.index < x.dropna().index[0]] = np.nan
+    g26 = skalieren(x26).to_numpy()
+    m26 = momentum(g26, rs, st)
+    for name, gg, kw in [("ab_1926", g26, {}), ("ab_1926_wie_lab", g26, {"wie_lab": True})]:
+        v = kmz(gg, {"std": rs}, st, {"z1e3": Z * T}, richtungen, ziehungen, **kw)["std", "z1e3"]
+        out[name] = zeiten(v, m26, ys, jahre)
+        print(f"Diagnose {name} fertig", flush=True)
+    g = skalieren(x).to_numpy()
+    m = momentum(g, rs, st)
+    for seed in (36, 37):
+        v = kmz(g, {"std": rs}, st, {"z1e3": Z * T}, richtungen, ziehungen, seed=seed)["std", "z1e3"]
+        out[f"seed_{seed}"] = zeiten(v, m, ys, jahre)
+        print(f"Diagnose seed {seed} fertig", flush=True)
+    return out
 
 
 def rechnen(richtungen: int = RICHTUNGEN, ziehungen: int = ZIEHUNGEN) -> dict:
