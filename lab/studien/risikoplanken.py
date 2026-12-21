@@ -123,7 +123,7 @@ def paper(r: dict, d: dict, weniger: float) -> dict:
     return {"mu": mu, "sigma": sigma, "satz": satz, "starts": len(starts), "reicht": float((x["weg"] < 0).mean()), "kuerzung25": float((x["tief"] < 0.75).mean()),
             "kuerzung40": float((x["tief"] < 0.60).mean()), "tief_min": float(x["tief"].min()), "tief_min_start": monat(d["start"], schlimm), "tief_median": float(np.median(x["tief"])),
             "erhalten": float((x["ende"] >= 100).mean()), "erhoehungen": float(x["hoch"].mean()), "kuerzungen": float(x["kurz"].mean()),
-            "mit_kuerzung": float((x["kurz"] > 0).mean()), "_x": x}
+            "mit_kuerzung": float((x["kurz"] > 0).mean()), "kuerzung25_ohne_ende": float((x["einkommen"][: JAHRE - 3].min(axis=0) < 0.75).mean()), "_x": x}
 
 
 def familie(r: dict, d: dict, weniger: float) -> dict:

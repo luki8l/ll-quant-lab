@@ -1083,6 +1083,11 @@ Festgeschrieben am 21.12.2026, vor der ersten Rechnung. Fitzpatrick und Tharp (K
 - **Familienfrage wie in Nr. 32,** nicht Teil des Urteils: Familie Berger startet mit ihrem Bedarf von 3,0 %, dann dieselben Risiko-Leitplanken mit P für ihren Mix, 0,6 % Kosten, 50 Jahre. Ja, wenn mindestens ein Mix alles drei schafft: Das Geld reicht in allen Starts, die Schmerzgrenze hält (Depotauszug in den ersten fünf Jahren jeder Krise nie unter 70, Startwert zählt mit), das Einkommen fällt in Kaufkraft in keinem Start unter 75 % des ersten Jahres.
 - **Was schon bekannt war:** alle Ergebnisse von Nr. 32 und der Fallstudie. Mit Guyton und Klinger fiel das Depot 1929 bei jedem Mix fast genauso tief wie mit festem Betrag, und das Einkommen fiel bei jedem Mix unter 75 %.
 
+**Nachträge zu Nr. 33** (21.12.2026, nach dem ersten Lauf)
+- Ein Fehler in unserer Regel: Das Gitter endet bei 20 %. In den letzten Jahren eines Plans wäre viel mehr tragbar, die Regel setzt den Betrag dort aber höchstens auf 20 % des Depots. Das kürzt kurz vor Schluss künstlich. Bei 95 der 309 Starts mit mehr als 25 % Kürzung lag das Tief in den letzten drei Jahren.
+- Lesart bei uns: Liegt der heutige Satz zwischen zwei Gitterpunkten, zählt der nächsthöhere. Über 20 % gilt P = 0.
+- Ein zweiter Agent hat alles mit eigenem Code nachgerechnet. Er rechnet P für jeden Satz genau aus den 10.000 Verläufen, auch über 20 %. Startsatz (4,6 %) und Urteil (Teils) sind gleich. Wegen des Randes weichen die Kürzungen ab: Mehr als 25 % gekürzt in 46,4 % der Starts statt 42,2 %, tiefstes Einkommen 26,9 % statt 41,9 %, Median des tiefsten Einkommens 81,6 % statt 86,0 %. Ohne die letzten drei Jahre stimmen beide fast überein: 30,6 % und 30,7 %. Neu im Ergebnis steht deshalb auch diese Zahl. Familienfrage bei beiden: Nein.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
