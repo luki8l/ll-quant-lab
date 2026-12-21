@@ -142,3 +142,15 @@ def test_spaeter_start_gewichte():
     assert x["brutto"].tolist() == pytest.approx(x["kaufenhalten"].tolist())
     assert (x["n"].iloc[:149] == 1).all() and (x["n"].iloc[151:] == 2).all()
     assert x["investiert"].max() == pytest.approx(1)
+
+
+def test_kontrolle_lab_lesart_zaehlt_hoch_gleich_tief_mit():
+    k = zufall(9, .003, n_etf=3, tage=900, von="2012-06-01")
+    flach = k["E2"].index[:300]
+    k["E2"].loc[flach, ["High", "Low", "Close"]] = k["E2"].loc[flach, "Close"].to_numpy()[:, None]
+    x = G.kontrolle(k)
+    eigen = G.rechnen_aus(k)["kennzahlen"]["laeufe"]["kauf_10_schluss"]["vor"]["ohne"]["mittel_bp"]
+    lab = x["lab_lesart"]["vor"]["ohne"]["mittel_bp"]
+    assert 0 < lab < eigen  # mehr ETFs im Nenner, kleinere Anteile
+    z = x["zerlegung_bp_je_etf_tag"]["kauf"]
+    assert z["schluss"]["nach"] == pytest.approx(z["nacht"]["nach"] + z["tag"]["nach"], abs=2)

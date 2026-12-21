@@ -259,5 +259,62 @@ def rechnen_aus(kurse: dict[str, pd.DataFrame]) -> dict:
             "hinweise": hinweise}
 
 
+def kontrolle(kurse: dict[str, pd.DataFrame]) -> dict:
+    """Nach dem ersten Lauf ergänzt, ändert keine Zahl oben: Lesart des Labs nachstellen und Quellen des Gewinns zerlegen."""
+    kurse = {e: d.sort_index()[~d.index.duplicated(keep="last")] for e, d in kurse.items()}
+    t = tafeln(kurse)
+    wert = ibs(t)
+    schluss, tag = renditen(t)
+    sig = wert < .10
+    aus = {}
+    # 1) Lab-Lesart: N zählt auch ETFs mit Hoch gleich Tief, Ausstiegskosten am Tag nach dem Halten
+    lab = depot(t["Close"].notna(), sig, schluss, 1, KOSTEN, True)
+    rn = schluss.shift(-1)
+    dabei = t["Close"].notna() & rn.notna()
+    n = dabei.sum(axis=1)
+    w = dabei.astype(float).div(n.where(n > 0), axis=0).fillna(0.0)
+    p = (sig & dabei).astype(float)
+    k = (KOSTEN * BP * (w * (p - p.shift(1).fillna(0.0)).abs()).sum(axis=1)).iloc[:-1]
+    k.index = t["Close"].index[1:]
+    lab_netto = lab["brutto"] - k.reindex(lab.index).fillna(0.0)
+    aus["lab_lesart"] = {fn: {"ohne": kennz(f["brutto"]), "mit_eigene_buchung": kennz(f["netto"])} for fn, f in fenster(lab).items()}
+    for fn, f in fenster(lab_netto).items():
+        aus["lab_lesart"][fn]["mit_lab_buchung"] = kennz(f)
+    # 2) IBS außerhalb 0..1 je Fenster
+    au = ((wert < 0) | (wert > 1))
+    aus["ibs_ausserhalb"] = {"vor": int(au.loc[:GRENZE].sum().sum()), "nach": int(au.loc[GRENZE + pd.Timedelta(days=1):].sum().sum())}
+    # 3) Zerlegung je ETF-Signaltag nach 2013: Nacht (Schluss t bis Eröffnung t+1) und Tag (Eröffnung bis Schluss t+1)
+    nacht = (t["Open"] / t["Close"].shift(1) - 1).shift(-1)
+    tagr = tag.shift(-1)
+    gueltig = wert.notna() & rn.notna()
+    naechster = pd.Series(t["Close"].index[1:], index=t["Close"].index[:-1])
+    zer = {}
+    for seite, s, rich in (("kauf", wert < .10, 1), ("verkauf", wert > .90, -1)):
+        m = s & gueltig
+        z = {}
+        for name, x in (("schluss", rn), ("nacht", nacht), ("tag", tagr)):
+            v = (rich * x).where(m).stack().dropna()
+            v = pd.Series(v.values, index=pd.DatetimeIndex(naechster.loc[v.index.get_level_values(0)].values))
+            z[name] = {fn: float(f.mean() / BP) for fn, f in fenster(v).items()}
+            z["etf_tage"] = {fn: int(len(f)) for fn, f in fenster(v).items()}
+        zer[seite] = z
+    aus["zerlegung_bp_je_etf_tag"] = zer
+    # 4) Empfindlichkeit, nicht Teil der Regel
+    haupt = depot(wert.notna(), sig, schluss, 1, KOSTEN, True)
+    nach = fenster(haupt)["nach"]
+    ohne2020 = nach[nach.index.year != 2020]
+    jeder_tag = fenster(depot(wert.notna(), sig, schluss, 1, KOSTEN, False))["nach"]
+    aus["empfindlich"] = {"nach_ohne_2020": {"ohne": kennz(ohne2020["brutto"]), "mit": kennz(ohne2020["netto"])},
+                          "nach_jeder_signaltag_rein_raus": kennz(jeder_tag["netto"]),
+                          "kaufenhalten_nach_ohne_2020": kennz(ohne2020["kaufenhalten"])}
+    neu = haupt.loc[QP_BIS + pd.Timedelta(days=1):]
+    aus["neu_gesamt"] = {"ohne": float((1 + neu["brutto"]).prod() - 1), "mit": float((1 + neu["netto"]).prod() - 1),
+                         "kaufenhalten": float((1 + neu["kaufenhalten"]).prod() - 1), "tage": int(len(neu))}
+    return aus
+
+
 def rechnen() -> dict:
-    return rechnen_aus({e: yahoo(e) for e in ETFS})
+    kurse = {e: yahoo(e) for e in ETFS}
+    x = rechnen_aus(kurse)
+    x["kennzahlen"]["kontrolle"] = kontrolle(kurse)
+    return x
