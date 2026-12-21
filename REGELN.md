@@ -1091,6 +1091,19 @@ Ein langes Memo zu einer der 20 Aktien. Lukas hat Costco (COST) gewählt. Kein T
 5. Umsatz der letzten zwölf Monate am 18.12.2027 unter dem vorsichtigen Pfad aus `thesen/` (326,6 Mrd. Dollar).
 6. Börsenwert unter unserem guten Fall (453,0 Mrd. Dollar).
 
+## Familien-Fallstudie (festgeschrieben am 21.12.2026, vor der ersten Rechnung)
+
+Eine erfundene Familie bekommt eine Anlagerichtlinie, wie ein Family Office sie schreibt. Kein Paper, kein Urteil, keine Anlageberatung. Gerechnet wird nur mit den Monatsrenditen aus `krisen.json` (ab Januar 1926), in `lab/fallstudie.py`.
+
+- **Die Familie:** erfunden. 40 Mio. Dollar aus dem Verkauf der eigenen Firma, zwei Generationen, Horizont 50 Jahre. Sie braucht im ersten Jahr 1,2 Mio. Dollar, also 3,0 % vom Start, danach mit den Verbraucherpreisen steigend (fester Betrag wie im Entnahme-Rechner). Kosten 0,6 % pro Jahr.
+- **Ziel 1, das Geld reicht:** Mit 3,0 % festem Betrag reicht das Geld 50 Jahre lang, in allen Startmonaten seit 1926.
+- **Ziel 2, die Schmerzgrenze:** In keiner der sieben Krisen des Krisen-Simulators zeigt der Depotauszug in den ersten fünf Jahren weniger als 70 % des Startwerts. Gerechnet in Dollar, nach Entnahmen und Kosten, mit denselben Startmonaten wie im Krisen-Simulator. Reichen die Daten keine fünf Jahre, zählt, was da ist.
+- **Ziel 3, Vermögen für die nächste Generation:** möglichst oft nach 50 Jahren in Kaufkraft mindestens so viel wie am Start.
+- **Sechs Kandidaten** (Aktien, Staatsanleihen, Gold, Rohstoffe, Cash): Nur Aktien 100/0/0/0/0, 80/20/0/0/0, 60/40/0/0/0, 40/60/0/0/0, Vier Viertel 25/25/25/0/25, Familienmix 50/30/10/0/10.
+- **Regel:** Unter den Mixen, die Ziel 1 und Ziel 2 erfüllen, gewinnt der mit dem höchsten Anteil bei Ziel 3. Liegen zwei innerhalb eines Prozentpunkts, gewinnt der mit weniger Aktien. Erfüllt keiner beide Ziele, gewinnt unter denen mit Ziel 2 der, bei dem das Geld am öftesten reicht. Erfüllt keiner Ziel 2, gewinnt der mit dem kleinsten schlimmsten Krisenstand. Das schreiben wir dann offen hin.
+- **Danach:** Für den Sieger der höchste sichere Satz über 50 Jahre bei 0,6 % Kosten, also wie viel Puffer die 3,0 % lassen.
+- **Was schon bekannt war:** die Prüfwerte des Entnahme-Rechners, darunter 60/30/10 mit 3 % über 50 Jahre bei 1 % Kosten (das Geld reichte in 99,3 % der Starts), und die Krisenbilder ohne Entnahmen für Nur Aktien, 60/40 und Vier Viertel aus dem Krisen-Simulator.
+
 ## Papers
 
 Jedes Paper bekommt eine Ja-Nein-Frage für die Zeit **nach der Veröffentlichung**:
