@@ -307,6 +307,14 @@ def kontrolle(kurse: dict[str, pd.DataFrame]) -> dict:
     aus["empfindlich"] = {"nach_ohne_2020": {"ohne": kennz(ohne2020["brutto"]), "mit": kennz(ohne2020["netto"])},
                           "nach_jeder_signaltag_rein_raus": kennz(jeder_tag["netto"]),
                           "kaufenhalten_nach_ohne_2020": kennz(ohne2020["kaufenhalten"])}
+    # 5) Schluss außerhalb der Spanne: mögliche Fehlkurse, die eine Umkehr vortäuschen
+    sauber = depot(wert.notna(), sig & (wert >= 0), schluss, 1, KOSTEN, True)
+    fn = fenster(sauber)["nach"]
+    schlecht = (rn.where((wert < 0) & gueltig)).stack().dropna()
+    schlecht = pd.Series(schlecht.values, index=pd.DatetimeIndex(naechster.loc[schlecht.index.get_level_values(0)].values))
+    sn = fenster(schlecht)
+    aus["ohne_fehlkurse"] = {"nach_ohne": kennz(fn["brutto"]), "nach_mit": kennz(fn["netto"]),
+                             "signale_unter_null": {k: int(len(v)) for k, v in sn.items()}, "rendite_bp": {k: float(v.mean() / BP) if len(v) else None for k, v in sn.items()}}
     neu = haupt.loc[QP_BIS + pd.Timedelta(days=1):]
     aus["neu_gesamt"] = {"ohne": float((1 + neu["brutto"]).prod() - 1), "mit": float((1 + neu["netto"]).prod() - 1),
                          "kaufenhalten": float((1 + neu["kaufenhalten"]).prod() - 1), "tage": int(len(neu))}
