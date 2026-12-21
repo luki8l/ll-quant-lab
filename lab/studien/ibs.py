@@ -48,7 +48,7 @@ def strategie(t: dict[str, pd.DataFrame], seite: str, schwellen: tuple[float, fl
     aus.index = list(c.index[1:]) + [pd.NaT]  # Rendite gehört zum Tag t+1
     aus = aus[aus.index.notna() & aus["aktiv"]]
     trades = (pos != 0) & dabei
-    je_trade = (pos * r)[trades].stack()
+    je_trade = (pos * r)[trades].stack().dropna()  # stack behält sonst die Lücken (neues pandas)
     tag = pd.Series(list(c.index[1:]) + [pd.NaT], index=c.index)  # Rendite-Tag t+1, wie oben
     je_trade.index = tag.reindex(je_trade.index.get_level_values(0)).to_numpy()
     aus.attrs["je_trade"] = je_trade
