@@ -1041,6 +1041,26 @@ Festgeschrieben am 20.12.2026 vor der ersten Rendite. Der Grund: Vorstände und 
 - Die Lücke in der Split-Regel (siehe Nachträge zu Nr. 29) trifft hier auch den Vergleich „nur kaufen, gegen alle“, weil Apple und Tesla nach Börsenwert viel Gewicht haben. Diese Zahl ist deshalb unsicher.
 - Ein zweiter Agent hat alles mit eigenem Code nachgerechnet: dasselbe Urteil, −0,71 % im Monat nach Kosten, t −1,53, Alpha −0,59 %. Vor Kosten −0,32 %. 2024 kostete allein 52 %, vor allem wegen Nvidia auf der leer verkauften Seite, danach Apple, Microsoft und Broadcom. Ohne 2024 bleibt −0,17 % im Monat (t −0,42). Gleich gewichtet −0,57 % (t −1,91).
 
+### 32. Leitplanken: Darf man mehr entnehmen, wenn man in schlechten Jahren kürzt? (`leitplanken`)
+
+Festgeschrieben am 21.12.2026, vor der ersten Rechnung. Guyton und Klinger (2006, geöffnet): Mit vier Entscheidungsregeln reicht bei mindestens 65 % Aktien eine Anfangsentnahme von 5,2 bis 5,6 % 40 Jahre lang, mit 99 % Sicherheit. Gerechnet haben sie das mit Zufallsrenditen (Monte Carlo) nach den Kennzahlen von 1973 bis 2004 und von 1928 bis 2004. Gegenseite: Fitzpatrick und Tharp (Kitces, geöffnet): Auf echten Verläufen kürzen die Regeln das Einkommen tief, bei 60/40 und 4,3 % Anfang um bis zu 54 % (Start Oktober 1965). Neu für das Paper sind bei uns die echten Verläufe: jeder Startmonat seit 1926, mit 1929 und 1966 in der richtigen Reihenfolge.
+
+- **Daten:** die Monatsrenditen aus `krisen.json` wie im Entnahme-Rechner. 65 % US-Aktien und 35 % US-Staatsanleihen, jeden Monat zurückgestellt. Keine Kosten, wie im Paper.
+- **Auszahlung:** jeden Monat ein Zwölftel des Jahresbetrags am Monatsanfang. Reicht das Depot nicht für eine volle Rate, ist das Geld aufgebraucht.
+- **Regeln, am Anfang jedes Jahres ab dem zweiten, in dieser Reihenfolge:**
+  1. Inflation: Der Jahresbetrag folgt den Verbraucherpreisen der letzten zwölf Monate, höchstens plus 6 %. Fallen die Preise, sinkt er mit.
+  2. Entnahmeregel: Die Anpassung entfällt, wenn der Mix in den letzten zwölf Monaten ein Minus gemacht hat und der angepasste Betrag mehr als den Anfangssatz vom heutigen Depot ausmacht.
+  3. Kapitalschutz: Macht der angepasste Betrag mehr als das 1,2-Fache des Anfangssatzes vom heutigen Depot aus, wird stattdessen der Vorjahresbetrag um 10 % gekürzt. Gilt nicht in den letzten 15 Jahren.
+  4. Wohlstand: Macht er weniger als das 0,8-Fache aus, steigt er um 10 %.
+  Die Portfolioregel des Papers (Übergewichte verkaufen, feste Reihenfolge der Entnahme) bilden wir nicht nach.
+- **Starts:** jeder Monat mit 40 vollen Jahren Daten.
+- **Frage 1, das Paper:** Reicht das Geld mit 5,2 % Anfang 40 Jahre lang in mindestens 99 % der Starts?
+- **Frage 2, die Gegenseite:** Liegt das Einkommen in Kaufkraft in mehr als 10 % der Starts irgendwann mehr als 25 % unter dem ersten Jahr?
+- **Urteil:** Hält, wenn Frage 1 Ja und Frage 2 Nein. Teils, wenn Frage 1 Ja und Frage 2 Ja, oder wenn das Geld in 95 bis 99 % der Starts reicht. Kippt, wenn es in weniger als 95 % reicht.
+- **Zum Vergleich:** derselbe Mix mit festem Betrag von 5,2 % ohne Regeln, und der höchste Anfangssatz in Schritten von 0,1 Prozentpunkten, bei dem das Geld mit Regeln in 99 % der Starts reicht.
+- **Familienfrage, für die Fallstudie und nicht Teil des Urteils:** Familie Berger mit denselben Regeln, 3,0 % Anfang, 0,6 % Kosten, 50 Jahre, die sechs Mixe der Fallstudie. Ja, wenn mindestens ein Mix alles drei schafft: Das Geld reicht in allen Starts. Die Schmerzgrenze hält wie in der Fallstudie (Depotauszug in den ersten fünf Jahren jeder der sieben Krisen nie unter 70 von 100). Das Einkommen fällt in Kaufkraft in keinem Start unter 75 % des ersten Jahres. Für jeden Mix stehen alle Werte und der Anteil „Vermögen erhalten“ im Ergebnis.
+- **Was schon bekannt war:** die Fallstudie (mit festem Betrag hält kein Mix die Schmerzgrenze, wegen 1929), die Zahlen von Fitzpatrick und Tharp und, nur im Suchergebnis gesehen, Jeske (2017): Bei Start 1966 und 4 % fiel das Einkommen um 59 %.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
