@@ -1164,6 +1164,10 @@ Die drei Ziele scheitern an einem einzigen Ereignis, dem Absturz von 1929 bis 19
 - **Nur zum Vergleich, nicht für die Auswahl:** jeder Mix ohne Filter, derselbe Filter mit Signal schon im nächsten Monat, und mit zwölf statt zehn Monaten. Dazu der Anteil der Monate in Cash, die Wechsel pro Jahr und der tiefste Depotauszug je Krise.
 - **Was schon bekannt war:** Teil 1, Nr. 32 und 33 und unser Faber-Test ab 2007. Dass Trendfilter in langen Abstürzen oft geholfen haben, ist allgemein bekannt. Mit den Monatsmitteln aus `krisen.json` haben wir den Filter nie gerechnet.
 
+**Nachträge**
+- Erster Lauf am 21.12.2026: **nicht gelöst.** Mit Filter erfüllt kein Mix Ziel 1. Ziel 2 schaffen 40/60 und Vier Viertel. Nach der Regel gewinnt 40/60 über „nur Ziel 2“, das Geld reicht dort in 59,3 % der Starts. Der Aktienteil liegt in 26,6 % der Monate in Cash, 1,13 Wechsel pro Jahr. Mit Signal schon im nächsten Monat erfüllen Nur Aktien und 80/20 Ziel 1, beide Ziele zugleich aber auch dann kein Mix.
+- Gegenrechnung durch einen zweiten Agenten, nur nach diesen Regeln: alle Ziele, Krisentiefs, Anteile in Cash und der Sieger stimmen überein. Einzige Abweichung: Ziel 3 bei 80/20 mit 73,7 statt 73,9 %, also ein Startmonat. Grund ist die Buchung der Handelskosten (wir ziehen sie in jedem Wechselmonat ab, auch im ersten Monat einer Familie, die Gegenrechnung erst ab dem zweiten und vor der Rendite). Kein Ziel und kein Urteil ändert sich.
+
 ## Familien-Fallstudie, Teil 3: Der Preis jeder Lösung (festgeschrieben am 21.12.2026, vor der ersten Rechnung)
 
 Der Trendfilter aus Teil 2 rettet zwar 1929, kostet aber so viel Rendite, dass das Geld nicht mehr immer reicht. Bevor wir weiter an einzelnen Mixen drehen, durchsuchen wir alle. Das ist eine Suche über die Geschichte, kein Test: Was sie findet, hätte seit 1926 funktioniert, mehr nicht. Gerechnet wird in `lab/preis.py`.
@@ -1177,6 +1181,14 @@ Der Trendfilter aus Teil 2 rettet zwar 1929, kostet aber so viel Rendite, dass d
 - **Auswahl, wenn mehrere passen:** höchster Anteil bei Ziel 3. Liegen Varianten innerhalb eines Prozentpunkts, gewinnt die mit weniger Aktien, dann die ohne Filter.
 - **Gemeldet:** für jeden Preis der Mix, Filter ja oder nein, alle drei Ziele und das Krisentief je Krise. Dazu, wie viele Varianten bei 3,0 % Ziel 1 und wie viele Ziel 2 erfüllen.
 - **Was schon bekannt war:** Teil 1 und 2, Nr. 32 und 33. Daraus wissen wir, dass von den zwölf Varianten aus Teil 1 und 2 keine beide Ziele schafft.
+
+**Nachträge**
+- Erster Lauf am 21.12.2026: Bei 3,0 % erfüllen 40 Varianten Ziel 1 (alle ohne Filter) und 912 Ziel 2, **beide zugleich keine.**
+- Preis 1: 2,0 %. Genau eine Variante schafft dort beide Ziele, 40/50/0/10/0 mit Filter: Geld reicht immer, Ziel 3 in 70,3 % der Starts, schlimmster Stand 70,39 (1929). Bei 1,9 % sind es 27 Varianten, bei 1,8 % 99.
+- Preis 2: Die Schmerzgrenze müsste auf 37,09 sinken (50/30/0/20/0 ohne Filter, Ziel 3 in 64,1 %).
+- Preis 3: Mit 0,2 % Kosten schafft weiterhin keine Variante beide Ziele. Bester schlimmster Stand 42,79 (40/30/0/30/0 ohne Filter, Ziel 3 in 62,1 %).
+- Nach dem ersten Lauf ergänzt, rein beschreibend und ohne Einfluss auf die Preise: die „Grenze“ für Sätze von 1,5 bis 3,5 %, je Satz die Zahl der Varianten mit Ziel 1, Ziel 2 und beiden sowie der beste schlimmste Stand unter den Varianten mit Ziel 1. Bis 2,1 % liegt der beste Mix immer mit Filter, darüber immer ohne.
+- Gegenrechnung durch einen zweiten Agenten mit eigenem Code, nur nach diesen Regeln: alle Zahlen oben stimmen überein, auch der Abgleich mit Teil 1. Seine Einwände, die wir übernehmen: Preis 1 liegt nur 0,39 Punkte über der Schmerzgrenze, und alle drei Mixe aus den Preisen enthalten Rohstoffe, in den Daten eine reine Preisreihe, die man so nicht kaufen konnte.
 
 ## Papers
 

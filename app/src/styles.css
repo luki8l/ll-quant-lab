@@ -508,3 +508,27 @@ svg text.halo { fill: var(--soft); stroke: var(--bg); stroke-width: 4px; paint-o
 .richtlinie dt { font-weight: 600 }
 .memotabelle > div > span { min-width: 0; overflow-wrap: anywhere }
 .streuung + p { margin-top: 14px }
+.loesung .kicker + h2 { margin-top: 0 }
+.absturz { margin: 20px 0 0 }
+.absturz svg, .landkarte svg, .grenze svg { display: block; width: 100%; touch-action: pan-y }
+.landkarte { margin-top: 18px; max-width: 860px }
+.landkarte .chips { margin-bottom: 10px }
+.landkarte .when, .grenze .when { min-height: 3em }
+.punkt { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 4px 0 8px; vertical-align: -1px }
+.punkt:first-child { margin-left: 0 }
+.punkt.grau { background: var(--past) }
+.punkt.dunkel { background: var(--ink); opacity: .5 }
+.grenze { margin-top: 18px; max-width: 860px }
+.grenze .regler { display: grid; gap: 6px; margin-top: 18px }
+.grenze .regler > span { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; font-variant-numeric: tabular-nums }
+.grenze .zwei { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 520px }
+.grenze .ergebnis { opacity: 1; font-size: 15px; margin-top: 10px }
+.preise small { display: block; color: var(--soft); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px }
+.preise .haken { display: block; margin-top: 10px; color: var(--ink) }
+.loesung .richtlinie > div { grid-template-columns: 190px 1fr }
+@media (max-width: 520px) { .loesung .richtlinie > div { grid-template-columns: 1fr } }
+.memolink.teil2 a { font-weight: 600 }
+.fallstudie .punkte { margin-top: 14px; padding-left: 18px; font-size: 15px; max-width: 720px }
+.landkarte + p, .grenze + p { margin-top: 16px }
+.landkarte .note { margin-top: 6px }
+.grenze .ergebnis + * { margin-top: 0 }

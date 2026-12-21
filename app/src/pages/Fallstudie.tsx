@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import d from '../data/fallstudie.json'
 import lp from '../data/studien/leitplanken.json'
 import rp from '../data/studien/risikoplanken.json'
+import { varianten } from '../data/preis.json'
 import { NAMEN, TEXTE } from '../content/krisen'
 import { num, pct, usd } from '../lib/fmt'
 import { Glaeser, GRAU, Zahlen } from '../parts/Bilder'
@@ -84,13 +85,20 @@ export function Fallstudie() {
         <p className="memolink"><a href="#leitplanken">Zur Studie über Leitplanken</a> · <a href="#risikoplanken">Leitplanken nach Risiko</a></p>
       </section>
 
+      <section className="pad dark">
+        <p className="kicker">Teil 2 und 3</p>
+        <h2>Die Lösung</h2>
+        <p className="lead">Wir haben einen Notausgang für den Crash getestet und danach jeden Mix, den es gibt: {num(varianten, 0)} Varianten. Dabei kam heraus, wie viel weniger die Familie entnehmen oder wie viel mehr sie aushalten müsste.</p>
+        <p className="memolink teil2"><a href="#loesung">Zu Teil 2 und 3: Die Lösung für Familie Berger</a></p>
+      </section>
+
       <section className="pad">
         <h2>Entwurf der Anlagerichtlinie</h2>
         <p className="lead">So sähe das Papier aus, das die Bergers unterschreiben. Ein Punkt bleibt offen, bis sie sich entschieden haben.</p>
         <dl className="richtlinie">
           <div><dt>Zweck</dt><dd>Lebensunterhalt der Familie heute und ein Vermögen für die nächste Generation.</dd></div>
           <div><dt>Entnahme</dt><dd>{usd(f.bedarf)} im ersten Jahr, danach mit den Verbraucherpreisen. Jährlich, in zwölf Raten.</dd></div>
-          <div><dt>Mix</dt><dd><b>Offen.</b> Nach der Regel {s.name}. Wenn die Familie die Schmerzgrenze lockert: {reichtImmer.map((x) => x.name).join(' oder ') || 'ein Mix mit mehr Aktien'}. Wenn sie weniger entnimmt: höchstens {pct(s.sicher, 1)} mit {s.name}.</dd></div>
+          <div><dt>Mix</dt><dd><b>Offen.</b> Nach der Regel {s.name}. Wenn die Familie die Schmerzgrenze lockert: {reichtImmer.map((x) => x.name).join(' oder ') || 'ein Mix mit mehr Aktien'}. Wenn sie weniger entnimmt: höchstens {pct(s.sicher, 1)} mit {s.name}. Wie die Familie entscheidet: <a href="#loesung">Teil 2 und 3</a>.</dd></div>
           <div><dt>Schmerzgrenze</dt><dd>Der Depotauszug soll in einer schweren Krise nicht unter {pct(f.grenze, 0)} des Startwerts fallen. In der Geschichte seit 1926 hat das kein Mix mit dieser Entnahme geschafft.</dd></div>
           <div><dt>Kosten</dt><dd>Höchstens {pct(f.kosten, 1)} pro Jahr, alles zusammen.</dd></div>
           <div><dt>Zurück auf den Mix</dt><dd>Vorschlag: sobald eine Anlage mehr als 5 Prozentpunkte vom Ziel abweicht. In unserer Rechnung geschieht das jeden Monat.</dd></div>

@@ -8,6 +8,7 @@ Ein Labor für Anlagestrategien: Modellfonds mit festen Verlustgrenzen, nachgeba
 - **Mischen:** Eigenes Gesamtportfolio aus den Fonds, dazu 1.000 simulierte Zukünfte.
 - **Krisen:** Eigener Mix aus fünf Anlagen gegen sieben Krisen seit 1929. Das Glas läuft Monat für Monat leer, aussteigen geht einmal, unsere Fonds laufen mit. Nur frei nutzbare Daten.
 - **Fallstudie:** Eine erfundene Familie mit 40 Mio. Dollar bekommt eine Anlagerichtlinie. Drei Ziele, sechs Mixe, eine vorher festgelegte Regel und ein offener Zielkonflikt.
+- **Die Lösung:** Teil 2 und 3 der Fallstudie. Ein Trendfilter gegen den Crash, dann alle 2.002 Mixe durchgerechnet. Ergebnis: Es gibt keinen Mix, der alles schafft, aber einen genauen Preis für jeden Ausweg, mit einem Regler zum Selbst-Probieren.
 - **Entnahme:** Wie viel eine Familie jedes Jahr aus ihrem Vermögen nehmen kann, geprüft an jedem Startmonat seit 1926. Mit festem Betrag oder festem Anteil, Kosten und Dauer bis 50 Jahre.
 - **Papers:** Ein Blog aus 39 nachgebauten Fragen. Erst tippen, dann auflösen: Hält, Teils oder Kippt?
 - **Aktien:** Zehn Duelle, je ein Großer gegen einen Kleinen. Wie viel Wachstum steckt im Preis, und wie oft haben Firmen das geschafft? Mit Reglern für Marge und Rendite und einem Rechner für eigene Firmen. Dazu Kauf- und Verkaufszonen aus Elliott-Wellen und alten Wendepunkten, jede mit Unsicherheit und Zufallsquote. Und Zielzonen: wie weit der Kurs in einer Woche, einem Monat und drei Monaten laufen kann, und in wie vielen von 100 Zukünften der Preis reicht.
