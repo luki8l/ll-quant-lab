@@ -434,3 +434,13 @@ td em { font-style: normal; font-weight: 650 }
 .bilanzliste small { display: block; color: var(--soft); font-size: 14px; line-height: 1.45; margin-top: 2px }
 .zurbilanz { margin: 6px 0 0 }
 .zurbilanz .plain { padding-inline: 0; min-height: 36px; border: 0; text-decoration: underline; text-underline-offset: 3px; font-weight: 500 }
+.umschalter { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 18px; border: 1px solid var(--line); border-radius: 999px }
+.umschalter a { padding: 7px 14px; border-radius: 999px; color: var(--soft); text-decoration: none; font-weight: 500; font-size: 15px }
+.umschalter a[aria-current] { background: var(--ink); color: var(--bg) }
+.entnahmewahl { display: grid; gap: 22px; margin: 24px 0 8px; max-width: 760px }
+@media (min-width: 861px) { .entnahmewahl { grid-template-columns: 1fr 1fr; column-gap: 40px } }
+.entnahmewahl h3 { margin-bottom: 8px }
+.entnahmewahl .note { margin-top: 8px }
+.streifen, .pfad svg { display: block; width: 100%; margin-top: 18px; touch-action: pan-y }
+.pfad .lage { margin-top: 18px }
+svg text.halo { fill: var(--soft); stroke: var(--bg); stroke-width: 4px; paint-order: stroke; stroke-linejoin: round }

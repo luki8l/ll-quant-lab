@@ -7,6 +7,7 @@ import { BOTTOM, drawGlass, Slosh } from '../lib/glass'
 import { ANLAGEN, bilanz, DAUER, ende, fonds, helfer, KRISEN, type Krise, laenge, monat, tagestief, verlauf } from '../lib/krisen'
 import { useGlass } from '../lib/useGlass'
 import { Glaeser } from '../parts/Bilder'
+import { Umschalter } from '../parts/Umschalter'
 
 const TON = ['--t1', '--t2', '--t3', '--t4', '--t5'], STRICH = 0.8, TAKT = 125
 const FONDS = FUND_IDS.map((id) => FUNDS.find((f) => f.id === id)!)
@@ -53,6 +54,7 @@ export function Krisen({ live }: { live: Live }) {
   return (
     <div className="krisenseite">
       <section className="pad">
+        <Umschalter an="krisen" />
         <h1>Dein Geld in der Krise</h1>
         <p className="lead">Such eine Krise und einen Mix aus, dann drück auf Start. Im Glas siehst du jeden Monat, was von 100 Dollar übrig ist. Aussteigen darfst du nur einmal.</p>
         <div className="krisenwahl" role="group" aria-label="Krise">{KRISEN.map((q) => <button key={q} aria-pressed={q === k} onClick={() => { setK(q); zurueck() }}><b>{TEXTE[q].jahr}</b>{TEXTE[q].name}</button>)}</div>

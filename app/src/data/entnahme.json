@@ -1,0 +1,126 @@
+{
+ "start": "1926-01",
+ "ende": "2026-11",
+ "pruef": {
+  "voreinstellung": {
+   "eingabe": {
+    "mix": [
+     60,
+     40,
+     0,
+     0,
+     0
+    ],
+    "satz": 0.04,
+    "jahre": 30,
+    "kosten": 0.005,
+    "regel": "betrag"
+   },
+   "starts": 852,
+   "reicht": 0.910798,
+   "erhalten": 0.549296,
+   "sicher": 0.034,
+   "sicher90": 0.04,
+   "schlimmster": 481,
+   "schlimmster_weg": 272,
+   "mitte_ende": 117.9974,
+   "tief": 1.0
+  },
+  "aktien_ohne_kosten": {
+   "eingabe": {
+    "mix": [
+     100,
+     0,
+     0,
+     0,
+     0
+    ],
+    "satz": 0.04,
+    "jahre": 30,
+    "kosten": 0.0,
+    "regel": "betrag"
+   },
+   "starts": 852,
+   "reicht": 0.962441,
+   "erhalten": 0.836854,
+   "sicher": 0.03,
+   "sicher90": 0.044,
+   "schlimmster": 45,
+   "schlimmster_weg": 198,
+   "mitte_ende": 409.842,
+   "tief": 1.0
+  },
+  "familie_50_jahre": {
+   "eingabe": {
+    "mix": [
+     60,
+     30,
+     10,
+     0,
+     0
+    ],
+    "satz": 0.03,
+    "jahre": 50,
+    "kosten": 0.01,
+    "regel": "betrag"
+   },
+   "starts": 612,
+   "reicht": 0.993464,
+   "erhalten": 0.702614,
+   "sicher": 0.029,
+   "sicher90": 0.032,
+   "schlimmster": 134,
+   "schlimmster_weg": 563,
+   "mitte_ende": 147.7703,
+   "tief": 1.0
+  },
+  "anteil": {
+   "eingabe": {
+    "mix": [
+     60,
+     40,
+     0,
+     0,
+     0
+    ],
+    "satz": 0.05,
+    "jahre": 30,
+    "kosten": 0.005,
+    "regel": "anteil"
+   },
+   "starts": 852,
+   "reicht": 0.687793,
+   "erhalten": 0.39554,
+   "sicher": 0.034,
+   "sicher90": 0.04,
+   "schlimmster": 515,
+   "schlimmster_weg": 193,
+   "mitte_ende": 90.6203,
+   "tief": 0.287099
+  },
+  "vorsichtig_20": {
+   "eingabe": {
+    "mix": [
+     30,
+     50,
+     10,
+     0,
+     10
+    ],
+    "satz": 0.06,
+    "jahre": 20,
+    "kosten": 0.002,
+    "regel": "betrag"
+   },
+   "starts": 972,
+   "reicht": 0.683128,
+   "erhalten": 0.072016,
+   "sicher": 0.046,
+   "sicher90": 0.051,
+   "schlimmster": 166,
+   "schlimmster_weg": 177,
+   "mitte_ende": 20.3775,
+   "tief": 1.0
+  }
+ }
+}
