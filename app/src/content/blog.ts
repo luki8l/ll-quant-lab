@@ -13,8 +13,9 @@ export interface Artikel {
 
 const ALT: Record<string, [string, Art]> = { endversion: ['Renaissance, Jim Simons', 'Handwerk'], umbau: ['Bridgewater (2012)', 'Depot'], faber: ['Faber (2007)', 'Depot'], tsmom: ['Moskowitz, Ooi, Pedersen (2012)', 'Depot'], volmanaged: ['Moreira, Muir (2017)', 'Depot'], hrp: ['López de Prado (2016)', 'Handwerk'] }
 /** Datum, an dem eine Frage gerechnet wurde, wenn nicht der 20.12.2026. */
-const AM: Record<string, string> = { leitplanken: '2026-12-21', risikoplanken: '2026-12-21', ratsche: '2026-12-21', komplex: '2026-12-21' }
+const AM: Record<string, string> = { leitplanken: '2026-12-21', risikoplanken: '2026-12-21', ratsche: '2026-12-21', komplex: '2026-12-21', ibs: '2026-12-21' }
 const NEU: Eintrag[] = ([
+  ['ibs', 'Kaufen, wenn der Tag ganz unten schließt?', 'Pagonidis (2013), Quantpedia (2026)', 'Depot'],
   ['komplex', 'Sagen Modelle mit mehr Parametern als Daten den Markt voraus, oder ist das nur Momentum?', 'Kelly, Malamud, Zhou (2024) gegen Nagel (2025)', 'Handwerk'],
   ['ratsche', 'Schützt Dybvigs Ratsche die Ausgaben, ohne zu viel zu kosten?', 'Dybvig (1999)', 'Depot'],
   ['risikoplanken', 'Kürzen Leitplanken nach dem Risiko des Plans weniger tief?', 'Fitzpatrick, Tharp (Kitces)', 'Depot'],
