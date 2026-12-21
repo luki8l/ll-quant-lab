@@ -1137,6 +1137,25 @@ Festgeschrieben am 21.12.2026, vor der ersten Rechnung. Kelly, Malamud und Zhou 
 - Gegenrechnung durch einen zweiten Agenten mit eigenem Code: dasselbe Urteil, keine Fehler im Rechenkern. Er teilt jeden Prädiktor durch die Streuung seiner ganzen Geschichte in der Datei, also teils ab 1871. Damit kommt er auf 2,32 gegen den Markt und 1,62 mit Momentum. Mit unserem Schnitt und unserer Reihenfolge der Ziehungen bekommt er genau 2,001 und 1,122. Unsere Lesart passt zu KMZ, deren Test erst 1930 beginnt, weil die Standardisierung 36 Monate ab 1926 braucht. In beiden Lesarten ist Frage 2 ein Ja.
 - Seine Einwände: Frage 1 steht auf der Kippe (t = 2,0014). Im Zeitraum des Papers, 1930 bis 2020, kommt er auf t = 2,39 und IR 0,26 statt 2,9 und 0,31 bei KMZ. Zusätzlich, nicht in dieser Regel: Mit reinen Irrfahrten statt Prädiktoren findet er gegen den Markt t = 2,06, mit Momentum 1,30. Die Trägheit der Eingaben reicht also für ein „Alpha“.
 
+### 36. IBS: Kaufen, wenn der Tag ganz unten schließt? (`ibs`)
+
+Festgeschrieben am 21.12.2026, vor der ersten Rechnung. Pagonidis (2013, „The IBS Effect: Mean Reversion in Equity ETFs“, NAAIM Wagner Award): Schließt ein Aktien-ETF nahe am Tagestief, steigt er am nächsten Tag eher, schließt er nahe am Hoch, fällt er eher. Quantpedia hat das im Dezember 2026 neu geprüft (geöffnet): Auf 15 ETFs, gekauft beim Schluss mit IBS unter 0,10 und verkauft am nächsten Schluss, kommt die Kaufseite von Mai 2013 bis Oktober 2026 auf 5,05 % im Jahr bei einem Sharpe-Verhältnis von 1,11, ohne Kosten. Die Verkaufsseite fällt auf 0,38. Gegenstimme: Kinlay (2019, Blog, geöffnet): Seit der Veröffentlichung wird der Effekt schwächer, 2015 und 2016 war er bei SPY und EWS negativ, und Kommissionen fressen viel davon.
+
+- **Daten:** bereinigte Tageskurse mit Eröffnung, Hoch, Tief und Schluss von Yahoo, ab dem ersten Tag jedes ETFs. Im Ergebnis stehen nur Kennzahlen.
+- **ETFs wie bei Quantpedia:** QQQ, IWM, EWJ, EWH, FXI, EWU, EWG, EWQ, EWP, EWA, EPI, EWD, EWS, EWI, EWY.
+- **IBS:** (Schluss minus Tief) durch (Hoch minus Tief). Tage mit Hoch gleich Tief zählen nicht.
+- **Kaufseite:** IBS unter 0,10 beim Schluss von Tag t, gehalten bis zum Schluss von Tag t+1. **Verkaufsseite:** IBS über 0,90, leer verkauft für denselben Tag.
+- **Depot:** Jeder ETF, für den es an Tag t ein Signal geben kann und an Tag t+1 eine Rendite, bekommt den gleichen Anteil. Ohne Signal liegt sein Anteil in Cash ohne Zins.
+- **Kosten, unsere Ergänzung:** 5 Basispunkte pro Weg auf jeden gehandelten Anteil. Bleibt ein ETF zwei Tage hintereinander im Signal, wird dazwischen nicht gehandelt.
+- **Vergleich, wie ehrlich ausführbar:** Einstieg erst zur Eröffnung von Tag t+1, Ausstieg zum Schluss, 5 Basispunkte pro Weg. Denn den Schlusskurs kennt man erst, wenn der Handel vorbei ist.
+- **Zeiträume:** vor der Veröffentlichung bis 12.05.2013, danach ab 13.05.2013 bis zum letzten Tag der Daten.
+- **Maßstab:** dieselben ETFs zu gleichen Teilen gekauft und gehalten, täglich zurückgestellt, im selben Zeitraum. Sharpe-Verhältnis ohne Zins, mal Wurzel aus 252, t-Werte mit Newey-West und 6 Lags.
+- **Frage 1, der Nachtest:** Hat die Kaufseite nach 2013 ohne Kosten ein höheres Sharpe-Verhältnis als Kaufen und Halten, mit t ≥ 2 für die mittlere Tagesrendite?
+- **Frage 2, die Gegenstimme:** Gilt dasselbe auch mit 5 Basispunkten pro Weg?
+- **Urteil:** Hält, wenn Frage 1 und 2 Ja. Teils, wenn nur Frage 1 Ja. Kippt, wenn Frage 1 Nein.
+- **Gemeldet dazu:** alle Zahlen auch vor 2013 und für die Verkaufsseite; der Einstieg zur Eröffnung; die Schwellen 0,2 und 0,8 von Pagonidis; Anteil der investierten Tage; mittlere Rendite pro Trade gegen die Kosten; die mittlere Tagesrendite je Jahr; das Sharpe-Verhältnis je ETF nach 2013; die Tage nach dem 16.10.2026, die bei Quantpedia noch fehlten.
+- **Was schon bekannt war:** die Zahlen von Quantpedia und Kinlay oben. Mit dem IBS haben wir noch nie gerechnet. Verwandt ist die Studie `endspurt` zur Umkehr in der letzten halben Stunde.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
