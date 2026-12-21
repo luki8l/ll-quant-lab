@@ -1,4 +1,4 @@
-"""Nr. 36 IBS: kaufen, wenn der Tag ganz unten schließt. Regeln in REGELN.md, Nr. 36.
+"""Nr. 36 IBS: kaufen, wenn der Tag ganz unten schließt. Regeln in REGELN.md, Nr. 36, mit Nachtrag 1.
 
 Pagonidis (2013), Nachtest von Quantpedia (Dezember 2026), Gegenstimme Kinlay (2019). Daten: bereinigte Tageskurse von Yahoo,
 im Ergebnis nur Kennzahlen."""
