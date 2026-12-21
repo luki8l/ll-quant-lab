@@ -1,4 +1,4 @@
-"""Nr. 40 Faktor-Momentum: Reicht bei Faktoren ein einziger Monat Momentum? Regeln in REGELN.md, Nr. 40.
+"""Nr. 40 Faktor-Momentum: Reicht bei Faktoren ein einziger Monat Momentum? Regeln in REGELN.md, Nr. 40, mit Nachtrag 1.
 
 Rönkkö und Holmi (2026), Gegenstimme Fan, Li, Liao und Liu (2022). Daten: Open Source Asset Pricing (Chen und Zimmermann,
 CC BY 4.0), wertgewichtete Lang-kurz-Zehntel, dazu die Faktoren von Ken French nur für das Alpha. Im Ergebnis nur Kennzahlen."""
@@ -72,8 +72,10 @@ def alpha(y: pd.Series, X: pd.DataFrame) -> dict:
     if len(d) < 24:
         return {"monate": int(len(d))}
     b, t = nw_ols(d["y"].to_numpy(), d.drop(columns="y").to_numpy())
-    return {"monate": int(len(d)), "alpha_jahr": float(b[0] * 12), "t": float(t[0]),
-            "ladungen": {c: float(v) for c, v in zip(d.columns[1:], b[1:])}, "hang_t": float(t[-1])}
+    out = {"monate": int(len(d)), "alpha_jahr": float(b[0] * 12), "t": float(t[0]), "ladungen": {c: float(v) for c, v in zip(d.columns[1:], b[1:])}}
+    if "fester_hang" in X.columns:
+        out["hang_t"] = float(t[-1])
+    return out
 
 
 def zeitraum(s: dict, F: pd.DataFrame, von, bis, modell: list[str], min_n: int = 1) -> dict:
@@ -113,8 +115,10 @@ def faktoren() -> pd.DataFrame:
     ff5 = monat(next(iter(w.french("F-F_Research_Data_5_Factors_2x3_CSV.zip").values())))
     ff3 = monat(next(iter(w.french("F-F_Research_Data_Factors_CSV.zip").values())))
     umd = monat(next(iter(w.french("F-F_Momentum_Factor_CSV.zip").values())))
+    # Ab Juli 1963 alle fünf aus der Fünf-Faktoren-Datei (dort ist SMB anders gebaut), davor Markt, SMB, HML aus der Drei-Faktoren-Datei (Nachtrag 1)
     F = ff3[["Mkt-RF", "SMB", "HML"]].copy()
-    F[["RMW", "CMA"]] = ff5[["RMW", "CMA"]].reindex(F.index)
+    F[["RMW", "CMA"]] = np.nan
+    F.loc[ff5.index.intersection(F.index), ["Mkt-RF", "SMB", "HML", "RMW", "CMA"]] = ff5[["Mkt-RF", "SMB", "HML", "RMW", "CMA"]]
     F["UMD"] = umd.iloc[:, 0].reindex(F.index)
     return F
 
