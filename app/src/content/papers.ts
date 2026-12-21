@@ -35,6 +35,5 @@ export const QUEUE = [
   ['Laufen Kurse nach Quartalszahlen noch wochenlang weiter?', 'Martineau (2022)', 'https://cfr.ivo-welch.org/forthcoming/papers/martineau2021rest.pdf'],
   ['Schätzt eine KI die Schwankung besser als eine alte Formel?', 'Brini (2026)', 'https://arxiv.org/pdf/2607.05291'],
   ['Stock-to-Flow gegen Power Law bei Bitcoin', 'Baquero, Menezes (2026)', 'https://arxiv.org/abs/2605.21316'],
-  ['Mehr Parameter als Daten', 'Kelly, Malamud, Zhou (2024) gegen Nagel (2025)', 'https://www.nber.org/papers/w34104'],
   ['Kosten schon im Optimierer', 'Ledoit, Wolf (2025)', 'https://doi.org/10.1016/j.qref.2025.101962'],
 ]
