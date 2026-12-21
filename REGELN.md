@@ -1202,6 +1202,7 @@ Festgeschrieben am 21.12.2026, vor der ersten Rechnung. Vojtko und Dujava (2026,
 - **Frage 2, handelbar:** Hat Mischung 1 auf SPY von Februar 1993 bis zum letzten Monat mit Zins bei French ein Alpha über null mit t ≥ 2, mit 2 Basispunkten pro Weg?
 - **Urteil:** Hält, wenn Frage 1 und 2 Ja. Teils, wenn genau eine Ja. Kippt, wenn beide Nein.
 - **Gemeldet dazu:** alle Regeln und Mischungen für beide Zeiträume mit Rendite, Schwankung, Sharpe, größtem Verlust, Anteil der Monate im Markt und Alpha; der Markt von French auch 1993 bis heute neben SPY; die Jahre vor 1971 getrennt von 1971 bis 1992, weil Guo und Wachter Meldedaten erst ab 1971 haben; die beiden Regressionen von Guo und Wachter (zweiter Monat auf ersten, erster des nächsten Quartals auf zweiten) für beide Zeiträume; die Monate nach Oktober 2026.
+- **Nachtrag vor der ersten Rechnung (21.12.2026):** Es sind 24 Einzelregeln (A1 bis A3, B1 bis B3, C1 bis C4, D1 bis D4, E1 bis E5, F1 bis F5), nicht 26. Beim Schreiben der Tests aufgefallen. An Regel, Fragen und Urteil ändert das nichts.
 - **Was schon bekannt war:** die Zahlen von Vojtko, Dujava, Guo, Wachter und Sullivan oben, darunter die Halbierung bei Guo und Wachter: 1926 bis 1973 und 1974 bis 2024 zeigen dasselbe Vorzeichen. Beim Bau der Fonds und in Studie `glueck` hatten wir Kalenderregeln auf Tagesbasis, aber keine nach dem Monat im Quartal. Studie `sektorzyklus` (Nr. 37) lief heute und kippte.
 
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
