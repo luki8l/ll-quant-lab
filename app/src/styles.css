@@ -444,3 +444,20 @@ td em { font-style: normal; font-weight: 650 }
 .streifen, .pfad svg { display: block; width: 100%; margin-top: 18px; touch-action: pan-y }
 .pfad .lage { margin-top: 18px }
 svg text.halo { fill: var(--soft); stroke: var(--bg); stroke-width: 4px; paint-order: stroke; stroke-linejoin: round }
+.memo .zurueck { margin-bottom: 14px }
+.memo .zurueck a, .memolink a { font-weight: 600; text-underline-offset: 3px }
+.memo .kicker { color: var(--soft); font-size: 14px; font-weight: 500; margin-bottom: 6px }
+.memo h1 { max-width: 760px }
+.memo section > p, .memo .kasten { max-width: 720px }
+.memo section > p + p { margin-top: 12px }
+.memo .kasten { margin-top: 24px; padding: 18px 20px; border: 1.5px solid var(--ink); border-radius: 16px }
+.memo .kasten h2 { font-size: 20px; margin-bottom: 8px }
+.memo .kasten li + li { margin-top: 8px }
+.memotabelle { display: grid; margin-top: 18px; max-width: 720px; font-variant-numeric: tabular-nums }
+.memotabelle > div { display: grid; grid-template-columns: 1.6fr 1fr 1fr 0.8fr; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line) }
+.memotabelle > div span:not(:first-child) { text-align: right }
+.memotabelle .kopf { font-weight: 600; font-size: 14px; color: var(--soft) }
+.memotabelle.kipp > div { grid-template-columns: 1.8fr 1fr 1fr }
+@media (max-width: 520px) { .memotabelle > div { font-size: 14px; grid-template-columns: 1.4fr 1fr 1fr 0.9fr; gap: 6px } .memotabelle.kipp > div { grid-template-columns: 1.5fr 1fr 1fr } }
+.memo .quellen { display: grid; gap: 8px; margin-top: 10px }
+.memolink { margin-top: 8px }

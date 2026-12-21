@@ -78,6 +78,7 @@ export function Aktien() {
           <div>
             <h2>{KURZ[a.ticker]} <small>{a.ticker}</small></h2>
             <p className="job">{MEMOS[a.ticker].was}</p>
+            {a.ticker === 'COST' && <p className="memolink"><a href="#memo-cost">Das lange Memo zu Costco lesen</a></p>}
             <p className="siegel" aria-live="polite">{URTEIL[u][0]}</p>
             <p className="result">{URTEIL[u][1]}{eigen && ' Gerechnet mit deinen Annahmen.'}</p>
             <p>{memo(a.ticker)}</p>

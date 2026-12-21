@@ -1082,6 +1082,15 @@ Ein langes Memo zu einer der 20 Aktien. Lukas hat Costco (COST) gewählt. Kein T
 - **Fakten zum Geschäft:** nur aus Quellen, die wirklich geöffnet wurden, vor allem Geschäftsbericht und Mitteilungen der Firma. Jede Zahl steht mit Quelle und Datum in `app/src/data/memo/cost.json`. Was nicht belegt ist, kommt nicht hinein.
 - **Kipp-Punkte:** messbar, mit dem Memo festgeschrieben und danach nicht mehr geändert. Geprüft bei den Nachkontrollen am 18.06.2027 und 18.12.2027, zusammen mit `thesen/`.
 
+**Kipp-Punkte für Costco** (festgeschrieben am 21.12.2026 mit dem Memo). Die These hat zwei Teile: Das Geschäft bleibt stark (Punkte 1 bis 5), und der Preis verlangt zu viel (Punkt 6). Ein Teil kippt, sobald einer seiner Punkte eintritt. Geprüft wird mit den Quartalsberichten von Costco und dem Börsenwert am Prüftag.
+
+1. Verlängerungsrate in den USA und Kanada unter 91,5 % (heute 92,3 %).
+2. Zahlende Mitglieder wachsen gegen das Vorjahr um weniger als 2 % (heute 3,8 %).
+3. Vergleichbarer Umsatz ohne Benzin und Wechselkurse in einem Quartal unter 4 % (erstes Quartal 2027: 7,7 %).
+4. Operative Marge über zwölf Monate unter 3,5 % (Geschäftsjahr 2026: 3,85 %).
+5. Umsatz der letzten zwölf Monate am 18.12.2027 unter dem vorsichtigen Pfad aus `thesen/` (326,6 Mrd. Dollar).
+6. Börsenwert unter unserem guten Fall (453,0 Mrd. Dollar).
+
 ## Papers
 
 Jedes Paper bekommt eine Ja-Nein-Frage für die Zeit **nach der Veröffentlichung**:

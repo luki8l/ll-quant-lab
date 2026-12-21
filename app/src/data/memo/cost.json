@@ -1,0 +1,181 @@
+{
+ "stand": "2026-12-21",
+ "quellen": {
+  "jahr": {
+   "titel": "Costco: Ergebnisse viertes Quartal und Geschäftsjahr 2026 (24.09.2026)",
+   "url": "https://s201.q4cdn.com/287523651/files/doc_news/Costco-Wholesale-Corporation-Reports-Fourth-Quarter-and-Fiscal-Year-2026-Operating-Results-2026.pdf"
+  },
+  "q1": {
+   "titel": "Costco: Ergebnisse erstes Quartal Geschäftsjahr 2027 (10.12.2026)",
+   "url": "https://www.globenewswire.com/news-release/2026/12/10/3419636/0/en/index.html"
+  },
+  "bericht": {
+   "titel": "Costco: Geschäftsbericht 2026 mit Form 10-K (Brief vom 09.12.2026)",
+   "url": "https://s201.q4cdn.com/287523651/files/doc_financials/2026/ar/COST-2026-Annual-Report-Final.pdf"
+  },
+  "gebuehr": {
+   "titel": "Costco-Mitteilung vom 10.07.2024 zur Beitragserhöhung, nachgedruckt bei Blue Book",
+   "url": "https://www.bluebookservices.com/costco-to-raise-annual-membership-fee-in-september/"
+  }
+ },
+ "jahr": {
+  "_quelle": "jahr",
+  "_einheit": "Mio. Dollar, 52 Wochen bis 30.08.2026 gegen 31.08.2025",
+  "nettoumsatz": [
+   297247,
+   269912
+  ],
+  "beitraege": [
+   5907,
+   5323
+  ],
+  "umsatz": [
+   303154,
+   275235
+  ],
+  "warenkosten": [
+   264279,
+   239886
+  ],
+  "verwaltung": [
+   27190,
+   24966
+  ],
+  "operativ": [
+   11685,
+   10383
+  ],
+  "gewinn": [
+   9226,
+   8099
+  ],
+  "eps": [
+   20.76,
+   18.21
+  ],
+  "betrieb": [
+   15825,
+   13335
+  ],
+  "investiert": [
+   6435,
+   5498
+  ],
+  "rueckkauf": [
+   848,
+   903
+  ],
+  "dividenden": [
+   2458,
+   2183
+  ],
+  "cash": [
+   20207,
+   14161
+  ],
+  "eigenkapital": [
+   35803,
+   29164
+  ],
+  "schulden_lang": [
+   3914,
+   5713
+  ],
+  "schulden_kurz": [
+   2248,
+   75
+  ],
+  "vergleich": 0.084,
+  "vergleich_bereinigt": 0.066,
+  "digital": 0.209,
+  "haeuser": 939
+ },
+ "q1": {
+  "_quelle": "q1",
+  "_einheit": "Mio. Dollar, 12 Wochen bis 22.11.2026 gegen 23.11.2025",
+  "nettoumsatz": [
+   74355,
+   65978
+  ],
+  "beitraege": [
+   1412,
+   1329
+  ],
+  "umsatz": [
+   75767,
+   67307
+  ],
+  "operativ": [
+   2920,
+   2463
+  ],
+  "gewinn": [
+   2514,
+   2001
+  ],
+  "eps": [
+   5.66,
+   4.5
+  ],
+  "einmal_eps": {
+   "zoelle": 0.26,
+   "steuer_aktienloehne": 0.13,
+   "steuer_sonderdividende": 0.34
+  },
+  "vergleich": 0.11,
+  "vergleich_bereinigt": 0.077,
+  "haeuser": 951,
+  "haeuser_usa": 655,
+  "cash": 22333,
+  "eigenkapital": 23866,
+  "sonderdividende_je_aktie": 30,
+  "sonderdividende": 13314
+ },
+ "bericht": {
+  "_quelle": "bericht",
+  "zahlende_mitglieder": [
+   84.1,
+   81.0
+  ],
+  "karten": [
+   150.4,
+   145.2
+  ],
+  "executive": 42.3,
+  "executive_umsatzanteil": 0.752,
+  "verlaengerung_usa_kanada": 0.923,
+  "verlaengerung_welt": 0.898,
+  "artikel_hoechstens": 4000,
+  "mitarbeiter": 355000,
+  "stundenlohn_usa": 33,
+  "bleiben_nach_einem_jahr": 0.94,
+  "neu_eroeffnet": 28,
+  "umzuege": 3,
+  "konkurrenz": [
+   "Walmart",
+   "Target",
+   "Kroger",
+   "Amazon",
+   "Sam's Club (Walmart)",
+   "BJ's Wholesale Club"
+  ],
+  "lohnstufe_plus_maerz_2026": 1
+ },
+ "gebuehr": {
+  "_quelle": "gebuehr",
+  "ab": "2024-09-01",
+  "gold_star": [
+   65,
+   60
+  ],
+  "executive": [
+   130,
+   120
+  ],
+  "praemie_max": [
+   1250,
+   1000
+  ],
+  "betroffen_mio": 52
+ }
+}
