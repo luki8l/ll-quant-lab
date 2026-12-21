@@ -1151,6 +1151,19 @@ Eine erfundene Familie bekommt eine Anlagerichtlinie, wie ein Family Office sie 
 - **Danach:** Für den Sieger der höchste sichere Satz über 50 Jahre bei 0,6 % Kosten, also wie viel Puffer die 3,0 % lassen.
 - **Was schon bekannt war:** die Prüfwerte des Entnahme-Rechners, darunter 60/30/10 mit 3 % über 50 Jahre bei 1 % Kosten (das Geld reichte in 99,3 % der Starts), und die Krisenbilder ohne Entnahmen für Nur Aktien, 60/40 und Vier Viertel aus dem Krisen-Simulator.
 
+## Familien-Fallstudie, Teil 2: Die Lösung (festgeschrieben am 21.12.2026, vor der ersten Rechnung)
+
+Die drei Ziele scheitern an einem einzigen Ereignis, dem Absturz von 1929 bis 1932. Weniger entnehmen hilft kaum, weil jede Kürzung erst nach dem Absturz kommt (Nr. 32 und 33). Deshalb setzen wir beim Absturz selbst an, mit dem Zehn-Monats-Trend von Faber (2007). Er hat bei uns auf Daten nach 2007 gehalten und steckt in Preserve und Core. Gerechnet wird in `lab/loesung.py`.
+
+- **Familie, Ziele, Kandidaten, Auswahlregel:** genau wie in Teil 1. Fester Betrag von 3,0 %, mit den Preisen steigend, 0,6 % Kosten, 50 Jahre, dieselben sechs Mixe.
+- **Trendfilter, nur auf dem Aktienanteil:** Am Ende jedes Monats vergleichen wir den Gesamtrendite-Index der US-Aktien aus `krisen.json` mit dem Mittel seiner letzten zehn Monatswerte, diesen Monat eingeschlossen. Liegt er darunter, liegt der Aktienanteil im übernächsten Monat in Cash (dreimonatige US-Staatspapiere, vor 1934 ohne Zinsen), sonst in Aktien. Bis das erste Signal wirkt, liegt er in Aktien.
+- **Warum erst im übernächsten Monat:** Die Aktienkurse in den Daten sind Monatsmittel. Ein Signal, das schon im nächsten Monat gilt, sähe dadurch besser aus, als es im echten Handel gewesen wäre. Ein Monat Abstand nimmt diesen Vorteil heraus.
+- **Handelskosten:** Bei jedem Wechsel kostet der umgeschichtete Aktienanteil 0,1 %.
+- **Der Rest des Mix** wird wie bisher jeden Monat auf die Anteile zurückgestellt.
+- **Gelöst ist der Fall,** wenn nach der Regel aus Teil 1 ein Mix gewinnt, der Ziel 1 und Ziel 2 erfüllt. Sonst schreiben wir offen hin, dass auch der Filter nicht reicht.
+- **Nur zum Vergleich, nicht für die Auswahl:** jeder Mix ohne Filter, derselbe Filter mit Signal schon im nächsten Monat, und mit zwölf statt zehn Monaten. Dazu der Anteil der Monate in Cash, die Wechsel pro Jahr und der tiefste Depotauszug je Krise.
+- **Was schon bekannt war:** Teil 1, Nr. 32 und 33 und unser Faber-Test ab 2007. Dass Trendfilter in langen Abstürzen oft geholfen haben, ist allgemein bekannt. Mit den Monatsmitteln aus `krisen.json` haben wir den Filter nie gerechnet.
+
 ## Papers
 
 Jedes Paper bekommt eine Ja-Nein-Frage für die Zeit **nach der Veröffentlichung**:
