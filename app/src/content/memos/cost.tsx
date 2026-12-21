@@ -60,7 +60,7 @@ export function MemoCost() {
 
       <section className="pad dark">
         <h2>Die Konkurrenz</h2>
-        <p>Costco nennt im Geschäftsbericht {b.konkurrenz.slice(0, 4).join(', ')} sowie die Großmärkte {b.konkurrenz[4]} und {b.konkurrenz[5]}. Alle verkaufen dieselben Marken. Den Unterschied machen Preis, Auswahl und Vertrauen.</p>
+        <p>Costco nennt im Geschäftsbericht {b.konkurrenz.slice(0, 4).join(', ')} sowie die Großmärkte {b.konkurrenz[4]} und {b.konkurrenz[5]}. Laut Bericht entscheiden Preis, Qualität, Auswahl, Standort und Service.</p>
         <p>Der Vorsprung kommt aus der Größe: Wer mehr Mitglieder hat, kauft mehr ein, bekommt bessere Preise und zieht noch mehr Mitglieder an. Dazu kommt die Eigenmarke Kirkland Signature, die laut Costco meist mehr Marge bringt. Online wächst Costco schnell, {vz(j.digital, 1)} im Jahr 2026. Dort trifft es aber auf Amazon und Walmart.</p>
         <p>Was wir nicht belegen können, schreiben wir nicht. Zahlen zu Marktanteilen haben wir in keiner Quelle geöffnet, die wir hier nennen würden.</p>
       </section>
