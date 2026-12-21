@@ -159,6 +159,14 @@ def rechnen() -> dict:
         x = spy.reindex(i).to_numpy() if n == "markt" else depot(spy.reindex(i).to_numpy(), rf.reindex(i).to_numpy(), lg[n].to_numpy(), 0.0)
         roh[n] = x.mean() / x.std(ddof=1) * 12**.5
 
+    # Nachtrag nach dem Vergleich: Kosten wie im Lab (abgezogen statt multipliziert, Lage von Januar 1993 zählt beim ersten Wechsel)
+    lg_alle, i2 = lagen(sig), pd.period_range(START2, ende, freq="M")
+    wie_lab = {}
+    for n in MISCHUNGEN + ["A1", "C4"]:
+        p = lg_alle[n]
+        x = (p * sig + (1 - p) * rf - KOSTEN * p.diff().abs()).reindex(i2).to_numpy()
+        wie_lab[n] = werte(x, rf.reindex(i2).to_numpy(), spy.reindex(i2).to_numpy(), p.reindex(i2).to_numpy())
+
     ex_f, ex_s = markt - rf, (spy - rf).dropna()
     gw = {"1926_1993": guo_wachter(ab(ex_f, markt.index.min(), ENDE1)), "1993_heute_spy": guo_wachter(ab(ex_s, START2, ende)),
           "1993_heute_french": guo_wachter(ab(ex_f, START2, ende)), "vor_1971": guo_wachter(ab(ex_f, markt.index.min(), TEILUNG)),
@@ -188,6 +196,7 @@ def rechnen() -> dict:
             "vor_1971": vor71, "ab_1971": ab71,
             "guo_wachter": gw,
             "danach": danach,
+            "nachtrag_kosten_wie_lab": wie_lab,
         },
         "alle": {"frage1": teil1, "frage2": teil2, "frage2_ohne_kosten": teil2_ohne, "frage2_markt_french": teil2_french},
         "bild": {},
