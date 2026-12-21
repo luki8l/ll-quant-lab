@@ -1190,6 +1190,16 @@ Der Trendfilter aus Teil 2 rettet zwar 1929, kostet aber so viel Rendite, dass d
 - Nach dem ersten Lauf ergänzt, rein beschreibend und ohne Einfluss auf die Preise: die „Grenze“ für Sätze von 1,5 bis 3,5 %, je Satz die Zahl der Varianten mit Ziel 1, Ziel 2 und beiden sowie der beste schlimmste Stand unter den Varianten mit Ziel 1. Bis 2,1 % liegt der beste Mix immer mit Filter, darüber immer ohne.
 - Gegenrechnung durch einen zweiten Agenten mit eigenem Code, nur nach diesen Regeln: alle Zahlen oben stimmen überein, auch der Abgleich mit Teil 1. Seine Einwände, die wir übernehmen: Preis 1 liegt nur 0,39 Punkte über der Schmerzgrenze, und alle drei Mixe aus den Preisen enthalten Rohstoffe, in den Daten eine reine Preisreihe, die man so nicht kaufen konnte.
 
+## Familien-Fallstudie, Teil 4: Nur Anlagen, die man kaufen konnte (festgeschrieben am 21.12.2026, vor der ersten Rechnung)
+
+Die Gegenrechnung zu Teil 3 hat einen wunden Punkt gefunden: Alle drei Mixe aus den Preisen enthalten Rohstoffe. In unseren Daten sind das reine Preise, so konnte man sie nicht kaufen (siehe Krisen-Simulator). Gold ist ein Grenzfall: Als Preis war es echt, aber US-Bürger durften es von 1933 bis 1974 nicht als Anlage halten. Teil 4 rechnet Teil 3 deshalb noch einmal nur mit Anlagen, die man kaufen konnte. Gerechnet wird in `lab/kaufbar.py` mit dem Rechenkern aus `lab/preis.py`.
+
+- **Hauptrechnung, ohne Rohstoffe:** alle Mixe aus Aktien, Staatsanleihen, Gold und Cash in Schritten von 10 Prozentpunkten (286 Mixe), jeweils ohne und mit Trendfilter, zusammen 572 Varianten.
+- **Strenger, nur zum Vergleich, ohne Rohstoffe und ohne Gold:** Aktien, Staatsanleihen und Cash (66 Mixe), zusammen 132 Varianten.
+- **Alles andere wie in Teil 3:** dieselbe Familie, dieselben Ziele, dieselbe Frage bei 3,0 %, dieselben drei Preise, dieselbe Auswahl bei Gleichstand, dazu die Grenze von 1,5 bis 3,5 %.
+- **Was daraus folgt:** Die fertige Anlagerichtlinie auf der Seite „Die Lösung“ nimmt ab jetzt die Mixe der Hauptrechnung, weil man nur die umsetzen kann. Die Karte und die Preise aus Teil 3 bleiben stehen, als Bild dafür, was mit allen Anlagen ginge. Weicht die strenge Rechnung ab, steht das daneben.
+- **Was schon bekannt war:** alles aus Teil 3. Aus seiner Grenze wissen wir schon: Bei 1,8 % schafft 30 % Aktien, 70 % Staatsanleihen mit Filter beide Ziele, ganz ohne Rohstoffe und Gold. Bei 2,0 % schafft das nur eine Variante, und die enthält Rohstoffe. Preis 1 liegt in beiden Rechnungen also bei 1,8 oder 1,9 %. Wie viele Varianten ohne Rohstoffe bei 1,9 % beide Ziele schaffen, und die Preise 2 und 3 ohne Rohstoffe, haben wir nicht angesehen.
+
 ## Papers
 
 Jedes Paper bekommt eine Ja-Nein-Frage für die Zeit **nach der Veröffentlichung**:
