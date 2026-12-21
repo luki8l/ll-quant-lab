@@ -189,6 +189,15 @@ def auswerten(roh: pd.DataFrame, doc: pd.DataFrame, ff5: pd.DataFrame, ff3: pd.D
                        "ab_2025": faktorzahl(s, zaehlt, "2025-01", ende)},
         "rendite_null_im_vormonat": {"alle": int(null.to_numpy().sum()), "1963_2024": int(zeit(null, *F1).to_numpy().sum())},
     }
+    # Nach dem Vergleich ergänzt, nur zur Ursachensuche: SMB und HML aus der Drei-Faktoren-Datei statt aus der Fünf-Faktoren-Datei.
+    mix = ff3[["Mkt-RF", "SMB", "HML"]].join(ff5[["RMW", "CMA", "UMD"]], how="inner")
+    x1 = zeit(s, *F1)
+    gemeinsam = zeit(ff5, *F1).index.intersection(ff3.index)
+    kennzahlen["diagnose_smb_hml_aus_drei_faktoren"] = {
+        "alpha": {k: alpha(x1[k], mix[FF5], x1["hang"]) for k in ("ein", "zwoelf")},
+        "max_abstand_smb": float((ff5.loc[gemeinsam, "SMB"] - ff3.loc[gemeinsam, "SMB"]).abs().max()),
+        "max_abstand_hml": float((ff5.loc[gemeinsam, "HML"] - ff3.loc[gemeinsam, "HML"]).abs().max()),
+        "max_abstand_markt": float((ff5.loc[gemeinsam, "Mkt-RF"] - ff3.loc[gemeinsam, "Mkt-RF"]).abs().max())}
     a1, a2 = e1["alpha"]["ein"], e2["alpha"]["ein"]
     return {
         "urteil": urteil, "von": F1[0], "bis": F1[1],
