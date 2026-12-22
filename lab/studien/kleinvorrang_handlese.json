@@ -1,0 +1,127 @@
+[
+ {
+  "firma": "DOCUMENT SCIENCES CORP",
+  "tag": "2001-02-16",
+  "pfad": "edgar/data/1016831/0001095811-01-001462.txt",
+  "felder": {
+   "art": "bezahlt",
+   "bezahlt": 2.0
+  },
+  "beleg": "Endergebnis vom 05.04.2001: Festpreis 2,00, Kleine zuerst, Rest anteilig"
+ },
+ {
+  "firma": "TEAM INC",
+  "tag": "2001-05-09",
+  "pfad": "edgar/data/318833/0000950129-01-500467.txt",
+  "felder": {
+   "art": "bezahlt",
+   "bezahlt": 3.0
+  },
+  "beleg": "Nachtrag vom 07.06.2001: alle angebotenen Aktien zu 3,00 gekauft"
+ },
+ {
+  "firma": "FASHIONMALL COM INC",
+  "tag": "2001-07-02",
+  "pfad": "edgar/data/1081202/0001125282-01-501105.txt",
+  "felder": {
+   "art": "bezahlt",
+   "bezahlt": 2.5
+  },
+  "beleg": "Mitteilung vom 15.08.2001: alle angebotenen Aktien angenommen, Festpreis 2,50"
+ },
+ {
+  "firma": "LTC PROPERTIES INC",
+  "tag": "2001-09-10",
+  "pfad": "edgar/data/887905/0000912057-01-531730.txt",
+  "felder": {
+   "art": "bezahlt",
+   "bezahlt": 5.75
+  },
+  "beleg": "Nachtrag vom 30.10.2001: 6.060.996 Aktien zu 5,75"
+ },
+ {
+  "firma": "DELTA GALIL INDUSTRIES LTD",
+  "tag": "2002-11-25",
+  "pfad": "edgar/data/1081022/0001133884-02-001167.txt",
+  "felder": {
+   "symbol": "DELT",
+   "kurs": 9.25,
+   "kurs_tag": "2002-11-22",
+   "art": "bezahlt",
+   "bezahlt": 11.0
+  },
+  "beleg": "Kurs der US-Aktie statt Tel Aviv; Mitteilung vom 24.12.2002: Festpreis 11,00"
+ },
+ {
+  "firma": "PRESSURE BIOSCIENCES INC",
+  "tag": "2004-12-27",
+  "pfad": "edgar/data/830656/0001047469-04-038371.txt",
+  "felder": {
+   "kurs": 3.07,
+   "kurs_tag": "2004-12-20"
+  },
+  "beleg": "letzter genannter Schlusskurs statt eines älteren"
+ },
+ {
+  "firma": "AUTONATION INC /FL",
+  "tag": "2006-03-10",
+  "pfad": "edgar/data/350698/0000950144-06-002068.txt",
+  "felder": {
+   "art": "bezahlt",
+   "bezahlt": 23.0
+  },
+  "beleg": "Nachtrag vom 19.04.2006: Endergebnis zum Festpreis 23,00"
+ },
+ {
+  "firma": "QLT INC/BC",
+  "tag": "2008-12-05",
+  "pfad": "edgar/data/827809/0000909567-08-001247.txt",
+  "felder": {
+   "symbol": "QLTI",
+   "kurs": 1.9,
+   "kurs_tag": "2008-11-28"
+  },
+  "beleg": "Kürzel und Kurs der Nasdaq statt Toronto, Preise in US-Dollar"
+ },
+ {
+  "firma": "HENNESSY ADVISORS INC",
+  "tag": "2015-08-20",
+  "pfad": "edgar/data/1145255/0001174947-15-001377.txt",
+  "felder": {
+   "art": "bezahlt",
+   "bezahlt": 25.0
+  },
+  "beleg": "Nachtrag vom 25.09.2015: 1.000.000 Aktien für 25 Mio."
+ },
+ {
+  "firma": "Blue Bird Corp",
+  "tag": "2018-09-14",
+  "pfad": "edgar/data/1589526/0001047469-18-006215.txt",
+  "felder": {
+   "art": "bezahlt",
+   "bezahlt": 28.0,
+   "anteil": 0.0808209
+  },
+  "beleg": "Nachtrag vom 05.10.2018 streicht den Vorrang; Ergebnis: 8,08209 % angenommen"
+ },
+ {
+  "firma": "JMP GROUP LLC",
+  "tag": "2019-05-16",
+  "pfad": "edgar/data/1302350/0001437749-19-010144.txt",
+  "felder": {
+   "art": "bezahlt",
+   "bezahlt": 3.95
+  },
+  "beleg": "Mitteilung vom 18.06.2019: 1.816.732 Aktien zu 3,95"
+ },
+ {
+  "firma": "Command Center, Inc.",
+  "tag": "2019-06-26",
+  "pfad": "edgar/data/1140102/0000921895-19-001904.txt",
+  "felder": {
+   "art": "bezahlt",
+   "bezahlt": 6.0
+  },
+  "beleg": "Mitteilung vom 30.07.2019: Festpreis 6,00"
+ }
+]

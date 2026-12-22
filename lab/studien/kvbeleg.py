@@ -14,16 +14,14 @@ FAELLE = {("TEAM INC", "2001-05-09"), ("DOCUMENT SCIENCES CORP", "2001-02-16"), 
 ENDE = r"accepted for (?:purchase|payment)|(?:has|have|had) accepted|(?:has|have|had|expects to) (?:re)?purchase|final results|preliminary results|terminated the|completed? (?:the|its)"
 
 
-NOCH = ("LTC PROP", "DELTA GALIL", "AUTONATION", "IMERGENT", "AuRico", "HENNESSY", "GAIAM", "Brookfield Property REIT", "TEAM INC", "SUNLINK", "PRESSURE", "QLT", "FBR", "GLEACHER")
+NOCH = ("IMERGENT", "AuRico", "GAIAM", "Brookfield Property REIT", "UNITED COMM", "SUNLINK", "AUTONATION", "LTC")
 
 
 def rechnen() -> dict:
-    from .kleinvorrang_text import lesen
     aus = []
     for x in json.loads(LISTE.read_text()):
         if (x["firma"], x["tag"]) in FAELLE and x["firma"].startswith(NOCH):
             t = laden(x["pfad"])
-            na = [(tag, laden(p, 1_000_000)) for tag, p in x["nachtraege"]]
-            aus.append({"firma": x["firma"], "tag": x["tag"], "pfad": x["pfad"], "gelesen": lesen(t, na, x["tag"]), "symbol": schnipsel(t, r"symbols?", 80, 60, 3), "kurs": schnipsel(t, r"last (?:reported|full)", 80, 260, 3),
-                        "preis": schnipsel(t[:120000], r"\$ ?\d+\.\d\d", 100, 60, 4), "nach": [[tag, len(u), schnipsel(u[:400000], r"\$ ?\d+\.\d\d|expired|oversubscribed|were tendered|terminat", 160, 260, 5)] for tag, u in na[-2:]]})
+            aus.append({"firma": x["firma"], "tag": x["tag"], "besitz": schnipsel(t, r"(?:as of|on) [^.]{0,80}(?:19|20)\d\d[^.]{0,200}(?:fewer|less) than 100|(?:fewer|less) than 100[^.]{0,160}(?:as of|on) [^.]{0,60}(?:19|20)\d\d|record date", 260, 260, 5),
+                        "nach": [[tag, schnipsel(laden(p, 1_000_000)[:400000], r"accepted|purchased|were (?:validly|properly) tendered|tendered [\d,]{5}|will (?:purchase|acquire)|expects? to|pro ?ration factor", 200, 330, 6)] for tag, p in x["nachtraege"][-2:]]})
     return {"faelle": aus}

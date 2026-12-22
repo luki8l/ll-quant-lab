@@ -58,7 +58,7 @@ def test_tagesschluss_nur_boersenzeit():
 
 
 def fall(**k):
-    return {"firma": "A", "tag": pd.Timestamp("2019-06-03"), "pfad": "p", "unten": 10.0, "oben": 10.0, "symbol": "ABCD", "kurs_tag": pd.Timestamp("2019-05-31"), "kurs": 9.0, "steuer30": True, "vorrang": True, "stichtag": pd.NaT, "doppelt": False, "art": "bezahlt", "bezahlt": 10.0, "quote": None,
+    return {"firma": "A", "tag": pd.Timestamp("2019-06-03"), "pfad": "p", "unten": 10.0, "oben": 10.0, "symbol": "ABCD", "kurs_tag": pd.Timestamp("2019-05-31"), "kurs": 9.0, "steuer30": True, "vorrang": True, "stichtag": pd.NaT, "doppelt": False, "anteil": 1.0, "art": "bezahlt", "bezahlt": 10.0, "quote": None,
             "am": pd.Timestamp("2019-07-02")} | k
 
 
@@ -74,6 +74,8 @@ def test_handel_von_hand():
     assert abs(h["netto"].iloc[0] - (10 / 9.5 - 1 - .005)) < 1e-12 and h["sicher"].iloc[0] and abs(h["dollar"].iloc[0] - 99 * (10 - 9.5 * 1.005)) < 1e-9
     assert abs(h["netto"].iloc[1] - (8 / 9.5 - 1 - .005)) < 1e-12  # Abbruch: Verkauf am ersten Handelstag nach dem Nachtrag
     assert not h["sicher"].iloc[2]  # kein Abstand
+    h = s.handeln(s.pruefen(pd.DataFrame([fall(anteil=.1)]), {"ABCD": c}), {"ABCD": c}, pd.Series(100.0, index=i))
+    assert abs(h["netto"].iloc[0] - ((.1 * 10 + .9 * 8) / 9.5 - 1 - .005)) < 1e-12  # Vorrang nachträglich gestrichen
 
 
 def test_auswerten():

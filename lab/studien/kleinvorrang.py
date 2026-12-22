@@ -17,6 +17,7 @@ from .kleinvorrang_daten import laden
 from .kleinvorrang_text import lesen
 
 LISTE = Path(__file__).with_name("kleinvorrang_liste.json")
+HAND = Path(__file__).with_name("kleinvorrang_handlese.json")  # Fälle, in denen die Suchmuster falsch oder nichts lasen, mit Beleg aus dem Dokument
 MINUTEN = "https://huggingface.co/datasets/mito0o852/OHLCV-1m/resolve/main/data/ohlcv_{}.parquet"
 STUECK, KOSTEN, PASST, GRENZE = 99, .005, .03, pd.Timestamp("2016-01-01")
 MINDEST = 20
@@ -31,7 +32,9 @@ def texte() -> pd.DataFrame:
         return {"firma": x["firma"], "tag": x["tag"], "pfad": x["pfad"], **lesen(laden(x["pfad"]), na, x["tag"])}
 
     with ThreadPoolExecutor(3) as ex:
-        d = pd.DataFrame(list(ex.map(eins, liste)))
+        z = list(ex.map(eins, liste))
+    hand = {x["pfad"]: x["felder"] for x in json.loads(HAND.read_text())}
+    d = pd.DataFrame([{"anteil": 1.0, **x, **hand.get(x["pfad"], {})} for x in z])
     d["tag"], d["kurs_tag"], d["am"], d["stichtag"] = (pd.to_datetime(d[c]) for c in ("tag", "kurs_tag", "am", "stichtag"))
     return doppelte(d.sort_values(["tag", "pfad"]).reset_index(drop=True))
 
@@ -135,7 +138,9 @@ def handeln(d: pd.DataFrame, k: dict[str, pd.Series], spy: pd.Series) -> pd.Data
         boerse = float(spaeter.iloc[0]) if len(spaeter) else np.nan
         if x.am <= t0:
             continue
-        erloes = x.bezahlt if x.art in ("bezahlt", "darunter") else boerse
+        erloes = boerse
+        if x.art in ("bezahlt", "darunter"):  # anteil unter 1: Vorrang nachträglich gestrichen, der Rest geht an die Börse
+            erloes = x.bezahlt if x.anteil == 1 else x.anteil * x.bezahlt + (1 - x.anteil) * boerse
         s = spy[:x.am].iloc[-1] / spy[:t0].iloc[-1] - 1
         z.append({"firma": x.firma, "tag": x.tag, "kauf": t0, "ende": x.am, "art": x.art, "fest": x.unten == x.oben, "unten": x.unten, "oben": x.oben, "bezahlt": x.bezahlt, "p0": p0, "boerse": boerse,
                   "sicher": p0 * (1 + KOSTEN) < x.unten, "brutto": erloes / p0 - 1, "netto": erloes / p0 - 1 - KOSTEN, "spy": s, "ueber": erloes / p0 - 1 - KOSTEN - s,
@@ -176,6 +181,7 @@ def auswerten(d: pd.DataFrame, h: pd.DataFrame) -> dict:
     j1, j2 = j(k1), j(k2)
     urteil = "haelt" if j1 and j2 else ("teils" if j1 or j2 else "kippt")
     alle_s = h[h["sicher"]]
+    erlebt = alle_s[alle_s["art"] != "unklar"]
     zaehlt = d[d["grund"] == "zählt"]
     gruende = {**d["grund"].value_counts().to_dict(), **zaehlt.loc[zaehlt["verpasst"] != "", "verpasst"].value_counts().to_dict(), "zählt": int((zaehlt["verpasst"] == "").sum())}
     q = s["quote"].dropna()
@@ -193,7 +199,7 @@ def auswerten(d: pd.DataFrame, h: pd.DataFrame) -> dict:
             "gefunden": int(len(d)), "gruende": gruende, "ausgang": d["art"].value_counts().to_dict(),
             "sicher": {"alt": k1, "neu": k2, "alle": kenn(s)}, "sicher_brutto": {"alt": kenn(alt, "brutto"), "neu": kenn(neu, "brutto")},
             "abbrueche": int((s["art"] == "abbruch").sum()), "abbruch_mittel": float(s.loc[s["art"] == "abbruch", "netto"].mean()) if (s["art"] == "abbruch").any() else None,
-            "ohne_besten": {"alt": kenn(ohne(alt)), "neu": kenn(ohne(neu)), "alle": kenn(ohne(s))}, "nach_wortlaut": {"alt": kenn(roh[roh["tag"] < GRENZE]), "neu": kenn(roh[roh["tag"] >= GRENZE])}, "alle_angebote": {"alt": kenn(fest[fest["tag"] < GRENZE]), "neu": kenn(fest[fest["tag"] >= GRENZE]), "alle": kenn(fest)},
+            "ohne_besten": {"alt": kenn(ohne(alt)), "neu": kenn(ohne(neu)), "alle": kenn(ohne(s))}, "mit_gesenkten": {"alt": kenn(erlebt[erlebt["tag"] < GRENZE]), "neu": kenn(erlebt[erlebt["tag"] >= GRENZE])}, "nach_wortlaut": {"alt": kenn(roh[roh["tag"] < GRENZE]), "neu": kenn(roh[roh["tag"] >= GRENZE])}, "alle_angebote": {"alt": kenn(fest[fest["tag"] < GRENZE]), "neu": kenn(fest[fest["tag"] >= GRENZE]), "alle": kenn(fest)},
             "fest": kenn(s[s["fest"]]), "spanne": kenn(s[~s["fest"]]), "spanne_ohne_abstand": kenn(fest[~fest["fest"] & ~fest["sicher"]]),
             "mit_unklaren": {"alt": kenn(alle_s[alle_s["tag"] < GRENZE]), "neu": kenn(alle_s[alle_s["tag"] >= GRENZE])},
             "kuerzung": {"n": int(len(q)), "median": float(q.median()) if len(q) else None, "unter_50": float((q < 50).mean()) if len(q) else None},
