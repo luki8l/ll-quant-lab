@@ -121,6 +121,51 @@ def jahre(x: pd.Series, ab: int = 2019) -> dict:
     return {int(j): {"bp": g.mean() * 1e4, "summe": g.sum(), "n": len(g)} for j, g in x.groupby(x.index.year)}
 
 
+# --- Abgleich mit dem Lab, erst nach dem ersten eigenen Lauf ergänzt. Ändert keine der Zahlen oben ------------------------------
+
+def abgleich(k: pd.DataFrame, rf: pd.Series) -> dict:
+    """Rechnet die Lesarten des Labs nach und prüft, wie viel am Zins und an den Lags hängt."""
+    out: dict = {}
+    # Zins nur von Tag t, an Börsenfeiertagen der letzte bekannte Zins noch einmal (Lab)
+    r = nullkupon(k, 10)
+    d = zaehlen(pd.DataFrame({"r": r, "z": rf.reindex(r.index.union(rf.index)).ffill().reindex(r.index)}))
+    out["null10_zins_wie_lab"] = {z: {"letzte3": zahlen(summe(d, d["hinten"] <= 3), ZEIT[z]), "uebrige": zahlen(summe(d, d["hinten"] > 3), ZEIT[z])} for z in ZEIT}
+    weg = pd.PeriodIndex(["1992-12", "1993-04", "1999-05"], freq="M")
+    x = summe(d, d["hinten"] <= 3)
+    out["nachbau_ohne_drei_monate"] = zahlen(x[~x.index.isin(weg)], ZEIT["nachbau"])
+    # Tagesrenditen im Fenster addiert statt verzinst (Lab)
+    kurse = {t: yahoo(t)["Close"] for t in ("IEF", "TLT")}
+    for t, c in kurse.items():
+        d = zaehlen(pd.DataFrame({"r": c.pct_change().iloc[1:], "z": zins(c.index, rf)}))
+        out[f"{t}_summe"] = {f"bp{b}": zahlen(summe(d, d["hinten"] <= 3) - 2e-4 * b, ZEIT["f2"]) for b in (0, 1, 2)}
+        out[f"{t}_summe"]["uebrige"] = zahlen(summe(d, d["hinten"] > 3), ZEIT["f2"])
+    # Wie genau ist der Tageszins von French, und was macht das mit Frage 2?
+    irx = yahoo("^IRX", False)["Close"] / 100
+    tage = kurse["IEF"].index
+    satz = irx.reindex(irx.index.union(tage)).ffill().reindex(tage).shift()
+    z_irx = (satz / (1 - satz * 91 / 360) * pd.Series(tage, tage).diff().dt.days / 360).iloc[1:]
+    mon = next(v for v in french("F-F_Research_Data_Factors_CSV.zip").values() if "RF" in v and len(v) > 500)["RF"].dropna() / 100
+    mon.index = mon.index.to_period("M")
+    p = tage.to_period("M")
+    je = pd.Series(p, tage).groupby(p).transform("size")
+    z_mon = pd.Series(mon.reindex(p).ffill().to_numpy(), tage) / je
+    r = kurse["IEF"].pct_change().iloc[1:]
+    reihen = {"tagesdatei": zins(tage, rf), "irx": z_irx, "monatsdatei": z_mon.iloc[1:]}
+    out["frage2_je_zinsquelle"] = {}
+    for n, z in reihen.items():
+        d = zaehlen(pd.DataFrame({"r": r, "z": z}))
+        out["frage2_je_zinsquelle"][n] = {"verzinst": zahlen(summe(d, d["hinten"] <= 3, True, 1), ZEIT["f2"]), "summe": zahlen(summe(d, d["hinten"] <= 3) - 2e-4, ZEIT["f2"])}
+    out["zins_pro_jahr_prozent"] = {n: {int(j): g.sum() * 100 for j, g in z[z.index.year >= 2018].groupby(z[z.index.year >= 2018].index.year)} for n, z in reihen.items()}
+    pz = (rf * 100).round(6)
+    out["rf_verschiedene_werte"] = {int(j): {"werte": sorted(g.unique().tolist())[:12], "stellen": int(max(len(f"{v:.6f}".rstrip("0").split(".")[1]) for v in g))} for j, g in pz[pz.index.year >= 2018].groupby(pz[pz.index.year >= 2018].index.year)}
+    d = zaehlen(pd.DataFrame({"r": r, "z": reihen["tagesdatei"]}))
+    x = summe(d, d["hinten"] <= 3, True, 1)
+    x = x[x.index >= pd.Period("2019-12", "M")]
+    out["frage2_t_je_lags"] = {l: nw_t(x, l) for l in (0, 3, 6, 9, 12)}
+    out["frage2_kosten_bis_t2_bp_je_weg"] = 1 + (x.mean() - 2 * x.mean() / nw_t(x)) * 1e4 / 2
+    return out
+
+
 # --- Lauf --------------------------------------------------------------------------------------------------------------
 
 def rechnen() -> dict:
@@ -187,5 +232,6 @@ def rechnen() -> dict:
             "etf": {t: {"erster": f"{d.index[0]:%Y-%m-%d}", "letzter": f"{d.index[-1]:%Y-%m-%d}", "min_tage": int(d.groupby('m').size().iloc[1:].min())} for t, d in etf.items()},
             "monatsende_anders_als_boerse": {"zahl": len(anders), "faelle": anders[:80]},
         },
+        "abgleich": abgleich(k, rf),
         "hinweise": ["Gegenrechnung, nicht für die App."],
     }
