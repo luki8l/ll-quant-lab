@@ -135,3 +135,17 @@ def sammeln() -> dict:
     with ThreadPoolExecutor(6) as ex:
         list(ex.map(ende, kand))
     return {"anzahl": {"verzeichnis": v["art"].value_counts().to_dict(), "leer": leer, "geladen": len(d), "kandidaten_je_jahr": je}, "kandidaten": kand}
+
+
+def zuordnen(liste: list[dict], v: pd.DataFrame) -> list[dict]:
+    """Die letzten drei Nachträge je Angebot. Beginnt dieselbe Firma vorher ein neues Angebot, gehören spätere Nachträge zu dem neuen (Nachtrag 1)."""
+    v = v.assign(zeit=pd.to_datetime(v["tag"]))
+    neu, na = v[v["art"] == "SC TO-I"].drop_duplicates("pfad"), v[v["art"] == "SC TO-I/A"].drop_duplicates("pfad")
+    aus = []
+    for x in liste:
+        t0 = pd.Timestamp(x["tag"])
+        spaeter = neu.loc[(neu["cik"] == x["cik"]) & (neu["zeit"] > t0 + pd.Timedelta(days=5)), "zeit"]
+        bis = min([t0 + pd.Timedelta(days=150), *(spaeter - pd.Timedelta(days=1))])
+        s = na[(na["cik"] == x["cik"]) & (na["zeit"] >= t0) & (na["zeit"] <= bis)].sort_values(["zeit", "pfad"])
+        aus.append({**x, "nachtraege": [[r.tag, r.pfad] for r in s.tail(3).itertuples()]})
+    return aus

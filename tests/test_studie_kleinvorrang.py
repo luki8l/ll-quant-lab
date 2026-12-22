@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 
 from lab.studien import kleinvorrang as s
+from lab.studien import kleinvorrang_daten as da
 from lab.studien import kleinvorrang_text as t
 
 DECK = ('Offer to Purchase for Cash up to 1,000,000 shares of its common stock, par value $0.01 per share, at a price {preis}, net to the seller in cash. The Offer will expire on Friday, June 28, 2019. '
@@ -88,3 +89,9 @@ def test_auswerten():
     assert a["urteil"] == "haelt" and a["kennzahlen"]["grosse"]["gross"] < a["kennzahlen"]["grosse"]["klein"]
     assert a["kennzahlen"]["steuer"]["rendite_nach"]["30"] < 0 and len(a["bild"]["beispiele"]) == n - 1
     assert a["kennzahlen"]["sicher"]["alle"]["bester"] < 1 and a["kennzahlen"]["gruende"]["doppelt eingereicht"] == 1 and a["kennzahlen"]["gruende"]["zählt"] == n - 1
+
+
+def test_nachtraege_gehoeren_zum_richtigen_angebot():
+    v = pd.DataFrame([("SC TO-I", "2009-11-10", "a"), ("SC TO-I/A", "2009-12-11", "b"), ("SC TO-I", "2010-03-11", "c"), ("SC TO-I/A", "2010-04-05", "d")], columns=["art", "tag", "pfad"]).assign(cik="1")
+    l = da.zuordnen([{"cik": "1", "tag": "2009-11-10", "nachtraege": []}, {"cik": "1", "tag": "2010-03-11", "nachtraege": []}], v)
+    assert l[0]["nachtraege"] == [["2009-12-11", "b"]] and l[1]["nachtraege"] == [["2010-04-05", "d"]]
