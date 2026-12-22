@@ -42,6 +42,7 @@ def test_stichtag_vor_dem_kauf():
     assert t.stichtag(a.replace("January 30, 2003", "March 14, 2003"), e) is None  # Ablauf des Angebots, kein Problem
     assert t.stichtag("As of January 30, 2003, there were 41,084,731 shares outstanding. Odd lots of fewer than 100 shares owned by holders are bought first.", e) is None
     assert not t.lesen("Tenders of less than 100 shares or that are not multiples of 100 will be rejected.", [], "2003-02-07")["vorrang"]
+    assert not t.lesen('Such proration will apply to all shareholders without priority, including "odd lot" holders (e.g., shareholders who own less than 100 shares).', [], "2022-11-22")["vorrang"]
 
 
 def test_doppelte_und_verpasste():
@@ -84,7 +85,7 @@ def test_auswerten():
     tage = pd.to_datetime(g.choice(pd.date_range("2002-01-01", "2026-06-30"), n))
     p0 = g.uniform(8, 9.9, n)
     h = pd.DataFrame({"firma": "A", "tag": tage, "kauf": tage + pd.Timedelta(days=1), "ende": tage + pd.Timedelta(days=30), "art": "bezahlt", "fest": True, "unten": 10.0, "oben": 10.0, "bezahlt": 10.0, "p0": p0, "boerse": p0, "sicher": True,
-                      "brutto": 10 / p0 - 1, "netto": 10 / p0 - 1.005, "spy": 0.0, "ueber": 10 / p0 - 1.005, "dollar": 99 * (10 - p0 * 1.005), "einsatz": 99 * p0, "quote": 50.0, "steuer30": True, "verpasst": ""})
+                      "brutto": 10 / p0 - 1, "netto": 10 / p0 - 1.005, "spy": 0.0, "ueber": 10 / p0 - 1.005, "dollar": 99 * (10 - p0 * 1.005), "einsatz": 99 * p0, "quote": 50.0, "steuer30": True, "verpasst": "", "anteil": 1.0})
     h.loc[0, ["verpasst", "netto", "ueber"]] = ["doppelt eingereicht", 9.0, 9.0]  # darf im Ergebnis nicht auftauchen
     d = pd.DataFrame({"grund": ["zählt"] * n, "art": "bezahlt", "steuer30": True, "verpasst": h["verpasst"]})
     a = s.auswerten(d, h)

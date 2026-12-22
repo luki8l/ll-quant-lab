@@ -116,7 +116,7 @@ def ausgang(texte: list[tuple[str, str]], unten: float, oben: float) -> dict:
 STEUER = re.compile(r"withh(?:o|e)ld.{0,320}?(?:30 ?%|thirty percent)|30 ?%.{0,240}?withh(?:o|e)ld", re.I)
 WENIGER = r"(?:(?:fewer|less) than (?:one hundred|100)|99 (?:shares )?or (?:fewer|less))"
 VORRANG = re.compile(WENIGER, re.I)
-OHNE = re.compile(rf"(?:tenders? (?:of|for) |own(?:s|ed|ing)? ){WENIGER}[^.]{{0,90}}(?:will|shall) (?:be rejected|not be accepted)", re.I)  # manche Angebote nehmen Kleine gar nicht an
+OHNE = re.compile(rf"(?:tenders? (?:of|for) |own(?:s|ed|ing)? ){WENIGER}[^.]{{0,90}}(?:will|shall) (?:be rejected|not be accepted)|without priority,? including \"?odd lot|no special provision for odd lots|subject to proration unless you own only one", re.I)  # nennt Kleine, gibt ihnen aber keinen Vorrang
 STICHTAGE = [re.compile(x.format(D=DATUM, W=WENIGER), re.I) for x in (
     r"own(?:s|ed|ing)?\b[^.]{{0,120}}?\b(?:as of|on|since|prior to|before)\b[^.]{{0,60}}?{D}[^.]{{0,220}}?{W}", r"\b(?:as of|on)\b[^.]{{0,40}}?{D},? [^.]{{0,60}}?\bown(?:s|ed)?\b[^.]{{0,160}}?{W}",
     r"\bown(?:s|ed|ing)?\b[^.]{{0,120}}?{W}[^.]{{0,80}}?\b(?:as of|on)\b[^.]{{0,60}}?{D}")]

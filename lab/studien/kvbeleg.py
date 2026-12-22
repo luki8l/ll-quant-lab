@@ -14,14 +14,14 @@ FAELLE = {("TEAM INC", "2001-05-09"), ("DOCUMENT SCIENCES CORP", "2001-02-16"), 
 ENDE = r"accepted for (?:purchase|payment)|(?:has|have|had) accepted|(?:has|have|had|expects to) (?:re)?purchase|final results|preliminary results|terminated the|completed? (?:the|its)"
 
 
-NOCH = ("IMERGENT", "AuRico", "GAIAM", "Brookfield Property REIT", "UNITED COMM", "SUNLINK", "AUTONATION", "LTC")
 
 
 def rechnen() -> dict:
-    aus = []
-    for x in json.loads(LISTE.read_text()):
-        if (x["firma"], x["tag"]) in FAELLE and x["firma"].startswith(NOCH):
-            t = laden(x["pfad"])
-            aus.append({"firma": x["firma"], "tag": x["tag"], "besitz": schnipsel(t, r"(?:as of|on) [^.]{0,80}(?:19|20)\d\d[^.]{0,200}(?:fewer|less) than 100|(?:fewer|less) than 100[^.]{0,160}(?:as of|on) [^.]{0,60}(?:19|20)\d\d|record date", 260, 260, 5),
-                        "nach": [[tag, schnipsel(laden(p, 1_000_000)[:400000], r"accepted|purchased|were (?:validly|properly) tendered|tendered [\d,]{5}|will (?:purchase|acquire)|expects? to|pro ?ration factor", 200, 330, 6)] for tag, p in x["nachtraege"][-2:]]})
-    return {"faelle": aus}
+    from .kleinvorrang import handeln, kurse, pruefen, texte
+    from . import werkzeug as w
+    d = texte()
+    k = kurse(d)
+    d = pruefen(d, k)
+    h = handeln(d, k, w.yahoo("SPY")["Close"])
+    c = d[d["firma"].str.startswith(("CHAMBERS", "SUNLINK", "illumin", "SONOMA"))]
+    return {"faelle": json.loads(h[h["sicher"] & (h["verpasst"] != "")][["firma", "tag", "verpasst", "netto", "ueber"]].to_json(orient="records", date_format="iso")), "zeilen": json.loads(c.to_json(orient="records", date_format="iso"))}

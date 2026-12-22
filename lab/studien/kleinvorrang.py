@@ -144,7 +144,7 @@ def handeln(d: pd.DataFrame, k: dict[str, pd.Series], spy: pd.Series) -> pd.Data
         s = spy[:x.am].iloc[-1] / spy[:t0].iloc[-1] - 1
         z.append({"firma": x.firma, "tag": x.tag, "kauf": t0, "ende": x.am, "art": x.art, "fest": x.unten == x.oben, "unten": x.unten, "oben": x.oben, "bezahlt": x.bezahlt, "p0": p0, "boerse": boerse,
                   "sicher": p0 * (1 + KOSTEN) < x.unten, "brutto": erloes / p0 - 1, "netto": erloes / p0 - 1 - KOSTEN, "spy": s, "ueber": erloes / p0 - 1 - KOSTEN - s,
-                  "dollar": STUECK * (erloes - p0 * (1 + KOSTEN)), "einsatz": STUECK * p0, "quote": x.quote, "steuer30": x.steuer30, "verpasst": x.verpasst})
+                  "dollar": STUECK * (erloes - p0 * (1 + KOSTEN)), "einsatz": STUECK * p0, "quote": x.quote, "steuer30": x.steuer30, "verpasst": x.verpasst, "anteil": x.anteil})
     return pd.DataFrame(z)
 
 
@@ -198,7 +198,8 @@ def auswerten(d: pd.DataFrame, h: pd.DataFrame) -> dict:
         "kennzahlen": {
             "gefunden": int(len(d)), "gruende": gruende, "ausgang": d["art"].value_counts().to_dict(),
             "sicher": {"alt": k1, "neu": k2, "alle": kenn(s)}, "sicher_brutto": {"alt": kenn(alt, "brutto"), "neu": kenn(neu, "brutto")},
-            "abbrueche": int((s["art"] == "abbruch").sum()), "abbruch_mittel": float(s.loc[s["art"] == "abbruch", "netto"].mean()) if (s["art"] == "abbruch").any() else None,
+            "abbrueche": int((s["art"] == "abbruch").sum()), "gestrichen": int((s["anteil"] < 1).sum()), "gebrochen_mittel": float(s.loc[(s["art"] == "abbruch") | (s["anteil"] < 1), "netto"].mean()) if ((s["art"] == "abbruch") | (s["anteil"] < 1)).any() else None,
+            "gesenkt": [{"firma": r.firma, "tag": str(r.tag.date()), "netto": float(r.netto)} for r in erlebt[erlebt["art"] == "darunter"].itertuples()], "gehalten_mittel": float(s.loc[(s["art"] == "bezahlt") & (s["anteil"] == 1), "netto"].mean()), "abbruch_mittel": float(s.loc[s["art"] == "abbruch", "netto"].mean()) if (s["art"] == "abbruch").any() else None,
             "ohne_besten": {"alt": kenn(ohne(alt)), "neu": kenn(ohne(neu)), "alle": kenn(ohne(s))}, "mit_gesenkten": {"alt": kenn(erlebt[erlebt["tag"] < GRENZE]), "neu": kenn(erlebt[erlebt["tag"] >= GRENZE])}, "nach_wortlaut": {"alt": kenn(roh[roh["tag"] < GRENZE]), "neu": kenn(roh[roh["tag"] >= GRENZE])}, "alle_angebote": {"alt": kenn(fest[fest["tag"] < GRENZE]), "neu": kenn(fest[fest["tag"] >= GRENZE]), "alle": kenn(fest)},
             "fest": kenn(s[s["fest"]]), "spanne": kenn(s[~s["fest"]]), "spanne_ohne_abstand": kenn(fest[~fest["fest"] & ~fest["sicher"]]),
             "mit_unklaren": {"alt": kenn(alle_s[alle_s["tag"] < GRENZE]), "neu": kenn(alle_s[alle_s["tag"] >= GRENZE])},
@@ -208,7 +209,7 @@ def auswerten(d: pd.DataFrame, h: pd.DataFrame) -> dict:
             "gebunden": gebunden(s), "dollar_je_jahr": float(s["dollar"].sum() / ((s["tag"].max() - s["tag"].min()).days / 365.25)), "stueck": STUECK, "kosten": KOSTEN,
         },
         "bild": {"jahre": {str(a): {"n": int(b.n), "dollar": float(b.dollar), "mittel": float(b.mittel)} for a, b in je_jahr.iterrows()},
-                 "beispiele": [{"firma": r.firma, "tag": str(r.tag.date()), "art": r.art, "quote": None if pd.isna(r.quote) else float(r.quote), "tage": int((r.ende - r.kauf).days), "netto": float(r.netto), "dollar": float(r.dollar)} for r in s.sort_values("tag").itertuples()]},
+                 "beispiele": [{"firma": r.firma, "tag": str(r.tag.date()), "art": "gestrichen" if r.anteil < 1 else r.art, "quote": None if pd.isna(r.quote) else float(r.quote), "tage": int((r.ende - r.kauf).days), "netto": float(r.netto), "dollar": float(r.dollar)} for r in s.sort_values("tag").itertuples()]},
         "hinweise": ["Nur Kennzahlen und Renditen, keine Kurse.", "Texte mit festen Suchmustern gelesen. Angebote ohne klaren Ausgang sind gezählt, aber nicht im Urteil."],
     }
 

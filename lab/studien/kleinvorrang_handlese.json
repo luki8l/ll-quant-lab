@@ -44,13 +44,9 @@
   "tag": "2002-11-25",
   "pfad": "edgar/data/1081022/0001133884-02-001167.txt",
   "felder": {
-   "symbol": "DELT",
-   "kurs": 9.25,
-   "kurs_tag": "2002-11-22",
-   "art": "bezahlt",
-   "bezahlt": 11.0
+   "vorrang": false
   },
-  "beleg": "Kurs der US-Aktie statt Tel Aviv; Mitteilung vom 24.12.2002: Festpreis 11,00"
+  "beleg": "Dokument: keine besondere Regelung für Kleine"
  },
  {
   "firma": "PRESSURE BIOSCIENCES INC",
@@ -84,6 +80,25 @@
   "beleg": "Kürzel und Kurs der Nasdaq statt Toronto, Preise in US-Dollar"
  },
  {
+  "firma": "GLOBAL SOURCES LTD /BERMUDA",
+  "tag": "2010-06-30",
+  "pfad": "edgar/data/1110650/0000950162-10-000201.txt",
+  "felder": {
+   "vorrang": true
+  },
+  "beleg": "Dokument nennt den Vorrang für Kleine, Nachtrag: 13.977 Aktien über den Vorrang angenommen"
+ },
+ {
+  "firma": "AuRico Gold Inc.",
+  "tag": "2012-12-18",
+  "pfad": "edgar/data/1078217/0001047469-12-011306.txt",
+  "felder": {
+   "art": "bezahlt",
+   "bezahlt": 8.3
+  },
+  "beleg": "Mitteilung vom 30.01.2013: Kaufpreis 8,30 US-Dollar"
+ },
+ {
   "firma": "HENNESSY ADVISORS INC",
   "tag": "2015-08-20",
   "pfad": "edgar/data/1145255/0001174947-15-001377.txt",
@@ -92,6 +107,36 @@
    "bezahlt": 25.0
   },
   "beleg": "Nachtrag vom 25.09.2015: 1.000.000 Aktien für 25 Mio."
+ },
+ {
+  "firma": "GAIAM, INC",
+  "tag": "2016-05-23",
+  "pfad": "edgar/data/1089872/0001193125-16-597801.txt",
+  "felder": {
+   "art": "bezahlt",
+   "bezahlt": 7.75
+  },
+  "beleg": "Nachtrag vom 08.07.2016: 9.636.848 Aktien für 74.685.572 Dollar"
+ },
+ {
+  "firma": "SUNLINK HEALTH SYSTEMS INC",
+  "tag": "2017-01-10",
+  "pfad": "edgar/data/96793/0001193125-17-006424.txt",
+  "felder": {
+   "kurs": 1.46,
+   "kurs_tag": "2017-01-06"
+  },
+  "beleg": "letzter genannter Schlusskurs, 06.01.2017"
+ },
+ {
+  "firma": "SUNLINK HEALTH SYSTEMS INC",
+  "tag": "2017-11-21",
+  "pfad": "edgar/data/96793/0001193125-17-349451.txt",
+  "felder": {
+   "kurs": 1.49,
+   "kurs_tag": "2017-11-17"
+  },
+  "beleg": "genannter Schlusskurs, 17.11.2017"
  },
  {
   "firma": "Blue Bird Corp",
@@ -123,5 +168,30 @@
    "bezahlt": 6.0
   },
   "beleg": "Mitteilung vom 30.07.2019: Festpreis 6,00"
+ },
+ {
+  "firma": "Brookfield Property REIT Inc.",
+  "tag": "2020-07-06",
+  "pfad": "edgar/data/1496048/0001104659-20-081230.txt",
+  "felder": {
+   "art": "bezahlt",
+   "bezahlt": 12.0
+  },
+  "beleg": "Nachtrag vom 19.08.2020: Endergebnis zum Festpreis 12,00"
+ },
+ {
+  "firma": "illumin Holdings Inc.",
+  "tag": "2023-07-27",
+  "pfad": "edgar/data/1861233/0001171843-23-004728.txt",
+  "felder": {
+   "symbol": "ILLM",
+   "kurs": 1.81,
+   "kurs_tag": "2023-07-25",
+   "unten": 1.9128,
+   "oben": 2.0035,
+   "art": "bezahlt",
+   "bezahlt": 1.9578
+  },
+  "beleg": "Preise in kanadischen Dollar (2,53 bis 2,65, gezahlt 2,65), umgerechnet am Kauftag und am Ende"
  }
 ]
