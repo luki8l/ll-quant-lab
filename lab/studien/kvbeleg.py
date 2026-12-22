@@ -14,12 +14,16 @@ FAELLE = {("TEAM INC", "2001-05-09"), ("DOCUMENT SCIENCES CORP", "2001-02-16"), 
 ENDE = r"accepted for (?:purchase|payment)|(?:has|have|had) accepted|(?:has|have|had|expects to) (?:re)?purchase|final results|preliminary results|terminated the|completed? (?:the|its)"
 
 
+NOCH = ("LTC PROP", "DELTA GALIL", "AUTONATION", "IMERGENT", "AuRico", "HENNESSY", "GAIAM", "Brookfield Property REIT", "TEAM INC", "SUNLINK", "PRESSURE", "QLT", "FBR", "GLEACHER")
+
+
 def rechnen() -> dict:
+    from .kleinvorrang_text import lesen
     aus = []
     for x in json.loads(LISTE.read_text()):
-        if (x["firma"], x["tag"]) in FAELLE:
+        if (x["firma"], x["tag"]) in FAELLE and x["firma"].startswith(NOCH):
             t = laden(x["pfad"])
-            aus.append({"firma": x["firma"], "tag": x["tag"], "pfad": x["pfad"], "deck": schnipsel(t[:80000], r"(?:at|for|price)[^.]{0,60}\$ ?\d+\.\d\d", 160, 260, 3), "symbol": schnipsel(t, r"symbols?", 80, 40, 2), "geld": schnipsel(t[:80000], r"Canadian|C\$|CAD|preferred shares|in exchange for", 80, 160, 2),
-                        "kurs": schnipsel(t, r"(?:last|closing)[^.]{0,30} (?:sale|sales|price|trad)[^$]{0,140}\$", 80, 90, 3), "besitz": schnipsel(t, r"own[^.]{0,140}(?:as of|on)[^.]{0,120}fewer than 100", 60, 260, 2),
-                        "nach": [[tag, schnipsel(laden(p, 1_000_000)[:400000], ENDE, 120, 480, 4)] for tag, p in x["nachtraege"]]})
+            na = [(tag, laden(p, 1_000_000)) for tag, p in x["nachtraege"]]
+            aus.append({"firma": x["firma"], "tag": x["tag"], "pfad": x["pfad"], "gelesen": lesen(t, na, x["tag"]), "symbol": schnipsel(t, r"symbols?", 80, 60, 3), "kurs": schnipsel(t, r"last (?:reported|full)", 80, 260, 3),
+                        "preis": schnipsel(t[:120000], r"\$ ?\d+\.\d\d", 100, 60, 4), "nach": [[tag, len(u), schnipsel(u[:400000], r"\$ ?\d+\.\d\d|expired|oversubscribed|were tendered|terminat", 160, 260, 5)] for tag, u in na[-2:]]})
     return {"faelle": aus}
