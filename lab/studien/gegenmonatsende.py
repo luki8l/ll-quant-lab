@@ -156,6 +156,13 @@ def abgleich(k: pd.DataFrame, rf: pd.Series) -> dict:
         d = zaehlen(pd.DataFrame({"r": r, "z": z}))
         out["frage2_je_zinsquelle"][n] = {"verzinst": zahlen(summe(d, d["hinten"] <= 3, True, 1), ZEIT["f2"]), "summe": zahlen(summe(d, d["hinten"] <= 3) - 2e-4, ZEIT["f2"])}
     out["zins_pro_jahr_prozent"] = {n: {int(j): g.sum() * 100 for j, g in z[z.index.year >= 2018].groupby(z[z.index.year >= 2018].index.year)} for n, z in reihen.items()}
+    # Dasselbe für die Nullkuponanleihe: Monatszins geteilt durch die Börsentage, die Tagesdatei ist auf 0,01 gerundet
+    pf = rf.index.to_period("M")
+    fein = pd.Series(mon.reindex(pf).ffill().to_numpy(), rf.index) / pd.Series(pf, rf.index).groupby(pf).transform("size")
+    kt = k.dropna(subset=["SVENY10", "SVENY09"]).index
+    d = zaehlen(pd.DataFrame({"r": nullkupon(k, 10), "z": zins(kt, fein)}))
+    out["null10_monatszins"] = {z: {"letzte3": zahlen(summe(d, d["hinten"] <= 3), ZEIT[z]), "uebrige": zahlen(summe(d, d["hinten"] > 3), ZEIT[z])} for z in ZEIT}
+    out["zins_mittel_pro_jahr_prozent"] = {z: {n: float(v[(v.index >= ZEIT[z][0]) & (v.index <= pd.Period(min(ZEIT[z][1], "2026-10"), "M").end_time)].mean() * 25200) for n, v in (("tagesdatei", rf), ("monatsdatei", fein))} for z in ZEIT}
     pz = (rf * 100).round(6)
     out["rf_verschiedene_werte"] = {int(j): {"werte": sorted(g.unique().tolist())[:12], "stellen": int(max(len(f"{v:.6f}".rstrip("0").split(".")[1]) for v in g))} for j, g in pz[pz.index.year >= 2018].groupby(pz[pz.index.year >= 2018].index.year)}
     d = zaehlen(pd.DataFrame({"r": r, "z": reihen["tagesdatei"]}))
