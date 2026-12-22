@@ -1225,6 +1225,23 @@ Festgeschrieben am 21.12.2026, vor der ersten Rechnung. Rönkkö und Holmi (2026
 - **Was schon bekannt war:** die Zahlen aus den beiden Zusammenfassungen oben. Studie `verfall` (Nr. 1) hat mit denselben Daten gezeigt, dass Börsentricks nach der Veröffentlichung schwächer werden. Faktor-Momentum haben wir noch nie gerechnet.
 - **Nachtrag 1 (21.12.2026), nach der Nachrechnung:** Erster Lauf: Teils, Frage 1 Ja (t = 4,22), Frage 2 Nein (t = −0,10). Ein zweiter Agent hat unabhängig nachgerechnet und kommt auf dasselbe Urteil. Er fand einen Fehler: SMB und HML kamen ab 1963 aus der Drei-Faktoren-Datei statt aus der Fünf-Faktoren-Datei, dort ist SMB anders gebaut. Die Regel verlangt die fünf Faktoren. Behoben: Ab Juli 1963 kommen alle fünf aus der Fünf-Faktoren-Datei, davor wie geregelt Markt, SMB und HML aus der Drei-Faktoren-Datei. Frage 1 danach: Alpha 3,0 % im Jahr, t = 4,18, genau wie bei ihm. Urteil unverändert Teils. Ebenfalls behoben: Beim festen Hang selbst stand unter „hang_t“ der t-Wert von UMD. Es fallen 24 Momentum-Signale weg, darunter High52 und TrendFactor, weil SignalDoc sie unter Momentum führt.
 
+### 41. IBS ehrlich: Bleibt etwas übrig, wenn man sich vor dem Schluss entscheiden muss? (`ibsschluss`)
+
+Festgeschrieben am 22.12.2026, vor der ersten Rechnung. Nr. 36 hielt, aber mit einem Haken: Den IBS (wo der Schluss in der Tagesspanne liegt) kennt man erst nach dem Schluss, gekauft wurde aber genau zum Schluss. Hier entscheidet sich das Depot vorher und gibt dann eine Order zum Schlusskurs auf. Gegenstimme ist weiter Kinlay (2019) aus Nr. 36.
+
+- **Daten:** Minutenkurse der 15 ETFs aus Nr. 36 aus der freien Sammlung `syncster-data/historical-market-data` (dieselbe Quelle wie in den Studien `schlussdruck` und `endspurt`), nur 9:30 bis 16:00 Uhr New York. Renditen aus den bereinigten Tagesschlusskursen von Yahoo, wie in Nr. 36. Im Ergebnis nur Kennzahlen.
+- **Ehrlicher IBS:** (Kurs um 15:50 Uhr minus Tagestief bis dahin) geteilt durch (Tageshoch bis dahin minus Tagestief bis dahin). Kurs um 15:50 Uhr ist der Schluss der letzten Minutenkerze, die vor 15:50 Uhr beginnt. Hoch und Tief kommen aus denselben Kerzen.
+- **Tage:** nur Tage, an denen ein ETF mindestens 100 Kerzen vor 15:50 Uhr hat und die letzte davon nicht älter als zehn Minuten ist, und an denen es einen Yahoo-Schluss für diesen und den nächsten Handelstag gibt. Halbe Handelstage (Handelsschluss 13 Uhr) fallen als Signaltage weg.
+- **Strategie:** ehrlicher IBS unter 0,10: Kauf zum Schluss dieses Tages, Verkauf zum nächsten Schluss, außer das Signal gilt am nächsten Tag wieder, dann wird nicht gehandelt. Gleiche Teile über alle ETFs, für die es ein Signal geben kann. Cash ohne Zins.
+- **Zeitraum:** vom ersten Tag im Januar 2016 mit mindestens zehn ETFs bis zum letzten Tag der Minutenkurse. Alle Tage liegen nach der ersten Veröffentlichung des Effekts (2013).
+- **Kosten:** 5 Basispunkte pro Weg wie in Nr. 36. Gemeldet auch 0, 1 und 2 und die Kosten, bei denen nichts bleibt.
+- **Maßstab:** alle ETFs zu gleichen Teilen kaufen und halten, dieselben Tage. Sharpe-Verhältnis ohne Zins, t-Werte mit Newey-West und 6 Lags.
+- **Frage 1:** Hat die ehrliche Strategie ohne Kosten ein höheres Sharpe-Verhältnis als Kaufen und Halten und t ≥ 2?
+- **Frage 2:** Dasselbe mit 5 Basispunkten pro Weg?
+- **Urteil:** Hält, wenn beide Ja. Teils, wenn nur Frage 1 Ja. Kippt sonst.
+- **Gemeldet dazu:** dieselben Tage mit dem perfekten IBS aus Nr. 36; der Anteil des Gewinns, der bei der ehrlichen Fassung übrig bleibt; wie oft beide Signale übereinstimmen und was die Tage bringen, an denen nur eines anschlägt; Entscheidung um 15:00, 15:30, 15:45 und 15:55 Uhr; die Jahre einzeln; das Ergebnis ohne 2020; Kauf zum Kurs von 15:51 Uhr statt zum Schluss.
+- **Was schon bekannt war:** alle Zahlen aus Nr. 36, auch die Jahre einzeln, also dass der perfekte IBS seit 2016 im Plus war und dass 2020 viel beiträgt. Mit Minutenkursen haben wir den IBS noch nie gerechnet.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
