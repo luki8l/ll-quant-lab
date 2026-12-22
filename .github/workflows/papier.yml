@@ -1,0 +1,44 @@
+name: Papierdepot
+
+# Abends nach dem US-Schluss den Eintrag schreiben, morgens vor der Eröffnung ein Ersatzlauf, falls abends etwas fehlte.
+on:
+  schedule:
+    - cron: "25 22 * * 1-5"
+    - cron: "40 7 * * 1-6"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["lab/papier.py", ".github/workflows/papier.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: papier
+  cancel-in-progress: false
+
+jobs:
+  lauf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # immer der neueste Stand, sonst könnte ein wartender Lauf Einträge doppelt schreiben
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - run: python -m pytest -q tests/test_papier.py
+      - name: Eintrag schreiben und rechnen
+        run: python -m lab.papier ${{ github.event.schedule == '40 7 * * 1-6' && '--ersatz' || '' }}
+      - name: Sichern
+        run: |
+          git config user.name "lab-bot"
+          git config user.email "lab-bot@users.noreply.github.com"
+          git add papier app/public/papier.json
+          git diff --cached --quiet && exit 0
+          [ -z "$(git diff --cached --diff-filter=MD --name-only -- papier)" ] || { echo "Einträge würden verändert, Abbruch"; exit 1; }
+          git commit -m "Papierdepot $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 10; done; exit 1
