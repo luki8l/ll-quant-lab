@@ -163,6 +163,53 @@ def skala(minute: pd.Series, y: pd.Series) -> pd.Series:
     return pd.Series(np.where(np.abs(q / nah - 1) < .03, nah, np.nan), q.index)
 
 
+# --- Abgleich mit dem Lab, erst nach dem ersten Lauf ergänzt. Die Zahlen oben ändern sich dadurch nicht. ---------------------
+
+def kosten_verloren(ok: np.ndarray, s: np.ndarray, r: np.ndarray, bp: float) -> tuple[np.ndarray, int]:
+    """Wie im Lab: gehandelt wird am Tag t mit dem Anteil von t. Fehlt der ETF an t, kostet sein Verkauf nichts. Dazu die Zahl dieser Verkäufe."""
+    n = ok.sum(1)
+    w = ok / np.maximum(n, 1)[:, None]
+    vor = np.vstack([np.zeros((1, s.shape[1]), bool), s[:-1]])
+    x = (w * np.where(s, r, 0)).sum(1) - bp / 1e4 * (w * (s != vor)).sum(1)
+    return x[n > 0], int((vor & ~ok).sum())
+
+
+def abgleich(ok: pd.DataFrame, sig: pd.DataFrame, r: pd.DataFrame, danach: pd.Series, r_auf: pd.DataFrame, halten: pd.Series) -> dict:
+    """Jede Abweichung einzeln mit den Annahmen des Labs nachgestellt."""
+    o, x = ok.to_numpy(bool), r.to_numpy(float)
+    s = o & sig.to_numpy(bool)
+    tag = pd.DatetimeIndex(danach.loc[ok.index[o.any(1)]])
+    aus: dict = {}
+    for b in (1, 5):
+        y, n = kosten_verloren(o, s, x, b)
+        aus[f"kosten_wie_lab_{b}"] = zahlen(pd.Series(y, tag)) | {"verkaeufe_ohne_kosten": n}
+    alle = r.loc[o.any(1)].mean(axis=1).set_axis(tag)
+    aus["halten_alle_etfs"] = zahlen(alle)
+    aus["halten_alle_etfs_ohne2020"] = zahlen(alle[alle.index.year != 2020])
+    # Kauf 15:51 wie im Lab: täglich rein und raus, Eröffnung der Kerze ab 15:51, Weg bis zur letzten Minutenkerze
+    o2 = o & r_auf.notna().to_numpy()
+    n2 = o2.sum(1)
+    for b in (0, 5):
+        y = np.where(s & o2, r_auf.fillna(0).to_numpy() - 2 * b / 1e4, 0).sum(1)[n2 > 0] / n2[n2 > 0]
+        aus[f"kauf1551_wie_lab_{b}"] = zahlen(pd.Series(y))
+    vor = np.vstack([np.zeros((1, s.shape[1]), bool), s[:-1]])
+    aus["signale_mit_signal_am_vortag"] = float((s & vor).sum() / s.sum())
+    # Dünne Tage
+    n = o.sum(1)
+    d = pd.DataFrame({"etfs": n, "signale": s.sum(1), "r_bp": np.where(s, x, 0).sum(1) / np.maximum(n, 1) * 1e4, "halten_bp": np.where(o, x, 0).sum(1) / np.maximum(n, 1) * 1e4}, ok.index)
+    d = d[(n > 0) & (n < MIND)]
+    aus["duenne_tage"] = {str(i.date()): {k: float(v) for k, v in z.items()} for i, z in d.iterrows()}
+    dick = ok & (n >= MIND)[:, None]
+    for b in (0, 5):
+        aus[f"ohne_duenne_tage_{b}"] = zahlen(reihe(dick, sig, r, b)["r"])
+    aus["halten_ohne_duenne_tage"] = zahlen(reihe(dick, sig | True, r, 0)["r"])
+    # Bis zu welchen Kosten gilt „höheres Sharpe-Verhältnis als Halten und t >= 2“?
+    for name, h in (("gleiche_etf_tage", zahlen(halten)["sharpe"]), ("alle_etfs", zahlen(alle)["sharpe"])):
+        gut = [b for b in np.arange(0, 5.01, .1) if (z := zahlen(reihe(ok, sig, r, b)["r"]))["sharpe"] > h and z["t"] >= 2]
+        aus[f"kosten_bis_{name}"] = float(max(gut)) if gut else None
+    return aus
+
+
 # --- Studie ------------------------------------------------------------------------------------------------------------
 
 def rechnen() -> dict:
@@ -170,9 +217,11 @@ def rechnen() -> dict:
     kal = kal[kal >= "2015-12-01"]
     halb = pd.Series(kal.isin(halbe_tage()), kal)
     st: dict = {u: {} for u in [*ZEITEN.values(), 951, ZU]}
-    y, skalen, pruef, umfang = {}, {}, {}, {}
+    y, skalen, pruef, umfang, auf951 = {}, {}, {}, {}, {}
     for e in ETFS:
         k = minuten(holen(URL.format(e[0], e), f"gegen41_{e}.parquet", tage=30))
+        a951 = k[k["min"].between(951, 955)].groupby("tag")["open"].first()
+        auf951[e] = stand(k, ZU)["kurs"].reindex(kal) / a951.reindex(kal)
         umfang[e] = {"von": str(k["tag"].min().date()), "bis": str(k["tag"].max().date())} | k.attrs
         for u in st:
             st[u][e] = stand(k, u).reindex(kal)
@@ -246,7 +295,10 @@ def rechnen() -> dict:
     voll = pd.DatetimeIndex(danach.loc[(kal >= start) & (kal <= danach.index[danach.isin(br.index)][-1])])
     jahre = {str(j): {"0": zahlen(haupt["0"]["r"][g.index]), "5": zahlen(haupt["5"]["r"][g.index]), "perfekt_0": zahlen(perf["0"]["r"][perf["0"].index.year == j]), "halten": zahlen(halten[g.index])}
              for j, g in br.groupby(br.index.year) if len(g) > 20}
+    ab = kal >= start
+    nach = abgleich(ok[ab], ehrlich[ab], r[ab], danach[ab], ((1 + r) * pd.DataFrame(auf951) - 1)[ab], halten)
     return {
+        "abgleich": nach,
         "urteil": urteil, "von": str(start.date()), "bis": str(br.index[-1].date()), "fragen": ja,
         "ehrlich": z_e, "perfekt": z_p, "halten": z_h,
         "halten_alle_tage": zahlen(r.set_axis(pd.DatetimeIndex(danach)).reindex(voll).mean(axis=1)),

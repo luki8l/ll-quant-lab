@@ -104,3 +104,13 @@ def test_ganzer_lauf(monkeypatch, effekt):
     p = d["daten"]["pruefung"]["QQQ"]
     assert set(p["skalen"]) == {"1.0", "2.0"} and p["hoch"]["median_bp"] < 1e-6 and p["auf"]["9:30"]["winter"] < 1e-6
     assert d["daten"]["halbe"] == 1 and d["signale"]["minuten_bis_1600_gegen_yahoo"]["beide_von_einem"] == 1
+    a = d["abgleich"]
+    assert a["halten_alle_etfs"]["mittel_bp"] == pytest.approx(d["halten"]["mittel_bp"]) and a["duenne_tage"] == {}
+    assert a["ohne_duenne_tage_5"]["sharpe"] == pytest.approx(d["ehrlich"]["5"]["sharpe"])
+
+
+def test_verlorene_verkaufskosten():
+    ok = np.array([[1, 1], [0, 1], [1, 1]], bool)
+    s = np.array([[1, 0], [0, 1], [0, 0]], bool)
+    x, n = g.kosten_verloren(ok, s, np.zeros((3, 2)), 10)
+    assert n == 1 and x.tolist() == pytest.approx([-.0005, -.001, -.0005])
