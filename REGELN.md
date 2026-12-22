@@ -1284,6 +1284,23 @@ Festgeschrieben am 22.12.2026, bevor eine einzige Rendite gerechnet war. Manche 
 - Dreimal senkte die Firma den Preis nachträglich (Emdeon, FBR, Gleacher). Nach der Regel fallen sie heraus. Mit ihnen: n = 76, t = 2,59.
 - Diese Studie zeigt eine Schwäche von Suchmustern: Zwei Programme, dieselbe Regel, drei verschiedene Urteile, bis jeder strittige Text gelesen war.
 
+## Papierdepot (festgeschrieben am 22.12.2026, vor dem ersten Eintrag)
+
+Nr. 41 und Nr. 42 sind die zwei kleinen Vorteile, die nach unseren Tests noch leben. Beide sind dünn, und beide haben wir ausgesucht, nachdem wir ihre Zahlen kannten. Ob sie echt sind, zeigen nur neue Daten. Deshalb laufen sie ab jetzt mit Spielgeld mit, getrennt von den eingefrorenen Fonds. Gerechnet wird in `lab/papier.py`.
+
+- **Teil 1, IBS wie in Nr. 41:** dieselben 15 ETFs, ehrlicher IBS aus Minutenkerzen bis 15:50 Uhr New York, Kauf unter 0,10 zum Schluss, Verkauf zum nächsten Schluss, außer das Signal gilt wieder. Je Signal der gleiche Teil, eins geteilt durch die Zahl der ETFs mit gültigen Kerzen. Unter zehn gültigen ETFs und an halben Handelstagen kein Signal. Die Minutenkerzen kommen hier von Yahoo, weil die Sammlung aus Nr. 41 erst später nachgeliefert wird.
+- **Teil 2, Monatsende wie in Nr. 42:** IEF, gekauft zum Schluss des vierten Börsentags vor Monatsende, verkauft zum Schluss des letzten. Die Börsentage kommen aus der festen Feiertagsregel der New Yorker Börse.
+- **Zusammen:** erst der IBS, IEF bekommt, was übrig ist. Nie mehr als 100 %, kein Kredit.
+- **Eintrag:** jeden Börsentag eine Datei in `papier/`, geschrieben nach dem Schluss und vor der nächsten Eröffnung. Danach wird sie nie geändert oder gelöscht. Ist es zu spät, gibt es für diesen Tag keinen Eintrag: Dann wird zum Schluss alles verkauft und nichts gekauft.
+- **Was daran nicht echt ist:** Der Eintrag entsteht erst nach dem Schluss, weil GitHub nicht auf die Minute startet. Er nutzt nur Kerzen bis 15:50 Uhr und tut so, als wäre die Order rechtzeitig draußen gewesen. Kosten sind angenommen, nicht bezahlt.
+- **Kosten:** IBS 2 Basispunkte pro Weg, IEF 1 Basispunkt. Bei Nr. 41 hieß es: mit 5 bleibt zu wenig übrig. Der Test hier prüft also den Fall, dass man günstig handeln kann.
+- **Ergebnis:** Rendite über dem Zins, von jeder Position geht der Zins dreimonatiger US-Staatspapiere ab. Gerechnet wird nur aus den Einträgen und bereinigten Schlusskursen von Yahoo.
+- **Beweisglas:** der Folgetest von Abraham Wald. Jeden Tag vergleichen wir zwei Erklärungen: „Der Vorteil ist so groß wie im Rücktest“ gegen „Da ist nichts“. Das Glas startet halb voll. Es füllt sich, wenn die neuen Daten besser zur ersten passen, und leert sich, wenn sie besser zur zweiten passen. Mittel und Schwankung aus dem Rücktest stehen in `papier/basis.json` und werden vor dem ersten Eintrag eingefroren (IBS ab 2016, Monatsende und Zusammen ab Dezember 2019, Monatsende in Monatswerten, die anderen in Tageswerten).
+- **Entscheidung:** Voll heißt belegt, leer heißt widerlegt. Die Grenzen liegen bei 9 zu 1, also rund 10 % Irrtum auf jeder Seite. Bei diesem Test darf man jeden Tag hinsehen, ohne ihn zu verfälschen. Ist eine Grenze erreicht, steht das Ergebnis fest. Jeder Teil hat sein eigenes Glas.
+- **Folgen:** Belegt heißt, der Teil darf Kandidat für eine neue Fondsversion werden, frühestens nach dem 31.12.2027. Widerlegt heißt, er läuft nur noch zur Ansicht mit, und der Artikel bekommt einen Nachtrag.
+- **Erwartung:** Das dauert Jahre. Wie viele, rechnen wir mit der Basis aus und zeigen es in der App.
+- **Was schon bekannt war:** alle Zahlen aus Nr. 41 und 42. Zusammen in einem Depot und über dem Zins haben wir beide noch nie gerechnet.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
