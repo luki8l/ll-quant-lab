@@ -107,6 +107,8 @@ def pruefen(d: pd.DataFrame, k: dict[str, pd.Series]) -> pd.DataFrame:
             grund.append("Börsenkurs passt nicht zum Text")
         elif x.art == "unklar":
             grund.append("Ausgang unklar")
+        elif x.art == "darunter":
+            grund.append("unter dem Mindestpreis bezahlt")
         else:
             grund.append("zählt")
     return d.assign(grund=grund, faktor=faktor)
@@ -115,7 +117,7 @@ def pruefen(d: pd.DataFrame, k: dict[str, pd.Series]) -> pd.DataFrame:
 def handeln(d: pd.DataFrame, k: dict[str, pd.Series], spy: pd.Series) -> pd.DataFrame:
     """Kauf zum Schluss des ersten Handelstags nach der Einreichung, Ausgang laut Text. Auch unklare Ausgänge, dann Verkauf an der Börse."""
     z = []
-    for x in d[d["grund"].isin(["zählt", "Ausgang unklar"])].itertuples():
+    for x in d[d["grund"].isin(["zählt", "Ausgang unklar", "unter dem Mindestpreis bezahlt"])].itertuples():
         c = k[x.symbol]
         nach = c[(c.index > x.tag) & (c.index <= x.tag + pd.Timedelta(days=7))]
         if nach.empty or pd.isna(x.am):
@@ -125,7 +127,7 @@ def handeln(d: pd.DataFrame, k: dict[str, pd.Series], spy: pd.Series) -> pd.Data
         boerse = float(spaeter.iloc[0]) if len(spaeter) else np.nan
         if x.am <= t0:
             continue
-        erloes = x.bezahlt if x.art == "bezahlt" else boerse
+        erloes = x.bezahlt if x.art in ("bezahlt", "darunter") else boerse
         s = spy[:x.am].iloc[-1] / spy[:t0].iloc[-1] - 1
         z.append({"firma": x.firma, "tag": x.tag, "kauf": t0, "ende": x.am, "art": x.art, "fest": x.unten == x.oben, "unten": x.unten, "oben": x.oben, "bezahlt": x.bezahlt, "p0": p0, "boerse": boerse,
                   "sicher": p0 * (1 + KOSTEN) < x.unten, "brutto": erloes / p0 - 1, "netto": erloes / p0 - 1 - KOSTEN, "spy": s, "ueber": erloes / p0 - 1 - KOSTEN - s,
@@ -155,7 +157,7 @@ def gebunden(h: pd.DataFrame) -> dict:
 
 
 def auswerten(d: pd.DataFrame, h: pd.DataFrame) -> dict:
-    fest = h[h["art"] != "unklar"]
+    fest = h[h["art"].isin(["bezahlt", "abbruch"])]
     s = fest[fest["sicher"]]
     alt, neu = s[s["tag"] < GRENZE], s[s["tag"] >= GRENZE]
     k1, k2 = kenn(alt), kenn(neu)
@@ -192,7 +194,7 @@ def auswerten(d: pd.DataFrame, h: pd.DataFrame) -> dict:
     }
 
 
-def _erst_nach_dem_blick() -> dict:
+def rechnen() -> dict:
     d = texte()
     print("Gelesen:", d["art"].value_counts().to_dict(), "Preis", int(d["unten"].notna().sum()), "Kürzel", int(d["symbol"].notna().sum()), "Kurs", int(d["kurs"].notna().sum()), flush=True)
     k = kurse(d)

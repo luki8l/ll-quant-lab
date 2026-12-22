@@ -88,19 +88,24 @@ def ausgang(texte: list[tuple[str, str]], unten: float, oben: float) -> dict:
     for datum, t in reversed(texte):
         if not t or len(t) > 400000:
             continue
-        funde = []
+        funde, drunter = [], []
         for m in ZAHLUNG.finditer(t):
             p = zahl(m.group(1))
             davor = t[max(0, m.start() - 70): m.start() + 12]
             umfeld = t[max(0, m.start() - 420): m.end() + 260]
             if unten * .999 <= p <= oben * 1.5 and not KEIN.search(davor) and ERGEBNIS.search(umfeld):
                 funde.append(p)
+            elif unten * .5 <= p < unten * .999 and not KEIN.search(davor) and ANNAHME.search(t[max(0, m.start() - 260): m.end() + 60]):
+                drunter.append(p)
         q = [float(m.group(1) or m.group(2)) for m in QUOTE.finditer(t)]
         q = [x for x in q if 0 < x <= 100]
         if q and aus["quote"] is None:
             aus["quote"] = q[-1]
         if funde and ANNAHME.search(t):
             aus.update(art="bezahlt", bezahlt=Counter(funde).most_common(1)[0][0])
+            return aus
+        if drunter and ANNAHME.search(t):  # Angebot nachträglich gesenkt, zählt nach der Regel nicht, wird aber gemeldet
+            aus.update(art="darunter", bezahlt=Counter(drunter).most_common(1)[0][0])
             return aus
         if ABBRUCH.search(t) and not ANNAHME.search(t):
             aus.update(art="abbruch")

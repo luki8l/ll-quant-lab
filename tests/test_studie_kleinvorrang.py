@@ -29,6 +29,11 @@ def test_gebuehrentabelle_ist_kein_ergebnis_und_abbruch():
     assert t.ausgang([("2019-07-02", g + " On June 20, 2019 the Company announced that it has terminated the Offer because of market conditions.")], 10, 12)["art"] == "abbruch"
 
 
+def test_nachtraeglich_gesenkt():
+    x = t.ausgang([("2008-07-01", "The Company accepted for payment a total of 7,374,179 shares of Common Stock at a purchase price of $17.50 per share.")], 18.65, 21.15)
+    assert x["art"] == "darunter" and x["bezahlt"] == 17.5
+
+
 def test_tagesschluss_nur_boersenzeit():
     d = pd.DataFrame({"timestamp": pd.to_datetime(["2019-06-03 13:30", "2019-06-03 19:59", "2019-06-03 20:00", "2019-06-04 12:00"]), "ticker": "ABCD", "close": [1.0, 2.0, 3.0, 4.0]})
     x = s.tagesschluss(d)
