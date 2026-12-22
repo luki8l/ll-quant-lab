@@ -15,6 +15,16 @@ def test_nullkupon_rollt_und_reagiert():
     assert abs(s.nullkupon(y, 10).iloc[0] - vorher + (10 - h) * .001) < 1e-12
 
 
+def test_zins_an_anleihe_feiertagen():
+    i = pd.bdate_range("2024-10-10", "2024-10-16")
+    rf = pd.Series(.0002, index=i)
+    r = pd.Series(.001, index=i.drop(pd.Timestamp("2024-10-14")))  # Anleihemarkt zu, Börse offen
+    x = s.ueber_zins(r, rf)
+    assert abs(x["2024-10-15"] - (.001 - .0004)) < 1e-12 and abs(x["2024-10-11"] - .0008) < 1e-12 and abs(x.iloc[0] - .0008) < 1e-12
+    y = s.ueber_zins(pd.Series(.001, index=pd.bdate_range("2024-10-15", "2024-10-18")), rf)
+    assert abs(y["2024-10-18"] - .0008) < 1e-12  # nach dem Ende der Zinsdaten
+
+
 def test_stellen_und_fenster():
     i = pd.bdate_range("2024-01-01", "2024-03-15")
     x = pd.Series(0.0, index=i)

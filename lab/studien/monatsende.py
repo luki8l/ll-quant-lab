@@ -1,4 +1,4 @@
-"""Nr. 42 Monatsende: Wird man bezahlt, wenn man Staatsanleihen vor den Index-Käufern hält? Regeln in REGELN.md, Nr. 42.
+"""Nr. 42 Monatsende: Wird man bezahlt, wenn man Staatsanleihen vor den Index-Käufern hält? Regeln in REGELN.md, Nr. 42, mit Nachtrag 1.
 
 Hartley und Schwarz (2019). Daten: Nullkuponrenditen von Gürkaynak, Sack und Wright (Fed), Zins von Ken French, IEF und TLT von Yahoo.
 Im Ergebnis nur Kennzahlen."""
@@ -41,8 +41,13 @@ def zins() -> pd.Series:
 
 
 def ueber_zins(r: pd.Series, rf: pd.Series) -> pd.Series:
-    """Minus Tageszins. Nach dem Ende der French-Daten gilt der letzte Zins weiter."""
-    return (r - rf.reindex(r.index.union(rf.index)).ffill().reindex(r.index)).dropna()
+    """Minus Zins aller Tage seit dem letzten Handelstag (Nachtrag 1: an reinen Anleihe-Feiertagen sind das zwei). Nach dem Ende der
+    French-Daten gilt der letzte Zins weiter."""
+    voll = rf.reindex(rf.index.union(r.index[r.index > rf.index[-1]])).ffill()
+    summe = voll.cumsum().reindex(voll.index.union(r.index)).ffill().reindex(r.index)
+    z = summe.diff()
+    z.iloc[0] = voll.reindex([r.index[0]]).ffill().iloc[0] if r.index[0] in voll.index else voll.asof(r.index[0])
+    return (r - z).dropna()
 
 
 def stellen(idx: pd.DatetimeIndex) -> pd.DataFrame:
