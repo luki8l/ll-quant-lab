@@ -13,8 +13,9 @@ export interface Artikel {
 
 const ALT: Record<string, [string, Art]> = { endversion: ['Renaissance, Jim Simons', 'Handwerk'], umbau: ['Bridgewater (2012)', 'Depot'], faber: ['Faber (2007)', 'Depot'], tsmom: ['Moskowitz, Ooi, Pedersen (2012)', 'Depot'], volmanaged: ['Moreira, Muir (2017)', 'Depot'], hrp: ['López de Prado (2016)', 'Handwerk'] }
 /** Datum, an dem eine Frage gerechnet wurde, wenn nicht der 20.12.2026. */
-const AM: Record<string, string> = { leitplanken: '2026-12-21', risikoplanken: '2026-12-21', ratsche: '2026-12-21', komplex: '2026-12-21', ibs: '2026-12-21', sektorzyklus: '2026-12-21', korrelation: '2026-12-21', quartal: '2026-12-21', faktormomentum: '2026-12-21', ibsschluss: '2026-12-22' }
+const AM: Record<string, string> = { leitplanken: '2026-12-21', risikoplanken: '2026-12-21', ratsche: '2026-12-21', komplex: '2026-12-21', ibs: '2026-12-21', sektorzyklus: '2026-12-21', korrelation: '2026-12-21', quartal: '2026-12-21', faktormomentum: '2026-12-21', ibsschluss: '2026-12-22', monatsende: '2026-12-22' }
 const NEU: Eintrag[] = ([
+  ['monatsende', 'Wird man bezahlt, wenn man Staatsanleihen vor den Index-Käufern hält?', 'Hartley, Schwarz (2019)', 'Depot'],
   ['ibsschluss', 'Bleibt vom IBS etwas übrig, wenn man sich vor dem Schluss entscheidet?', 'Fortsetzung von Nr. 36', 'Depot'],
   ['faktormomentum', 'Reicht bei Faktoren ein einziger Monat Momentum?', 'Rönkkö, Holmi (2026)', 'Handwerk'],
   ['quartal', 'Welchen Monat im Quartal sollte man Aktien halten?', 'Vojtko, Dujava (2026); Guo, Wachter (2026)', 'Depot'],

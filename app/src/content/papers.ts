@@ -30,6 +30,8 @@ export const PAPERS: PaperText[] = [
 ]
 export const VERDICT: Record<Verdict, string> = { haelt: 'Hält', teils: 'Teils', kippt: 'Kippt' }
 export const QUEUE = [
+  ['Steigen lange Staatsanleihen am Tag vor der Fed-Sitzung?', 'Pan, Peng (2026)', 'https://en.saif.sjtu.edu.cn/junpan/FOMC_new.pdf'],
+  ['Was kosten gehebelte ETFs auf einzelne Aktien wirklich?', 'Bessembinder (2026)', 'https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7383378'],
   ['Soll man verkaufen, wenn die Zinskurve kippt?', 'Fama, French (2019)', 'https://www.pwlcapital.com/wp-content/uploads/2023/11/inverted-yield-curves-and-expected-stock-returns-july-28-2019.pdf'],
   ['12 % Ausschüttung, aber zu welchem Preis?', 'Israelov, Ndong (2023)', 'https://alphaarchitect.com/covered-calls/'],
   ['Laufen Kurse nach Quartalszahlen noch wochenlang weiter?', 'Martineau (2022)', 'https://cfr.ivo-welch.org/forthcoming/papers/martineau2021rest.pdf'],

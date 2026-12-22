@@ -65,4 +65,4 @@ jobs:
           git config user.email "lab-bot@users.noreply.github.com"
           git add app/src/data/studien app/src/data/urteile.json
           git diff --cached --quiet || git commit -m "Studien: ${{ steps.was.outputs.namen }}"
-          for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 10; done
