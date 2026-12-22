@@ -108,7 +108,7 @@ def ausgang(texte: list[tuple[str, str]], unten: float, oben: float) -> dict:
     return aus
 
 
-STEUER = re.compile(r"withh(?:o|e)ld[^.]{0,300}30 ?%|30 ?%[^.]{0,240}withh(?:o|e)ld|withh(?:o|e)ld[^.]{0,300}thirty percent", re.I)
+STEUER = re.compile(r"withh(?:o|e)ld.{0,320}?(?:30 ?%|thirty percent)|30 ?%.{0,240}?withh(?:o|e)ld", re.I)
 VORRANG = re.compile(r"(?:fewer|less) than (?:one hundred|100)|99 (?:shares )?or (?:fewer|less)", re.I)
 
 
