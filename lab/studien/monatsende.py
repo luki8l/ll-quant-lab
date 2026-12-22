@@ -112,6 +112,8 @@ def rechnen() -> dict:
         "beginn": str(z[10].index[0].date()), "zins_bis": str(rf.index[-1].date()), "gsw_bis": str(y.dropna().index[-1].date()),
         "paper": {"mittel_10": .25, "sharpe_10": .88, "sharpe_rest": .11, "mittel_5": .15, "mittel_2": .06},
     }
+    brutto = kenn(fenster(etf["IEF"], 3).loc[pd.Period(F2_AB, "M"):])
+    k["zusatz"] = {"t2_bis_bp": (brutto["mittel_bp"] - 2 * brutto["mittel_bp"] / brutto["t"]) / 2, "bester_monat": str(m2.idxmax()), "ohne_besten": kenn(m2.drop(m2.idxmax()))}  # Hinweise der Nachrechnung
     jahr = m2.groupby(m2.index.year)
     alles = fenster(z[10])
     fuenf = (alles.index.year // 5) * 5
