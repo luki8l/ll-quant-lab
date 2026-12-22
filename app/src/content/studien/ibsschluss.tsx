@@ -41,7 +41,7 @@ export const artikel: Artikel = {
   antwort: `Teils, nach unserer Regel. Der Effekt ist echt und man kann ihn erwischen: Von dem Gewinn, den das perfekte Signal bringt, bleiben ${pct(k.anteil_gewinn, 0)} übrig. Ohne Kosten kommt die ehrliche Fassung auf ein Sharpe-Verhältnis von ${s2(e.k0.sharpe)} (t = ${s2(e.k0.t)}), Halten auf ${s2(h.sharpe)}. Mit 5 Basispunkten pro Weg sind es nur noch ${s2(e.k5.sharpe)} (t = ${s2(e.k5.t)}).`,
   haken: `Die Kosten entscheiden, und die kennen wir nur ungefähr. Mit 2 Basispunkten liegt die Strategie bei ${s2(e.k2.sharpe)} und damit etwa gleichauf mit dem Halten, mit 5 klar darunter. Wer das handeln will, muss also zuerst messen, was eine Order zum Schlusskurs in diesen ETFs wirklich kostet. Dazu kommt 2020: Ohne dieses Jahr sinkt das Sharpe-Verhältnis ohne Kosten auf ${s2(o.ehrlich.k0.sharpe)}, Halten liegt dann bei ${s2(o.halten.sharpe)}.`,
   folge: `Für uns ist das ein guter Kandidat, aber noch kein Handelssystem. In die Fonds kommt er nicht, die sind bis Ende 2027 eingefroren. Der nächste Schritt wäre ein Papierdepot, das jeden Tag um 15:50 Uhr entscheidet und die echten Schlusskurse mitschreibt.`,
-  mehr: { label: 'Zur ersten Fassung mit dem perfekten Signal', url: '#ibs' },
+  mehr: { label: 'Läuft live mit: zum Papierdepot', url: '#papierdepot' },
   kriterien: d.kriterien.map((x, i) => ({ ...x, text: TEXTE[i] })), zeigt: (x) => `${s2(x.wert)} gegen ${s2(x.grenze ?? 0)}`,
   hinweise: [
     `Wer um 15:51 Uhr direkt am Markt kauft statt zum Schlusskurs, kommt ohne Kosten auf ${s2(k.kauf_1551.k0.sharpe)}, mit 5 Basispunkten auf ${s2(k.kauf_1551.k5.sharpe)}.`,

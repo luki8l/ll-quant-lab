@@ -20,6 +20,7 @@ const SCHRITTE: [string, string][] = [
 
 const STUECKE: [string, string, string][] = [
   ['#papers', 'Hält die Idee?', `${N} nachgebaute Fragen zum Selbst-Tippen, mit der Bilanz über alle Versprechen.`],
+  ['#papierdepot', 'Papierdepot', 'Die zwei kleinen Vorteile, die unsere Tests überlebt haben, laufen vorwärts mit. Jede Entscheidung wird vor dem Ergebnis eingefroren.'],
   ['#fonds', 'Vier Modellfonds', `${FUNDS.map((f) => f.name).join(', ')}. Eingefroren bis Ende 2027, mit Vorwärts-Test im Journal.`],
   ['#krisen', 'Krisen-Simulator', `${Object.keys(TEXTE).length} Krisen seit 1929 durchspielen, mit einem Knopf zum Aussteigen.`],
   ['#entnahme', 'Entnahme-Rechner', 'Wie viel eine Familie jedes Jahr entnehmen kann, geprüft an jedem Startmonat seit 1926.'],
