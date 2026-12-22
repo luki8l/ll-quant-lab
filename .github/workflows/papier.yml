@@ -1,10 +1,11 @@
 name: Papierdepot
 
-# Abends nach dem US-Schluss den Eintrag schreiben, morgens vor der Eröffnung ein Ersatzlauf, falls abends etwas fehlte.
+# Abends nach dem US-Schluss den Eintrag schreiben, nachts ein Ersatzlauf, falls abends etwas fehlte.
+# GitHub startet geplante Läufe hier oft sechs Stunden zu spät. Beide Zeiten liegen deshalb so, dass sie auch dann vor der US-Eröffnung fertig sind.
 on:
   schedule:
     - cron: "25 22 * * 1-5"
-    - cron: "40 7 * * 1-6"
+    - cron: "40 3 * * 1-6"
   workflow_dispatch:
   push:
     branches: [main]
@@ -32,7 +33,7 @@ jobs:
       - run: pip install -q -r requirements.txt
       - run: python -m pytest -q tests/test_papier.py
       - name: Eintrag schreiben
-        run: python -m lab.papier ${{ github.event.schedule == '40 7 * * 1-6' && '--ersatz' || '' }}
+        run: python -m lab.papier ${{ github.event.schedule == '40 3 * * 1-6' && '--ersatz' || '' }}
       - name: Eintrag sichern
         run: |
           git config user.name "lab-bot"
