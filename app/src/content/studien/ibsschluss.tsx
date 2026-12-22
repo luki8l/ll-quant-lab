@@ -35,12 +35,12 @@ function Bild() {
 
 const TEXTE = ['Ehrlich um 15:50 Uhr, ohne Kosten: besser als Halten und t ≥ 2', 'Dasselbe mit 5 Basispunkten pro Weg']
 export const artikel: Artikel = {
-  idee: 'Gestern hielt eine Strategie: ETFs kaufen, wenn der Tag ganz unten schließt, und am nächsten Tag wieder verkaufen. Der Haken war, dass man den Schlusskurs erst kennt, wenn es zum Kaufen zu spät ist. Hier machen wir es ehrlich. Um 15:50 Uhr, zehn Minuten vor Schluss, schauen wir, wo der Kurs in der Spanne des Tages liegt. Liegt er in den untersten 10 %, geht eine Order zum Schlusskurs raus.',
+  idee: 'In Nr. 36 hielt eine Strategie: ETFs kaufen, wenn der Tag ganz unten schließt, und am nächsten Tag wieder verkaufen. Der Haken war, dass man den Schlusskurs erst kennt, wenn es zum Kaufen zu spät ist. Hier machen wir es ehrlich. Um 15:50 Uhr, zehn Minuten vor Schluss, schauen wir, wo der Kurs in der Spanne des Tages liegt. Liegt er in den untersten 10 %, geht eine Order zum Schlusskurs raus.',
   titel: 'Quantpedia (2026): The Internal Bar Strength Effect, Thirteen Years Later', url: 'https://quantpedia.com/buy-the-panic-skip-the-euphoria-the-internal-bar-strength-effect-thirteen-years-later-2013-2026/',
   gegen: { label: 'Kinlay (2019)', url: 'https://jonathankinlay.com/?p=2199' },
   antwort: `Teils, nach unserer Regel. Der Effekt ist echt und man kann ihn erwischen: Von dem Gewinn, den das perfekte Signal bringt, bleiben ${pct(k.anteil_gewinn, 0)} übrig. Ohne Kosten kommt die ehrliche Fassung auf ein Sharpe-Verhältnis von ${s2(e.k0.sharpe)} (t = ${s2(e.k0.t)}), Halten auf ${s2(h.sharpe)}. Mit 5 Basispunkten pro Weg sind es nur noch ${s2(e.k5.sharpe)} (t = ${s2(e.k5.t)}).`,
   haken: `Die Kosten entscheiden, und die kennen wir nur ungefähr. Mit 2 Basispunkten liegt die Strategie bei ${s2(e.k2.sharpe)} und damit etwa gleichauf mit dem Halten, mit 5 klar darunter. Wer das handeln will, muss also zuerst messen, was eine Order zum Schlusskurs in diesen ETFs wirklich kostet. Dazu kommt 2020: Ohne dieses Jahr sinkt das Sharpe-Verhältnis ohne Kosten auf ${s2(o.ehrlich.k0.sharpe)}, Halten liegt dann bei ${s2(o.halten.sharpe)}.`,
-  folge: `Das ist der erste kurzfristige Handelseffekt im Lab, der eine ehrliche Ausführung überlebt, wenn auch nur bei niedrigen Kosten. In die Fonds kommt er nicht, die sind bis Ende 2027 eingefroren. Der nächste Schritt wäre ein Papierdepot, das jeden Tag um 15:50 Uhr entscheidet und die echten Schlusskurse mitschreibt.`,
+  folge: `Für uns ist das ein guter Kandidat, aber noch kein Handelssystem. In die Fonds kommt er nicht, die sind bis Ende 2027 eingefroren. Der nächste Schritt wäre ein Papierdepot, das jeden Tag um 15:50 Uhr entscheidet und die echten Schlusskurse mitschreibt.`,
   mehr: { label: 'Zur ersten Fassung mit dem perfekten Signal', url: '#ibs' },
   kriterien: d.kriterien.map((x, i) => ({ ...x, text: TEXTE[i] })), zeigt: (x) => `${s2(x.wert)} gegen ${s2(x.grenze ?? 0)}`,
   hinweise: [
