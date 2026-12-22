@@ -25,10 +25,19 @@ def test_leer_bei_wenigen_alten_oder_halben_tagen():
 
 def test_spaeter_kauf():
     p = np.r_[np.full(381, 100.0), np.full(9, 102.0)]
-    d = kerzen("2024-03-04", p)  # 15:51 ist Kerze 381
-    assert abs(s.spaeter_kauf(d).iloc[0] - 0) < 1e-9
-    p[381] = 100.0
-    assert abs(s.spaeter_kauf(kerzen("2024-03-04", p)).iloc[0] - .02) < 1e-9
+    p[381] = 100.0  # 15:51 ist Kerze 381
+    d = kerzen("2024-03-04", p)
+    assert abs(s.spaeter_kauf(d, pd.Series({pd.Timestamp("2024-03-04"): 102.5})).iloc[0] - .025) < 1e-9
+    assert abs(s.spaeter_kauf(d, pd.Series({pd.Timestamp("2024-03-04"): 51.0})).iloc[0] - .02) < 1e-9  # Split: Minutenkurs
+
+
+def test_verkauf_kostet_auch_ohne_signalmoeglichkeit():
+    i = pd.bdate_range("2024-01-01", periods=4)
+    c = pd.DataFrame(100.0, index=i, columns=s.ETFS)
+    ib = pd.DataFrame(.5, index=i, columns=s.ETFS)
+    ib.iloc[0, 0], ib.iloc[1, 0] = .05, np.nan  # Kauf an Tag 0, an Tag 1 kein Signal möglich
+    x = s.lauf({"c": c}, ib, i[0], i[-1], .001)
+    assert abs(x["r"].sum() + 2 * .001 / 15) < 1e-12
 
 
 def test_ganzer_ablauf(monkeypatch):
