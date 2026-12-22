@@ -192,7 +192,7 @@ def auswerten(d: pd.DataFrame, h: pd.DataFrame) -> dict:
     }
 
 
-def rechnen_noch_nicht() -> dict:
+def _erst_nach_dem_blick() -> dict:
     d = texte()
     print("Gelesen:", d["art"].value_counts().to_dict(), "Preis", int(d["unten"].notna().sum()), "Kürzel", int(d["symbol"].notna().sum()), "Kurs", int(d["kurs"].notna().sum()), flush=True)
     k = kurse(d)
