@@ -114,12 +114,25 @@ def ausgang(texte: list[tuple[str, str]], unten: float, oben: float) -> dict:
 
 
 STEUER = re.compile(r"withh(?:o|e)ld.{0,320}?(?:30 ?%|thirty percent)|30 ?%.{0,240}?withh(?:o|e)ld", re.I)
-VORRANG = re.compile(r"(?:fewer|less) than (?:one hundred|100)|99 (?:shares )?or (?:fewer|less)", re.I)
+WENIGER = r"(?:(?:fewer|less) than (?:one hundred|100)|99 (?:shares )?or (?:fewer|less))"
+VORRANG = re.compile(WENIGER, re.I)
+OHNE = re.compile(rf"(?:tenders? (?:of|for) |own(?:s|ed|ing)? ){WENIGER}[^.]{{0,90}}(?:will|shall) (?:be rejected|not be accepted)", re.I)  # manche Angebote nehmen Kleine gar nicht an
+STICHTAGE = [re.compile(x.format(D=DATUM, W=WENIGER), re.I) for x in (
+    r"own(?:s|ed|ing)?\b[^.]{{0,120}}?\b(?:as of|on|since|prior to|before)\b[^.]{{0,60}}?{D}[^.]{{0,220}}?{W}", r"\b(?:as of|on)\b[^.]{{0,40}}?{D},? [^.]{{0,60}}?\bown(?:s|ed)?\b[^.]{{0,160}}?{W}",
+    r"\bown(?:s|ed|ing)?\b[^.]{{0,120}}?{W}[^.]{{0,80}}?\b(?:as of|on)\b[^.]{{0,60}}?{D}")]
+
+
+def stichtag(t: str, eingereicht: pd.Timestamp) -> pd.Timestamp | None:
+    """Der früheste Tag, an dem man die unter 100 Aktien schon besitzen musste. Nur Tage rund um die Einreichung, sonst ist es der Ablauf."""
+    f = [tag(m) for s in STICHTAGE for m in s.finditer(t)]
+    f = [d for d in f if d is not None and eingereicht - pd.Timedelta(days=120) <= d <= eingereicht + pd.Timedelta(days=5)]
+    return min(f) if f else None
 
 
 def lesen(haupt: str, nachtraege: list[tuple[str, str]], eingereicht: str) -> dict:
     p = preis(haupt)
     a = ausgang(nachtraege, *p) if p else {"art": "unklar", "bezahlt": None, "quote": None, "am": nachtraege[-1][0] if nachtraege else None}
-    k = kurs(haupt, pd.Timestamp(eingereicht))
+    k, st = kurs(haupt, pd.Timestamp(eingereicht)), stichtag(haupt, pd.Timestamp(eingereicht))
     return {"unten": p[0] if p else None, "oben": p[1] if p else None, "symbol": symbol(haupt), "kurs_tag": str(k[0].date()) if k else None, "kurs": k[1] if k else None,
-            "steuer30": bool(STEUER.search(haupt)), "vorrang": bool(VORRANG.search(haupt)), **a}
+            "steuer30": bool(STEUER.search(haupt)), "vorrang": bool(VORRANG.search(haupt)) and not OHNE.search(haupt),
+            "stichtag": str(st.date()) if st is not None else None, **a}

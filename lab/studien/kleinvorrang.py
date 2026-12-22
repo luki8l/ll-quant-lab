@@ -32,8 +32,14 @@ def texte() -> pd.DataFrame:
 
     with ThreadPoolExecutor(3) as ex:
         d = pd.DataFrame(list(ex.map(eins, liste)))
-    d["tag"], d["kurs_tag"], d["am"] = (pd.to_datetime(d[c]) for c in ("tag", "kurs_tag", "am"))
-    return d.sort_values("tag").reset_index(drop=True)
+    d["tag"], d["kurs_tag"], d["am"], d["stichtag"] = (pd.to_datetime(d[c]) for c in ("tag", "kurs_tag", "am", "stichtag"))
+    return doppelte(d.sort_values(["tag", "pfad"]).reset_index(drop=True))
+
+
+def doppelte(d: pd.DataFrame) -> pd.DataFrame:
+    """Dasselbe Angebot kann zweimal eingereicht sein. Gleiche Firma innerhalb von fünf Tagen: Nur die erste Einreichung zählt."""
+    ab = d.sort_values(["firma", "tag"]).groupby("firma")["tag"].diff().dt.days
+    return d.assign(doppelt=(ab <= 5).reindex(d.index).fillna(False))
 
 
 def monat(m: str, kuerzel: list[str]) -> pd.DataFrame:
@@ -91,7 +97,7 @@ def kurse(d: pd.DataFrame) -> dict[str, pd.Series]:
 
 
 def pruefen(d: pd.DataFrame, k: dict[str, pd.Series]) -> pd.DataFrame:
-    """Sagt je Angebot, ob es zählt, und wenn nicht, warum nicht."""
+    """Sagt je Angebot, ob es zählt, und wenn nicht, warum nicht. `verpasst`: Der Vorrang galt für einen Käufer nach der Ankündigung nicht (Nachtrag 1)."""
     grund, faktor = [], []
     for x in d.itertuples():
         c = k.get(x.symbol) if isinstance(x.symbol, str) else None
@@ -111,7 +117,9 @@ def pruefen(d: pd.DataFrame, k: dict[str, pd.Series]) -> pd.DataFrame:
             grund.append("unter dem Mindestpreis bezahlt")
         else:
             grund.append("zählt")
-    return d.assign(grund=grund, faktor=faktor)
+    d = d.assign(grund=grund, faktor=faktor)
+    d["verpasst"] = np.select([d["doppelt"], ~d["vorrang"].astype(bool), d["stichtag"] <= d["tag"]], ["doppelt eingereicht", "kein Vorrang für Kleine", "Aktien schon vor dem Kauf nötig"], "")
+    return d
 
 
 def handeln(d: pd.DataFrame, k: dict[str, pd.Series], spy: pd.Series) -> pd.DataFrame:
@@ -131,7 +139,7 @@ def handeln(d: pd.DataFrame, k: dict[str, pd.Series], spy: pd.Series) -> pd.Data
         s = spy[:x.am].iloc[-1] / spy[:t0].iloc[-1] - 1
         z.append({"firma": x.firma, "tag": x.tag, "kauf": t0, "ende": x.am, "art": x.art, "fest": x.unten == x.oben, "unten": x.unten, "oben": x.oben, "bezahlt": x.bezahlt, "p0": p0, "boerse": boerse,
                   "sicher": p0 * (1 + KOSTEN) < x.unten, "brutto": erloes / p0 - 1, "netto": erloes / p0 - 1 - KOSTEN, "spy": s, "ueber": erloes / p0 - 1 - KOSTEN - s,
-                  "dollar": STUECK * (erloes - p0 * (1 + KOSTEN)), "einsatz": STUECK * p0, "quote": x.quote, "steuer30": x.steuer30})
+                  "dollar": STUECK * (erloes - p0 * (1 + KOSTEN)), "einsatz": STUECK * p0, "quote": x.quote, "steuer30": x.steuer30, "verpasst": x.verpasst})
     return pd.DataFrame(z)
 
 
@@ -157,14 +165,19 @@ def gebunden(h: pd.DataFrame) -> dict:
 
 
 def auswerten(d: pd.DataFrame, h: pd.DataFrame) -> dict:
+    roh = h[h["art"].isin(["bezahlt", "abbruch"]) & h["sicher"]]
+    h = h[h["verpasst"] == ""]
     fest = h[h["art"].isin(["bezahlt", "abbruch"])]
     s = fest[fest["sicher"]]
     alt, neu = s[s["tag"] < GRENZE], s[s["tag"] >= GRENZE]
+    ohne = lambda x: x.drop(index=x["ueber"].idxmax()) if len(x) else x
     k1, k2 = kenn(alt), kenn(neu)
     j = lambda k: bool(k["n"] >= MINDEST and k.get("mittel", 0) > 0 and k.get("t", 0) >= 2)
     j1, j2 = j(k1), j(k2)
     urteil = "haelt" if j1 and j2 else ("teils" if j1 or j2 else "kippt")
     alle_s = h[h["sicher"]]
+    zaehlt = d[d["grund"] == "zählt"]
+    gruende = {**d["grund"].value_counts().to_dict(), **zaehlt.loc[zaehlt["verpasst"] != "", "verpasst"].value_counts().to_dict(), "zählt": int((zaehlt["verpasst"] == "").sum())}
     q = s["quote"].dropna()
     g = s[s["quote"].notna() & s["boerse"].notna() & (s["art"] == "bezahlt")]
     gross = g["quote"] / 100 * g["bezahlt"] / g["p0"] + (1 - g["quote"] / 100) * g["boerse"] / g["p0"] - 1 - KOSTEN - g["spy"]
@@ -177,19 +190,19 @@ def auswerten(d: pd.DataFrame, h: pd.DataFrame) -> dict:
             {"text": "Angebote 2016 bis heute: Mittel über SPY nach Kosten über null, t ≥ 2", "wert": k2.get("t"), "grenze": 2.0, "erfuellt": j2},
         ],
         "kennzahlen": {
-            "gefunden": int(len(d)), "gruende": d["grund"].value_counts().to_dict(), "ausgang": d["art"].value_counts().to_dict(),
+            "gefunden": int(len(d)), "gruende": gruende, "ausgang": d["art"].value_counts().to_dict(),
             "sicher": {"alt": k1, "neu": k2, "alle": kenn(s)}, "sicher_brutto": {"alt": kenn(alt, "brutto"), "neu": kenn(neu, "brutto")},
-            "abbrueche": int((s["art"] == "abbruch").sum()), "alle_angebote": {"alt": kenn(fest[fest["tag"] < GRENZE]), "neu": kenn(fest[fest["tag"] >= GRENZE]), "alle": kenn(fest)},
+            "abbrueche": int((s["art"] == "abbruch").sum()), "abbruch_mittel": float(s.loc[s["art"] == "abbruch", "netto"].mean()) if (s["art"] == "abbruch").any() else None,
+            "ohne_besten": {"alt": kenn(ohne(alt)), "neu": kenn(ohne(neu)), "alle": kenn(ohne(s))}, "nach_wortlaut": {"alt": kenn(roh[roh["tag"] < GRENZE]), "neu": kenn(roh[roh["tag"] >= GRENZE])}, "alle_angebote": {"alt": kenn(fest[fest["tag"] < GRENZE]), "neu": kenn(fest[fest["tag"] >= GRENZE]), "alle": kenn(fest)},
             "fest": kenn(s[s["fest"]]), "spanne": kenn(s[~s["fest"]]), "spanne_ohne_abstand": kenn(fest[~fest["fest"] & ~fest["sicher"]]),
             "mit_unklaren": {"alt": kenn(alle_s[alle_s["tag"] < GRENZE]), "neu": kenn(alle_s[alle_s["tag"] >= GRENZE])},
             "kuerzung": {"n": int(len(q)), "median": float(q.median()) if len(q) else None, "unter_50": float((q < 50).mean()) if len(q) else None},
-            "grosse": {"n": int(len(g)), "klein": float(g["ueber"].mean()) if len(g) else None, "gross": float(gross.mean()) if len(g) else None},
+            "grosse": {"n": int(len(g)), "klein": float(g["ueber"].mean()) if len(g) else None, "gross": float(gross.mean()) if len(g) else None, "klein_median": float(g["ueber"].median()) if len(g) else None, "gross_median": float(gross.median()) if len(g) else None},
             "steuer": {"dokumente_30": float(d["steuer30"].mean()), "in_regel_30": float(s["steuer30"].mean()), "rendite_nach": steuer, "rendite_ohne": float(s.loc[s["art"] == "bezahlt", "netto"].mean())},
             "gebunden": gebunden(s), "dollar_je_jahr": float(s["dollar"].sum() / ((s["tag"].max() - s["tag"].min()).days / 365.25)), "stueck": STUECK, "kosten": KOSTEN,
         },
         "bild": {"jahre": {str(a): {"n": int(b.n), "dollar": float(b.dollar), "mittel": float(b.mittel)} for a, b in je_jahr.iterrows()},
-                 "beispiele": [{"firma": r.firma, "tag": str(r.tag.date()), "unten": float(r.unten), "bezahlt": None if pd.isna(r.bezahlt) else float(r.bezahlt), "netto": float(r.netto), "dollar": float(r.dollar)} for r in s.sort_values("tag").tail(12).itertuples()],
-                 "punkte": [{"tag": str(r.tag.date())[:7], "ueber": float(r.ueber)} for r in s.sort_values("tag").itertuples()]},
+                 "beispiele": [{"firma": r.firma, "tag": str(r.tag.date()), "art": r.art, "quote": None if pd.isna(r.quote) else float(r.quote), "tage": int((r.ende - r.kauf).days), "netto": float(r.netto), "dollar": float(r.dollar)} for r in s.sort_values("tag").itertuples()]},
         "hinweise": ["Nur Kennzahlen und Renditen, keine Kurse.", "Texte mit festen Suchmustern gelesen. Angebote ohne klaren Ausgang sind gezählt, aber nicht im Urteil."],
     }
 
@@ -199,5 +212,5 @@ def rechnen() -> dict:
     print("Gelesen:", d["art"].value_counts().to_dict(), "Preis", int(d["unten"].notna().sum()), "Kürzel", int(d["symbol"].notna().sum()), "Kurs", int(d["kurs"].notna().sum()), flush=True)
     k = kurse(d)
     d = pruefen(d, k)
-    print(d["grund"].value_counts().to_dict(), flush=True)
+    print(d["grund"].value_counts().to_dict(), d["verpasst"].value_counts().to_dict(), flush=True)
     return auswerten(d, handeln(d, k, w.yahoo("SPY")["Close"]))

@@ -34,6 +34,22 @@ def test_nachtraeglich_gesenkt():
     assert x["art"] == "darunter" and x["bezahlt"] == 17.5
 
 
+def test_stichtag_vor_dem_kauf():
+    e = pd.Timestamp("2003-02-07")
+    a = "tendered by any shareholder who owned beneficially as of the close of business on January 30, 2003, and who continues to own beneficially as of the expiration date, an aggregate of fewer than 100 shares"
+    assert t.stichtag(a, e) == pd.Timestamp("2003-01-30")
+    assert t.stichtag(a.replace("January 30, 2003", "March 14, 2003"), e) is None  # Ablauf des Angebots, kein Problem
+    assert t.stichtag("As of January 30, 2003, there were 41,084,731 shares outstanding. Odd lots of fewer than 100 shares owned by holders are bought first.", e) is None
+    assert not t.lesen("Tenders of less than 100 shares or that are not multiples of 100 will be rejected.", [], "2003-02-07")["vorrang"]
+
+
+def test_doppelte_und_verpasste():
+    d = s.doppelte(pd.DataFrame([fall(), fall(tag=pd.Timestamp("2019-06-05")), fall(tag=pd.Timestamp("2019-09-02")), fall(firma="B", vorrang=False), fall(firma="C", stichtag=pd.Timestamp("2019-05-31")), fall(firma="D", stichtag=pd.Timestamp("2019-06-04"))]))
+    i = pd.bdate_range("2019-05-20", "2019-12-20")
+    x = s.pruefen(d, {"ABCD": pd.Series(9.0, index=i)})
+    assert list(x["verpasst"]) == ["", "doppelt eingereicht", "", "kein Vorrang für Kleine", "Aktien schon vor dem Kauf nötig", ""]
+
+
 def test_tagesschluss_nur_boersenzeit():
     d = pd.DataFrame({"timestamp": pd.to_datetime(["2019-06-03 13:30", "2019-06-03 19:59", "2019-06-03 20:00", "2019-06-04 12:00"]), "ticker": "ABCD", "close": [1.0, 2.0, 3.0, 4.0]})
     x = s.tagesschluss(d)
@@ -41,7 +57,7 @@ def test_tagesschluss_nur_boersenzeit():
 
 
 def fall(**k):
-    return {"firma": "A", "tag": pd.Timestamp("2019-06-03"), "pfad": "p", "unten": 10.0, "oben": 10.0, "symbol": "ABCD", "kurs_tag": pd.Timestamp("2019-05-31"), "kurs": 9.0, "steuer30": True, "vorrang": True, "art": "bezahlt", "bezahlt": 10.0, "quote": None,
+    return {"firma": "A", "tag": pd.Timestamp("2019-06-03"), "pfad": "p", "unten": 10.0, "oben": 10.0, "symbol": "ABCD", "kurs_tag": pd.Timestamp("2019-05-31"), "kurs": 9.0, "steuer30": True, "vorrang": True, "stichtag": pd.NaT, "doppelt": False, "art": "bezahlt", "bezahlt": 10.0, "quote": None,
             "am": pd.Timestamp("2019-07-02")} | k
 
 
@@ -65,8 +81,10 @@ def test_auswerten():
     tage = pd.to_datetime(g.choice(pd.date_range("2002-01-01", "2026-06-30"), n))
     p0 = g.uniform(8, 9.9, n)
     h = pd.DataFrame({"firma": "A", "tag": tage, "kauf": tage + pd.Timedelta(days=1), "ende": tage + pd.Timedelta(days=30), "art": "bezahlt", "fest": True, "unten": 10.0, "oben": 10.0, "bezahlt": 10.0, "p0": p0, "boerse": p0, "sicher": True,
-                      "brutto": 10 / p0 - 1, "netto": 10 / p0 - 1.005, "spy": 0.0, "ueber": 10 / p0 - 1.005, "dollar": 99 * (10 - p0 * 1.005), "einsatz": 99 * p0, "quote": 50.0, "steuer30": True})
-    d = pd.DataFrame({"grund": ["zählt"] * n, "art": "bezahlt", "steuer30": True})
+                      "brutto": 10 / p0 - 1, "netto": 10 / p0 - 1.005, "spy": 0.0, "ueber": 10 / p0 - 1.005, "dollar": 99 * (10 - p0 * 1.005), "einsatz": 99 * p0, "quote": 50.0, "steuer30": True, "verpasst": ""})
+    h.loc[0, ["verpasst", "netto", "ueber"]] = ["doppelt eingereicht", 9.0, 9.0]  # darf im Ergebnis nicht auftauchen
+    d = pd.DataFrame({"grund": ["zählt"] * n, "art": "bezahlt", "steuer30": True, "verpasst": h["verpasst"]})
     a = s.auswerten(d, h)
     assert a["urteil"] == "haelt" and a["kennzahlen"]["grosse"]["gross"] < a["kennzahlen"]["grosse"]["klein"]
-    assert a["kennzahlen"]["steuer"]["rendite_nach"]["30"] < 0 and len(a["bild"]["punkte"]) == n
+    assert a["kennzahlen"]["steuer"]["rendite_nach"]["30"] < 0 and len(a["bild"]["beispiele"]) == n - 1
+    assert a["kennzahlen"]["sicher"]["alle"]["bester"] < 1 and a["kennzahlen"]["gruende"]["doppelt eingereicht"] == 1 and a["kennzahlen"]["gruende"]["zählt"] == n - 1
