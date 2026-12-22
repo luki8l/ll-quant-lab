@@ -57,7 +57,7 @@ def test_rechnen_von_hand():
     kurse["ACM"].loc["2005-03-07":, "schluss"] = 10.2
     spy = pd.Series(np.linspace(100, 110, len(tage)), tage)
     a = {"firma": "ACME", "tag": "2005-03-04", "nachtraege": [["2005-04-06", "x"]]}
-    e = {"da": True, "kuerzel": ["ACM"], "preis": g.preis(SPANNE), "kurs": g.genannt(SPANNE, dt.date(2005, 3, 4)), "aus": [["2005-04-06", g.ausgang("On April 6, 2005 Acme has accepted for purchase 1,234,567 shares at a purchase price of $11.25 per share.", {})]]}
+    e = {"da": True, "kuerzel": ["ACM"], "preis": g.preis(SPANNE), "kurs": g.genannt(SPANNE, dt.date(2005, 3, 4)), "klein": g.kleinvorrang(SPANNE, dt.date(2005, 3, 5)), "tausch": 0, "kanada": False, "frist": "2005-04-04", "aus": [["2005-04-06", g.ausgang("On April 6, 2005 Acme has accepted for purchase 1,234,567 shares at a purchase price of $11.25 per share.", {})]]}
     r = s.rechnen_ein(a, e, kurse, spy)
     assert r["kauf"] == "2005-03-07" and r["regel"] and r["was"] == "gezahlt"
     assert abs(r["rendite"] - (11.25 / 10.2 - 1.005)) < 1e-12
@@ -70,7 +70,7 @@ def test_rechnen_von_hand():
 
 
 def test_gebuehrentabelle_zaehlt_nicht():
-    t = "CALCULATION OF FILING FEE Transaction value $12,500 This amount assumes the purchase of 1,000,000 shares at the maximum price of $12.50 per share. Check the box if any part of the fee is offset. " + "x " * 400 + "Acme will purchase 900,000 shares at a purchase price of $11.00 per share."
+    t = "CALCULATION OF FILING FEE Transaction value $12,500 This amount assumes the purchase of 1,000,000 shares at the maximum price of $12.50 per share. Check the box if any part of the fee is offset. " + "x " * 400 + "Acme will purchase 900,000 shares at a purchase price of $11.00 per share in the offer."
     assert g.ausgang(t, {})["zahlt"][0][0] == 11.0
 
 
@@ -84,3 +84,21 @@ def test_stichtag():
 def test_kennzahlen():
     d = s.zahlen([{"mehr": .1}, {"mehr": .3}, {"mehr": -.1}])
     assert abs(d["mittel"] - .1) < 1e-12 and abs(d["t"] - .1 / (.2 / 3 ** .5)) < 1e-9 and abs(d["gewinner"] - 2 / 3) < 1e-12
+
+
+def test_fehler_aus_dem_ersten_lauf():
+    ohne = "Such proration will apply to all shareholders without priority, including \"odd lot\" holders (shareholders who own less than 100 shares)."
+    assert g.kleinvorrang(ohne, dt.date(2020, 1, 1))["ohne"] == 1 and not g.kleinvorrang(SPANNE, dt.date(2005, 3, 5))["ohne"]
+    assert g.kanada("at a price not less than C$78.50 per share", 78.5) and g.kanada("All dollar amounts in this offer are in Canadian dollars.", 78.5)
+    assert not g.kanada("All references to dollars or $ are to US dollars and references to C$ are to Canadian dollars. Price $9.00", 9.0)
+    frueh = g.ausgang("The offer is scheduled to expire on March 23, 2001. As of March 6, 2001 approximately 628,049 shares had been validly tendered at $8.00 per share.", {})
+    assert not frueh["ja"]
+    zahl = g.preis("Dutch auction. dutch auction. dutch auction. " + "a purchase price of $26.00 per share. " * 5 + "a purchase price of $24.50 per share. " * 3)
+    assert (zahl["art"], zahl["min"], zahl["max"]) == ("spanne", 24.5, 26.0)
+
+
+def test_nachtraege_des_naechsten_angebots_zaehlen_nicht():
+    liste, doppelt = s.angebote()
+    webmd = next(a for a in liste if a["firma"].startswith("WebMD") and a["tag"] == "2009-11-10")
+    assert webmd["fremde"] == 3 and not webmd["nachtraege"]
+    assert len({(a["cik"], a["tag"]) for a in liste}) == len(liste) == 828 - doppelt

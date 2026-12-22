@@ -23,13 +23,18 @@ ENDE_KURSE = "2026-03"
 
 
 def angebote() -> tuple[list[dict], int]:
-    """Die Liste ohne doppelte Einreichungen (dieselbe Nummer unter zwei Firmen)."""
+    """Die Liste ohne doppelte Einreichungen (dieselbe Nummer oder dieselbe Firma am selben Tag). Nachträge ab dem nächsten Angebot derselben Firma gehören zu diesem."""
     alle, da, r = json.loads(LISTE.read_text()), set(), []
+    starts = defaultdict(set)
     for a in alle:
-        n = a["pfad"].rsplit("/", 1)[-1]
-        if n not in da:
-            da.add(n)
-            r.append(a)
+        starts[a["cik"]].add(a["tag"])
+    for a in alle:
+        schluessel = {a["pfad"].rsplit("/", 1)[-1], (a["cik"], a["tag"])}
+        if schluessel & da:
+            continue
+        da |= schluessel
+        weiter = min((t for t in starts[a["cik"]] if t > a["tag"]), default="9999")
+        r.append(a | {"nachtraege": [n for n in a["nachtraege"] if n[0] < weiter], "fremde": sum(n[0] >= weiter for n in a["nachtraege"])})
     return r, len(alle) - len(r)
 
 
@@ -130,7 +135,7 @@ def pruefen(e: dict, kurse: dict) -> tuple[str | None, str]:
     return None, f"passt nicht {bester:.3f}" if daten else "keine Kursdaten"
 
 
-def rechnen_ein(a: dict, e: dict, kurse: dict, spy: pd.Series) -> dict:
+def rechnen_ein(a: dict, e: dict, kurse: dict, spy: pd.Series, cad: pd.Series | None = None) -> dict:
     """Grund, warum ein Angebot herausfällt, oder alle Zahlen dazu."""
     r = {"firma": a["firma"], "tag": a["tag"], "grund": "", "kuerzel": ""}
     p = e.get("preis", {})
@@ -142,6 +147,10 @@ def rechnen_ein(a: dict, e: dict, kurse: dict, spy: pd.Series) -> dict:
         return r | {"grund": "kein Preis"}
     if not e["kurs"]:
         return r | {"grund": "kein Kurs im Text"}
+    if e["klein"]["ohne"] and e["klein"]["dafuer"] <= 6:
+        return r | {"grund": "ausdrücklich ohne Vorrang"}
+    if e["tausch"]:
+        return r | {"grund": "nicht in bar"}
     k, warum = pruefen(e, kurse)
     if not k:
         return r | {"grund": warum.split(" 0")[0].split(" 1")[0].split(" 2")[0] if warum[0] == "k" else "Kurs passt nicht", "abstand": warum}
@@ -152,8 +161,14 @@ def rechnen_ein(a: dict, e: dict, kurse: dict, spy: pd.Series) -> dict:
     tag, ein = kauf
     letzter = a["nachtraege"][-1][0] if a["nachtraege"] else ""
     x = g.ergebnis(e, a)
+    if e["kanada"]:  # Preis in kanadischen Dollar: umrechnen, der Kurs aus New York ist in US-Dollar
+        if cad is None:
+            return r | {"grund": "kanadische Dollar"}
+        f0, f1 = float(cad.loc[:tag].iloc[-1]), float(cad.loc[:pd.Timestamp(letzter or tag)].iloc[-1])
+        p = p | {"min": p["min"] * f0, "max": p["max"] * f0}
+        x = x | {"preis": x["preis"] and x["preis"] * f1}
     r |= {"art": p["art"], "min": p["min"], "max": p["max"], "kauf": str(tag.date()), "abstand": p["min"] / (ein * (1 + KOSTEN)) - 1, "regel": ein * (1 + KOSTEN) < p["min"], "was": x["was"], "zahlt": x["preis"], "am": x["am"],
-          "letzter": letzter, "quote": x["quote"], "auch_ab": x.get("auch_ab", 0), "ohne_preis": x.get("ohne_preis", False), "ein": ein, "text": x["text"], "stueck": float(kurse[k].loc[tag, "stueck"])}
+          "letzter": letzter, "quote": x["quote"], "auch_ab": x.get("auch_ab", 0), "ohne_preis": x.get("ohne_preis", False), "ein": ein, "text": x["text"], "stueck": float(kurse[k].loc[tag, "stueck"]), "kanada": e["kanada"]}
     if x["was"] == "gezahlt" and not p["min"] * .9999 <= x["preis"] <= p["max"] * 1.5:
         r["was"] = "unplausibel"
     s0, ende = spy.loc[tag], letzter or str((pd.Timestamp(a["tag"]) + pd.Timedelta(days=45)).date())
@@ -212,22 +227,30 @@ def rechnen() -> dict:
             tage |= {d for d, _ in x["kurs"]} | {t + dt.timedelta(1), t + dt.timedelta(7), l + dt.timedelta(1), l + dt.timedelta(7)}
     kurse = alle_kurse(kuerzel, tage)
     spy = w.yahoo("SPY")["Close"]
+    try:
+        cad = w.yahoo("CADUSD=X", False)["Close"]
+    except Exception as f:  # noqa: BLE001
+        print("CADUSD", type(f).__name__)
+        cad = None
     print("Kürzel", len(kuerzel), "davon mit Kursen", len(kurse), "SPY", spy.index[0].date(), spy.index[-1].date(), round(time.time() - t0), "s", flush=True)
 
     z = []
     for i, (a, x) in enumerate(zip(liste, e)):
-        q = rechnen_ein(a, x, kurse, spy)
+        q = rechnen_ein(a, x, kurse, spy, cad)
         q["nr"] = i
         if q.get("rendite") is not None:
             q["mehr"] = q["rendite"] - q["spy"]
         z.append(q)
         kurz = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in q.items() if k not in ("text", "ein", "firma", "tag")}
-        print(f"@@{i}|{a['firma']}|{a['tag']}|{x.get('zeit')}|{json.dumps(kurz, ensure_ascii=False)}|{json.dumps({'k': x.get('kuerzel'), 'p': (x.get('preis') or {}).get('n'), 'f': x.get('frist'), 'e': x.get('einbehalt'), 's': (x.get('klein') or {}).get('stich'), 'r': (x.get('klein') or {}).get('record'), 'd': (x.get('klein') or {}).get('dafuer')}, ensure_ascii=False)}")
-        if q.get("regel"):
-            print("  AUSGANG:", q["text"][:1100])
-            print("  VORRANG:", x["klein"]["text"])
-            print("  TITEL:", x["titel"][-160:])
-        elif q.get("grund") in ("Kurs passt nicht", "keine Kursdaten"):
+        print(f"@@{i}|{a['firma']}|{a['tag']}|{x.get('zeit')}|{json.dumps(kurz, ensure_ascii=False)}|{json.dumps({'k': x.get('kuerzel'), 'p': (x.get('preis') or {}).get('n'), 'f': x.get('frist'), 'e': x.get('einbehalt'), 's': (x.get('klein') or {}).get('stich'), 'r': (x.get('klein') or {}).get('record'), 'd': (x.get('klein') or {}).get('dafuer'), 'o': (x.get('klein') or {}).get('ohne'), 't': x.get('tausch'), 'c': x.get('kanada'), 'fr': a['fremde'], 'sp': [x['preis']['spannen'][:2], x['preis']['feste'][:2]] if x['da'] else None}, ensure_ascii=False)}")
+        if q.get("was"):
+            print("  AUSGANG:", q["text"][:900 if q["regel"] or q["was"] == "unklar" else 420])
+        if q.get("regel") or x["klein"]["ohne"] or x["tausch"] or x["kanada"]:
+            st = x["stellen"]
+            print("  VORRANG:", " ## ".join(st["klein"]), "\n  ODD:", " ## ".join(st["odd"]) if x["klein"]["dafuer"] <= 6 else "-", "\n  PREIS:", " ## ".join(st["preis"]), "\n  KANADA:", " ## ".join(st["kanada"]), "\n  TITEL:", x["titel"][-140:])
+        if x["klein"]["stich"]:
+            print("  STICHTAG:", x["klein"]["text"][:600])
+        if q.get("grund") in ("Kurs passt nicht", "keine Kursdaten"):
             print("  KURS:", [(str(d), v) for d, v in x["kurs"][:3]])
 
     gezaehlt = [q for q in z if q.get("was") in ("gezahlt", "abbruch")]
@@ -253,6 +276,7 @@ def rechnen() -> dict:
         "ausgang_mit_regel": dict(Counter(q["was"] for q in z if q.get("regel"))), "regel": frueh, "regel_alle": zahlen(regel), "quartale": {"2001-2015": quartale([q for q in regel if q["tag"] < "2016"]), "2016-heute": quartale([q for q in regel if q["tag"] >= "2016"])},
         "rendite_ohne_spy_abzug": {k: zahlen([q for q in regel if (q["tag"] < "2016") == (k == "2001-2015")], "rendite") for k in frueh},
         "ohne_abstand": teilen(gezaehlt), "fest": teilen([q for q in regel if q["art"] == "fest"]), "spanne": teilen([q for q in regel if q["art"] == "spanne"]), "mit_unklaren_zum_markt": teilen(offen), "mit_gesenkten_zum_gezahlten_preis": teilen(gesenkt),
+        "stichtag": {"dokumente": sum(bool((x.get("klein") or {}).get("stich")) for x in e), "von": len(e), "in_regel": sum(stich), "regel": len(regel)}, "ohne_ausreisser": {k: zahlen(sorted([q for q in regel if (q["tag"] < "2016") == (k == "2001-2015")], key=lambda q: q["mehr"])[1:-1]) for k in frueh},
         "ohne_stichtag": teilen([q for q, s in zip(regel, stich) if not s]), "nur_stichtag": teilen([q for q, s in zip(regel, stich) if s]), "dollar_je_jahr": {"mittel": sum(dollar.values()) / jahre, "jahre": dict(sorted(dollar.items())), "je_angebot": sum(dollar.values()) / max(1, len(regel))},
         "einbehalt": {"dokumente": sum(bool(x.get("einbehalt")) for x in e), "von": len(e), "in_regel": sum(bool(e[q["nr"]]["einbehalt"]) for q in regel), "danach": netto},
         "faelle": [{"firma": q["firma"], "tag": q["tag"], "art": q["art"], "min": q["min"], "gezahlt": q["zahlt"], "was": q["was"], "rendite": round(q["rendite"], 4), "mehr": round(q["mehr"], 4), "stichtag": s} for q, s in zip(regel, stich)],

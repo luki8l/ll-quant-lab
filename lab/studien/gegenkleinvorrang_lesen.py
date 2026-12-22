@@ -152,6 +152,16 @@ HANDEL = re.compile(r"trad(?:ed|ing) (?:price|between|range|at)|52[- ]week|high 
 NAV = re.compile(r"(?:%|percent) of (?:the |its |such )?(?:\w+ ){0,4}(?:net asset value|NAV)|(?:price|prices)[^.$]{0,80}equal to (?:the |its |\d+ ?%? ?of )?(?:\w+ ){0,5}(?:net asset value|NAV)", re.I)
 
 
+KANADA = re.compile(r"(?:all|unless|references?|amounts?)[^.]{0,140}(?:dollars?|currency|\$|amounts?)[^.]{0,120}(?:are|is|in|to|mean) (?:expressed in |stated in |in |to |the )*Canadian[^.]{0,60}", re.I)
+TAUSCH = re.compile(r"the \"Exchange Offer")
+
+
+def kanada(t: str, x: float) -> bool:
+    """Steht der Preis in kanadischen Dollar im Text? Sätze, die beide Währungen erklären, zählen nicht."""
+    z = re.escape(f"{x:.2f}")
+    return bool(re.search(rf"(?:\bC|Cdn|CDN|CA|CAD) ?\$ ?{z}|{z} Canadian", t)) or any(not re.search(r"United States|\bUS\b|C\$|Cdn", f[0], re.I) for f in KANADA.finditer(t))
+
+
 def preis(t: str) -> dict:
     """Fester Preis oder Spanne: der Fund, der am häufigsten vorkommt. Die Spanne geht vor, wenn sie mindestens halb so oft vorkommt wie der häufigste feste Preis."""
     sp: Counter = Counter()
@@ -175,7 +185,11 @@ def preis(t: str) -> dict:
     e = max(fe, key=lambda x: (fe[x], -fort[x])) if fe else None
     nav = len(NAV.findall(t))
     d = {"art": "", "min": None, "max": None, "nav": nav, "n": 0, "spannen": sp.most_common(3), "feste": fe.most_common(3)}
-    if s and (e is None or 2 * s[1] >= fe[e]):
+    auktion = len(re.findall(r"dutch[- ]auction", t, re.I)) >= 3
+    zwei = sorted(x for x in fe if e and x != e and fe[x] >= .4 * fe[e] and .6 < x / e < 1.7)
+    if not s and auktion and zwei:  # Auktion, deren Spanne kein Muster trifft: die beiden häufigsten Preise
+        s = ((min(e, zwei[0]), max(e, zwei[-1])), fe[e])
+    if s and (e is None or 2 * s[1] >= fe[e] or (auktion and s[1] >= 3 and e in s[0])):
         d |= {"art": "spanne", "min": s[0][0], "max": s[0][1], "n": s[1]}
     elif e is not None:
         d |= {"art": "fest", "min": e, "max": e, "n": fe[e]}
@@ -244,19 +258,22 @@ def ausgang(t: str, p: dict) -> dict:
     for m, _ in SPANNE:
         t = m.sub(" [SPANNE] ", t)
     ja = []
-    for m in ERGEBNIS:
+    for i, m in enumerate(ERGEBNIS):
         for f in m.finditer(t):
+            um = t[max(0, f.start() - 300):f.end() + 300]
+            if (i in (2, 3) and not re.search(r"tender|offer|expir", um, re.I)) or (i == 3 and re.search(r"scheduled to expire|\bextend|has been advised|to date", um, re.I)):
+                continue
             if not re.search(r"\bup to\b|\bmay\b|\bif\b|\bextend|\bextension|as of \d+:\d\d|\bwould have\b|\bright to\b|authori[sz]ed|outstanding as of", t[max(0, f.start() - 60):f.end()], re.I):
                 ja.append((f.start(), f.end()))
     c: Counter = Counter()
     for m, g in ZAHLT:
         for f in m.finditer(t):
             nah = min((max(a - f.end(), f.start() - b, 0) for a, b in ja), default=10**9)
-            if nah > 600 or HANDEL.search(t[max(0, f.start() - 40):f.start() + 12]) or re.search(r"maximum|minimum|up to|exercise", t[max(0, f.start() - 30):f.start() + 10], re.I):
+            if nah > 1000 or HANDEL.search(t[max(0, f.start() - 40):f.start() + 12]) or re.search(r"maximum|minimum|up to|exercise", t[max(0, f.start() - 30):f.start() + 10], re.I):
                 continue
             x = zahl(*f.group(1, 2, 3))
             if .02 <= x <= 5000:
-                c[x] += g * (3 if nah < 160 else 1)
+                c[x] += g * (6 if nah < 160 else 2 if nah < 600 else 1)
     ab = [f.start() for m in ABBRUCH for f in m.finditer(t) if not WENN.search(t[max(0, f.start() - 110):f.start() + 1]) and not re.search(r"\b(?:may|right to|if|withdrawal rights?)\b", f[0], re.I)]
     stelle = (ja[0][0] if ja else ab[0] if ab else None)
     q = re.search(r"(?:pro-?ration|pro-?rata)(?: \w+){0,3} (?:factor|percentage|basis)[^.]{0,80}?(\d{1,3}(?:\.\d+)?) ?(?:%|percent)", t, re.I)
@@ -269,6 +286,7 @@ def ausgang(t: str, p: dict) -> dict:
 UNTER100 = re.compile(r"(?:fewer|less) than (?:100|one hundred)(?: \(100\))?", re.I)
 ENDE = re.compile(rf"expir\w*[^.$]{{0,160}}?{TAG}", re.I)
 DAFUER = re.compile(r"odd[- ]lots?[^.]{0,220}(?:first|priority|preference|before|without|not (?:be )?subject to|prior to)|(?:first|priority|without proration|not (?:be )?subject to)[^.]{0,260}(?:odd[- ]lot|(?:fewer|less) than (?:100|one hundred))", re.I)
+OHNE = re.compile(r"without (?:any )?(?:priority|preference)[^.]{0,80}odd[- ]lot|odd[- ]lots?\"? (?:holders |shares )?will not (?:be given|receive|have) (?:any )?(?:priority|preference)", re.I)
 SATZ = re.compile(r"(?<=[a-z\")\d])\.\"? (?=[A-Z(\"])|(?<=[?!;]) ")
 
 
@@ -281,13 +299,15 @@ def kleinvorrang(t: str, kauf: dt.date) -> dict:
         s = vor + t[f.start():f.end()] + nach
         if not re.search(r"\b(?:own\w*|h[eo]ld\w*|holder|beneficial\w*)\b", s, re.I):
             continue
+        if re.search(r"(?:holders|owners) of record,? (?:and|of (?:fewer|less))|\d (?:share|stock)?holders|approximately [\d,]+", s, re.I) and not re.search(r"tender|certif|undersigned", s, re.I):
+            continue
         saetze.append(s)
         for g in re.finditer(rf"(?:as of|on|at|since)(?: the)?(?: \w+){{0,5}},? {TAG}", s, re.I):
             d = tag(*g.groups()[-3:])
             if d and d <= kauf and (kauf - d).days < 200 and not re.search(r"dated|announc|filed", g[0], re.I):
                 tage[str(d)] += 1
         rec += bool(re.search(r"record date", s, re.I))
-    return {"saetze": len(saetze), "stich": tage.most_common(2), "record": rec, "dafuer": len(DAFUER.findall(t)), "text": max(saetze, key=lambda s: (bool(re.search(TAG, s)), len(s)))[:900] if saetze else ""}
+    return {"saetze": len(saetze), "stich": tage.most_common(2), "record": rec, "dafuer": len(DAFUER.findall(t)), "ohne": len(OHNE.findall(t)), "text": max(saetze, key=lambda s: (bool(re.search(TAG, s)), len(s)))[:900] if saetze else ""}
 
 
 def einbehalt(t: str) -> bool:
@@ -297,6 +317,19 @@ def einbehalt(t: str) -> bool:
 def frist(t: str, ab: dt.date) -> str:
     c = Counter(d for f in ENDE.finditer(t) if (d := tag(*f.groups())) and 0 < (d - ab).days < 120)
     return str(c.most_common(1)[0][0]) if c else ""
+
+
+def stellen(t: str, p: dict) -> dict:
+    """Kurze Belege zum Nachlesen im Protokoll."""
+    def um(m: str, vor: int, nach: int, n: int) -> list[str]:
+        r, ende = [], -1
+        for f in re.finditer(m, t, re.I):
+            if f.start() > ende and len(r) < n:
+                r.append(t[max(0, f.start() - vor):f.end() + nach])
+                ende = f.end() + nach
+        return r
+    z = re.escape(f"{p['min']:.2f}") if p["min"] else "xxxx"
+    return {"klein": um(r"(?:fewer|less) than (?:100|one hundred)", 260, 160, 4), "odd": um(r"odd[- ]lot", 120, 160, 3), "preis": um(z, 130, 90, 2), "kanada": um(r"Canadian (?:dollars|currency)|\bC\$", 80, 80, 2)}
 
 
 def lesen(a: dict) -> dict:
@@ -313,7 +346,8 @@ def lesen(a: dict) -> dict:
         aus.append([nt, ausgang(" ".join(x[1] for x in n["teile"]), p) if n else None])
     titel = re.search(r"(.{0,260})\(? ?titles? of (?:each )?class", t[:20000], re.I)
     return {"da": True, "zeit": d["zeit"], "laenge": len(t), "odd": len(re.findall(r"odd[- ]lot", t, re.I)), "kuerzel": kuerzel(t), "preis": p, "kurs": genannt(t, tg), "aus": aus,
-            "klein": kleinvorrang(t, tg + dt.timedelta(1)), "einbehalt": einbehalt(t), "frist": frist(t, tg), "titel": titel[1][-200:] if titel else ""}
+            "klein": kleinvorrang(t, tg + dt.timedelta(1)), "einbehalt": einbehalt(t), "frist": frist(t, tg), "titel": titel[1][-200:] if titel else "",
+            "kanada": bool(p["min"] and kanada(t, p["min"])), "tausch": len(TAUSCH.findall(t)), "stellen": stellen(t, p)}
 
 
 def ergebnis(e: dict, a: dict) -> dict:
@@ -323,6 +357,7 @@ def ergebnis(e: dict, a: dict) -> dict:
         if not x:
             continue
         spaet = (dt.date.fromisoformat(nt) - tg).days >= 18
+        spaet = spaet and nt >= (e["frist"] or nt)[:10]
         if x["ja"] and spaet and x["zahlt"]:
             return {"was": "gezahlt", "preis": x["zahlt"][0][0], "am": nt, "quote": x["quote"], "text": x["text"], "auch_ab": x["ab"]}
         if x["ab"]:
