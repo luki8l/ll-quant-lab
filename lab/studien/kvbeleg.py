@@ -18,9 +18,9 @@ def rechnen() -> dict:
     aus = []
     for x in h.itertuples():
         e = {"firma": x.firma, "tag": str(x.tag.date()), "pfad": x.pfad, "symbol": x.symbol, "art": x.art, "verpasst": x.verpasst, "unten": x.unten, "oben": x.oben, "bezahlt": None if x.bezahlt != x.bezahlt else x.bezahlt,
-             "quote": None if x.quote != x.quote else x.quote, "kauf": str(x.kauf.date()), "ende": str(x.ende.date()), "netto": round(x.netto, 4), "abstand": round(x.unten / x.p0 - 1, 4), "nach": []}
+             "quote": None if x.quote != x.quote else x.quote, "kauf": str(x.kauf.date()), "ende": str(x.ende.date()), "netto": round(x.netto, 4), "abstand": round(x.unten / x.p0 - 1, 4), "deck": schnipsel(laden(x.pfad)[:60000], r"\$ ?\d+\.\d\d", 130, 50, 3), "nach": []}
         for tag, p in na[x.pfad]:
             t = laden(p, 1_000_000)
-            e["nach"].append([tag, schnipsel(t[:400000], r"accepted for (?:purchase|payment)|(?:has|have) accepted|final results|preliminary results|terminat|withdr[ae]w", 160, 420, 3)])
+            e["nach"].append([tag, schnipsel(t[:400000], r"\$ ?\d+\.\d\d", 170, 60, 6)])
         aus.append(e)
     return {"faelle": aus}
