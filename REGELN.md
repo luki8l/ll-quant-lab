@@ -1257,6 +1257,23 @@ Festgeschrieben am 22.12.2026, vor der ersten Rechnung. Hartley und Schwarz (201
 - **Gemeldet dazu:** der Nachbau 1990 bis 2018; zwei und fünf Jahre Laufzeit; die übrigen Tage des Monats; jeder der letzten fünf und der ersten drei Tage einzeln; TLT und die Nullkuponanleihe seit Dezember 2019; die Jahre seit 2019 einzeln; Fenster von vier und fünf Tagen; 2 Basispunkte pro Weg.
 - **Was schon bekannt war:** die Zahlen oben. Im Test Nr. 27 (`auktionen`) haben wir Anleihen rund um Auktionen gerechnet, nicht nach dem Monatsende. Beim Bau der Fonds lief der Monatswechsel bei Aktien, nicht bei Anleihen.
 
+### 43. Vorrang für Kleine: Verdient man an Rückkaufangeboten, wenn man unter 100 Aktien hat? (`kleinvorrang`)
+
+Festgeschrieben am 22.12.2026, bevor eine einzige Rendite gerechnet war. Manche US-Firmen kaufen eigene Aktien nicht an der Börse zurück, sondern bieten allen Aktionären an, zu einem festen Preis oder in einer Preisspanne zu verkaufen. Melden sich zu viele, wird anteilig gekürzt. Wer weniger als 100 Aktien hat und alle anbietet, wird in vielen Angeboten vorgezogen und nicht gekürzt („odd lot priority“). Lakonishok und Vermaelen (1990, Journal of Finance, Zusammenfassung geöffnet): Kurz vor Ende kaufen und andienen brachte im Mittel über 9 % in weniger als einer Woche. Gegenstimme: Kadapakkam, Zhang und Yildirim (2021, Review of Quantitative Finance and Accounting, Zusammenfassung geöffnet): Von 2000 bis 2015 sind diese Gewinne verschwunden. Über den Vorrang für Kleine sagt ihre Zusammenfassung nichts. Genau den prüfen wir.
+
+- **Angebote:** alle Einreichungen SC TO-I bei der SEC seit 2001, deren Text den Vorrang nennt („odd lot“ mindestens zweimal) und eine US-Börse. Daraus lesen wir mit festen Suchmustern: Kürzel, fester Preis oder Spanne, den im Dokument genannten letzten Börsenkurs mit Datum. Aus den letzten drei Nachträgen (SC TO-I/A, bis 150 Tage danach): den gezahlten Preis oder den Abbruch. Fehlt eines davon oder ist es unplausibel (gezahlter Preis unter dem Mindestpreis oder mehr als 50 % über dem Höchstpreis), fällt das Angebot heraus und wird gezählt.
+- **Kurse:** Minutenkurse aller US-Aktien aus der freien Sammlung `mito0o852/OHLCV-1m` (Hugging Face). Sie enthält auch Aktien, die es heute nicht mehr gibt. Tagesschluss ist der letzte Kurs zwischen 9:30 und 16:00 Uhr New York. **Prüfung:** Der Schluss am im Dokument genannten Tag muss auf 3 % zum genannten Kurs passen. Sonst fällt das Angebot heraus und wird gezählt. Kurse selbst kommen nicht ins Repo.
+- **Kauf:** zum Schluss des ersten Handelstags nach dem Tag der Einreichung, 99 Aktien.
+- **Regel, nur mit Sicherheitsabstand:** gekauft wird nur, wenn der Kurs samt Kosten unter dem Preis liegt, den man mindestens bekommt. Das ist der feste Preis oder das untere Ende der Spanne.
+- **Ausgang:** Wird gekauft, bekommt man den gezahlten Preis für alle 99 Aktien. Bei Abbruch wird zum Schluss des ersten Handelstags nach dem letzten Nachtrag verkauft.
+- **Kosten:** 0,5 % des Kaufbetrags für Spanne und Gebühren.
+- **Maßstab:** Rendite je Angebot nach Kosten minus Rendite von SPY vom Kauftag bis zum Tag des letzten Nachtrags. t-Wert über die Angebote.
+- **Frage 1:** Ist das Mittel für Angebote von 2001 bis 2015, dem Zeitraum der Gegenstimme, über null mit t ≥ 2?
+- **Frage 2:** Ist es für Angebote von 2016 bis heute über null mit t ≥ 2?
+- **Urteil:** Hält, wenn beide Ja. Teils, wenn genau eine Ja. Kippt, wenn beide Nein. Hat ein Zeitraum weniger als 20 Angebote, die die Regel erfüllen, gilt die Frage als Nein.
+- **Gemeldet dazu:** Median, Anteil der Gewinner, schlechtester Fall; Gewinn in Dollar mit 99 Aktien je Angebot und je Jahr und wie viel Geld gleichzeitig gebunden ist; alle Angebote ohne Sicherheitsabstand; feste Preise und Spannen getrennt; die Kürzungsquote, die alle anderen traf, wo sie im Text steht; dieselbe Rechnung, wenn unklare Ausgänge zum Börsenkurs verkauft werden; Mittel nach Quartalen gebündelt. **Für Ausländer:** in wie vielen Dokumenten der Einbehalt von 30 % des Erlöses steht und was dann von der Rendite bleibt, auch mit 15 %.
+- **Was schon bekannt war:** Vor dem Festschreiben haben wir die Dokumente geladen, um zu sehen, wie sie aufgebaut sind: 828 Angebote mit Vorrang, davon rund 600 mit Kürzel, Preis und Kurs im Text. Dabei haben wir etwa ein Dutzend Texte gelesen, einige samt gezahltem Preis. Börsenkurse nach der Ankündigung haben wir noch nicht angesehen und keine Rendite gerechnet.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
