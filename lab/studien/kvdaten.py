@@ -106,7 +106,7 @@ def blick(z) -> dict | None:
             "vorrang": schnipsel(t, r"odd lots?", 160, 260, 1), "quelle": schnipsel(t, r"withh(?:o|e)ld[^.]{0,200}30%", 100, 200, 1)}
 
 
-def rechnen() -> dict:
+def sammeln() -> dict:
     v = verzeichnis()
     neu = v[v["art"] == "SC TO-I"].drop_duplicates("pfad")
     print("Verzeichnis:", v["art"].value_counts().to_dict(), neu["tag"].str[:4].value_counts().sort_index().to_dict(), flush=True)

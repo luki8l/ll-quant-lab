@@ -31,14 +31,56 @@ def lesen(x: dict) -> dict:
     return aus
 
 
+class Fern:
+    """Datei im Netz, aus der nur die gebrauchten Teile gelesen werden."""
+
+    def __init__(self, url: str):
+        import requests
+
+        self.s, self.pos, self.closed = requests.Session(), 0, False
+        r = self.s.head(url, allow_redirects=True, timeout=60)
+        self.url, self.size = r.url, int(r.headers["Content-Length"])
+
+    def seek(self, n: int, wie: int = 0) -> int:
+        self.pos = n if wie == 0 else (self.pos + n if wie == 1 else self.size + n)
+        return self.pos
+
+    def tell(self) -> int:
+        return self.pos
+
+    def read(self, n: int = -1) -> bytes:
+        ende = self.size if n is None or n < 0 else min(self.size, self.pos + n)
+        if ende <= self.pos:
+            return b""
+        r = self.s.get(self.url, headers={"Range": f"bytes={self.pos}-{ende - 1}"}, timeout=300)
+        r.raise_for_status()
+        self.pos = ende
+        return r.content
+
+    def readable(self) -> bool:
+        return True
+
+    def seekable(self) -> bool:
+        return True
+
+    def writable(self) -> bool:
+        return False
+
+    def close(self) -> None:
+        self.closed = True
+
+    def flush(self) -> None:
+        pass
+
+
 def mito_probe() -> dict:
-    import fsspec
     import pyarrow.parquet as pq
 
     aus = {}
     for m, ks in (("2004-11", ["CPY", "UTMD"]), ("2012-05", ["UTMD", "QQQ"]), ("2017-11", ["PRPH", "UTMD"])):
         try:
-            with fsspec.open(MITO.format(m), "rb", block_size=2**20).open() as f:
+            f = Fern(MITO.format(m))
+            for _ in (0,):
                 p = pq.ParquetFile(f)
                 sp = p.schema_arrow.names
                 info = {"spalten": sp, "zeilen": p.metadata.num_rows, "gruppen": p.metadata.num_row_groups, "groesse_mb": f.size / 1e6}
