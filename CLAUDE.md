@@ -43,6 +43,13 @@ Das Projekt wächst wie ein Blog: Lukas bringt ein Paper oder eine Idee, wir tes
 - Im Test waren Elliott, Haltezonen und Blasen-Formel nicht besser als Zufall. Neben jeder Dreh-Chance steht deshalb die Zufallsquote, und Texte versprechen nichts anderes.
 - Im Repo stehen nur gerechnete Zonen in Dollar und Abstände in Prozent, nie der Kurs selbst.
 
+## Papierdepot
+
+- Seit 22.12.2026 laufen Nr. 41 (IBS um 15:50 Uhr) und Nr. 42 (Anleihen am Monatsende) vorwärts mit. Regeln in `REGELN.md`, Abschnitt Papierdepot. Rechenkern `lab/papier.py`, Test `tests/test_papier.py`, täglicher Lauf `papier.yml`, Anzeige `app/src/pages/Papier.tsx`, Daten `app/public/papier.json`.
+- `papier/` nie ändern oder löschen, auch `basis.json` nicht. Regeln und Kosten bleiben, bis ein Glas voll oder leer ist.
+- Ergebnisse kommen nur aus den Einträgen, nie aus nachträglich berechneten Signalen. Fehlt ein Tag, bleibt er leer.
+- Mit den eingefrorenen Fonds hat das Papierdepot nichts zu tun. Kandidat für eine neue Fondsversion frühestens nach dem 31.12.2027 und nur mit vollem Glas.
+
 ## Aktien-Memos
 
 - Seit 21.12.2026: Costco (Lukas hat gewählt). Text `app/src/content/memos/cost.tsx`, Route `#memo-cost`, Link auf der Aktienseite. Regeln in `REGELN.md`, Abschnitt Aktien-Memo.

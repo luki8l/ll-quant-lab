@@ -1,7 +1,7 @@
 """Papierdepot: Nr. 41 (IBS um 15:50 Uhr) und Nr. 42 (Anleihen am Monatsende) laufen vorwärts mit. Regeln in REGELN.md, Abschnitt Papierdepot.
 
 Jeden Börsentag eine Datei in papier/, geschrieben vor der nächsten Eröffnung und nie geändert. Alle Ergebnisse kommen nur aus diesen Dateien.
-Aufruf: python -m lab.papier [--ersatz]   (täglich, nur auf GitHub)   |   python -m lab.papier --basis   (einmal, vor dem Start)"""
+Aufruf, nur auf GitHub: python -m lab.papier [--ersatz] schreibt den Eintrag, --rechnen die Daten für die App, --basis lief einmal vor dem Start."""
 from __future__ import annotations
 
 import json
@@ -187,7 +187,7 @@ def depot(liste: list[dict], c: pd.DataFrame, zins: pd.Series) -> pd.DataFrame:
             zeile[t] = float(g @ (heute - z * (g > 0)) - np.abs(g - alt[t]) @ k)
             alt[t] = g
         aus[c.index[i + 1]] = zeile
-    return pd.DataFrame.from_dict(aus, orient="index")
+    return pd.DataFrame.from_dict(aus, orient="index", columns=list(TEILE))  # am ersten Tag noch leer
 
 
 def monatswerte(x: pd.Series) -> pd.Series:
@@ -331,7 +331,9 @@ def main(argv: list[str]) -> None:
         print(p.read_text())
         return
     jetzt = datetime.now(timezone.utc)
-    print("Eintrag:", aufschreiben(jetzt, "--ersatz" in argv))
+    if "--rechnen" not in argv:  # erst sichern, dann rechnen: Ein Fehler beim Rechnen darf keinen Eintrag kosten
+        print("Eintrag:", aufschreiben(jetzt, "--ersatz" in argv))
+        return
     liste, basis = eintraege(), json.loads((ORT / "basis.json").read_text())
     c, zins = schluesse(str((pd.Timestamp(liste[0]["tag"] if liste else jetzt.date()) - pd.Timedelta(days=10)).date()))
     APP.write_text(json.dumps(rund(bericht(liste, depot(liste, c, zins), basis, jetzt), 7), ensure_ascii=False, separators=(",", ":")) + "\n")

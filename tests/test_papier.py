@@ -116,5 +116,7 @@ def test_bericht():
     r = p.bericht(liste, p.depot(liste, c, pd.Series(0.0, index=i)), b, uhr("2027-01-09T08:00"))
     assert r["teile"]["monatsende"]["n"] == 1 and r["fenster"] == {"kauf": "2027-01-26", "verkauf": "2027-01-29"}
     assert 0 < r["teile"]["ibs"]["fuellung"] < .5 and r["letzte"][0]["ergebnis"] is None and r["letzte"][1]["ergebnis"] is not None
+    erster = p.bericht(liste[:1], p.depot(liste[:1], c.iloc[:1], pd.Series(0.0, index=i[:1])), b, uhr("2026-12-22T12:00"))
+    assert erster["heute"]["tag"] == "2026-12-21" and erster["teile"]["ibs"]["n"] == 0 and erster["verkauf_am"] == "2026-12-22"
     leer = p.bericht([], p.depot([], c, None), b, uhr("2026-12-22T12:00"))
     assert leer["heute"] is None and leer["fenster"]["kauf"] == "2026-12-28" and leer["teile"]["ibs"]["fuellung"] == .5
