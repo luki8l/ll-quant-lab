@@ -153,9 +153,8 @@ NAV = re.compile(r"(?:%|percent) of (?:the |its |such )?(?:\w+ ){0,4}(?:net asse
 
 
 def preis(t: str) -> dict:
-    """Fester Preis oder Spanne: der Fund, der am häufigsten vorkommt. Spanne geht vor, wenn sie mindestens zweimal oder vor dem festen Preis steht."""
+    """Fester Preis oder Spanne: der Fund, der am häufigsten vorkommt. Die Spanne geht vor, wenn sie mindestens halb so oft vorkommt wie der häufigste feste Preis."""
     sp: Counter = Counter()
-    ort: dict = {}
     for m, art in SPANNE:
         for f in m.finditer(t):
             a, b = zahl(*f.group(1, 2, 3)), zahl(*f.group(4, 5, 6))
@@ -163,7 +162,6 @@ def preis(t: str) -> dict:
             if not (0 < u < o <= 5000 and o / u <= 3) or HANDEL.search(t[max(0, f.start() - 60):f.start() + 40]):
                 continue
             sp[(u, o)] += 1
-            ort.setdefault((u, o), f.start())
     fe: Counter = Counter()
     fort: dict = {}
     for m in FEST:
@@ -177,97 +175,119 @@ def preis(t: str) -> dict:
     e = max(fe, key=lambda x: (fe[x], -fort[x])) if fe else None
     nav = len(NAV.findall(t))
     d = {"art": "", "min": None, "max": None, "nav": nav, "n": 0, "spannen": sp.most_common(3), "feste": fe.most_common(3)}
-    if s and (s[1] >= 2 or e is None or ort[s[0]] < fort[e]):
+    if s and (e is None or 2 * s[1] >= fe[e]):
         d |= {"art": "spanne", "min": s[0][0], "max": s[0][1], "n": s[1]}
     elif e is not None:
         d |= {"art": "fest", "min": e, "max": e, "n": fe[e]}
-    if nav >= 3 and d["n"] < 4:
+    if d["n"] < 3 or (nav >= 3 and d["n"] < 4):  # zu selten genannt, um der Angebotspreis zu sein, oder Preis nach Inventarwert
         d["art"] = ""
     return d
 
 
 # --- Genannter letzter Kurs --------------------------------------------------------------------------------------------
 
-WORT = re.compile(r"(?:clos(?:ing|ed)|last|reported)[^.$]{0,60}(?:price|sale|quot|bid|at)|(?:price|sale)[^.$]{0,40}(?:clos|last|report)|closed at", re.I)
+WORT = re.compile(r"(?:clos(?:ing|ed)|last|most recent|reported)[^.$]{0,70}(?:price|sale|quot|bid|trade)|(?:price|sale)[^.$]{0,40}(?:clos|last|report)|closed at|closing", re.I)
+FREMD = re.compile(r"par value.{0,12}$|(?:net asset value|NAV|book value|dividends?|distribution|premium|high|low|offer price|purchase price|tender price)[^$]{0,45}$", re.I)
 
 
 def genannt(t: str, bis: dt.date) -> list[tuple[dt.date, float]]:
-    """Paare aus Tag und Schlusskurs, der jüngste zuerst. Der Tag darf höchstens 75 Tage vor der Einreichung liegen."""
+    """Paare aus Tag und Schlusskurs, der jüngste Tag zuerst, dann der häufigste Kurs. Der Tag liegt höchstens 75 Tage vor der Einreichung."""
     c: Counter = Counter()
-    zt = re.compile(Z)
     for f in re.finditer(TAG, t):
         d = tag(*f.groups())
         if not d or not dt.timedelta(0) <= bis - d <= dt.timedelta(75):
             continue
-        vor, nach = t[max(0, f.start() - 330):f.start()], t[f.end():f.end() + 330]
-        vor = re.split(r"(?<=[a-z\")])\. (?=[A-Z])", vor)[-1]
-        nach = re.split(r"(?<=[a-z\")\d])\. (?=[A-Z])", nach)[0]
-        satz = vor + " # " + nach
-        if not WORT.search(satz) or re.search(r"net asset value|book value|record date", satz, re.I):
+        vor = re.split(r"(?<=[a-z\")\d])\. (?=[A-Z])", t[max(0, f.start() - 330):f.start()])[-1]
+        nach = re.split(r"(?<=[a-z\")\d])\. (?=[A-Z])", t[f.end():f.end() + 330])[0]
+        if not WORT.search(vor + " # " + nach):
             continue
-        n = zt.search(nach)
-        v = list(zt.finditer(vor))
-        if n and not re.search(TAG, nach[:n.start()]):
-            c[(d, zahl(*n.groups()))] += 1
-        elif v and not re.search(TAG, vor[v[-1].end():]):
-            c[(d, zahl(*v[-1].groups()))] += 1
-    return [k for k, _ in sorted(c.items(), key=lambda x: (x[0][0], x[1]), reverse=True)][:6]
+        for seite, gewicht in ((nach, 2), (vor, 1)):
+            for n in re.finditer(Z, seite):
+                x = zahl(*n.groups())
+                zwischen = seite[:n.start()] if seite is nach else seite[n.end():]
+                if x > .05 and not re.search(TAG, zwischen) and not FREMD.search(seite[max(0, n.start() - 70):n.start()]):
+                    c[(d, x)] += gewicht
+    return [k for k, _ in sorted(c.items(), key=lambda x: (x[0][0], x[1]), reverse=True)][:8]
 
 
 # --- Ausgang -----------------------------------------------------------------------------------------------------------
 
-ANGENOMMEN = re.compile(r"(?:ha[sd]|have|will|would|expects? to|intends? to|be|been|were|was|is|are|we|company)(?: \w+){0,4} (?:accept\w*|purchas\w*|acquir\w*|pay|paid|repurchas\w*)[^.]{0,120}?[\d,]{4,}[^.]{0,60}?(?:shares|units|ads)|[\d,]{4,}(?: \w+){0,6} (?:shares|units|ads)[^.$]{0,140}(?:were|was|been|be|are) (?:\w+ )?(?:accepted|purchased|acquired|repurchased)|accepted (?:for|all)[^.]{0,80}[\d,]{4,}|proration factor", re.I)
-ABBRUCH = re.compile(r"(?:ha[sd]|have|was|were|is|been|hereby|decided to|elected to|determined to|announc\w+(?: \w+){0,6}|to)(?: \w+){0,3} (?:terminat\w+|withdr\w+|cancel\w*)(?: \w+){0,3} (?:the|its|this|our|such)?(?: [\w\"'-]+){0,6} ?(?:offer|tender)|(?:offer|tender)(?: \w+){0,4} (?:was|has been|were|is|is being|been) (?:\w+ )?(?:terminated|withdrawn|cancell?ed)|termination of (?:the|its|our)(?: [\w\"'-]+){0,6} offer|no shares (?:\w+ ){0,3}(?:were|was|been|be) (?:\w+ )?(?:accepted|purchased)|(?:not|n't) (?:accept|purchase|accepted|purchased) any", re.I)
-WENN = re.compile(r"\b(?:may|might|could|right|if|unless|upon|until|prior to|before|after|in the event|whether|or)\b[^.]{0,110}$", re.I)
-ZAHLT = [
-    re.compile(rf"(?:price|consideration)(?: per (?:share|unit|ads))?(?: \([^)]{{0,60}}\))?,?(?: for the offer| in the offer| for the (?:tender )?offer)?,? (?:of|at|equal to|is|was|will be) {Z}", re.I),
-    re.compile(rf"(?:at|for|of) {Z},? (?:net )?(?:in cash )?(?:per|a|for each) (?:share|unit|common|ordinary|class|ads)", re.I),
-    re.compile(rf"{Z},? (?:net )?per (?:share|unit)", re.I),
+_N = r"(?:a total of |an aggregate of |approximately |all of the |all |the |exactly |about )*(?:[\d,]{4,}|\d+(?:\.\d+)? million)"
+_VOLL = r"(?:properly |validly |duly |so |of the |were |and |not |withdrawn |tendered |outstanding |ordinary |common |class |[abAB] |of |its |our )*"
+ERGEBNIS = [
+    re.compile(rf"(?:ha[sd]|have|we|company|corporation|fund|and|it|inc|corp) (?:also |now )?(?:accepted|purchased|acquired|repurchased)(?: for (?:purchase|payment|cash|exchange))?,? {_N}", re.I),
+    re.compile(rf"accept(?:ed|ance|ing)? for (?:purchase|payment)(?: and (?:purchased|paid for|payment))?(?: of| at [^.]{{0,60}}?)?,? {_N}", re.I),
+    re.compile(rf"(?:will|expects?(?: that it will)?(?: to)?|expected to|intends? to|anticipates?(?: that it will)?(?: to)?|would) (?:be )?(?:purchase|accept|acquire|repurchase|buy|purchasing)(?: for (?:purchase|payment|cash|exchange))?,? {_N}", re.I),
+    re.compile(rf"{_N} (?:\w+ ){{0,6}}?(?:shares|units|ads|ads's)[^.$]{{0,120}}?(?:were|have been|had been|was) (?:\w+ )?(?:tendered|accepted|purchased|acquired|deposited)", re.I),
+    re.compile(r"(?:pro-?ration|pro-?rata)(?: \w+){0,3} (?:factor|percentage|basis)[^.]{0,80}?\d{1,3}(?:\.\d+)? ?(?:%|percent)", re.I),
+    re.compile(r"(?:announc\w+|report\w*)[^.]{0,60} (?:preliminary |final )+results", re.I),
 ]
+ABBRUCH = [
+    re.compile(r"(?:ha[sd]|have|hereby|decided to|elected to|determined to|determination to|decision to|announc\w+(?: today)?(?: that)?(?: it)?(?: is| has| was)?|is|was|and|voted to|company|corporation)(?: \w+){0,2} (?:terminat(?:e|ed|ing)|withdr(?:aw|ew|awn|awing)|cancel(?:l?ed|l?ing)?) (?:the|its|this|our|such)(?: [\w\"'$.,()-]+){0,7}? (?:offer|tender)\b", re.I),
+    re.compile(r"(?:offer|tender)(?: \w+){0,4} (?:was|has been|had been|is being|is|were) (?:hereby )?(?:terminated|withdrawn|cancell?ed)", re.I),
+    re.compile(r"announc\w+ (?:the )?(?:termination|withdrawal|cancellation) of (?:the|its|our)(?: [\w\"'$.,-]+){0,8}? offer", re.I),
+    re.compile(r"(?:no|none of the) (?:\w+ ){0,3}shares (?:\w+ ){0,5}(?:were|have been|will be) (?:\w+ )?(?:accepted|purchased)|(?:will|did|has|have) not (?:accept(?:ed)?|purchased?|be purchasing)(?: for (?:payment|purchase))? any", re.I),
+]
+WENN = re.compile(r"\b(?:may|might|could|right|if|unless|upon|until|prior to|before|in the event|whether|either|not|considering|would)\b[^.]{0,110}$", re.I)
+ZAHLT = [
+    (re.compile(rf"(?:price|consideration)(?: per (?:share|unit|ads))?(?: \([^)]{{0,60}}\))?,?(?: for (?:the|this) (?:tender )?offer| in the offer| for the shares)?,? (?:of|at|equal to|is|was|will be|to be) {Z}", re.I), 3),
+    (re.compile(rf"(?:at|for|of) {Z},? (?:net )?(?:in cash )?(?:per|a|for each) (?:share|unit|common|ordinary|class|ads)", re.I), 2),
+    (re.compile(rf"{Z},? (?:net )?per (?:share|unit)", re.I), 1),
+]
+GEBUEHR = re.compile(r"calculation of (?:the )?(?:registration |filing )*fee.{0,3500}?(?:check (?:the|this)? ?(?:box|appropriate)|$)", re.I)
+GEBUEHR2 = re.compile(r"[^.]{0,250}(?:amount of (?:the )?filing fee|purposes? of (?:calculating|determining|computing)|assum(?:es|ing) (?:the|that|a) purchase|based up?on the purchase of|rule 0-?11).{0,250}", re.I)
 
 
 def ausgang(t: str, p: dict) -> dict:
-    """Ein Nachtrag: gezahlter Preis, Abbruch oder nichts davon."""
+    """Ein Nachtrag: gezahlter Preis, Abbruch oder nichts davon. Gebührentabelle und wiederholte Preisspanne zählen nicht."""
+    t = GEBUEHR2.sub(" ", GEBUEHR.sub(" ", t))
     for m, _ in SPANNE:
         t = m.sub(" [SPANNE] ", t)
-    ja = [f.start() for f in ANGENOMMEN.finditer(t)]
-    c: Counter = Counter()
-    for m in ZAHLT:
+    ja = []
+    for m in ERGEBNIS:
         for f in m.finditer(t):
-            nah = min((abs(f.start() - j) for j in ja), default=10**9)
-            if nah > 700 or HANDEL.search(t[max(0, f.start() - 40):f.start() + 12]):
+            if not re.search(r"\bup to\b|\bmay\b|\bif\b|\bextend|\bextension|as of \d+:\d\d|\bwould have\b|\bright to\b|authori[sz]ed|outstanding as of", t[max(0, f.start() - 60):f.end()], re.I):
+                ja.append((f.start(), f.end()))
+    c: Counter = Counter()
+    for m, g in ZAHLT:
+        for f in m.finditer(t):
+            nah = min((max(a - f.end(), f.start() - b, 0) for a, b in ja), default=10**9)
+            if nah > 600 or HANDEL.search(t[max(0, f.start() - 40):f.start() + 12]) or re.search(r"maximum|minimum|up to|exercise", t[max(0, f.start() - 30):f.start() + 10], re.I):
                 continue
             x = zahl(*f.group(1, 2, 3))
             if .02 <= x <= 5000:
-                c[x] += 2 if nah < 260 else 1
-    ab = 0
-    for f in ABBRUCH.finditer(t):
-        if not WENN.search(t[max(0, f.start() - 130):f.start() + 1]) and not re.search(r"\b(?:may|right to|if)\b", f[0], re.I):
-            ab += 1
-    return {"zahlt": c.most_common(4), "ab": ab, "ja": len(ja)}
+                c[x] += g * (3 if nah < 160 else 1)
+    ab = [f.start() for m in ABBRUCH for f in m.finditer(t) if not WENN.search(t[max(0, f.start() - 110):f.start() + 1]) and not re.search(r"\b(?:may|right to|if|withdrawal rights?)\b", f[0], re.I)]
+    stelle = (ja[0][0] if ja else ab[0] if ab else None)
+    q = re.search(r"(?:pro-?ration|pro-?rata)(?: \w+){0,3} (?:factor|percentage|basis)[^.]{0,80}?(\d{1,3}(?:\.\d+)?) ?(?:%|percent)", t, re.I)
+    return {"zahlt": c.most_common(4), "ab": len(ab), "ja": len(ja), "quote": float(q[1]) if q else None, "text": t[max(0, stelle - 220):stelle + 480] if stelle is not None else "",
+            "abtext": t[max(0, ab[0] - 150):ab[0] + 250] if ab else ""}
 
 
 # --- Vorrang, Stichtag, Einbehalt, Frist -------------------------------------------------------------------------------
 
 UNTER100 = re.compile(r"(?:fewer|less) than (?:100|one hundred)(?: \(100\))?", re.I)
-STICHTAG = re.compile(rf"(?:as of|on|at)[^.;]{{0,60}}?(?:{TAG}|record date)", re.I)
 ENDE = re.compile(rf"expir\w*[^.$]{{0,160}}?{TAG}", re.I)
-KEINER = re.compile(r"(?:no|not|without)[^.]{0,60}(?:odd[- ]lot)[^.]{0,40}(?:priority|preference)|odd[- ]lots?[^.]{0,60}(?:not|no) [^.]{0,40}(?:priority|preference)", re.I)
+DAFUER = re.compile(r"odd[- ]lots?[^.]{0,220}(?:first|priority|preference|before|without|not (?:be )?subject to|prior to)|(?:first|priority|without proration|not (?:be )?subject to)[^.]{0,260}(?:odd[- ]lot|(?:fewer|less) than (?:100|one hundred))", re.I)
+SATZ = re.compile(r"(?<=[a-z\")\d])\.\"? (?=[A-Z(\"])|(?<=[?!;]) ")
 
 
-def kleinvorrang(t: str) -> dict:
-    """Wo steht der Vorrang, und verlangt er Besitz an einem festen Tag?"""
-    stellen, stich = [], []
+def kleinvorrang(t: str, kauf: dt.date) -> dict:
+    """Sätze mit „weniger als 100 Aktien“: Verlangt einer Besitz an einem Tag, der vor dem Kauf liegt?"""
+    saetze, tage, rec = [], Counter(), 0
     for f in UNTER100.finditer(t):
-        s = t[max(0, f.start() - 420):f.end() + 420]
-        if not re.search(r"odd[- ]lot|priority|not (?:be )?subject to proration|before (?:pro|purchas)", s, re.I):
+        vor = SATZ.split(t[max(0, f.start() - 600):f.start()])[-1]
+        nach = SATZ.split(t[f.end():f.end() + 500])[0]
+        s = vor + t[f.start():f.end()] + nach
+        if not re.search(r"\b(?:own\w*|h[eo]ld\w*|holder|beneficial\w*)\b", s, re.I):
             continue
-        stellen.append(s)
-        eng = t[max(0, f.start() - 230):f.end() + 200]
-        g = STICHTAG.search(eng)
-        if g and not re.search(r"expir|proration", g[0], re.I):
-            stich.append(g[0][:120])
-    return {"stellen": len(stellen), "stich": stich[:4], "text": stellen[0] if stellen else ""}
+        saetze.append(s)
+        for g in re.finditer(rf"(?:as of|on|at|since)(?: the)?(?: \w+){{0,5}},? {TAG}", s, re.I):
+            d = tag(*g.groups()[-3:])
+            if d and d <= kauf and (kauf - d).days < 200 and not re.search(r"dated|announc|filed", g[0], re.I):
+                tage[str(d)] += 1
+        rec += bool(re.search(r"record date", s, re.I))
+    return {"saetze": len(saetze), "stich": tage.most_common(2), "record": rec, "dafuer": len(DAFUER.findall(t)), "text": max(saetze, key=lambda s: (bool(re.search(TAG, s)), len(s)))[:900] if saetze else ""}
 
 
 def einbehalt(t: str) -> bool:
@@ -280,7 +300,7 @@ def frist(t: str, ab: dt.date) -> str:
 
 
 def lesen(a: dict) -> dict:
-    """Ein Angebot samt Nachträgen auswerten."""
+    """Ein Angebot samt Nachträgen auswerten. Nachträge früher als 18 Tage nach dem Start können noch kein Ergebnis melden (Mindestfrist 20 Handelstage), außer einem Abbruch."""
     d = laden(a["pfad"])
     if d is None:
         return {"da": False}
@@ -290,45 +310,23 @@ def lesen(a: dict) -> dict:
     aus = []
     for nt, np_ in a["nachtraege"]:
         n = laden(np_)
-        aus.append([nt] + ([ausgang(" ".join(x[1] for x in n["teile"]), p)] if n else [None]))
-    return {"da": True, "zeit": d["zeit"], "laenge": len(t), "odd": len(re.findall(r"odd[- ]lot", t, re.I)), "kein": len(KEINER.findall(t)), "kuerzel": kuerzel(t),
-            "preis": p, "kurs": genannt(t, tg), "aus": aus, "klein": kleinvorrang(t), "einbehalt": einbehalt(t), "frist": frist(t, tg)}
+        aus.append([nt, ausgang(" ".join(x[1] for x in n["teile"]), p) if n else None])
+    titel = re.search(r"(.{0,260})\(? ?titles? of (?:each )?class", t[:20000], re.I)
+    return {"da": True, "zeit": d["zeit"], "laenge": len(t), "odd": len(re.findall(r"odd[- ]lot", t, re.I)), "kuerzel": kuerzel(t), "preis": p, "kurs": genannt(t, tg), "aus": aus,
+            "klein": kleinvorrang(t, tg + dt.timedelta(1)), "einbehalt": einbehalt(t), "frist": frist(t, tg), "titel": titel[1][-200:] if titel else ""}
 
 
-# --- Ausschnitte zum Nachlesen im Protokoll ----------------------------------------------------------------------------
-
-def fenster(t: str, m: re.Pattern, n: int, vor: int, nach: int) -> list[str]:
-    r, ende = [], -1
-    for f in m.finditer(t):
-        if f.start() < ende:
+def ergebnis(e: dict, a: dict) -> dict:
+    """Vom letzten Nachtrag rückwärts: der erste mit Ergebnis oder Abbruch entscheidet."""
+    p, tg = e["preis"], dt.date.fromisoformat(a["tag"])
+    for nt, x in reversed(e["aus"]):
+        if not x:
             continue
-        r.append(t[max(0, f.start() - vor):f.end() + nach])
-        ende = f.end() + nach
-        if len(r) == n:
-            break
-    return r
-
-
-def zeigen(i: int, a: dict, e: dict) -> None:
-    """Kurze Textstellen eines Angebots, damit die Muster nachgeprüft werden können."""
-    print(f"@@{i}|{a['firma']}|{a['tag']}|{e.get('zeit')}|{json.dumps({k: v for k, v in e.items() if k != 'klein'}, default=str, ensure_ascii=False)}")
-    if not e["da"]:
-        return
-    t = " ".join(x[1] for x in laden(a["pfad"])["teile"])
-    for s in fenster(t, re.compile(r"\$[\d.]"), 2, 170, 170):
-        print("P:", s)
-    for s in fenster(t, re.compile(r"(?:last|closing)[^.$]{0,60}(?:price|sale)[^$]{0,160}\$|closed at \$", re.I), 2, 200, 140):
-        print("K:", s)
-    if not e["kuerzel"]:
-        for s in fenster(t, re.compile(r"symbol|NYSE|Nasdaq", re.I), 2, 60, 100):
-            print("S:", s)
-    for nt, np_ in a["nachtraege"]:
-        n = laden(np_)
-        if not n:
-            continue
-        u = " ".join(x[1] for x in n["teile"])
-        g = fenster(u, ANGENOMMEN, 1, 160, 330) + fenster(u, ABBRUCH, 1, 130, 200)
-        for s in g or [u[1500:1900]]:
-            print(f"A {nt}:", s)
-    k = e["klein"]
-    print("V:", k["stellen"], k["stich"], k["text"][180:660])
+        spaet = (dt.date.fromisoformat(nt) - tg).days >= 18
+        if x["ja"] and spaet and x["zahlt"]:
+            return {"was": "gezahlt", "preis": x["zahlt"][0][0], "am": nt, "quote": x["quote"], "text": x["text"], "auch_ab": x["ab"]}
+        if x["ab"]:
+            return {"was": "abbruch", "preis": None, "am": nt, "quote": None, "text": x["abtext"]}
+        if x["ja"] and spaet and p["art"] == "fest":
+            return {"was": "gezahlt", "preis": p["min"], "am": nt, "quote": x["quote"], "text": x["text"], "auch_ab": 0, "ohne_preis": True}
+    return {"was": "unklar", "preis": None, "am": "", "quote": None, "text": " // ".join(f"{nt}: {x['text'][:350] if x else '-'}" for nt, x in e["aus"])}
