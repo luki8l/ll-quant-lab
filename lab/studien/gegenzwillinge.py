@@ -137,6 +137,10 @@ def rechne(f: pd.DataFrame, bp: float, schwelle: float = .02, fenster: int = 250
     qs = pd.Series(q, f.index)[nutz]
     normal = qs.groupby(teil[nutz]).transform(lambda s: s.rolling(fenster, min_periods=mindest or fenster).median().shift(1))
     ab = (qs - normal).reindex(f.index).to_numpy()
+    if "zeilen" in wie_lab:  # Abgleich: Fenster = 250 Zeilen, Fehlertage darin leer, statt 250 gültige Tage
+        ql = pd.Series(np.where(gut, q, np.nan), f.index)
+        nl = ql.groupby(teil).transform(lambda s: s.shift(1).rolling(fenster, min_periods=int(.9 * fenster)).median())
+        ab = (ql - nl).where(ql.groupby(teil).cumcount() >= fenster).to_numpy()
     ziel = np.where(ab > schwelle, 0.0, np.where(ab < -schwelle, 1.0, np.nan))  # Anteil A
     ziel[~nutz] = np.nan
 
@@ -379,7 +383,7 @@ def rechnen() -> dict:
     teil("lesarten", lesarten)
 
     def abgleich() -> dict:
-        t = alle(wie_lab="start ende reif fehlertag", bruch_halb=False)
+        t = alle(wie_lab="start ende reif fehlertag zeilen", bruch_halb=False)
         r = {g: ergebnis(pd.DataFrame({p: monatlich(t[p]) for p in ps if t[p]["h"].any()})) for g, ps in (("haupt", haupt), ("kontrolle", kontr))}
         r["je_paar"] = {p: [int(len(s)), float(s.mean() * 12)] for p, s in ((p, monatlich(x).loc[MONATE[0]:MONATE[-1]]) for p, x in t.items()) if len(s)}
         return r
@@ -387,7 +391,7 @@ def rechnen() -> dict:
 
     def je_wechsel() -> dict:
         """Mehrertrag je Wechsel vor Kosten bis zum nächsten Wechsel, einmal nur solange das Paar handelbar ist, einmal bis zum nächsten Wechsel auch durch nicht handelbare Zeiten."""
-        t = alle(wie_lab="start ende reif fehlertag", bruch_halb=False)
+        t = alle(wie_lab="start ende reif fehlertag zeilen", bruch_halb=False)
         r = {}
         for g, ps in (("haupt", haupt), ("kontrolle", kontr)):
             echt, durch, tage_e, tage_d, betroffen = [], [], [], [], 0
@@ -441,6 +445,12 @@ def rechnen() -> dict:
         return r
     teil("spanne", spanne)
     teil("kosten_hoeher", kosten_hoeher)
+
+    def liquide() -> dict:
+        t = alle(umsatz=1e7)
+        x = firmen({p: monatlich(t[p]) for p in haupt if t[p]["h"].any()})
+        return {"2011-2018": ergebnis(x, "2011-01", "2018-12"), "2019-2026": ergebnis(x, "2019-01", "2026-11"), "vor_2011": ergebnis(x, "1990-01", "2010-12")}
+    teil("haupt_ab_10_mio_haelften", liquide)
 
     # Woher kommt der Ertrag: Alter seit dem Wechsel, Umsatzklasse, Größe der Lücke, Kurse gegen Dividenden
     def herkunft() -> dict:
