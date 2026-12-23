@@ -1,4 +1,6 @@
 """Zwillingsaktien mit erfundenen Kursen."""
+import json
+
 import numpy as np
 import pandas as pd
 
@@ -109,3 +111,15 @@ def test_wechsel_vermoegen_und_zufall():
     assert v["regel"] > v["halb"] > 0 and abs(v["nur_a"] - a["Close"].iloc[-1] / a["Close"].iloc[0]) < 1e-9
     u = z.zufall({"A/B": ("CH", d, e)}, ["A/B"], 1e-3, "2009-01-01", f["netto"].mean() * 12, 200)
     assert u["anteil_besser"] < .02 and u["mittel"] < u["p95"]
+
+
+def test_ganzer_lauf_mit_erfundenen_kursen(monkeypatch):
+    def erfunden(name):
+        g = np.random.default_rng(sum(map(ord, name)))
+        return kurs(100 * np.exp(np.cumsum(g.normal(.0002, .004, 1500))))
+    monkeypatch.setattr(z, "paare", lambda: [("CH", "A.SW", "B.SW"), ("DE", "C.DE", "D.DE"), ("BR", "E.SA", "F.SA")])
+    monkeypatch.setattr(z, "kurse", erfunden)
+    monkeypatch.setattr(z, "AB", "2010-06")
+    r = z.rechnen()
+    assert r["bild"]["beispiele"]["A.SW/B.SW"]["halb"] > 0 and r["kennzahlen"]["wechsel_haupt"]["zahl"] > 0 and r["kennzahlen"]["zufall"]["zuege"] == 500
+    json.dumps(r)

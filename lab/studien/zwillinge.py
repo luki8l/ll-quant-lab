@@ -276,6 +276,6 @@ def rechnen() -> dict:
     frage = lambda g: {"wert": kz[g].get("t"), "ja": bool(kz[g].get("netto", 0) > 0 and (kz[g].get("t") or 0) >= 2)}
     kriterien = [frage("haupt"), frage("kontrolle")]
     n = sum(k["ja"] for k in kriterien)
-    wechsel = {g: {"je_firma_und_jahr": float(np.sum([z["wechsel"] for z in je[g]]) / np.sum([z["monate"] for z in je[g]]) * 12) if je[g] else None, "firmen_im_plus": int(sum(z["netto"] > 0 for z in je[g])), "firmen": len(je[g])} for g in je}
+    haeufig = {g: {"je_firma_und_jahr": float(np.sum([z["wechsel"] for z in je[g]]) / np.sum([z["monate"] for z in je[g]]) * 12) if je[g] else None, "firmen_im_plus": int(sum(z["netto"] > 0 for z in je[g])), "firmen": len(je[g])} for g in je}
     return {"id": "zwillinge", "von": AB, "bis": BIS, "urteil": "haelt" if n == 2 else ("teils" if n else "kippt"), "kriterien": kriterien,
-            "kennzahlen": {**kz, "varianten": varianten, "wechsel": wechsel, "paare_mit_daten": len(d), "ohne_daten": fehlt}, "bild": {"jahre": jahre, "firmen": je, "linie": linie, "beispiele": beispiele, "heute": sorted(heute, key=lambda v: -abs(v["abweichung"]))}}
+            "kennzahlen": {**kz, "varianten": varianten, "wechsel": haeufig, "paare_mit_daten": len(d), "ohne_daten": fehlt}, "bild": {"jahre": jahre, "firmen": je, "linie": linie, "beispiele": beispiele, "heute": sorted(heute, key=lambda v: -abs(v["abweichung"]))}}
