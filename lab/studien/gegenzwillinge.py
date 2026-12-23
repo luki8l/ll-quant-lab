@@ -87,6 +87,7 @@ def paardaten(a: str, b: str, euro: float) -> pd.DataFrame | None:
     f["d"] = x["Adj Close"].pct_change() - y["Adj Close"].pct_change()
     f["dk"] = x["Close"].pct_change() - y["Close"].pct_change()
     f["ra"], f["rb"] = x["Adj Close"].pct_change(), y["Adj Close"].pct_change()
+    f["ka"], f["kb"] = x["Close"].diff(), y["Close"].diff()
     f["ua"], f["ub"] = x["Close"] * x["Volume"].fillna(0) * euro, y["Close"] * y["Volume"].fillna(0) * euro
     f["ya"], f["yb"] = x["Dividends"].fillna(0) / x["Close"].shift(), y["Dividends"].fillna(0) / y["Close"].shift()
     f["sa"], f["sb"] = x["Stock Splits"].fillna(0), y["Stock Splits"].fillna(0)
@@ -127,7 +128,7 @@ def putzen(q: np.ndarray, art: str = "regel") -> tuple[np.ndarray, np.ndarray, n
 
 
 def rechne(f: pd.DataFrame, bp: float, schwelle: float = .02, fenster: int = 250, mindest: int | None = None, verzug: int = 1, umsatz: float = 1e6,
-           putz: str = "regel", ertrag: str = "d", bruch_halb: bool = True, liq: str = "min_median", nur_umsatztage: bool = False, bestellung: bool = False, frisch_: bool = False) -> pd.DataFrame:
+           putz: str = "regel", ertrag: str = "d", bruch_halb: bool = True, liq: str = "min_median", nur_umsatztage: bool = False, bestellung: bool = False, frisch_: bool = False, bewegt: bool = False, wie_lab: str = "") -> pd.DataFrame:
     """Ein Paar, täglich: Mehrertrag brutto, Kosten, Wechsel, Stand am Vortag, handelbar."""
     q = f["q"].to_numpy()
     gut, zaehlt, bruch = putzen(q, putz)
@@ -149,8 +150,13 @@ def rechne(f: pd.DataFrame, bp: float, schwelle: float = .02, fenster: int = 250
     hm = pd.Series(med[erster].to_numpy(), f["m"][erster])
     stufe = f["m"].map(hm).to_numpy(float)
     h = stufe >= umsatz
+    if "reif" in wie_lab:  # Abgleich: handelbar erst, wenn vor Monatsbeginn schon ein Signal möglich war
+        reif = pd.Series(np.isfinite(pd.Series(ab).ffill().to_numpy()), f.index).shift(1, fill_value=False)
+        h = h & f["m"].map(pd.Series(reif[erster].to_numpy(), f["m"][erster])).to_numpy(bool)
 
-    u = (um.min(axis=1) > 0).to_numpy()
+    u = (um.min(axis=1) > 0).to_numpy(copy=True)
+    if bewegt:  # beide Schlusskurse haben sich an beiden Tagen bewegt, also kein stehengebliebener Kurs
+        u &= ((f["ka"] != 0) & (f["kb"] != 0)).to_numpy()
     if frisch_:  # beide Aktien an beiden Tagen wirklich gehandelt: mindestens 30 % des üblichen Umsatzes und 300.000 Euro
         ueblich = um.rolling(60).median().shift(1)
         u &= ((um >= .3 * ueblich) & (um >= 3e5)).all(axis=1).to_numpy()
@@ -170,7 +176,9 @@ def rechne(f: pd.DataFrame, bp: float, schwelle: float = .02, fenster: int = 250
         auftrag[geht] = z[geht]
     # Zurück auf halb: nicht handelbar, letzter Tag vor einem nicht handelbaren Monat, Bruch
     naechster = np.append(h[1:], h[-1])
-    auftrag[~h | ~naechster] = .5
+    auftrag[~h if "ende" in wie_lab else ~h | ~naechster] = .5
+    if "start" in wie_lab:  # Abgleich: Signal zählt erst, wenn schon der Signaltag im handelbaren Monat liegt
+        auftrag[h & ~np.append(False, h[:-1])] = np.nan
     if bruch_halb:
         auftrag[np.flatnonzero(bruch)] = .5
     auftrag[0] = .5
@@ -179,6 +187,10 @@ def rechne(f: pd.DataFrame, bp: float, schwelle: float = .02, fenster: int = 250
     weg = np.abs(stand - vor) * 2
     if bruch_halb:
         weg[bruch] = 0
+    if "ende" in wie_lab:  # Rückweg zahlt der letzte handelbare Tag
+        raus = np.flatnonzero(~h & (weg > 0))
+        weg[raus - 1] += weg[raus]
+        weg[raus] = 0
     roh = np.nan_to_num(f[ertrag].to_numpy())
     r = np.where(zaehlt, roh, 0.0)
     return pd.DataFrame({"m": f["m"].to_numpy(), "h": h, "e": np.where(h, (vor - .5) * r, 0), "k": weg * bp * 1e-4, "wechsel": weg > 0, "voll": weg > 1.5, "vor": vor, "stand": stand,
@@ -276,7 +288,7 @@ def rechnen() -> dict:
         r = {}
         for g, t in tafel_n.items():
             t = fenster(t)
-            s = t.stack().sort_values()
+            s = t.stack().dropna().sort_values()
             for name, weg in (("ohne_10_beste", s.index[-10:]), ("ohne_10_schlechteste", s.index[:10]), ("ohne_beide", s.index[:10].append(s.index[-10:])), ("ohne_50_beste", s.index[-50:])):
                 x = t.copy()
                 for m, c in weg:
@@ -327,7 +339,8 @@ def rechnen() -> dict:
     varianten: dict = {}
     for name, k in {"verzug_0": {"verzug": 0}, "verzug_2": {"verzug": 2}, "verzug_3": {"verzug": 3}, "verzug_5": {"verzug": 5}, "verzug_10": {"verzug": 10}, "nur_kurse": {"ertrag": "dk"}, "nur_kurse_verzug_2": {"ertrag": "dk", "verzug": 2},
                     "schwelle_1": {"schwelle": .01}, "schwelle_3": {"schwelle": .03}, "schwelle_5": {"schwelle": .05}, "fenster_125": {"fenster": 125}, "fenster_500": {"fenster": 500}, "umsatz_10mio": {"umsatz": 1e7}, "umsatz_3mio": {"umsatz": 3e6},
-                    "wirklich_gehandelt": {"frisch_": True}, "wirklich_gehandelt_verzug_2": {"frisch_": True, "verzug": 2},
+                    "wirklich_gehandelt": {"frisch_": True}, "wirklich_gehandelt_verzug_2": {"frisch_": True, "verzug": 2}, "beide_kurse_bewegt": {"bewegt": True}, "beide_kurse_bewegt_10mio": {"bewegt": True, "umsatz": 1e7},
+                    "abgleich_nur_start": {"wie_lab": "start"}, "abgleich_nur_ende": {"wie_lab": "ende"}, "abgleich_nur_reif": {"wie_lab": "reif"}, "abgleich_alles": {"wie_lab": "start ende reif", "bruch_halb": False},
                     "lesart_putzen_ohne_zukunft": {"putz": "ohne_zukunft"}, "lesart_nichts_geputzt": {"putz": "nichts"}, "lesart_bruch_stand_bleibt": {"bruch_halb": False}, "lesart_fenster_ab_60_tagen": {"mindest": 60},
                     "lesart_median_des_kleineren": {"liq": "median_min"}, "lesart_nur_umsatztage_im_fenster": {"nur_umsatztage": True}, "lesart_auftrag_bleibt_stehen": {"bestellung": True}}.items():
         def eine(k=k) -> dict:
@@ -364,6 +377,28 @@ def rechnen() -> dict:
             r[f"{g}_aufgezinst"] = ergebnis(firmen(z))
         return r
     teil("lesarten", lesarten)
+
+    def abgleich() -> dict:
+        t = alle(wie_lab="start ende reif", bruch_halb=False)
+        r = {g: ergebnis(pd.DataFrame({p: monatlich(t[p]) for p in ps if t[p]["h"].any()})) for g, ps in (("haupt", haupt), ("kontrolle", kontr))}
+        r["je_paar"] = {p: [int(len(s)), float(s.mean() * 12)] for p, s in ((p, monatlich(x).loc[MONATE[0]:MONATE[-1]]) for p, x in t.items()) if len(s)}
+        return r
+    teil("abgleich", abgleich)
+
+    def spanne() -> dict:
+        """Grobe Schätzung der halben Geld-Brief-Spanne je Aktie nach Roll: aus dem Hin und Her des Verhältnisses von Tag zu Tag."""
+        r = {}
+        for g, ps in (("haupt", haupt), ("kontrolle", kontr)):
+            z = {}
+            for p in ps:
+                t, f = basis[p], daten[p]
+                dq = f["q"].diff().where(t["h"] & (t["m"] >= MONATE[0]) & ~t["fehler"] & ~t["bruch"] & (f["q"].diff().abs() < .05))
+                if dq.notna().sum() > 250:
+                    z[p] = (max(0.0, -float(dq.cov(dq.shift()))) / 2)**.5 * 1e4
+            v = pd.Series(z)
+            r[g] = {"median_bp": float(v.median()), "oberes_viertel_bp": float(v.quantile(.75)), "je_paar": {p: round(x, 1) for p, x in v.sort_values().items()}}
+        return r
+    teil("spanne", spanne)
 
     # Woher kommt der Ertrag: Alter seit dem Wechsel, Umsatzklasse, Größe der Lücke, Kurse gegen Dividenden
     def herkunft() -> dict:
