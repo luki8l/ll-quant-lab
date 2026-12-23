@@ -1284,6 +1284,33 @@ Festgeschrieben am 22.12.2026, bevor eine einzige Rendite gerechnet war. Manche 
 - Dreimal senkte die Firma den Preis nachträglich (Emdeon, FBR, Gleacher). Nach der Regel fallen sie heraus. Mit ihnen: n = 76, t = 2,59.
 - Diese Studie zeigt eine Schwäche von Suchmustern: Zwei Programme, dieselbe Regel, drei verschiedene Urteile, bis jeder strittige Text gelesen war.
 
+### 44. Zwillingsaktien: Verdient man mehr, wenn man bei zwei Aktien derselben Firma immer die gerade billigere hält? (`zwillinge`)
+
+Festgeschrieben am 23.12.2026, vor der ersten Renditerechnung. Es ist die erste Idee dieser Nacht. Fällt sie durch und wir testen weitere, steht das im Artikel dazu.
+
+**Idee:** Viele Firmen haben zwei Aktien an derselben Börse, zum Beispiel mit und ohne volle Stimmrechte: Lindt, Schindler, Volkswagen, Atlas Copco, Investor, Alphabet. Beide hängen am selben Gewinn, trotzdem laufen die Kurse kurz auseinander. Wer die Firma ohnehin halten will, kann in die gerade günstigere wechseln. Das Marktrisiko bleibt gleich, nur die Hülle wechselt.
+
+**Quellen:** Schultz und Shive (2010, Journal of Financial Economics): In den USA brachte eine einfache Regel auf solche Kurslücken 1993 bis 2006 auch nach Handelskosten Gewinn. Gegenprobe ist die Zeit danach: Seit 2010 kennt jeder den Trick, und Computer handeln ihn. Geöffnet haben wir die Zusammenfassungen, nicht das ganze Paper.
+
+**Paare:** alle Paare aus der Liste in `lab/studien/zwillinge.py` mit zwei Aktienklassen derselben Firma an derselben Börse, für die Yahoo beide Kurse liefert. Aufgestellt aus dem Gedächtnis und vor jeder Rechnung. Aus der Datenprüfung kennen wir Länge, Umsatz und Kurssprünge der Paare, keine Renditen. Firmen, die eine Klasse abgeschafft haben, fehlen bei Yahoo oft (zum Beispiel BMW Vorzüge, Discovery, Royal Dutch Shell).
+
+**Regel:**
+- Verhältnis q = Logarithmus aus Kurs A durch Kurs B, Schlusskurse ohne Dividendenbereinigung. Normal ist der Median der letzten 250 gemeinsamen Handelstage vor heute. Abweichung = q minus normal.
+- Start mit halb A, halb B. Liegt A mehr als 2 % über normal, wird ganz in B gewechselt. Liegt A mehr als 2 % unter normal, ganz in A. Dazwischen bleibt alles, wie es ist.
+- Signal zum Schluss von Tag t, gehandelt zum Schluss von Tag t+1. Beide Aktien brauchen an beiden Tagen Umsatz, sonst wird gewartet. So verdient die Regel nicht an veralteten Kursen oder am Hin und Her zwischen Geld- und Briefkurs.
+- Handelbar ist ein Paar in einem Monat, wenn die schwächere der beiden Aktien in den 60 Handelstagen davor im Median mindestens 1 Mio. Euro Umsatz am Tag hatte (feste Umrechnungskurse in der Datei). Fällt es heraus, zurück auf halb und halb.
+- Vergleich: dieselben Firmen, immer halb A, halb B. Jede handelbare Firma zählt gleich viel. Ergebnis ist der Mehrertrag der Wechselregel gegen diesen Vergleich, mit Dividenden.
+- Kosten: 10 Basispunkte je Handel in Europa und Nordamerika, 20 in Brasilien und Korea. Ein voller Wechsel ist ein Verkauf und ein Kauf, kostet also das Doppelte.
+- Datenfehler: Springt q an einem Tag um mehr als 8 % und liegt der Median der nächsten fünf Tage wieder fast (näher als 30 % des Sprungs) beim alten Wert, gelten die Tage bis zur Rückkehr als Fehler: kein Signal, kein Mehrertrag. Springt q um mehr als 25 % und bleibt dort, zählt der Tag nicht und das Fenster beginnt neu.
+
+**Fragen:**
+1. Europa und Nordamerika, Januar 2011 bis November 2026: Mehrertrag nach Kosten über null, t ≥ 2 auf Monatswerten.
+2. Brasilien und Korea, gleicher Zeitraum: Mehrertrag nach Kosten über null, t ≥ 2. Diese Märkte kommen in den Quellen nicht vor, sie sind unsere Kontrolle.
+
+**Urteil:** beide Ja = hält, eins = teils, keins = kippt.
+
+**Ohne Urteil gezeigt, alle Varianten gespeichert:** Jahre vor 2011; Schwelle 1, 3 und 5 %; Fenster 125 und 500 Tage; Handel am selben Tag und erst zwei Tage später; nur Paare ab 10 Mio. Euro Umsatz; ohne die beste Firma; nur Kurse ohne Dividenden; je Land; Kosten, bei denen der Mehrertrag null wird; dieselben Signale als Paar-Handel (billige kaufen, teure leerverkaufen, 1 % Leihgebühr im Jahr); Zahl der Wechsel und Haltedauer.
+
 ## Papierdepot (festgeschrieben am 22.12.2026, vor dem ersten Eintrag)
 
 Nr. 41 und Nr. 42 sind die zwei kleinen Vorteile, die nach unseren Tests noch leben. Beide sind dünn, und beide haben wir ausgesucht, nachdem wir ihre Zahlen kannten. Ob sie echt sind, zeigen nur neue Daten. Deshalb laufen sie ab jetzt mit Spielgeld mit, getrennt von den eingefrorenen Fonds. Gerechnet wird in `lab/papier.py`.
