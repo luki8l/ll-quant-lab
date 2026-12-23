@@ -161,7 +161,8 @@ def wechsel(d: pd.DataFrame, e: dict, ab: str, a: str, b: str) -> list[dict]:
 def aufschlag(d: pd.DataFrame, e: dict, stueck: float, ab: str) -> list[list]:
     """Je Woche: Aufschlag der teuren Aktie auf so viele Zwillinge, wie ihr nach Nennwert und Dividende entsprechen, das Übliche dazu und der Anteil in A. Ein Verhältnis, kein Kurs."""
     y = pd.DataFrame({"jetzt": np.exp(d["q"]) / stueck - 1, "normal": np.exp(d["q"] - e["x"]) / stueck - 1, "g": e["g"]}, index=d.index).dropna()
-    y = y[y.index >= ab].groupby(pd.Grouper(freq="W-FRI")).last().dropna()
+    y = y[y.index >= ab]
+    y = y[~y.index.to_period("W").duplicated(keep="last")]
     return [[str(i.date()), round(float(v.jetzt), 5), round(float(v.normal), 5), float(v.g)] for i, v in y.iterrows()]
 
 
@@ -248,13 +249,13 @@ def rechnen() -> dict:
                 continue
             roh = d[n][1]
             r = roh[(roh.index >= AB)]
-            zeilen.append({"paar": n, "land": d[n][0], "monate": int(len(x)), "netto": float(x["netto"].mean() * 12), "brutto": float(x["brutto"].mean() * 12), "summe": float(x["netto"].sum()), "t": w.t_wert(x["netto"].to_numpy()) if len(x) >= 24 else None,
+            zeilen.append({"paar": n, "land": d[n][0], "monate": int(len(x)), "netto": float(x["netto"].mean() * 12), "brutto": float(x["brutto"].mean() * 12), "summe": float(x["netto"].sum()), "grenze": float(x["brutto"].sum() / x["menge"].sum()) if x["menge"].sum() else None, "t": w.t_wert(x["netto"].to_numpy()) if len(x) >= 24 else None,
                            "wechsel": int(x["wechsel"].sum()), "aktiv": float(x["aktiv"].sum() / x["tage"].sum()), "dividenden": float((r["diff"] - r["preis"]).mean() * 252), "fehlertage": int(r["fehler"].sum()), "brueche": int(r["bruch"].sum())})
         je[g] = sorted(zeilen, key=lambda z: -z["netto"])
         beste = max(zeilen, key=lambda z: z["summe"])["paar"] if zeilen else None
         varianten[g] = {"frueher": kenn(lauf(g, "1996-01", "2010-12")[0]), "schwelle_1": kenn(lauf(g, schwelle=.01)[0]), "schwelle_3": kenn(lauf(g, schwelle=.03)[0]), "schwelle_5": kenn(lauf(g, schwelle=.05)[0]), "fenster_125": kenn(lauf(g, fenster=125)[0]),
                         "fenster_500": kenn(lauf(g, fenster=500)[0]), "gleicher_tag": kenn(lauf(g, warten=0)[0]), "zwei_tage": kenn(lauf(g, warten=2)[0]), "ab_10_mio": kenn(lauf(g, umsatz=1e7)[0]), "ohne_beste": {**kenn(lauf(g, ohne=beste)[0]), "firma": beste},
-                        "nur_kurse": kenn(lauf(g, spalte="preis")[0]), "ab_2019": kenn(lauf(g, "2019-01")[0]), **{f"land_{x}": kenn(lauf(g, nur=(x,))[0]) for x in EURO if gruppe(x) == g}}
+                        "nur_kurse": kenn(lauf(g, spalte="preis")[0]), "ab_2019": kenn(lauf(g, "2019-01")[0]), "ab_2022": kenn(lauf(g, "2022-01")[0]), **{f"land_{x}": kenn(lauf(g, nur=(x,))[0]) for x in EURO if gruppe(x) == g}}
         print(g, kz[g], flush=True)
         for n, v in varianten[g].items():
             print("  ", n, {a: round(b, 4) for a, b in v.items() if isinstance(b, float)}, flush=True)
@@ -281,9 +282,9 @@ def rechnen() -> dict:
     kz["zufall"] = zufall(d, list(kopf), KOSTEN["haupt"], AB, kz["haupt"]["netto"])
     kz["zufall_ch"] = zufall(d, [n for n in kopf if kopf[n]["land"] == "CH"], KOSTEN["haupt"], AB, varianten["haupt"]["land_CH"]["netto"])
     print(kz["wechsel_haupt"], kz["wechsel_ch"], kz["zufall"], kz["zufall_ch"], {n: {k: v for k, v in b.items() if k not in ("wechsel", "aufschlag")} for n, b in beispiele.items()}, flush=True)
-    frage = lambda g: {"wert": kz[g].get("t"), "ja": bool(kz[g].get("netto", 0) > 0 and (kz[g].get("t") or 0) >= 2)}
+    frage = lambda g: {"text": g, "wert": kz[g].get("t"), "grenze": 2, "erfuellt": bool(kz[g].get("netto", 0) > 0 and (kz[g].get("t") or 0) >= 2)}
     kriterien = [frage("haupt"), frage("kontrolle")]
-    n = sum(k["ja"] for k in kriterien)
+    n = sum(k["erfuellt"] for k in kriterien)
     haeufig = {g: {"je_firma_und_jahr": float(np.sum([z["wechsel"] for z in je[g]]) / np.sum([z["monate"] for z in je[g]]) * 12) if je[g] else None, "firmen_im_plus": int(sum(z["netto"] > 0 for z in je[g])), "firmen": len(je[g])} for g in je}
     return {"id": "zwillinge", "von": AB, "bis": BIS, "urteil": "haelt" if n == 2 else ("teils" if n else "kippt"), "kriterien": kriterien,
             "kennzahlen": {**kz, "varianten": varianten, "wechsel": haeufig, "paare_mit_daten": len(d), "ohne_daten": fehlt}, "bild": {"jahre": jahre, "firmen": je, "linie": linie, "beispiele": beispiele, "heute": sorted(heute, key=lambda v: -abs(v["abweichung"]))}}
