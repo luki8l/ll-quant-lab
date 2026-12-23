@@ -1311,6 +1311,13 @@ Festgeschrieben am 23.12.2026, vor der ersten Renditerechnung. Es ist die erste 
 
 **Ohne Urteil gezeigt, alle Varianten gespeichert:** Jahre vor 2011; Schwelle 1, 3 und 5 %; Fenster 125 und 500 Tage; Handel am selben Tag und erst zwei Tage später; nur Paare ab 10 Mio. Euro Umsatz; ohne die beste Firma; nur Kurse ohne Dividenden; je Land; Kosten, bei denen der Mehrertrag null wird; dieselben Signale als Paar-Handel (billige kaufen, teure leerverkaufen, 1 % Leihgebühr im Jahr); Zahl der Wechsel und Haltedauer.
 
+**Nachträge**
+- Erster Lauf am 23.12.2026: **teils.** Europa und Nordamerika 0,70 % im Jahr nach Kosten, t = 3,43, also Ja. Brasilien und Korea −0,87 %, t = −0,74, also Nein. Es blieb bei dieser einen Idee, eine zweite haben wir in dieser Nacht nicht getestet.
+- Gegenrechnung durch einen zweiten Agenten mit eigenem Code, nur nach diesen Regeln: 0,66 %, t = 3,26, und −0,61 %, t = −0,54, also dasselbe Urteil. Mit unserer Lesart trifft er beide Gruppen und alle 59 Paare genau. Die offenen Lesarten (Fensterstart, Rückweg auf halb und halb, Umsatz-Median, Signal am letzten Tag vor einem handelbaren Monat) bewegen die Hauptgruppe höchstens um 0,04 Punkte.
+- Seine Funde, danach behoben: (a) Hyundai stand mit zwei Paaren doppelt in der Kontrolle, die Regel zählt je Firma. Jetzt −0,59 %, t = −0,55. (b) Die Beschreibung der einzelnen Wechsel lief weiter, wenn ein Paar nicht mehr handelbar war. (c) Der Zufallstest zog keine Kosten ab. Die Hauptzahl und das Urteil ändern sich nicht.
+- Nach dem ersten Lauf ergänzt, rein beschreibend: jeder einzelne Wechsel, der Zufallstest, die Jahre ab 2022, aus 100 Franken bei Lindt, Schindler und Swatch. Lindt als Beispiel ist nachträglich ausgesucht.
+- Aus der Gegenrechnung: Ohne die zehn besten Firmen-Monate bleiben 0,47 %, t = 2,64. Bei 0,2 % Kosten je Handel sind es 0,42 %, t = 2,17, bei 0,3 % noch 0,19 %, t = 1,01. Die grob geschätzte halbe Spanne liegt im Median bei 0,17 %, der Vorteil hängt also stark an günstigem Handeln. Petrobras in New York zählt zur Hauptgruppe, ohne sie wären es 0,75 %.
+
 ## Papierdepot (festgeschrieben am 22.12.2026, vor dem ersten Eintrag)
 
 Nr. 41 und Nr. 42 sind die zwei kleinen Vorteile, die nach unseren Tests noch leben. Beide sind dünn, und beide haben wir ausgesucht, nachdem wir ihre Zahlen kannten. Ob sie echt sind, zeigen nur neue Daten. Deshalb laufen sie ab jetzt mit Spielgeld mit, getrennt von den eingefrorenen Fonds. Gerechnet wird in `lab/papier.py`.
