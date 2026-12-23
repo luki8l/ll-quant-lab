@@ -146,15 +146,17 @@ def einzeln(d: pd.DataFrame, kosten: float) -> dict:
 
 
 def wechsel(d: pd.DataFrame, e: dict, ab: str, a: str, b: str) -> list[dict]:
-    """Jeder Wechsel mit dem Mehrertrag gegen halb und halb bis zum nächsten Wechsel, vor Kosten."""
+    """Jeder Wechsel mit dem Mehrertrag gegen halb und halb, solange er gehalten wird, vor Kosten. Endet auch, wenn das Paar nicht mehr handelbar ist."""
     g, hb = e["g"], e["hb"]
     s = [t for t in range(1, len(g)) if abs(g[t] - g[t - 1]) > .4 and hb[t]]
     aus = []
-    for i, t in enumerate(s):
+    anders = np.flatnonzero(np.diff(g) != 0) + 1
+    for t in s:
         if str(d.index[t].date()) < ab:
             continue
-        z = s[i + 1] if i + 1 < len(s) else len(g) - 1
-        aus.append({"tag": str(d.index[t].date()), "in": a if g[t] == 1 else b, "luecke": abs(float(e["x"][t - 1])), "tage": int((d.index[z] - d.index[t]).days), "mehr": float(((g[t] - .5) * d["diff"].iloc[t + 1:z + 1]).sum()), "offen": i + 1 == len(s)})
+        ende = anders[anders > t]
+        z = int(ende[0]) if len(ende) else len(g) - 1
+        aus.append({"tag": str(d.index[t].date()), "in": a if g[t] == 1 else b, "luecke": abs(float(e["x"][t - 1])), "tage": int((d.index[z] - d.index[t]).days), "mehr": float(((g[t] - .5) * d["diff"].iloc[t + 1:z + 1]).sum()), "offen": not len(ende)})
     return aus
 
 
@@ -180,7 +182,7 @@ def vermoegen(a: pd.DataFrame, b: pd.DataFrame, d: pd.DataFrame, e: dict, kosten
 
 
 def zufall(d: dict, namen: list[str], kosten: float, ab: str, echt: float, zuege: int = 500) -> dict:
-    """Dieselben Haltemuster, aber je Paar um zufällig viele Tage (mindestens 60) verschoben. Wie oft kommt dabei so viel heraus wie in echt?"""
+    """Dieselben Haltemuster, aber je Paar um zufällig viele Tage (mindestens 60) verschoben. Kosten wie in echt, gleichmäßig verteilt. Wie oft kommt dabei so viel heraus?"""
     rng, teile = np.random.default_rng(20261223), []
     for n in namen:
         x, e = d[n][1], d[n][2]
@@ -193,7 +195,7 @@ def zufall(d: dict, namen: list[str], kosten: float, ab: str, echt: float, zuege
     for z in range(zuege):
         s, k = np.zeros(len(monate)), np.zeros(len(monate))
         for g, r, c, m in teile:
-            v = np.roll(g, int(rng.integers(60, len(g) - 60))) * r
+            v = np.roll(g, int(rng.integers(60, len(g) - 60))) * r - c / len(g)
             j = np.fromiter((nr[q] for q in m), int, len(m)) if len(m) else m
             s += np.bincount(j, v, len(monate))
             k[np.unique(j)] += 1
@@ -202,11 +204,12 @@ def zufall(d: dict, namen: list[str], kosten: float, ab: str, echt: float, zuege
 
 
 def gemeinsam(teile: dict[str, pd.DataFrame], ab: str, bis: str) -> pd.DataFrame:
-    """Jede handelbare Firma zählt gleich viel."""
+    """Jede handelbare Firma zählt gleich viel. Hat eine Firma zwei Paare (Hyundai), zählt deren Mittel."""
     x = pd.concat(teile, names=["firma", "monat"]) if teile else pd.DataFrame(columns=["brutto", "menge", "netto", "aktiv", "wechsel", "tage"])
     if not len(x):
         return pd.DataFrame(columns=["brutto", "menge", "netto", "n"])
-    y = x[["brutto", "menge", "netto"]].groupby(level="monat").mean().assign(n=x.groupby(level="monat").size())
+    x = x[["brutto", "menge", "netto"]].groupby([x.index.get_level_values("firma").str.split("/").str[0], x.index.get_level_values("monat")]).mean()
+    y = x.groupby(level="monat").mean().assign(n=x.groupby(level="monat").size())
     return y[(y.index >= pd.Period(ab)) & (y.index <= pd.Period(bis))]
 
 

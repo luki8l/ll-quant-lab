@@ -126,3 +126,18 @@ def test_ganzer_lauf_mit_erfundenen_kursen(monkeypatch):
     d = z.vorbereiten(erfunden("A.SW"), erfunden("B.SW"), 1)
     a = z.aufschlag(d, z.einzeln(d, 1e-3), 1, "2010-06")
     assert len(a) > 200 and abs(a[-1][1] - (np.exp(d["q"].iloc[-1]) - 1)) < 1e-4
+
+
+def test_zwei_paare_einer_firma_zaehlen_einfach():
+    m = pd.period_range("2011-01", periods=2, freq="M", name="monat")
+    x = lambda v: pd.DataFrame({"brutto": v, "menge": 0.0, "netto": v, "aktiv": True, "wechsel": 0, "tage": 1}, index=m)
+    y = z.gemeinsam({"H/P1": x(.02), "H/P2": x(.04), "S/P": x(.0)}, "2011-01", "2011-02")
+    assert np.allclose(y["netto"], .015) and (y["n"] == 2).all()
+
+
+def test_wechsel_endet_wenn_nicht_handelbar():
+    i = pd.bdate_range("2011-01-03", periods=6)
+    d = pd.DataFrame({"diff": [0, .01, .01, .01, .01, .01]}, index=i)
+    e = {"g": np.array([.5, 1, 1, .5, .5, .5]), "hb": np.array([True, True, True, False, False, False]), "x": np.full(6, -.03)}
+    w = z.wechsel(d, e, "2011-01", "A", "B")
+    assert len(w) == 1 and abs(w[0]["mehr"] - .01) < 1e-12 and not w[0]["offen"]
