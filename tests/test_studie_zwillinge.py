@@ -123,3 +123,6 @@ def test_ganzer_lauf_mit_erfundenen_kursen(monkeypatch):
     r = z.rechnen()
     assert r["bild"]["beispiele"]["A.SW/B.SW"]["halb"] > 0 and r["kennzahlen"]["wechsel_haupt"]["zahl"] > 0 and r["kennzahlen"]["zufall"]["zuege"] == 500
     json.dumps(r)
+    d = z.vorbereiten(erfunden("A.SW"), erfunden("B.SW"), 1)
+    a = z.aufschlag(d, z.einzeln(d, 1e-3), 1, "2010-06")
+    assert len(a) > 200 and abs(a[-1][1] - (np.exp(d["q"].iloc[-1]) - 1)) < 1e-4

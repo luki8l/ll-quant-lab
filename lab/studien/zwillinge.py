@@ -28,6 +28,7 @@ KONTROLLE = ("BR", "KR")
 KOSTEN = {"haupt": 1e-3, "kontrolle": 2e-3}
 FENSTER, SCHWELLE, UMSATZ, LEIHE = 250, .02, 1e6, .01
 AB, BIS = "2011-01", "2026-11"
+STUECK = {"LISN.SW/LISP.SW": 10}  # Lindt: Nennwert 100 gegen 10 Franken, Dividende 2025 1800 gegen 180 Franken
 
 
 def paare() -> list[tuple[str, str, str]]:
@@ -157,6 +158,13 @@ def wechsel(d: pd.DataFrame, e: dict, ab: str, a: str, b: str) -> list[dict]:
     return aus
 
 
+def aufschlag(d: pd.DataFrame, e: dict, stueck: float, ab: str) -> list[list]:
+    """Je Woche: Aufschlag der teuren Aktie auf so viele Zwillinge, wie ihr nach Nennwert und Dividende entsprechen, das Übliche dazu und der Anteil in A. Ein Verhältnis, kein Kurs."""
+    y = pd.DataFrame({"jetzt": np.exp(d["q"]) / stueck - 1, "normal": np.exp(d["q"] - e["x"]) / stueck - 1, "g": e["g"]}, index=d.index).dropna()
+    y = y[y.index >= ab].groupby(pd.Grouper(freq="W-FRI")).last().dropna()
+    return [[str(i.date()), round(float(v.jetzt), 5), round(float(v.normal), 5), float(v.g)] for i, v in y.iterrows()]
+
+
 def vermoegen(a: pd.DataFrame, b: pd.DataFrame, d: pd.DataFrame, e: dict, kosten: float, ab: str, bis: str) -> dict:
     """Aus 1 wurde: nur A, nur B, halb und halb (täglich ausgeglichen) und die Wechselregel nach Kosten, alles mit Dividenden."""
     i = d.index
@@ -262,7 +270,7 @@ def rechnen() -> dict:
         if e["hb"][-1] and np.isfinite(e["x"][-1]):
             heute.append({"paar": n, "land": land, "tag": str(z.index[-1].date()), "abweichung": float(e["x"][-1]), "haelt": "halb" if e["g"][-1] == .5 else (a if e["g"][-1] == 1 else b)})
         if land == "CH":
-            beispiele[n] = {**vermoegen(x, y, z, e, KOSTEN["haupt"], AB, BIS), "wechsel": ws}
+            beispiele[n] = {**vermoegen(x, y, z, e, KOSTEN["haupt"], AB, BIS), "wechsel": ws, "aufschlag": aufschlag(z, e, STUECK[n], AB) if n in STUECK else None}
     zahl = lambda l: {"zahl": len(l), "besser": int(sum(v["mehr"] > 0 for v in l)), "luecke": float(np.median([v["luecke"] for v in l])), "mehr_mittel": float(np.mean([v["mehr"] for v in l])), "mehr_median": float(np.median([v["mehr"] for v in l])), "tage": float(np.median([v["tage"] for v in l])), "schlechtester": min(l, key=lambda v: v["mehr"])}
     linie = {}
     for name, nur in (("alle", None), ("CH", ("CH",))):
@@ -272,7 +280,7 @@ def rechnen() -> dict:
     kz["wechsel_haupt"], kz["wechsel_ch"] = zahl(alle), zahl([v for v in alle if v["land"] == "CH"])
     kz["zufall"] = zufall(d, list(kopf), KOSTEN["haupt"], AB, kz["haupt"]["netto"])
     kz["zufall_ch"] = zufall(d, [n for n in kopf if kopf[n]["land"] == "CH"], KOSTEN["haupt"], AB, varianten["haupt"]["land_CH"]["netto"])
-    print(kz["wechsel_haupt"], kz["wechsel_ch"], kz["zufall"], kz["zufall_ch"], {n: {k: v for k, v in b.items() if k != "wechsel"} for n, b in beispiele.items()}, flush=True)
+    print(kz["wechsel_haupt"], kz["wechsel_ch"], kz["zufall"], kz["zufall_ch"], {n: {k: v for k, v in b.items() if k not in ("wechsel", "aufschlag")} for n, b in beispiele.items()}, flush=True)
     frage = lambda g: {"wert": kz[g].get("t"), "ja": bool(kz[g].get("netto", 0) > 0 and (kz[g].get("t") or 0) >= 2)}
     kriterien = [frage("haupt"), frage("kontrolle")]
     n = sum(k["ja"] for k in kriterien)
