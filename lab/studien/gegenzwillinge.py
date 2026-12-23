@@ -167,7 +167,7 @@ def rechne(f: pd.DataFrame, bp: float, schwelle: float = .02, fenster: int = 250
         auftrag[geht] = ziel[geht]
     else:
         geht = np.zeros(n, bool)
-        geht[verzug:] = u[verzug:] & u[:-verzug] & gut[verzug:] & h[verzug:]
+        geht[verzug:] = u[verzug:] & u[:-verzug] & (gut[verzug:] | ("fehlertag" in wie_lab)) & h[verzug:]
         z = np.full(n, np.nan)
         z[verzug:] = ziel[:-verzug]
         if bestellung:  # Lesart: ein Signal bleibt stehen, bis es ausgeführt werden kann
@@ -338,7 +338,7 @@ def rechnen() -> dict:
     # Verzug, Regelvarianten, Lesarten
     varianten: dict = {}
     for name, k in {"verzug_0": {"verzug": 0}, "verzug_2": {"verzug": 2}, "verzug_3": {"verzug": 3}, "verzug_5": {"verzug": 5}, "verzug_10": {"verzug": 10}, "nur_kurse": {"ertrag": "dk"}, "nur_kurse_verzug_2": {"ertrag": "dk", "verzug": 2},
-                    "schwelle_1": {"schwelle": .01}, "schwelle_3": {"schwelle": .03}, "schwelle_5": {"schwelle": .05}, "fenster_125": {"fenster": 125}, "fenster_500": {"fenster": 500}, "umsatz_10mio": {"umsatz": 1e7}, "umsatz_3mio": {"umsatz": 3e6},
+                    "schwelle_1": {"schwelle": .01}, "schwelle_3": {"schwelle": .03}, "schwelle_5": {"schwelle": .05}, "fenster_125": {"fenster": 125}, "fenster_500": {"fenster": 500}, "umsatz_10mio": {"umsatz": 1e7}, "umsatz_3mio": {"umsatz": 3e6}, "umsatz_5mio": {"umsatz": 5e6},
                     "wirklich_gehandelt": {"frisch_": True}, "wirklich_gehandelt_verzug_2": {"frisch_": True, "verzug": 2}, "beide_kurse_bewegt": {"bewegt": True}, "beide_kurse_bewegt_10mio": {"bewegt": True, "umsatz": 1e7},
                     "abgleich_nur_start": {"wie_lab": "start"}, "abgleich_nur_ende": {"wie_lab": "ende"}, "abgleich_nur_reif": {"wie_lab": "reif"}, "abgleich_alles": {"wie_lab": "start ende reif", "bruch_halb": False},
                     "lesart_putzen_ohne_zukunft": {"putz": "ohne_zukunft"}, "lesart_nichts_geputzt": {"putz": "nichts"}, "lesart_bruch_stand_bleibt": {"bruch_halb": False}, "lesart_fenster_ab_60_tagen": {"mindest": 60},
@@ -379,11 +379,52 @@ def rechnen() -> dict:
     teil("lesarten", lesarten)
 
     def abgleich() -> dict:
-        t = alle(wie_lab="start ende reif", bruch_halb=False)
+        t = alle(wie_lab="start ende reif fehlertag", bruch_halb=False)
         r = {g: ergebnis(pd.DataFrame({p: monatlich(t[p]) for p in ps if t[p]["h"].any()})) for g, ps in (("haupt", haupt), ("kontrolle", kontr))}
         r["je_paar"] = {p: [int(len(s)), float(s.mean() * 12)] for p, s in ((p, monatlich(x).loc[MONATE[0]:MONATE[-1]]) for p, x in t.items()) if len(s)}
         return r
     teil("abgleich", abgleich)
+
+    def je_wechsel() -> dict:
+        """Mehrertrag je Wechsel vor Kosten bis zum nächsten Wechsel, einmal nur solange das Paar handelbar ist, einmal bis zum nächsten Wechsel auch durch nicht handelbare Zeiten."""
+        t = alle(wie_lab="start ende reif fehlertag", bruch_halb=False)
+        r = {}
+        for g, ps in (("haupt", haupt), ("kontrolle", kontr)):
+            echt, durch, tage_e, tage_d, betroffen = [], [], [], [], 0
+            for p in ps:
+                x, f = t[p], daten[p]
+                if (x["h"] & (x["m"] >= MONATE[0]) & (x["m"] <= MONATE[-1])).sum() == 0 or monatlich(x).loc[MONATE[0]:MONATE[-1]].size < 12:
+                    continue
+                st, h = x["stand"].to_numpy(), x["h"].to_numpy()
+                roh = np.where(putzen(f["q"].to_numpy())[1], np.nan_to_num(f["d"].to_numpy()), 0)
+                s = [i for i in range(1, len(st)) if abs(st[i] - st[i - 1]) > .4 and h[i]]
+                for k, i in enumerate(s):
+                    if x.index[i] < pd.Timestamp("2011-01-01"):
+                        continue
+                    z = s[k + 1] if k + 1 < len(s) else len(st) - 1
+                    raus = next((j for j in range(i + 1, z + 1) if not h[j]), None)
+                    ende = z if raus is None else raus - 1
+                    betroffen += raus is not None
+                    echt.append((st[i] - .5) * roh[i + 1:ende + 1].sum())
+                    durch.append((st[i] - .5) * roh[i + 1:z + 1].sum())
+                    tage_e.append((x.index[ende] - x.index[i]).days)
+                    tage_d.append((x.index[z] - x.index[i]).days)
+            e, d = np.array(echt), np.array(durch)
+            r[g] = {"wechsel": len(e), "davon_mit_unhandelbarer_zeit": int(betroffen), "nur_handelbar": {"besser": int((e > 0).sum()), "mittel": float(e.mean()), "median": float(np.median(e)), "tage": float(np.median(tage_e)), "schlechtester": float(e.min())},
+                    "durchgezaehlt": {"besser": int((d > 0).sum()), "mittel": float(d.mean()), "median": float(np.median(d)), "tage": float(np.median(tage_d)), "schlechtester": float(d.min())}}
+        return r
+    teil("je_wechsel", je_wechsel)
+
+    def kosten_hoeher() -> dict:
+        sp = out["spanne"]
+        r = {f"{bp}_bp": beide({p: x.assign(k=x["k"] * bp / kosten[p]) for p, x in basis.items()}, land) for bp in (20, 30, 40)}
+        r["10_bp_plus_geschaetzte_spanne"] = beide({p: x.assign(k=x["k"] * (kosten[p] + (sp["haupt"]["je_paar"] | sp["kontrolle"]["je_paar"]).get(p, 0)) / kosten[p]) for p, x in basis.items()}, land)
+        return r
+
+    def kurse_je_paar() -> dict:
+        t = alle(ertrag="dk")
+        return {p: float(monatlich(x).loc[MONATE[0]:MONATE[-1]].mean() * 12) for p, x in t.items() if len(monatlich(x).loc[MONATE[0]:MONATE[-1]]) >= 12}
+    teil("nur_kurse_je_paar", kurse_je_paar)
 
     def spanne() -> dict:
         """Grobe Schätzung der halben Geld-Brief-Spanne je Aktie nach Roll: aus dem Hin und Her des Verhältnisses von Tag zu Tag."""
@@ -399,6 +440,7 @@ def rechnen() -> dict:
             r[g] = {"median_bp": float(v.median()), "oberes_viertel_bp": float(v.quantile(.75)), "je_paar": {p: round(x, 1) for p, x in v.sort_values().items()}}
         return r
     teil("spanne", spanne)
+    teil("kosten_hoeher", kosten_hoeher)
 
     # Woher kommt der Ertrag: Alter seit dem Wechsel, Umsatzklasse, Größe der Lücke, Kurse gegen Dividenden
     def herkunft() -> dict:
