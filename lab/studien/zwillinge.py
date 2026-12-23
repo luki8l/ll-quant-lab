@@ -136,6 +136,62 @@ def firma(d: pd.DataFrame, kosten: float, schwelle: float = SCHWELLE, fenster: i
     return t.groupby(level=0).sum()
 
 
+def einzeln(d: pd.DataFrame, kosten: float) -> dict:
+    """Zustand der Hauptregel je Tag: Abweichung, Anteil in A, handelbare Tage. Grundlage für Wechsel, Beispielrechnung und Zufallstest."""
+    x = abweichung(d, FENSTER)
+    m = d.index.to_period("M")
+    hb = pd.Series(m, d.index).isin(firma(d, kosten).index).to_numpy()
+    return {"x": x, "hb": hb, "g": gewichte(x, d["voll"].to_numpy(), hb, SCHWELLE, 1)}
+
+
+def wechsel(d: pd.DataFrame, e: dict, ab: str, a: str, b: str) -> list[dict]:
+    """Jeder Wechsel mit dem Mehrertrag gegen halb und halb bis zum nächsten Wechsel, vor Kosten."""
+    g, hb = e["g"], e["hb"]
+    s = [t for t in range(1, len(g)) if abs(g[t] - g[t - 1]) > .4 and hb[t]]
+    aus = []
+    for i, t in enumerate(s):
+        if str(d.index[t].date()) < ab:
+            continue
+        z = s[i + 1] if i + 1 < len(s) else len(g) - 1
+        aus.append({"tag": str(d.index[t].date()), "in": a if g[t] == 1 else b, "luecke": abs(float(e["x"][t - 1])), "tage": int((d.index[z] - d.index[t]).days), "mehr": float(((g[t] - .5) * d["diff"].iloc[t + 1:z + 1]).sum()), "offen": i + 1 == len(s)})
+    return aus
+
+
+def vermoegen(a: pd.DataFrame, b: pd.DataFrame, d: pd.DataFrame, e: dict, kosten: float, ab: str, bis: str) -> dict:
+    """Aus 1 wurde: nur A, nur B, halb und halb (täglich ausgeglichen) und die Wechselregel nach Kosten, alles mit Dividenden."""
+    i = d.index
+    ra, rb = (x["Adj Close"].reindex(i).pct_change().fillna(0).to_numpy() for x in (a, b))
+    vor = np.r_[.5, e["g"][:-1]]
+    menge = 2 * np.abs(e["g"] - vor)
+    da = (i >= ab) & (i < pd.Timestamp(bis) + pd.offsets.MonthEnd(1) + pd.Timedelta(days=1))
+    w_ = lambda r: float(np.prod(1 + r[da]))
+    jahre = (i[da][-1] - i[da][0]).days / 365.25
+    aus = {"nur_a": w_(ra), "nur_b": w_(rb), "halb": w_(.5 * ra + .5 * rb), "regel": w_(vor * ra + (1 - vor) * rb - menge * kosten)}
+    return {**aus, "jahre": jahre, "pro_jahr": {k: v ** (1 / jahre) - 1 for k, v in aus.items()}}
+
+
+def zufall(d: dict, namen: list[str], kosten: float, ab: str, echt: float, zuege: int = 500) -> dict:
+    """Dieselben Haltemuster, aber je Paar um zufällig viele Tage (mindestens 60) verschoben. Wie oft kommt dabei so viel heraus wie in echt?"""
+    rng, teile = np.random.default_rng(20261223), []
+    for n in namen:
+        x, e = d[n][1], d[n][2]
+        da = np.flatnonzero((x.index >= ab) & e["hb"])
+        if len(da) >= 250:
+            teile.append((np.r_[.5, e["g"][:-1]][da] - .5, x["diff"].to_numpy()[da], 2 * np.abs(np.diff(np.r_[.5, e["g"]]))[da].sum() * kosten, x.index[da].to_period("M")))
+    monate = sorted(set().union(*(set(t[3]) for t in teile)))
+    nr = {m: i for i, m in enumerate(monate)}
+    wert = np.empty(zuege)
+    for z in range(zuege):
+        s, k = np.zeros(len(monate)), np.zeros(len(monate))
+        for g, r, c, m in teile:
+            v = np.roll(g, int(rng.integers(60, len(g) - 60))) * r
+            j = np.fromiter((nr[q] for q in m), int, len(m)) if len(m) else m
+            s += np.bincount(j, v, len(monate))
+            k[np.unique(j)] += 1
+        wert[z] = (s / np.maximum(k, 1)).mean() * 12
+    return {"zuege": zuege, "mittel": float(wert.mean()), "p95": float(np.quantile(wert, .95)), "max": float(wert.max()), "anteil_besser": float((wert >= echt).mean())}
+
+
 def gemeinsam(teile: dict[str, pd.DataFrame], ab: str, bis: str) -> pd.DataFrame:
     """Jede handelbare Firma zählt gleich viel."""
     x = pd.concat(teile, names=["firma", "monat"]) if teile else pd.DataFrame(columns=["brutto", "menge", "netto", "aktiv", "wechsel", "tage"])
@@ -164,11 +220,11 @@ def rechnen() -> dict:
             continue
         z = vorbereiten(x, y, EURO[land])
         if len(z) > 300:
-            d[f"{a}/{b}"] = (land, z)
+            d[f"{a}/{b}"] = (land, z, einzeln(z, KOSTEN["kontrolle" if land in KONTROLLE else "haupt"]), x, y)
     gruppe = lambda land: "kontrolle" if land in KONTROLLE else "haupt"
 
     def lauf(g: str, ab: str = AB, bis: str = BIS, nur=None, ohne: str | None = None, **k) -> tuple[pd.DataFrame, dict]:
-        t = {n: firma(z, KOSTEN[g], **k) for n, (land, z) in d.items() if gruppe(land) == g and n != ohne and (nur is None or land in nur)}
+        t = {n: firma(z, KOSTEN[g], **k) for n, (land, z, *_) in d.items() if gruppe(land) == g and n != ohne and (nur is None or land in nur)}
         t = {n: x for n, x in t.items() if len(x)}
         return gemeinsam(t, ab, bis), t
 
@@ -194,9 +250,32 @@ def rechnen() -> dict:
         print(g, kz[g], flush=True)
         for n, v in varianten[g].items():
             print("  ", n, {a: round(b, 4) for a, b in v.items() if isinstance(b, float)}, flush=True)
+    # Beschreibung der Hauptgruppe: jeder Wechsel, Verlauf, Beispiele, heutiger Stand
+    kopf = {z["paar"]: z for z in je["haupt"]}
+    alle, heute, beispiele = [], [], {}
+    for n in kopf:
+        land, z, e, x, y = d[n]
+        a, b = n.split("/")
+        ws = wechsel(z, e, AB, a, b)
+        kopf[n].update(besser=sum(v["mehr"] > 0 for v in ws), gezaehlt=len(ws))
+        alle += [{**v, "paar": n, "land": land} for v in ws]
+        if e["hb"][-1] and np.isfinite(e["x"][-1]):
+            heute.append({"paar": n, "land": land, "tag": str(z.index[-1].date()), "abweichung": float(e["x"][-1]), "haelt": "halb" if e["g"][-1] == .5 else (a if e["g"][-1] == 1 else b)})
+        if land == "CH":
+            beispiele[n] = {**vermoegen(x, y, z, e, KOSTEN["haupt"], AB, BIS), "wechsel": ws}
+    zahl = lambda l: {"zahl": len(l), "besser": int(sum(v["mehr"] > 0 for v in l)), "luecke": float(np.median([v["luecke"] for v in l])), "mehr_mittel": float(np.mean([v["mehr"] for v in l])), "mehr_median": float(np.median([v["mehr"] for v in l])), "tage": float(np.median([v["tage"] for v in l])), "schlechtester": min(l, key=lambda v: v["mehr"])}
+    linie = {}
+    for name, nur in (("alle", None), ("CH", ("CH",))):
+        y, _ = lauf("haupt", nur=nur)
+        linie[name] = [[str(m), float(v)] for m, v in y["netto"].cumsum().items()]
+        jahre[name if nur else "haupt"] = {str(j): float(v) for j, v in y["netto"].groupby(y.index.year).sum().items()}
+    kz["wechsel_haupt"], kz["wechsel_ch"] = zahl(alle), zahl([v for v in alle if v["land"] == "CH"])
+    kz["zufall"] = zufall(d, list(kopf), KOSTEN["haupt"], AB, kz["haupt"]["netto"])
+    kz["zufall_ch"] = zufall(d, [n for n in kopf if kopf[n]["land"] == "CH"], KOSTEN["haupt"], AB, varianten["haupt"]["land_CH"]["netto"])
+    print(kz["wechsel_haupt"], kz["wechsel_ch"], kz["zufall"], kz["zufall_ch"], {n: {k: v for k, v in b.items() if k != "wechsel"} for n, b in beispiele.items()}, flush=True)
     frage = lambda g: {"wert": kz[g].get("t"), "ja": bool(kz[g].get("netto", 0) > 0 and (kz[g].get("t") or 0) >= 2)}
     kriterien = [frage("haupt"), frage("kontrolle")]
     n = sum(k["ja"] for k in kriterien)
     wechsel = {g: {"je_firma_und_jahr": float(np.sum([z["wechsel"] for z in je[g]]) / np.sum([z["monate"] for z in je[g]]) * 12) if je[g] else None, "firmen_im_plus": int(sum(z["netto"] > 0 for z in je[g])), "firmen": len(je[g])} for g in je}
     return {"id": "zwillinge", "von": AB, "bis": BIS, "urteil": "haelt" if n == 2 else ("teils" if n else "kippt"), "kriterien": kriterien,
-            "kennzahlen": {**kz, "varianten": varianten, "wechsel": wechsel, "paare_mit_daten": len(d), "ohne_daten": fehlt}, "bild": {"jahre": jahre, "firmen": je}}
+            "kennzahlen": {**kz, "varianten": varianten, "wechsel": wechsel, "paare_mit_daten": len(d), "ohne_daten": fehlt}, "bild": {"jahre": jahre, "firmen": je, "linie": linie, "beispiele": beispiele, "heute": sorted(heute, key=lambda v: -abs(v["abweichung"]))}}

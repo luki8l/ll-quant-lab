@@ -91,3 +91,21 @@ def test_gleiches_gewicht_und_kennzahlen():
     assert abs(y["brutto"].iloc[0] - .02) < 1e-12 and abs(y["brutto"].iloc[20] - .01) < 1e-12 and list(y["n"].iloc[[0, 20]]) == [2, 1]
     k = z.kenn(y)
     assert k["monate"] == 36 and abs(k["grenze"] - k["brutto"] / k["menge"]) < 1e-12
+
+
+def test_wechsel_vermoegen_und_zufall():
+    g = np.random.default_rng(5)
+    s = np.zeros(1500)
+    for t in range(1, 1500):
+        s[t] = .97 * s[t - 1] + g.normal(0, .006)
+    m = np.exp(np.cumsum(g.normal(.0003, .01, 1500)))
+    a, b = kurs(100 * m), kurs(100 * m * np.exp(s))
+    d = z.vorbereiten(a, b, 1)
+    e = z.einzeln(d, 1e-3)
+    w = z.wechsel(d, e, "2009-01-01", "A", "B")
+    f = z.firma(d, 1e-3)
+    assert len(w) == f["wechsel"].sum() and abs(sum(v["mehr"] for v in w) - f["brutto"].sum()) < 1e-9
+    v = z.vermoegen(a, b, d, e, 1e-3, "2009-01", "2014-12")
+    assert v["regel"] > v["halb"] > 0 and abs(v["nur_a"] - a["Close"].iloc[-1] / a["Close"].iloc[0]) < 1e-9
+    u = z.zufall({"A/B": ("CH", d, e)}, ["A/B"], 1e-3, "2009-01-01", f["netto"].mean() * 12, 200)
+    assert u["anteil_besser"] < .02 and u["mittel"] < u["p95"]
