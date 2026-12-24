@@ -33,6 +33,7 @@
  "rueckprall": "kippt",
  "schlussdruck": "kippt",
  "sektorzyklus": "kippt",
+ "steuerfonds": "haelt",
  "technik": "kippt",
  "verfall": "haelt",
  "versicherung": "kippt",
@@ -40,6 +41,7 @@
  "vixkurve": "kippt",
  "vorlauf": "teils",
  "waehrung": "kippt",
+ "wmtrade": "kippt",
  "zone": "haelt",
  "zwang": "kippt",
  "zwillinge": "teils"
