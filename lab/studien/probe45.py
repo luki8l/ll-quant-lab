@@ -1,7 +1,11 @@
 """Hilfslauf: Welche Kurse gibt es? Zeigt nur Zeiträume, keine Renditen. Wird vor main entfernt."""
 from __future__ import annotations
 
+import re
+import time
 from concurrent.futures import ThreadPoolExecutor
+
+import pandas as pd
 
 from . import werkzeug as w
 
@@ -15,17 +19,41 @@ LAND = """^GSPC ^GDAXI ^FCHI ^FTSE ^IBEX FTSEMIB.MI ^AEX ^BFX PSI20.LS ^SSMI ^AT
 EWG EWQ EWU EWP EWI EWN EWK EWL EWO EDEN EWD NORW EPOL TUR GREK RSX EWJ EWY EWA EZA KSA ARGT EWZ EWW ECH EPU EWC EGPT EIS PGAL EIRL EFNL ENZL QAT ACWI URTH""".split()
 
 
+def kurse(t: str) -> pd.DataFrame | None:
+    """Schluss, Schluss mit Ausschüttungen und Stückzahl von Yahoo. None, wenn es nichts gibt."""
+    p = w.ORT / f"cef_{re.sub('[^A-Za-z0-9-]', '_', t)}.csv"
+    if not w.frisch(p, 5):
+        import yfinance as yf
+
+        for warten in (0, 3):
+            time.sleep(warten)
+            try:
+                d = yf.Ticker(t).history(start="1985-01-01", auto_adjust=False)
+            except Exception as e:  # noqa: BLE001
+                print(t, str(e)[:80], flush=True)
+                continue
+            if len(d):
+                break
+        else:
+            return None
+        d.index = pd.DatetimeIndex(d.index.tz_localize(None)).normalize()
+        d = d[~d.index.duplicated(keep="last")][["Close", "Adj Close", "Volume"]].dropna(subset=["Close"])
+        d = d[d.index < pd.Timestamp.now("UTC").tz_localize(None).normalize()]
+        if not len(d):
+            return None
+        p.parent.mkdir(parents=True, exist_ok=True)
+        d.rename_axis("Date").to_csv(p)
+    return pd.read_csv(p, parse_dates=["Date"], index_col="Date")
+
+
 def zeit(t: str):
-    try:
-        d = w.yahoo(t, False)
-        return t, [str(d.index[0].date()), str(d.index[-1].date()), len(d)]
-    except Exception as e:  # noqa: BLE001
-        return t, None
+    d = kurse(t)
+    return t, None if d is None else [str(d.index[0].date()), str(d.index[-1].date()), len(d)]
 
 
 def rechnen() -> dict:
     alle = list(dict.fromkeys(MUNI + REST))
-    lade = lambda l: dict(ThreadPoolExecutor(4).map(zeit, list(dict.fromkeys(l))))
+    lade = lambda l: dict(ThreadPoolExecutor(8).map(zeit, list(dict.fromkeys(l))))
     p = {"kurs": lade(alle), "mass": lade(MASS), "land": lade(LAND)}
     p["nav"] = lade([f"X{t}X" for t in alle if p["kurs"][t]])
     print({k: (sum(v is not None for v in x.values()), len(x)) for k, x in p.items()}, flush=True)
