@@ -109,6 +109,29 @@ def teil47(daten: dict, zins: pd.Series, k) -> dict:
     return {"indikatoren": ab, "stochrsi": srsi, "frage3": f3, "fuenftel20": fu, "macd_kauft_bei_rsi_ueber_70": float(mq.where(rs > 70).stack().mean()), "tage_rsi_ueber_70": float((rs > 70).stack().mean())}
 
 
+def rest47(daten: dict, zins: pd.Series) -> dict:
+    """Bleibt nach Hoch/Tief-Korrektur und geglättetem Stoch-RSI noch ein Unterschied zum Lab?"""
+    import json
+
+    soll = json.loads(subprocess.check_output(["git", "show", f"{LAB}:app/src/data/studien/indikatoren.json"]))["kennzahlen"]
+    fest = {e: d.assign(h=d[["o", "h", "c"]].max(axis=1), l=d[["o", "l", "c"]].min(axis=1)) for e, d in daten.items()}
+    aus = {"kerzen_korrigiert": {e: int(((fest[e].h - d.h > 1e-9) | (d.l - fest[e].l > 1e-9)).sum()) for e, d in daten.items()}}
+    alt = g.stochrsi
+    for name, dd, gl in (("wie_ich", daten, 1), ("hoch_tief", fest, 1), ("hoch_tief_und_glatt", fest, 3)):
+        g.stochrsi = lambda c, n=14, gl=gl: alt(c, n).rolling(gl).mean()
+        t = gi.aufbereiten(dd, zins)
+        such, pruef = gi.maske(t, "1980", "2012-12-31"), gi.maske(t, "2013-01-01", t["kal"][-1])
+        z = {}
+        for n in gi.ALLE:
+            a = gi.zeile(gi.koennen(gi.tafel(t, n), t["r"], t["geld2"], pruef))
+            z[n] = {"t": a["t"], "t_diff": a["t"] - soll["tabelle"][NAME.get(n, n)]["pruefung"]["t"], "pp_diff": 100 * (a["jahr"] - soll["tabelle"][NAME.get(n, n)]["pruefung"]["koennen"])}
+        raenge = {e: gi.rang250(t["m"][e].dropna(how="all")) for e in dd}
+        h, x, _, _ = gi.frage3(t, raenge, such, pruef, list(dd))
+        aus[name] = {"indikatoren": z, "groesste_t_diff": max(abs(v["t_diff"]) for v in z.values()), "frage3": h, "gruppen": {a: gi.zeile(x[b])["jahr"] for a, b in gi.MARKT.items()}}
+    g.stochrsi = alt
+    return aus
+
+
 def teil48(roh: dict, v) -> dict:
     aus, brutto, netto = {}, {}, {}
     for e, x in roh.items():
@@ -144,4 +167,5 @@ def rechnen() -> dict:
     k = lab("indikatoren")
     v = lab("vwap")
     daten = {e: g.tageskurse(e) for x in gi.MARKT.values() for e in x}
-    return {"nr47": teil47(daten, w.yahoo("^IRX", False)["Close"], k), "nr48": teil48({e: g.minutenkurse(e) for e in ["QQQ", *gv.ANDERE]}, v)}
+    zins = w.yahoo("^IRX", False)["Close"]
+    return {"rest47": rest47(daten, zins), "nr47": teil47(daten, zins, k), "nr48": teil48({e: g.minutenkurse(e) for e in ["QQQ", *gv.ANDERE]}, v)}
