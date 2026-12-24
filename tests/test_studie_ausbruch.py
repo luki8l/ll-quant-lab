@@ -65,16 +65,33 @@ def test_je_tag_ohne_blick_nach_vorn():
     assert np.isclose(t["rel"].iloc[j], v5.iloc[j] / v5.iloc[j - 14:j].mean())
 
 
-def test_split_faellt_nicht_auf():
-    d = minuten(40)
-    t0 = d["tag"].unique()[25]
+def test_split_sperrt_vierzehn_tage():
+    d = minuten(60)
+    tage = d["tag"].unique()
     roh = d.groupby("tag")["close"].last()
-    roh[roh.index < t0] *= 10  # Split 10 zu 1: vorher war der echte Kurs zehnmal so hoch
-    e = d.copy()
-    e.loc[e["tag"] < t0, "volume"] /= 10  # und der echte Umsatz ein Zehntel
-    t, ohne = a.je_tag(e, roh), a.je_tag(d, None)
+    roh[roh.index < tage[25]] *= 10  # Split 10 zu 1: vorher war der echte Kurs zehnmal so hoch
+    t, ohne = a.je_tag(d, roh), a.je_tag(d, None)
+    assert not t["zugelassen"].iloc[25:40].any() and t["zugelassen"].iloc[40:].all()
+    assert t["zugelassen"].iloc[14:25].all() and np.allclose(t["f"].iloc[:25], 10)
     assert np.allclose(t["rel"].dropna(), ohne["rel"].dropna())
-    assert t["zugelassen"].iloc[25:].all()
+
+
+def test_datenfehler_fliegen_raus():
+    d = minuten(60)
+    tage = d["tag"].unique()
+    roh = d.groupby("tag")["close"].last()
+    e = d.copy()
+    e.loc[e["tag"] == tage[30], ["open", "high", "low", "close"]] /= 4  # ein Tag auf falschem Kursniveau, der echte Kurs springt nicht
+    t = a.je_tag(e, roh)
+    assert not t["zugelassen"].iloc[30:45].any() and t["zugelassen"].iloc[46:].all()
+    assert np.isnan(t["tag5"].iloc[27]) and np.isfinite(t["tag1"].iloc[27])
+    e = d.copy()
+    e.loc[(e["tag"] == tage[30]) & (e["m"] >= 700), ["open", "high", "low", "close"]] /= 4  # Niveau kippt mitten am Tag
+    assert not a.je_tag(e, None)["zugelassen"].iloc[30]
+    lueckig = roh.copy()
+    lueckig.iloc[20:40] = np.nan  # ohne unbereinigten Kurs nach fünf Tagen nicht mehr zugelassen, nie mit späteren Kursen gefüllt
+    t = a.je_tag(d, lueckig)
+    assert t["f"].iloc[26:40].isna().all() and not t["zugelassen"].iloc[26:40].any()
 
 
 def test_kosten_und_groesse():

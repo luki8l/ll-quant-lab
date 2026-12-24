@@ -17,7 +17,15 @@ from .indikatoren import newey
 from .schlussdruck import KURZ
 
 HALB = pd.DatetimeIndex(KURZ).union(pd.to_datetime(["2026-11-27", "2026-12-24"]))
-FONDS = set("ULE GLL UVXY SVXY VIXY VXX BOIL KOLD UCO SCO USO USL UNG UNL AGQ ZSL UGL BNO UGA DBC DBA DBB DBO DBP GLD SLV IAU SGOL SIVR PPLT PALL GLDM GBTC ETHE BITO IBIT FBTC ARKB BITB HODL ETHA UUP UDN FXE FXY FXB FXA FXC FXF CORN WEAT SOYB CANE YCS EUO YCL ULE CROC GSG CPER TAGS".split())
+FONDS = set("""
+AAAU AGQ ARKB BAR BAVA BCHG BCI BDRX BDRY BHYP BITA BITB BITO BITW BITX BNKU BNO BOIL BRRR BSOL BTC BTCO BTCW BWET BWOW CANE CEF CETH CLNK COMT CORN
+CPER CROC CYB DBA DBB DBC DBE DBO DBP DBS DEFI DGAZ DGL DGLD DGP DIA DJCI DJP DNO DOGE DSLV DTO DWT DWTI DZZ ETCG ETH ETHA ETHE ETHV ETHW EUFX EUO
+EVIX EZBC EZET FBTC FETH FSOL FTGC FXA FXB FXC FXCH FXE FXF FXS FXSG FXY GAVA GBTC GBTCX GCC GDLC GDOG GLD GLDI GLDM GLL GLNK GLTR GRN GSG GSOL GSP
+GSUI GXRP HBR HODL HYPG IAU IAUM IBIT ICI JNUG KOLD KRBN LCDS LTC1 LTCC LTCN MDY MNRS MSBT NCIQ OBTC OIL OILK OUNZ OWNB PALL PDBC PHYS PLTM PPLT PSLV
+QETH QQQ RJA RJI RJN RJZ SCO SGOL SIVR SLV SLVO SOEZ SOLC SOLZ SOYB SPPP SPY SUIS SVIX SVXY TAGS TBT TDOG TETH THYP TILL TMF TMV TOXR TSOL TSUI TVIX
+UBT UCO UCOP UDN UGA UGAZ UGL UGLD UHN ULE UMI UNG UNL USAG USCI USDU USL USLV USO USOI UUP UVIX UVXY UWT UWTI VAVX VBNB VIIX VIIZ VIXM VIXY VMAX VSOL
+VXX VXZ WEAT XIV XRP XRPC XRPZ XVZ XXRP YCL YCS ZCSH ZIV ZSL
+""".split())
 PAPER_BIS, SUCHE_BIS = pd.Timestamp("2023-12-31"), pd.Timestamp("2021-12-31")
 KOSTEN, GEBUEHR = 5e-4, .0035  # 0,05 % je Weg; Gebühr des Papers in Dollar je Aktie und Weg
 PLAETZE, STOPP = 20, .10
@@ -26,7 +34,7 @@ HALTEN = ["schluss", "nacht", "tag1", "tag5", "tag20"]
 TAGE = {"schluss": 1, "nacht": 1, "tag1": 1, "tag5": 5, "tag20": 20}
 FASSUNGEN = ("sauber", "streng", "gnaedig")
 VARIANTEN = list(product(["kerze", "luecke"], HALTEN, [1, -1], ["beide", "kauf"]))
-WUERFE = 3
+WUERFE = 5
 NAMEN_HANDEL = ["e", "aus_streng", "aus_gnaedig", "minute", "e2", "aus_sauber"]
 NAMEN_ZUFALL = ["e", "aus_streng", "aus_gnaedig", "e2", "aus_sauber", "e3", "aus_wahr"]
 name = lambda v: f"{v[0]}_{v[1]}_{'mit' if v[2] > 0 else 'gegen'}_{v[3]}"
@@ -96,18 +104,27 @@ def je_tag(d: pd.DataFrame, roh: pd.Series | None, wurf: int | None = None) -> p
     t = pd.DataFrame({"eroeffnung": o[a], "schluss": c[b - 1], "erste": m[a], "letzte": m[b - 1], "n5": n5, "hoch": np.maximum.reduceat(h, a), "tief": np.minimum.reduceat(l, a), "umsatz": np.add.reduceat(v, a),
                       "v5": np.add.reduceat(np.where(frueh, v, 0), a), "h5": np.maximum.reduceat(np.where(frueh, h, -np.inf), a), "l5": np.minimum.reduceat(np.where(frueh, l, np.inf), a),
                       "c5": c[np.maximum(a + n5 - 1, a)]}, index=pd.DatetimeIndex(tag[a]))
+    # Ein Tag, an dem sich der Kurs in einer Minute verdoppelt oder halbiert, mischt fast immer zwei Kursniveaus.
+    sprung_minute = np.abs(np.diff(np.log(c), prepend=np.log(c[0])))
+    sprung_minute[a] = 0
+    fehler = pd.Series(np.maximum.reduceat(sprung_minute, a) > np.log(2), t.index)
     if roh is None:
-        f, sauber = pd.Series(1.0, t.index), pd.Series(True, t.index)
+        f, split = pd.Series(1.0, t.index), pd.Series(False, t.index)
     else:
-        f = (roh.reindex(t.index) / t["schluss"]).replace([np.inf, -np.inf], np.nan).ffill().bfill()
+        # Verhältnis zum unbereinigten Kurs. Springt es, weil der unbereinigte Kurs springt, war es ein Split, sonst ein Datenfehler.
+        r = roh.reindex(t.index).ffill(limit=5)
+        f = (r / t["schluss"]).replace([np.inf, -np.inf], np.nan)
         sprung = np.log(f).diff().abs().fillna(0)
-        sauber = (sprung.rolling(15, min_periods=5).median() < .01) & ~((sprung > .03) & (sprung < np.log(1.2)))
+        split = (sprung >= np.log(1.2)) & (np.log(r).diff().abs() > np.log(t["schluss"]).diff().abs())
+        fehler |= (sprung > .03) & ~split
+    ruhig = lambda x: x.rolling(15, min_periods=1).max() == 0
+    sauber = ruhig(fehler.astype(int)) & f.notna()
     vor = t["schluss"].shift(1)
     tr = pd.concat([t["hoch"] - t["tief"], (t["hoch"] - vor).abs(), (t["tief"] - vor).abs()], axis=1).max(axis=1)
     schnitt = lambda x: x.rolling(14, min_periods=14).mean().shift(1)
-    t["f"], t["atr"], t["rel"] = f, schnitt(tr), t["v5"] * f / schnitt(t["v5"] * f).where(lambda x: x > 0)
-    gueltig = (t["erste"] == 570) & (t["n5"] >= 4) & (t["letzte"] >= 955) & sauber & ~t.index.isin(HALB)
-    t["zugelassen"] = gueltig & (t["eroeffnung"] * f > 5) & (schnitt(t["umsatz"] * f) / f >= 1e6) & (t["atr"] * f > .5)
+    t["f"], t["atr"], t["rel"] = f, schnitt(tr), t["v5"] / schnitt(t["v5"]).where(lambda x: x > 0)
+    gueltig = ruhig(split.astype(int)) & (t["erste"] == 570) & (t["n5"] >= 4) & (t["letzte"] >= 955) & sauber & ~t.index.isin(HALB)
+    t["zugelassen"] = gueltig & (t["eroeffnung"] * f > 5) & (schnitt(t["umsatz"]) >= 1e6) & (t["atr"] * f > .5)
     # Einstieg für den Umbau: Eröffnung der Minute 9:36, spätestens 9:40
     n6 = zahl(576)
     i6 = np.minimum(a + n6, b - 1)
@@ -116,18 +133,24 @@ def je_tag(d: pd.DataFrame, roh: pd.Series | None, wurf: int | None = None) -> p
     t["schluss_kurs"] = t["schluss"]
     ende = t["schluss"].where((t["letzte"] >= np.where(t.index.isin(HALB), 775, 955)) & sauber)
     ziel = {"schluss": ende, "nacht": t["eroeffnung"].where((t["erste"] == 570) & sauber).shift(-1), "tag1": ende.shift(-1), "tag5": ende.shift(-5), "tag20": ende.shift(-20)}
+    zahl_fehler = fehler.cumsum()
     for k, x in ziel.items():
-        t[k] = x / t["ein"] - 1
+        n = {"schluss": 0, "nacht": 1, "tag1": 1, "tag5": 5, "tag20": 20}[k]
+        t[k] = (x / t["ein"] - 1).where(zahl_fehler.shift(-n) == zahl_fehler)
     for z in MARKEN:
         t[f"m{z}"] = c[a + zahl(z) - 1] / t["ein"] - 1
-    k = t[["atr", "kerze", "zugelassen", "rel", "h5", "l5", "c5"]].to_numpy()
-    erg = np.full((len(t), 6), np.nan)
+    k = t[["atr", "kerze", "zugelassen", "rel", "h5", "l5", "c5", "f"]].to_numpy()
+    erg, cent = np.full((len(t), 6), np.nan), np.full((len(t), 5), np.nan)
     zufall = {} if wurf is None else {q: (np.random.default_rng([wurf, q]), np.full((len(t), 8), np.nan)) for q in range(WUERFE)}
     for j in np.flatnonzero(t["zugelassen"].to_numpy() & (t["rel"].to_numpy() >= 1) & (t["kerze"].to_numpy() != 0)):
         s = slice(a[j] + n5[j], b[j])
         x = handel(o[s], h[s], l[s], c[s], int(k[j, 1]), float(k[j, 4] if k[j, 1] > 0 else k[j, 5]), float(k[j, 0]))
         if x:
             erg[j] = x
+        # Lesart: Auftrag einen Cent über dem Hoch oder unter dem Tief statt genau darauf
+        x = handel(o[s], h[s], l[s], c[s], int(k[j, 1]), float((k[j, 4] if k[j, 1] > 0 else k[j, 5]) + k[j, 1] * .01 / k[j, 7]), float(k[j, 0]))
+        if x:
+            cent[j] = [x[q] for q in (0, 1, 2, 4, 5)]
         for g, e in zufall.values():
             fein, kerzen = zufallstag(h[s], l[s], float(k[j, 6]), g)
             marke = float(k[j, 4] if k[j, 1] > 0 else k[j, 5])
@@ -135,12 +158,13 @@ def je_tag(d: pd.DataFrame, roh: pd.Series | None, wurf: int | None = None) -> p
             if y:
                 e[j] = (*y, *wahrheit(fein, int(k[j, 1]), marke, float(k[j, 0])))
     t[NAMEN_HANDEL] = erg
+    t[[f"{n}_cent" for n in NAMEN_ZUFALL[:5]]] = cent
     for q, (_, e) in zufall.items():
         t[[f"{n}_w{q}" for n in NAMEN_ZUFALL]] = e[:, [0, 1, 2, 4, 5, 6, 7]]
     return t
 
 
-SPALTEN = ["rel", "kerze", "luecke", "f", "atr", "ein", "schluss_kurs"] + NAMEN_HANDEL + [f"{n}_w{q}" for q in range(WUERFE) for n in NAMEN_ZUFALL]
+SPALTEN = ["rel", "kerze", "luecke", "f", "atr", "ein", "schluss_kurs"] + NAMEN_HANDEL + [f"{n}_cent" for n in NAMEN_ZUFALL[:5]] + [f"{n}_w{q}" for q in range(WUERFE) for n in NAMEN_ZUFALL]
 
 
 def aktie(sym: str, pfad: str, roh: pd.Series | None) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
@@ -177,7 +201,7 @@ def _arbeit(x):
 
 def tafel() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, dict]:
     """Auffällige Aktientage, Schnitt aller zugelassenen Aktien je Tag, Zahl der zugelassenen, SPY."""
-    lager = [w.ORT / f"ausbruch_v3_{n}.parquet" for n in ("zeilen", "schnitt", "zahl", "spy")]
+    lager = [w.ORT / f"ausbruch_v4_{n}.parquet" for n in ("zeilen", "schnitt", "zahl", "spy")]
     if all(w.frisch(p, 20) for p in lager):
         z, u, n, spy = (pd.read_parquet(p) for p in lager)
         return z, u, n, spy, {}
@@ -320,6 +344,12 @@ def rechnen() -> dict:
     kz["zufall_frei"] = {a: {zn: [float(t.loc[t["tag"].isin(zt), "R"].mean()) for q in range(WUERFE) for t in [trades(x, a, 0.0, 0.0, f"_w{q}")]] for zn, zt in zeiten.items()} for a in arten}
     un = frei["streng"]["rendite"].to_numpy() != frei["gnaedig"]["rendite"].to_numpy()
     kz["unklare_trades"] = {"anteil": float(un.mean()), "zahl": int(un.sum()), "R_gnaedig": float(frei["gnaedig"]["R"][un].mean()), "R_streng": float(frei["streng"]["R"][un].mean()), "R_uebrige": float(frei["gnaedig"]["R"][~un].mean())}
+    kz["ein_cent"] = {a: {zn: kenn(depot(t, zt), t[t["tag"].isin(zt)]) for zn, zt in zeiten.items()} for a in FASSUNGEN for t in [trades(x, a, 0.0, GEBUEHR, "_cent")]}
+    # Die extremsten Trades: Hängt das Ergebnis an wenigen Aktientagen?
+    t = echt["sauber"]
+    kern = t[t["R"].rank(pct=True).between(.0005, .9995)]
+    kz["ohne_extreme"] = {zn: kenn(depot(kern, zt), kern[kern["tag"].isin(zt)]) for zn, zt in zeiten.items()}
+    kz["groesste"] = [{"sym": str(x["sym"][i]), "tag": str(x["tag"][i].date()), "R": float(t["R"][i])} for i in t["R"].abs().nlargest(12).index]
     kz["erste_minute"] = float((x["minute"].dropna() == 0).mean())
     kz["eichung"] = {str(q): eichung(q) for q in (1, 2, 3)}
     kz["spanne"] = float(((x[[f"m{q}" for q in MARKEN] + ["schluss"]].max(axis=1) - x[[f"m{q}" for q in MARKEN] + ["schluss"]].min(axis=1)) * x["ein"] / x["atr"]).median())
