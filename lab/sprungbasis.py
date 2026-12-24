@@ -157,7 +157,7 @@ def rueckblick(d: pd.DataFrame, iwm: pd.DataFrame) -> tuple[list[dict], dict]:
     x = d[m].sort_values(["tag", "reltag"], ascending=[True, False])
     je = {k: g.set_index("tag") for k, g in d[d["sym"].isin(set(x["sym"]))].groupby("sym", observed=True)}
     kurse = pd.DataFrame({"open": iwm["o"], "close": iwm["c"]})
-    liste, wege, offen, fehlt = [], {}, {}, 0
+    liste, wege, offen, fehlt, bremsen = [], {}, {}, 0, {}
     for t, g in x.groupby("tag"):
         offen = {k: b for k, b in offen.items() if b > t}
         neu = []
@@ -170,17 +170,28 @@ def rueckblick(d: pd.DataFrame, iwm: pd.DataFrame) -> tuple[list[dict], dict]:
             if v is None or teil.iloc[-1] != teil.iloc[0]:
                 fehlt += 1
                 continue
+            # Notbremse: erster Schluss beim Doppelten, außer es ist ohnehin der vorletzte Tag oder später
+            hoch = [i for i in v.index[v["aktie"] >= s.NOTBREMSE] if s.naechster(i) < bis]
+            if hoch:
+                bis = s.naechster(hoch[0])
+                v = s.verlauf(q.rename(columns={"o": "open", "c": "close"})[["open", "close"]], kurse, t, bis, True)
+                bremsen.setdefault(str(hoch[0].date()), []).append(z.sym)
             offen[z.sym] = bis
             neu.append({"sym": z.sym, "luecke": float(z.luecke), "umsatz": float(z.reltag), "gebuehr": 0.0})
             wege[str(t.date()), z.sym] = v
         if neu:
-            liste.append({"tag": str(t.date()), "neu": neu, "nicht": [], "offen": {}})
+            liste.append({"tag": str(t.date()), "neu": neu, "nicht": [], "offen": {}, "raus": []})
+    da = {e["tag"]: e for e in liste}
+    for t, k in bremsen.items():
+        da.setdefault(t, {"tag": t, "neu": [], "nicht": [], "offen": {}, "raus": []})["raus"] += k
+    liste = sorted(da.values(), key=lambda e: e["tag"])
+    print("Notbremsen", sum(len(k) for k in bremsen.values()), flush=True)
     print("Einträge", len(liste), "Trades", len(wege), "wegen Datenfehlern ausgelassen", fehlt, flush=True)
     return liste, wege
 
 
 def basis_rechnen() -> dict:
-    """Mittel und Schwankung im Rücktest ohne Leihgebühr. Angenommen wird für den Test nur die Hälfte des Mittels seit 2022."""
+    """Mittel und Schwankung im Rücktest ohne Leihgebühr. Der Test vergleicht später: so gut wie seit 2022, aber nach Leihgebühr, gegen gar kein Vorteil."""
     from datetime import datetime, timezone
 
     from . import spruenge as s
@@ -192,16 +203,16 @@ def basis_rechnen() -> dict:
     x = x[x.index <= iwm.index[-1]]
     tr = pd.DataFrame([{**t, "jahr": int(t["signal"][:4])} for t in trades if t["stand"] == "fertig"])
     seit = x["netto"][x.index >= "2022-01-01"].to_numpy()
-    mu, sigma = float(seit.mean() / 2), float(seit.std(ddof=1))
+    mu, sigma = float(seit.mean()), float(seit.std(ddof=1))
     kn = lambda v: {"pro_jahr": float(v.mean() * 252), "schwankung": float(v.std() * 252 ** .5), "sharpe": float(v.mean() / v.std() * 252 ** .5), "t": newey(v, 40)[1], "rueckgang": float((v.cumsum() - v.cumsum().cummax()).min()), "schlimmster_tag": float(v.min())}
     tn = lambda g: {"trades": int(len(g)), "mittel": float(g["netto"].mean()), "median": float(g["netto"].median()), "gewonnen": float((g["netto"] > 0).mean()), "schlimmster": float(g["netto"].min())}
     offen = pd.Series(0, x.index)
     for t in trades:
         offen[(offen.index > t["signal"]) & (offen.index <= t["bis"])] += 1
-    aus = {"gerechnet": datetime.now(timezone.utc).isoformat(timespec="seconds"), "mu": mu, "sigma": sigma, "anteil": .5, "von": "2022-01-01", "bis": str(x.index[-1].date()), "je_jahr": 252,
+    aus = {"gerechnet": datetime.now(timezone.utc).isoformat(timespec="seconds"), "mu": mu, "sigma": sigma, "von": "2022-01-01", "bis": str(x.index[-1].date()), "je_jahr": 252,
            "vor_leihe": {"seit_2022": kn(x["netto"][x.index >= "2022-01-01"]) | tn(tr[tr["jahr"] >= 2022]), "bis_2021": kn(x["netto"][x.index < "2022-01-01"]) | tn(tr[tr["jahr"] < 2022])},
            "jahre": {str(j): tn(g) | {"depot": float(x["netto"][x.index.year == j].sum())} for j, g in tr.groupby("jahr")}, "offen_im_schnitt": float(offen[offen.index >= "2022-01-01"].mean()), "voll": float((offen[offen.index >= "2022-01-01"] >= s.PLAETZE).mean()),
-           "probe": probe(seit - seit.mean() + mu, 252, 20), "probe_voll": probe(seit, 252, 20), "schlimmste": tr.nsmallest(8, "netto")[["sym", "signal", "netto"]].to_dict("records")}
+           "probe": probe(seit, 252, 20), "notbremsen": int(sum("bremse" in t for t in trades)), "schlimmste": tr.nsmallest(8, "netto")[["sym", "signal", "netto"]].to_dict("records")}
     import json
     print(json.dumps(aus, indent=1, ensure_ascii=False), flush=True)
     return aus
