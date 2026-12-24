@@ -201,6 +201,13 @@ def _rechnen() -> dict:
                         # Verlauf über die Tage: Korb und VWLTX, Tag -15 bis +45 um den Kauf
                         "weg": [round(float((tr.iloc[b + k][rein] / tr.iloc[b][rein]).mean() - 1), 5) for k in range(-15, 46, 5) if b + k < len(kal)],
                         "wegv": [round(float(vgl.VWLTX.iloc[b + k] / vgl.VWLTX.iloc[b] - 1), 5) for k in range(-15, 46, 5) if b + k < len(kal)]}
+    # Kalendermonate zum Abgleich mit den Zahlen der beiden Papers (dort sind aufgelöste Fonds dabei): mit und ohne Ausschüttungen, ohne Umsatzfilter
+    voll = []
+    ends = [int(i) for i in np.flatnonzero(kal[:-1].to_period("M") != kal[1:].to_period("M"))]
+    for a, e in zip(ends[:-1], ends[1:]):
+        da = [x for x in roh if x not in raus and roh[x].index.searchsorted(kal[a]) >= 250]
+        if da and kal[e].year >= 1990:
+            voll.append([kal[e].year, kal[e].month, len(da), float((tr.iloc[e][da] / tr.iloc[a][da]).mean() - 1), float((pr.iloc[e][da] / pr.iloc[a][da]).mean() - 1), float(vgl.VWLTX.iloc[e] / vgl.VWLTX.iloc[a] - 1), float(geld.iloc[e] / geld.iloc[a] - 1)])
     # Autokorrelation der Vergleichsfonds: hinkt der Preis nach?
     ak = {k: {"tag1": float(vgl[k].pct_change(fill_method=None).loc["2008":].autocorr(1)), "tag2": float(vgl[k].pct_change(fill_method=None).loc["2008":].autocorr(2))} for k in vgl}
     fr = vgl[["MUB", "VWLTX"]].pct_change(fill_method=None).loc["2008":].dropna() if "MUB" in vgl else pd.DataFrame()
@@ -211,5 +218,5 @@ def _rechnen() -> dict:
     q = pd.DataFrame({j: {"d": v["r"] - .003 - (1.6 * v["vwltx"] - .6 * v["cash"])} for j, v in jahre.items()}).T.d
     q = q[q.index >= 2001]
     print("Hauptzahl ohne Fremde und Verdacht:", q.mean(), t(q), "Verdacht:", verdacht)
-    return {"gegen": 45, "mittel": float(q.mean()), "t": t(q), "verdacht": verdacht, "pruef": pruef, "jahre": jahre, "tafel": tafel, "monate": monate, "fonds": fonds, "autokorr": ak, "mub_vorlauf": vorlauf,
+    return {"gegen": 45, "mittel": float(q.mean()), "t": t(q), "verdacht": verdacht, "pruef": pruef, "jahre": jahre, "tafel": tafel, "monate": monate, "kalendermonate": voll, "fonds": fonds, "autokorr": ak, "mub_vorlauf": vorlauf,
             "spalten": ["r", "r_tag_spaeter", "r_offen", "ytd", "adv", "tick", "null", "umsatz_kauf", "umsatz_verkauf", "spanne", "ausschuettung", "schwankung", "nav", "endet"]}
