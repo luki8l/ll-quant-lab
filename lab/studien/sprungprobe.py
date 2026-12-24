@@ -1,4 +1,4 @@
-"""Hilfslauf: Vergleichswerte für das Papierdepot, Teil 3."""
+"""Hilfslauf: Vergleichswerte für das Papierdepot, Teil 3, mit Notbremse."""
 from lab.sprungbasis import basis_rechnen
 
 
