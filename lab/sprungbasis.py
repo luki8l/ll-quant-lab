@@ -9,11 +9,11 @@ import time
 import numpy as np
 import pandas as pd
 
-from . import werkzeug as w
-from .ausbruch import FONDS, HALB
-from .eindeckung import KUERZEL, teile
-from .endspurt import DATEN, dateien
-from .indikatoren import newey
+from .studien import werkzeug as w
+from .studien.ausbruch import FONDS, HALB
+from .studien.eindeckung import KUERZEL, teile
+from .studien.endspurt import DATEN, dateien
+from .studien.indikatoren import newey
 
 HALTE = 20
 
@@ -104,7 +104,7 @@ def alle() -> tuple[pd.DataFrame, pd.DataFrame]:
     return d, iwm
 
 
-def rechnen() -> dict:
+def beschreiben() -> dict:
     d, iwm = alle()
     d = d.sort_values(["sym", "tag"]).reset_index(drop=True)
     g = d.groupby("sym", observed=True)
