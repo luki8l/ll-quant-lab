@@ -1462,6 +1462,25 @@ Festgeschrieben am 24.12.2026, bevor ein einziger Kurs geladen war. Lukas wollte
 - **Was schon bekannt war:** die Zahlen oben. Aus einem Blog (Alpha Architect, 2023) auch, dass echte Fonds von Ende 2009 bis Anfang 2023 nur 2 bis 4 % im Jahr brachten. Vor dem Festschreiben haben wir die Verträge geladen, um das Lesen zu prüfen: 8.339 Dokumente, davon 3.096 mit eindeutigem Barpreis, Kürzel und Börsenkurs (1.952 Abstimmungen, 1.144 direkte Angebote). Dabei fielen zwei eigene Lesefehler auf (falsch ausgeschnittene Kürzel, reine Bargeld-Deals als Aktientausch gezählt), beide behoben. Kurse und Renditen haben wir nicht angesehen.
 - **Vorwärts:** Fällt das Urteil nicht auf „kippt“, kommt die Liste der gerade offenen Deals mit Abstand ins Repo, bevor ihr Ausgang bekannt ist.
 
+### 51. Geplatzter Deal: Wird man bezahlt, wenn man kauft, was Übernahme-Fonds loswerden müssen? (`geplatzt`)
+
+Festgeschrieben am 24.12.2026, nach dem ersten Lauf von Nr. 50 und bevor eine Rendite nach einem Kurssturz gerechnet war. Nr. 50 fragt, ob man fürs Warten auf den Abschluss bezahlt wird. Hier ist die andere Seite: Platzt ein Deal, sitzen die Aktien bei Fonds, die nur den Abschluss wollten. Sie müssen alle zugleich raus, egal zu welchem Preis.
+
+**Weil wir suchen, gilt eine höhere Hürde.** Es ist der zweite Versuch auf denselben Daten. Wie bei Nr. 23 verlangen wir deshalb t ≥ 3 statt 2.
+
+- **Vorbild:** Mitchell, Pedersen, Pulvino (2007, Slow Moving Capital, Auszüge gelesen): Beim Crash 1987 wurden Übernahme-Händler von Käufern zu Verkäufern, und die Abstände blieben monatelang zu groß, weil neues Geld nur langsam kam.
+- **Gegenstimme:** Malmendier, Opp, Saidi (2016, Journal of Financial Economics, Zusammenfassung gelesen): Firmen, deren Übernahme gegen Bargeld scheitert, bleiben dauerhaft höher bewertet als vorher, im Schnitt um 15 %. Dann wäre der Kurs nach dem Platzen kein Notverkauf, sondern ein fairer neuer Preis.
+- **Deals:** dieselben Verträge und Kurse wie in Nr. 50, egal wie groß der Abstand war. Mittlerer Umsatz (Median, 20 Tage vor dem Sturz) mindestens 500.000 Dollar am Tag.
+- **Ereignis:** der erste Tag, an dem die Aktie mindestens 10 % unter dem Vortag schließt, innerhalb von 230 Handelstagen nach dem Kauftag aus Nr. 50. Am Vortag muss sie noch bei mindestens 75 % des Barpreises gestanden haben, der Deal lebte also. Der Umsatz in Dollar ist mindestens dreimal so hoch wie der Median der 20 Tage davor. Steht der Kurs am nächsten Tag wieder höchstens 5 % unter dem Stand vor dem Sturz, ist es kein Ereignis (Datenfehler oder Fehlalarm).
+- **Trade:** Kauf zum Schluss des Tages nach dem Sturz, Verkauf zum Schluss des 20. Handelstags danach oder zum letzten Kurs, wenn die Aktie vorher verschwindet. Kosten 0,25 % je Weg.
+- **Vergleich:** der ETF IWM auf kleine US-Aktien in denselben Tagen. Gezählt wird, was darüber liegt.
+- **Frage 1:** Ist der mittlere Mehrertrag je Trade über null mit t ≥ 3? Trades aus demselben Monat zählen für den t-Wert als eine Gruppe.
+- **Frage 2 (Auch heute noch?):** Ist er für Käufe seit Januar 2016 über null, und schlägt mehr als die Hälfte dieser Trades den IWM?
+- **Urteil:** Hält: beide Ja. Teils: Frage 1 mit t zwischen 2 und 3, oder t ≥ 3 ohne Frage 2. Kippt: sonst.
+- **Ohne Urteil gezeigt, alle Varianten gespeichert:** 1, 3, 5, 10, 40 und 60 Tage halten; Kauf am Tag des Sturzes, drei und fünf Tage danach; Sturz ab 7,5, 15 und 20 %; doppelte Kosten; ohne Vergleich; ohne die fünf besten Trades; Median; je Jahr; kleine gegen große; der mittlere Weg vom zehnten Tag vor bis zum 60. Tag nach dem Sturz.
+- **Was schon bekannt war:** aus Nr. 50 die Rendite geplatzter Deals über das ganze Jahr, dazu zwölf der schlimmsten und zwölf der besten Deals mit Namen. Darunter sind Rent-A-Center und Xcerra, die nach dem Platzen kräftig stiegen, und Sigma Designs, Take-Two und Akorn, die weiter fielen. Die Variante, die nach 10 % Tagesverlust verkauft, war vor 2016 besser und seit 2016 schlechter als Halten. Das spricht seit 2016 für eine Erholung und davor dagegen. Wege nach dem Sturz und Mittelwerte über 20 Tage kennen wir nicht.
+- **Vorwärts:** Fällt das Urteil nicht auf „kippt“, läuft die Regel ab Januar 2027 im Papierdepot mit.
+
 ## Papierdepot (festgeschrieben am 22.12.2026, vor dem ersten Eintrag)
 
 Nr. 41 und Nr. 42 sind die zwei kleinen Vorteile, die nach unseren Tests noch leben. Beide sind dünn, und beide haben wir ausgesucht, nachdem wir ihre Zahlen kannten. Ob sie echt sind, zeigen nur neue Daten. Deshalb laufen sie ab jetzt mit Spielgeld mit, getrennt von den eingefrorenen Fonds. Gerechnet wird in `lab/papier.py`.
