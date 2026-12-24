@@ -146,3 +146,62 @@ def beschreiben() -> dict:
         aus[n] = z
         print(n, z["trades"], z["aktien"], {zn: {v: (round(q["mittel"], 4), round(q["median"], 4), round(q["t"], 2)) for v, q in z[zn].items() if v != "n"} for zn in ("bis2021", "ab2022")}, "sd", round(z["ab2022"]["_iwm"]["sd"], 3), "schlimmste", round(z["ab2022"]["_iwm"]["schlimmste"], 2), z["jahre"], flush=True)
     return {"urteil": "teils", "fassungen": aus}
+
+
+def rueckblick(d: pd.DataFrame, iwm: pd.DataFrame) -> tuple[list[dict], dict]:
+    """Dieselben Einträge, wie sie das Papierdepot geschrieben hätte, nur ohne Leihgebühr. Dazu die Wege der Aktien."""
+    from . import spruenge as s
+
+    d = d.sort_values(["sym", "tag"])
+    m = d["gut"] & (d["luecke"] >= s.LUECKE) & (d["reltag"] >= s.UMSATZ) & (d["umsatz14"] >= s.UMSATZ14) & (d["c"] * d["f"] > s.KURS) & (d["wert"] < s.WERT)
+    x = d[m].sort_values(["tag", "reltag"], ascending=[True, False])
+    je = {k: g.set_index("tag") for k, g in d[d["sym"].isin(set(x["sym"]))].groupby("sym", observed=True)}
+    kurse = pd.DataFrame({"open": iwm["o"], "close": iwm["c"]})
+    liste, wege, offen, fehlt = [], {}, {}, 0
+    for t, g in x.groupby("tag"):
+        offen = {k: b for k, b in offen.items() if b > t}
+        neu = []
+        for z in g.itertuples():
+            if z.sym in offen or len(offen) >= s.PLAETZE:
+                continue
+            q, bis = je[z.sym], s.letzter_tag(t)
+            v = s.verlauf(q.rename(columns={"o": "open", "c": "close"})[["open", "close"]], kurse, t, bis)
+            teil = q.loc[t:bis, "fehler"]
+            if v is None or teil.iloc[-1] != teil.iloc[0]:
+                fehlt += 1
+                continue
+            offen[z.sym] = bis
+            neu.append({"sym": z.sym, "luecke": float(z.luecke), "umsatz": float(z.reltag), "gebuehr": 0.0})
+            wege[str(t.date()), z.sym] = v
+        if neu:
+            liste.append({"tag": str(t.date()), "neu": neu, "nicht": [], "offen": {}})
+    print("Einträge", len(liste), "Trades", len(wege), "wegen Datenfehlern ausgelassen", fehlt, flush=True)
+    return liste, wege
+
+
+def basis_rechnen() -> dict:
+    """Mittel und Schwankung im Rücktest ohne Leihgebühr. Angenommen wird für den Test nur die Hälfte des Mittels seit 2022."""
+    from datetime import datetime, timezone
+
+    from . import spruenge as s
+    from .papier import probe
+
+    d, iwm = alle()
+    liste, wege = rueckblick(d, iwm)
+    x, trades = s.depot(liste, wege, iwm.index[-1])
+    x = x[x.index <= iwm.index[-1]]
+    tr = pd.DataFrame([{**t, "jahr": int(t["signal"][:4])} for t in trades if t["stand"] == "fertig"])
+    seit = x["netto"][x.index >= "2022-01-01"].to_numpy()
+    mu, sigma = float(seit.mean() / 2), float(seit.std(ddof=1))
+    kn = lambda v: {"pro_jahr": float(v.mean() * 252), "schwankung": float(v.std() * 252 ** .5), "sharpe": float(v.mean() / v.std() * 252 ** .5), "t": newey(v, 40)[1], "rueckgang": float((v.cumsum() - v.cumsum().cummax()).min()), "schlimmster_tag": float(v.min())}
+    tn = lambda g: {"trades": int(len(g)), "mittel": float(g["netto"].mean()), "median": float(g["netto"].median()), "gewonnen": float((g["netto"] > 0).mean()), "schlimmster": float(g["netto"].min())}
+    offen = pd.Series(0, x.index)
+    for t in trades:
+        offen[(offen.index > t["signal"]) & (offen.index <= t["bis"])] += 1
+    aus = {"gerechnet": datetime.now(timezone.utc).isoformat(timespec="seconds"), "mu": mu, "sigma": sigma, "anteil": .5, "von": "2022-01-01", "bis": str(x.index[-1].date()), "je_jahr": 252,
+           "vor_leihe": {"seit_2022": kn(x["netto"][x.index >= "2022-01-01"]) | tn(tr[tr["jahr"] >= 2022]), "bis_2021": kn(x["netto"][x.index < "2022-01-01"]) | tn(tr[tr["jahr"] < 2022])},
+           "jahre": {str(j): tn(g) | {"depot": float(x["netto"][x.index.year == j].sum())} for j, g in tr.groupby("jahr")}, "offen_im_schnitt": float(offen[offen.index >= "2022-01-01"].mean()), "voll": float((offen[offen.index >= "2022-01-01"] >= s.PLAETZE).mean()),
+           "probe": probe(seit - seit.mean() + mu, 252, 20), "probe_voll": probe(seit, 252, 20), "schlimmste": tr.nsmallest(8, "netto")[["sym", "signal", "netto"]].to_dict("records")}
+    import json
+    print(json.dumps(aus, indent=1, ensure_ascii=False), flush=True)
+    return aus

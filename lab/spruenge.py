@@ -24,6 +24,7 @@ LUECKE, UMSATZ, UMSATZ14, KURS, WERT = .05, 3.0, 5e5, 5.0, 1e9
 HALTEN, PLAETZE = 20, 20
 KOSTEN, KOSTEN_IWM = 25e-4, 1e-4  # je Weg
 MIN_FREI = 1000  # so viele Aktien müssen zu leihen sein
+MAX_GEBUEHR = 40.0  # Prozent im Jahr. Darüber frisst schon die Gebühr für 28 Tage den angenommenen Vorteil auf
 
 
 # --- Quellen ----------------------------------------------------------------------------------------------------------
@@ -69,7 +70,7 @@ def kleine(volumen: float = 1.4e6, feld: str = "dayvolume") -> dict[str, float]:
     while True:
         r = yf.screen(q, offset=von, size=250, sortField="intradaymarketcap", sortAsc=True)
         z = r.get("quotes", [])
-        aus |= {x["symbol"]: float(x["marketCap"]) for x in z if x.get("quoteType") == "EQUITY" and x.get("marketCap")}
+        aus |= {x["symbol"]: float(x["marketCap"]) for x in z if x.get("quoteType") == "EQUITY" and 0 < (x.get("marketCap") or 0) < WERT}
         von += 250
         if len(z) < 250 or von >= r.get("total", 0):
             return aus
@@ -134,7 +135,7 @@ def eintrag(tag: pd.Timestamp, funde: list[dict], leihe: pd.DataFrame, stand_lis
         l = leihe.loc[s] if s in leihe.index else None
         if l is not None:
             z |= {"gebuehr": round(float(l["gebuehr"]), 2), "frei": None if pd.isna(l["frei"]) else int(l["frei"])}
-        grund = "läuft schon" if s in offen else "nicht zu leihen" if l is None or not l["frei"] >= MIN_FREI else "kein Platz" if len(offen) + len(neu) >= PLAETZE else None
+        grund = "läuft schon" if s in offen else "nicht zu leihen" if l is None or not l["frei"] >= MIN_FREI else "zu teuer" if l["gebuehr"] > MAX_GEBUEHR else "kein Platz" if len(offen) + len(neu) >= PLAETZE else None
         if grund:
             nicht.append(z | {"grund": grund})
         else:
@@ -281,7 +282,7 @@ def bericht(liste: list[dict], x: pd.DataFrame, trades: list[dict], basis: dict,
             "tage": [str(i.date()) for i in x.index], **{f"nav_{k}": [round(float(v), 4) for v in 100 * (1 + x[k].cumsum())] for k in ("kurs", "netto")}, "leihe_summe": float(x["leihe"].sum()) if len(x) else 0.0,
             "beweis": {"llr": llr, "fuellung": (llr / GRENZE + 1) / 2, "stand": stand(llr), "n": int(len(x))}, "trades": trades[::-1],
             "fertig": {"n": len(fertig), "kurs": mitte("kurs", fertig), "leihe": mitte("leihe", fertig), "netto": mitte("netto", fertig), "gewonnen": sum(t["netto"] > 0 for t in fertig)},
-            "gebuehr_median": float(np.median([n["gebuehr"] for n in alle])) if alle else None, "nicht": {g: sum(n["grund"] == g for n in weg) for g in ("nicht zu leihen", "kein Platz", "läuft schon")}, "basis": basis, "grenze": GRENZE}
+            "gebuehr_median": float(np.median([n["gebuehr"] for n in alle])) if alle else None, "nicht": {g: sum(n["grund"] == g for n in weg) for g in ("nicht zu leihen", "zu teuer", "kein Platz", "läuft schon")}, "basis": basis, "grenze": GRENZE}
 
 
 def main(argv: list[str]) -> None:
