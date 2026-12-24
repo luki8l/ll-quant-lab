@@ -58,6 +58,14 @@ def t_tag(x: pd.Series, tag: pd.Series, klein: bool = True) -> float:
 
 
 def rechnen() -> dict:
+    import traceback
+    try:
+        return _rechnen()
+    except Exception:  # noqa: BLE001  sonst geht der Zwischenspeicher verloren und alles lädt neu
+        return {"gegen": 46, "absturz": traceback.format_exc()}
+
+
+def _rechnen() -> dict:
     ko, gr = spiele()
     region = {l: g for g, x in INDEX.items() for l in x}
     r, daten = {}, {}

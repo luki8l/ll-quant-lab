@@ -16,6 +16,8 @@ BLE BTT BKN BYM BTA BBK BAF BFZ BFO BNY BNJ BSE BSD BPS BHV BZM BJZ BPK BKK BMT 
 OIA VTJ VMV VIM VOQ IQI IQT IMT IQM IMS ICS IIC IQC IQN PMF PML PMX PCQ PCK PZC PNF PNI PYN KTF KSM LEO DSM DMF DMB DCF PMM PMO PMG PMN MFM CMU CXE CXH MMU MHF MNP SBI
 MTT MAV MHI AFB FMN FPT NBH NBW NBO MMD VMM VFL VCF RMM RMI RFM MZF MGB BIE MUH PIA CEV EVK SBG
 """.split()
+# Ticker, die heute anderen Firmen gehören (Hinweis der Leitung, über den Namen bei Yahoo geprüft): keine Kommunalanleihen-Fonds.
+FREMD = "NIQ NVX NPT NIO NVC MCA BTA BNY BNJ EVO IQM PMN".split()
 NAMEN: dict[str, dict] = {}
 
 
@@ -28,14 +30,17 @@ def laden(t: str, still: bool = False) -> pd.DataFrame | None:
         return None
     if not frisch(p, 3):
         import yfinance as yf
-        d = None
+        d, meta = None, {}
         for warten in (0, 3):
             time.sleep(warten)
             try:
                 y = yf.Ticker(t)
                 d = y.history(start="1985-01-01", auto_adjust=False, actions=True)
                 if len(d):
-                    meta = {k: str(v) for k, v in (y.history_metadata or {}).items() if k in ("longName", "shortName", "instrumentType", "currency", "fullExchangeName")}
+                    try:
+                        meta = {k: str(v) for k, v in (y.history_metadata or {}).items() if k in ("longName", "shortName", "instrumentType", "currency", "fullExchangeName")}
+                    except Exception:  # noqa: BLE001  offene Fonds haben keine Handelszeiten
+                        meta = {}
                     break
             except Exception as e:  # noqa: BLE001
                 print(f"{t}: {str(e)[:80]}")
@@ -83,6 +88,14 @@ def spanne(d: pd.DataFrame) -> float:
 
 
 def rechnen() -> dict:
+    import traceback
+    try:
+        return _rechnen()
+    except Exception:  # noqa: BLE001  sonst geht der Zwischenspeicher verloren und alles lädt neu
+        return {"gegen": 45, "absturz": traceback.format_exc()}
+
+
+def _rechnen() -> dict:
     kal = laden("^GSPC").index
     kal = kal[kal >= "1986-01-01"]
     roh = {}
@@ -110,6 +123,17 @@ def rechnen() -> dict:
             if n is not None and len(n) > 250:
                 nav[x] = index(n, "TR", kal)
     pos = pd.Series(range(len(kal)), kal)
+    # Eigene Suche nach weiteren Fremden: Wochen-Gleichlauf mit dem Median der übrigen Fonds und Tagesschwankung
+    tag = pd.DataFrame({x: d.TR.reindex(kal) for x, d in roh.items()})
+    wo = lambda q_: q_.fillna(0).rolling(5).sum().iloc[::5]
+    kern = tag[[x for x in roh if x not in FREMD]].median(axis=1)
+    pruef = {}
+    for x in roh:
+        da = tag[x].dropna().index
+        da = kal[(kal >= da[0]) & (kal <= da[-1])]
+        pruef[x] = {"gleichlauf": float(wo(tag[x][da]).corr(wo(kern[da]))), "schwankung": float(tag[x][da].std() * 252 ** .5), "schwankung_median": float(tag.loc[da].std().median() * 252 ** .5)}
+    verdacht = [x for x, a in pruef.items() if x not in FREMD and (a["gleichlauf"] < .25 or a["schwankung"] > 2.5 * a["schwankung_median"])]
+    raus = set(FREMD) | set(verdacht)
 
     def fenster(j: int, m: int) -> tuple[int, int] | None:
         """Kauf: letzter Handelstag vor dem 25. des Vormonats. Verkauf: letzter Handelstag im Monat m."""
@@ -139,7 +163,10 @@ def rechnen() -> dict:
             inf = {x: z_ for x in roh if (z_ := zeile(x, b)) and z_["adv"] >= 100_000}
             if not inf:
                 continue
-            r = tr.iloc[e][list(inf)] / tr.iloc[b][list(inf)] - 1
+            rein = [x for x in inf if x not in raus]
+            if not rein:
+                continue
+            r = tr.iloc[e][rein] / tr.iloc[b][rein] - 1
             v = float(vgl.VWLTX.iloc[e] / vgl.VWLTX.iloc[b] - 1)
             c = float(geld.iloc[e] / geld.iloc[b] - 1)
             monate.append([j, m, len(r), float(r.mean()), float(r.median()), v, c])
@@ -156,12 +183,12 @@ def rechnen() -> dict:
                 ub, ue = d.Volume.reindex([kal[b], kal[e]]).fillna(0)
                 vor = z_["vor"]
                 jv = vor.tail(252)
-                fd[x] = [float(r[x]), float(tr[x].iloc[e] / tr[x].iloc[b + 1] - 1), offen, float(pr[x].iloc[b - 1] / pr[x].iloc[ve] - 1), z_["adv"], z_["tick"], z_["null"],
+                fd[x] = [float(tr[x].iloc[e] / tr[x].iloc[b] - 1), float(tr[x].iloc[e] / tr[x].iloc[b + 1] - 1), offen, float(pr[x].iloc[b - 1] / pr[x].iloc[ve] - 1), z_["adv"], z_["tick"], z_["null"],
                          int(ub > 0), int(ue > 0), spanne(vor.tail(60)), float(jv.Dividends.sum() / jv.Close.iloc[-1]), float(jv.TR.std() * 252 ** .5),
                          float(nav[x].iloc[e] / nav[x].iloc[b] - 1) if x in nav and nav[x].iloc[b] == nav[x].iloc[b] else None, int(d.index[-1] < kal[e])]
             tafel[j] = fd
             # Hebel aus der Vergangenheit: Wochenrenditen der drei Jahre davor gegen VWLTX, mit einer Woche Verzug
-            korb = (tr[list(inf)].iloc[max(0, b - 756):b].pct_change(fill_method=None)).mean(axis=1)
+            korb = (tr[rein].iloc[max(0, b - 756):b].pct_change(fill_method=None)).mean(axis=1)
             w = lambda s: ((1 + s.fillna(0)).cumprod()).iloc[::5].pct_change().dropna()
             y_ = w(korb) - w(geld.iloc[max(0, b - 756):b].pct_change())
             x1 = w(vgl.VWLTX.iloc[max(0, b - 756):b].pct_change()) - w(geld.iloc[max(0, b - 756):b].pct_change())
@@ -172,7 +199,7 @@ def rechnen() -> dict:
                         "cash1": float(geld.iloc[e] / geld.iloc[b + 1] - 1), "beta": float(be[1]), "beta_lag": float(be[1] + be[2]), "schieb": sch,
                         "ver": {k: float(vgl[k].iloc[e] / vgl[k].iloc[b] - 1) for k in vgl if vgl[k].iloc[b] == vgl[k].iloc[b]},
                         # Verlauf über die Tage: Korb und VWLTX, Tag -15 bis +45 um den Kauf
-                        "weg": [round(float((tr.iloc[b + k][list(inf)] / tr.iloc[b][list(inf)]).mean() - 1), 5) for k in range(-15, 46, 5) if b + k < len(kal)],
+                        "weg": [round(float((tr.iloc[b + k][rein] / tr.iloc[b][rein]).mean() - 1), 5) for k in range(-15, 46, 5) if b + k < len(kal)],
                         "wegv": [round(float(vgl.VWLTX.iloc[b + k] / vgl.VWLTX.iloc[b] - 1), 5) for k in range(-15, 46, 5) if b + k < len(kal)]}
     # Autokorrelation der Vergleichsfonds: hinkt der Preis nach?
     ak = {k: {"tag1": float(vgl[k].pct_change(fill_method=None).loc["2008":].autocorr(1)), "tag2": float(vgl[k].pct_change(fill_method=None).loc["2008":].autocorr(2))} for k in vgl}
@@ -183,6 +210,6 @@ def rechnen() -> dict:
                      "adj": float((roh[x]["Adj Close"].pct_change() - roh[x].TR).abs().max())} if x in roh else {"von": None})} for x in MUNI}
     q = pd.DataFrame({j: {"d": v["r"] - .003 - (1.6 * v["vwltx"] - .6 * v["cash"])} for j, v in jahre.items()}).T.d
     q = q[q.index >= 2001]
-    print("roh, ganze Liste:", q.mean(), t(q))
-    return {"gegen": 45, "roh_mittel": float(q.mean()), "roh_t": t(q), "jahre": jahre, "tafel": tafel, "monate": monate, "fonds": fonds, "autokorr": ak, "mub_vorlauf": vorlauf,
+    print("Hauptzahl ohne Fremde und Verdacht:", q.mean(), t(q), "Verdacht:", verdacht)
+    return {"gegen": 45, "mittel": float(q.mean()), "t": t(q), "verdacht": verdacht, "pruef": pruef, "jahre": jahre, "tafel": tafel, "monate": monate, "fonds": fonds, "autokorr": ak, "mub_vorlauf": vorlauf,
             "spalten": ["r", "r_tag_spaeter", "r_offen", "ytd", "adv", "tick", "null", "umsatz_kauf", "umsatz_verkauf", "spanne", "ausschuettung", "schwankung", "nav", "endet"]}
