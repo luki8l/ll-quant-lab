@@ -37,7 +37,8 @@ UVXY SVXY VIXY VIXM VXX VXZ SVIX UVIX VIIX VIIZ XIV TVIX ZIV EVIX XVZ VMAX
 GBTC ETHE BTC ETH BITO IBIT FBTC ARKB BITB HODL BRRR EZBC BTCO BTCW DEFI GBTCX ETHA FETH ETHV ETHW CETH EZET QETH TETH BITW GDLC GSOL BSOL VSOL FSOL SOEZ TSOL GXRP XRPC XRP XRPZ TOXR BITX LTCN BCHG ETCG ZCSH OBTC
 LTC1 GLNK GAVA GSUI GDOG DOGE SOLZ BWOW OWNB MNRS XXRP LCDS HBR LTCC
 CYB BNKU SPY QQQ DIA MDY GRN KRBN UBT TBT TMV TMF
-""".split()) - {"BTC1"}
+NCIQ SOLC TSUI TDOG BAVA VAVX HYPG BHYP MSBT BITA THYP VBNB SUIS CLNK
+""".split())
 
 
 # --- Stufe 1: eine Aktie ---------------------------------------------------------------------------------------------
@@ -313,47 +314,426 @@ def stufe1(nur: list[str] | None = None) -> None:
                 print(round(time.time() - t0), "s", t, flush=True)
 
 
-def rechnen() -> dict:
-    """Erster kleiner Lauf: Kürzel zeigen, wenige Aktien mit Splits durch die ganze Kette, Umsatz roh oder bereinigt."""
-    da = dateien()
-    mc = boersenwerte()
-    syms = sorted((set(mc["symbol"].unique()) & set(da)) - FONDS)
-    print(len(syms), " ".join(syms), flush=True)
-    print("gestrichen", sorted((set(mc["symbol"].unique()) & set(da)) & FONDS), flush=True)
+# --- Stufe 2: Auswertung ---------------------------------------------------------------------------------------------
+
+def nw(x: np.ndarray, lags: int) -> tuple[float, float]:
+    """Mittel und t-Wert nach Newey und West, von Hand mit Bartlett-Gewichten."""
+    x = np.asarray(x, float)
+    x = x[np.isfinite(x)]
+    n = len(x)
+    if n < 30:
+        return (float(x.mean()) if n else float("nan")), float("nan")
+    e = x - x.mean()
+    s = e @ e / n
+    for k in range(1, min(lags, n - 1) + 1):
+        s += 2 * (1 - k / (lags + 1)) * (e[k:] @ e[:-k]) / n
+    return float(x.mean()), float(x.mean() / np.sqrt(s / n)) if s > 0 else float("nan")
+
+
+def tafeln() -> tuple[pd.DataFrame, dict]:
+    """b als lange Tafel mit Zeilennummern t (Tag) und j (Aktie), dazu Matrizen Tage mal Aktien aus a."""
+    nr = sorted(int(p.stem[2:]) for p in ABLAGE.glob("a_*.parquet"))
+    spalten = ["sym", "tag", "o5", "c", "v", "v5", "g", "ok", "kurz", "aussen", "gerade", "bruch"]
+    a = [pd.read_parquet(ABLAGE / f"a_{i:04d}.parquet") for i in nr]
+    a = pd.concat([x[spalten].astype({"sym": str}) for x in a if len(x)], ignore_index=True)
+    a = a[~a["sym"].isin(FONDS)]
+    syms = np.array(sorted(a["sym"].unique()))
+    z = a.groupby("tag").size()
+    alle = z.index[(z >= min(500, len(syms) / 4)) & (z.index <= BIS)]
+    tage = alle[~np.isin(alle.to_numpy().astype("datetime64[D]"), KURZTAGE)]
+    a = a[a["tag"].isin(tage)]
+    t, j = tage.get_indexer(a["tag"]), np.searchsorted(syms, a["sym"].to_numpy(str))
+    m = {"tage": pd.DatetimeIndex(tage), "syms": syms, "halbe": int(len(alle) - len(tage))}
+    for k in ("o5", "c", "v", "v5", "g", "aussen", "gerade", "bruch"):
+        x = np.full((len(tage), len(syms)), np.nan, np.float32)
+        x[t, j] = a[k].to_numpy()
+        m[k] = x
+    ok = np.zeros((len(tage), len(syms)), bool)
+    ok[t, j] = a["ok"].to_numpy(bool)
+    m["ok"] = ok
+    m["da"] = np.isfinite(m["c"])
+    del a
+    b = pd.concat([x.astype({"sym": str}) for i in nr if len(x := pd.read_parquet(ABLAGE / f"b_{i:04d}.parquet"))], ignore_index=True)
+    b = b[~b["sym"].isin(FONDS) & b["tag"].isin(tage)].reset_index(drop=True)
+    b["t"], b["j"] = tage.get_indexer(b["tag"]), np.searchsorted(syms, b["sym"].to_numpy(str))
+    b["jahr"] = b["tag"].dt.year
+    return b, m
+
+
+def auswahl(b: pd.DataFrame, vm: str = "vm", rv: str = "rv", n: int = 20) -> tuple[np.ndarray, np.ndarray]:
+    """(zugelassen, unter den n höchsten) nach den Regeln."""
+    zul = (b["o5"] * b["F"] > 5) & (b["atr"] * b["F"] > .5) & (b[vm] >= 1e6)
+    k = b[zul & (b[rv] >= 1)]
+    r = k.groupby("t")[rv].rank(ascending=False, method="first")
+    oben = np.zeros(len(b), bool)
+    oben[r.index[r <= n]] = True
+    return zul.to_numpy(), oben
+
+
+def depot(x: pd.DataFrame, f: str, bp: float | None, T: int, gebuehr: float = 0) -> tuple[np.ndarray, pd.DataFrame]:
+    """Tagesrendite des Depots und Trades: je Trade ein Zwanzigstel, 1 % davon Risiko, höchstens vierfach. bp: Kosten je Weg in Basispunkten."""
+    y = x[x[f"{f}_ein"].notna()]
+    ein, aus, s, atr, F = (y[k].to_numpy(float) for k in (f"{f}_ein", f"{f}_aus", "s", "atr", "F"))
+    risiko = .1 * atr
+    gewinn = s * (aus - ein)
+    kosten = (bp or 0) * 1e-4 * (ein + aus) + 2 * gebuehr / F  # Gebühr je echte Aktie, in bereinigten Kursen
+    g = np.minimum(.01 * ein / risiko, 4) / 20
+    rendite = g * (gewinn - kosten) / ein
+    tr = pd.DataFrame({"t": y["t"].to_numpy(), "sym": y["sym"].to_numpy(), "jahr": y["jahr"].to_numpy(), "s": s, "R": gewinn / risiko, "Rn": (gewinn - kosten) / risiko, "r": rendite, "g": g, "stopp": y[f"{f}_stopp"].to_numpy(), "docht": np.maximum(y["docht_o"], y["docht_u"]).to_numpy(), "ohne_stopp": s * (y["c"].to_numpy(float) / ein - 1)})
+    return np.bincount(tr["t"], weights=tr["r"], minlength=T), tr
+
+
+def kurz(d: np.ndarray, tr: pd.DataFrame, maske: np.ndarray) -> dict:
+    """Kennzahlen eines Zeitraums."""
+    q = d[maske]
+    z = tr[maske[tr["t"].to_numpy()]]
+    m, t = nw(q, 10)
+    return {"tage": int(len(q)), "trades": int(len(z)), "tag_bp": m * 1e4, "t": t, "sharpe": float(q.mean() / q.std() * 252**.5) if q.std() > 0 else None, "gesamt": float(np.prod(1 + q) - 1),
+            "R_vor": float(z["R"].mean()), "R_nach": float(z["Rn"].mean()), "treffer": float((z["Rn"] > 0).mean()), "stopp": float(z["stopp"].mean()), "gewicht": float(z["g"].mean() * 20)}
+
+
+VARIANTEN = [(r, m, e, w_) for r in ("fuenf", "luecke") for m in (1, -1) for e in ("schluss", "eroeffnung", "tag1", "tag5", "tag20") for w_ in ("beide", "kauf")]
+HALTEN = {"schluss": 0, "eroeffnung": 1, "tag1": 1, "tag5": 5, "tag20": 20}
+vname = lambda v: f"{v[0]}_{'mit' if v[1] > 0 else 'gegen'}_{v[2]}_{v[3]}"
+
+
+def ausgaenge(b: pd.DataFrame, m: dict, fuellen: bool = True) -> dict[str, np.ndarray]:
+    """Rendite je Zeile vom Einstieg 9:36 Uhr bis zu jedem Ausgang. Fehlt der Kurs am Ausgangstag, gilt der letzte gültige Schluss."""
+    T = len(m["tage"])
+    c = pd.DataFrame(np.where(m["ok"], m["c"], np.nan))
+    c = (c.ffill() if fuellen else c).to_numpy()
+    o = np.where(m["ok"], m["o5"], np.nan)
+    t, j, e = b["t"].to_numpy(), b["j"].to_numpy(), b["e576"].to_numpy(float)
+    aus = {}
+    for k, h in HALTEN.items():
+        z = t + h
+        gut = z < T
+        z = np.where(gut, z, 0)
+        p = b["c"].to_numpy(float) if k == "schluss" else c[z, j].astype(float)
+        if k == "eroeffnung":
+            q = o[z, j].astype(float)
+            p = np.where(np.isfinite(q), q, c[t, j]) if fuellen else q
+        aus[k] = np.where(gut, p / e - 1, np.nan)
+    return aus
+
+
+def rettung(b: pd.DataFrame, zul: np.ndarray, oben: np.ndarray, r: dict, T: int, kosten: float = 1e-3, lesart: str = "gegen_schnitt", markt: dict | None = None) -> dict[str, np.ndarray]:
+    """40 Reihen: je Tag Mittel der Trades gegen den Schnitt aller zugelassenen Aktien, nach Kosten. Leer, wenn kein Trade."""
+    t = b["t"].to_numpy()
+    richtung = {"fuenf": b["s"].to_numpy(float), "luecke": np.sign(b["o5"].to_numpy(float) - b["vortag"].to_numpy(float))}
+    reihen = {}
+    schnitt = {}
+    for k, x in r.items():
+        if markt is not None:
+            schnitt[k] = markt[k]
+            continue
+        gut = zul & np.isfinite(x)
+        with np.errstate(all="ignore"):
+            schnitt[k] = np.bincount(t[gut], weights=x[gut], minlength=T) / np.bincount(t[gut], minlength=T)
+    for v in VARIANTEN:
+        s = richtung[v[0]] * v[1]
+        x = r[v[2]]
+        gut = oben & np.isfinite(x) & (s > 0 if v[3] == "kauf" else s != 0)
+        tt, ss = t[gut], s[gut]
+        y = ss * (x[gut] - schnitt[v[2]][tt]) if lesart != "minus_schnitt" else ss * x[gut] - schnitt[v[2]][tt]
+        n = np.bincount(tt, minlength=T)
+        with np.errstate(all="ignore"):
+            reihen[vname(v)] = np.where(n > 0, np.bincount(tt, weights=y, minlength=T) / n - kosten, np.nan)
+    return reihen
+
+
+def lags(name: str) -> int:
+    return max(10, 2 * HALTEN[name.split("_")[2]])
+
+
+def beide_zeiten(reihen: dict, such: np.ndarray, pruef: np.ndarray) -> dict:
+    aus = {}
+    for k, x in reihen.items():
+        a, b = nw(x[such], lags(k)), nw(x[pruef], lags(k))
+        aus[k] = {"such_bp": a[0] * 1e4, "such_t": a[1], "pruef_bp": b[0] * 1e4, "pruef_t": b[1]}
+    return aus
+
+
+def sieger(v: dict) -> str:
+    return max((k for k in v if np.isfinite(v[k]["such_t"])), key=lambda k: v[k]["such_t"])
+
+
+def spy(m: dict) -> dict[str, np.ndarray]:
+    """SPY im selben Zeitraum: Einstieg 9:36 Uhr, dieselben Ausgänge."""
+    p = ABLAGE / "spy.parquet"
+    if not p.exists():
+        k = kerzen(laden("data/stocks/1m/S/SPY.parquet"))
+        voll = pd.DataFrame(k["C"]).ffill(axis=1).to_numpy()
+        pd.DataFrame({"o": k["O"][:, 0], "e": k["O"][:, 6], "c": voll[:, -1]}, index=pd.DatetimeIndex(k["tage"].astype("datetime64[s]"))).to_parquet(p)
+    x = pd.read_parquet(p).reindex(m["tage"])
+    e, c, o = (x[k].to_numpy(float) for k in "eco")
+    v = lambda z, h: np.r_[z[h:], np.full(h, np.nan)] / e - 1
+    return {"schluss": c / e - 1, "eroeffnung": v(o, 1), "tag1": v(c, 1), "tag5": v(c, 5), "tag20": v(c, 20)}
+
+
+def umsatzart(m: dict) -> tuple[np.ndarray, dict]:
+    """Ist der Umsatz roh oder um Splits bereinigt? Vergleich mit dem rohen Tagesschnitt der FINRA je Stichtag (halber Monat).
+    Gibt je Tag und Aktie True, wenn der Umsatz bereinigt ist, und eine Übersicht."""
     si = teile("short_interest", 33, ["settlement", "avg_daily_volume", "symbol"])
     si["settlement"] = pd.to_datetime(si["settlement"])
-    probe = "NVDA TSLA AAPL AMZN GOOGL AVGO CMG MNST FAST CPRT SRE ODFL MLI TTEK NLY HPP IVR ARR CIM AEVA EAF LODE ACET DFDV TENX GE C NFLX PANW ORLY WMT LRCX ANET SHOP GME AMC AAL SIRI LCID SPCE CLOV TLRY PLUG FCEL WKHS XOM KO".split()
-    for s in probe:
-        if s not in da or s not in set(syms):
-            print(s, "fehlt")
+    si = si[si["symbol"].isin(m["syms"]) & (si["avg_daily_volume"] > 0)].drop_duplicates(["settlement", "symbol"])
+    stich = np.sort(si["settlement"].unique())
+    adv = si.pivot(index="settlement", columns="symbol", values="avg_daily_volume").reindex(columns=m["syms"]).to_numpy(float)
+    tage = m["tage"].to_numpy()
+    T, S = m["v"].shape
+    art = np.full((T, S), np.nan, np.float32)  # 1 bereinigt, 0 roh, leer unbekannt
+    grund = np.full((len(stich), S), np.nan)
+    hoehe = []
+    for i in range(1, len(stich)):
+        z = np.flatnonzero((tage > stich[i - 1]) & (tage <= stich[i]))
+        if len(z) < 5:
             continue
-        x = mc[mc["symbol"] == s].set_index("date")
-        t0 = time.time()
-        d = laden(da[s])
-        t1 = time.time()
-        a, b = aktie(s, d, x["close"], x["market_cap"])
-        t2 = time.time()
-        a = a.set_index("tag")
-        z = a[a["ok"]]
-        seg = (z["g"].diff().abs() > .15).cumsum()
-        y = si[si["symbol"] == s].drop_duplicates("settlement").set_index("settlement")["avg_daily_volume"].sort_index()
-        # mittlerer Umsatz der Minuten im Zeitraum zwischen zwei Stichtagen gegen den rohen Durchschnitt der FINRA
-        kap = {}
-        for v, e in zip(y.index[:-1], y.index[1:]):
-            q = a["v"][(a.index > v) & (a.index <= e)]
-            if len(q) >= 5 and y[e] > 0:
-                kap[e] = float(q.mean() / y[e])
-        kap = pd.Series(kap, dtype=float)
-        teile_ = []
-        for n, g in z.groupby(seg):
-            kk = kap[(kap.index >= g.index[0]) & (kap.index <= g.index[-1])] if len(kap) else kap
-            teile_.append((str(g.index[0].date()), round(float(np.exp(g["g"].median())), 4), "Umsatz/FINRA", round(float(kk.median()), 3) if len(kk) else None, "gerade", round(float(g["gerade"].mean()), 2), "Bruch", round(float(g["bruch"].mean()), 2), "aussen", round(float(g["aussen"].mean()))))
-        print(s, len(d), str(d["volume"].dtype), "Tage", len(a), "ungültig", int((~a["ok"] & ~a["kurz"]).sum()), "Zeilen b", len(b), f"{t1 - t0:.1f}s {t2 - t1:.1f}s", teile_[:12], flush=True)
-    return {"probe": True}
+        with np.errstate(all="ignore"):
+            import warnings
+            warnings.simplefilter("ignore", RuntimeWarning)
+            y = np.log(np.nanmean(np.where(m["da"][z], m["v"][z], np.nan), axis=0) / adv[i])
+            x = np.nanmedian(np.where(m["ok"][z], m["g"][z], np.nan), axis=0)
+        ohne = np.abs(x) < .05
+        grund[i] = np.where(ohne, y, np.nan)
+        # bereinigt: y - x sieht aus wie bei Aktien ohne Split (0,3 bis 1,05), roh: y selbst
+        passt = lambda q: np.maximum(np.maximum(np.log(.28) - q, q - np.log(1.1)), 0)
+        mit = np.abs(x) >= .3
+        a, b_ = passt(y - x), passt(y)
+        klar = mit & (np.abs(a - b_) > .1)
+        e = np.where(klar, (a < b_).astype(float), np.nan)
+        art[z] = e[None, :]
+        hoehe.append({"tag": str(stich[i])[:10], "ohne_split": float(np.nanmedian(np.exp(y[ohne]))), "anteil_hoch": float(np.nanmean(np.exp(y[ohne]) > .7)), "bereinigt_vor": float(np.nanmean(e[x > .3])), "bereinigt_rueck": float(np.nanmean(e[x < -.3])), "n_vor": int(np.isfinite(e[x > .3]).sum()), "n_rueck": int(np.isfinite(e[x < -.3]).sum())})
+    return art, {"verlauf": hoehe}
 
 
-if __name__ == "__main__":
+def fenster14(m: dict, einheit: np.ndarray, zeilen: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+    """vm und rv neu gerechnet. einheit: Umrechnung des Umsatzes je Tag in heutige Aktien (Faktor F, wenn roh, 1, wenn schon bereinigt)."""
+    T, S = m["v"].shape
+    vm, rv = np.full((T, S), np.nan, np.float32), np.full((T, S), np.nan, np.float32)
+    F = np.exp(m["g"].astype(float))
+    for j in range(S):
+        q = np.flatnonzero(m["ok"][:, j])
+        if len(q) < 16:
+            continue
+        v, v5 = m["v"][q, j].astype(float) * einheit[q, j], m["v5"][q, j].astype(float) * einheit[q, j]
+        with np.errstate(all="ignore"):
+            vm[q, j], rv[q, j] = mittel14(v) / F[q, j], v5 / mittel14(v5)
+    t, j = zeilen["t"].to_numpy(), zeilen["j"].to_numpy()
+    return vm[t, j], rv[t, j]
+
+
+def jahre(x: np.ndarray, tage: pd.DatetimeIndex, l: int) -> dict:
+    aus = {}
+    for y in sorted(set(tage.year)):
+        m_, t = nw(x[tage.year == y], l)
+        aus[str(y)] = [m_ * 1e4, t]
+    return aus
+
+
+def blockwurf(x: np.ndarray, block: int, n: int = 4000) -> float:
+    """Anteil der Block-Stichproben, deren Mittel über null liegt."""
+    x = x[np.isfinite(x)]
+    rng = np.random.default_rng(49)
+    k = int(np.ceil(len(x) / block))
+    anf = rng.integers(0, len(x) - block + 1, (n, k))
+    s = np.r_[0, np.cumsum(x)]
+    return float(((s[anf + block] - s[anf]).sum(axis=1) > 0).mean())
+
+
+def kalenderzeit(b: pd.DataFrame, m: dict, zul: np.ndarray, oben: np.ndarray, v: str, kosten: float = 1e-3) -> np.ndarray:
+    """Dieselbe Variante ohne Überlappung: Jeden Tag laufen h Teildepots, gemessen wird die Tagesrendite aller zusammen gegen den Schnitt."""
+    r, mit, e, w_ = v.split("_")
+    h = HALTEN[e]
+    T, S = m["c"].shape
+    c = pd.DataFrame(np.where(m["ok"], m["c"], np.nan)).ffill().to_numpy(float)
+    with np.errstate(all="ignore"):
+        tagesr = np.nan_to_num(np.vstack([np.full(S, np.nan), c[1:] / c[:-1] - 1]))
+    s = (b["s"].to_numpy(float) if r == "fuenf" else np.sign(b["o5"].to_numpy(float) - b["vortag"].to_numpy(float))) * (1 if mit == "mit" else -1)
+    ein = b["c"].to_numpy(float) / b["e576"].to_numpy(float) - 1
+    t, j = b["t"].to_numpy(), b["j"].to_numpy()
+    gz, gt = zul & np.isfinite(ein), oben & np.isfinite(ein) & (s > 0 if w_ == "kauf" else s != 0)
+    summe, anz = np.zeros(T), np.zeros(T)
+    oz, ot = np.argsort(t[gz], kind="stable"), np.argsort(t[gt], kind="stable")
+    zj, zt, ze = j[gz][oz], t[gz][oz], ein[gz][oz]
+    tj, tt, te, ts = j[gt][ot], t[gt][ot], ein[gt][ot], s[gt][ot]
+    for d in range(T):
+        a0, a1 = np.searchsorted(zt, [d, d + 1])
+        b0, b1 = np.searchsorted(tt, [d, d + 1])
+        if a1 == a0 or b1 == b0 or d + h >= T:
+            continue
+        jz, jt, st = zj[a0:a1], tj[b0:b1], ts[b0:b1]
+        # Kauf und Halten je Teildepot, Wert der Positionen wächst mit
+        rz, rt = 1 + ze[a0:a1], 1 + te[b0:b1]
+        summe[d] += (st * ((rt - 1) - (rz - 1).mean())).mean() - kosten / 2
+        anz[d] += 1
+        for k in range(d + 1, d + h + 1):
+            nz, nt = rz * (1 + tagesr[k, jz]), rt * (1 + tagesr[k, jt])
+            summe[k] += (st * ((nt - rt) - (nz - rz).mean())).mean() - (kosten / 2 if k == d + h else 0)
+            anz[k] += 1
+            rz, rt = nz, nt
+    return np.where(anz > 0, summe / (h + 1), np.nan)
+
+
+def auswerten() -> dict:
+    b, m = tafeln()
+    tage, T = m["tage"], len(m["tage"])
+    print("Tage", T, "halbe raus", m["halbe"], "Aktien", len(m["syms"]), "Zeilen", len(b), flush=True)
+    alt, neu = (tage >= "2016-01-01") & (tage < "2024-01-01"), tage >= "2024-01-01"
+    such, pruef = tage < "2022-01-01", tage >= "2022-01-01"
+    zul, oben = auswahl(b)
+    n_zul, n_oben = np.bincount(b["t"][zul], minlength=T), np.bincount(b["t"][oben], minlength=T)
+    start = int(np.argmax(n_oben > 0))
+    alt, such = alt & (np.arange(T) >= start), such & (np.arange(T) >= start)
+    x = b[oben]
+    aus: dict = {"daten": {"aktien": len(m["syms"]), "tage": T, "erster": str(tage[start].date()), "letzter": str(tage[-1].date()), "zugelassen_je_jahr": {str(y): float(n_zul[tage.year == y].mean()) for y in sorted(set(tage.year))}, "unter20_tage": int((n_oben[start:] < 20).sum()),
+                            "rv_mittel_top20": {str(y): float(z.median()) for y, z in x.groupby("jahr")["rv"]}, "ohne_9_36": int(x["e576"].isna().sum())}}
+    # --- Frage 1
+    f1: dict = {}
+    for f in FASSUNGEN:
+        for bp in (0, 1, 2, 5, 10):
+            d, tr = depot(x, f, bp, T)
+            f1[f"{f}_{bp}"] = {"paperzeit": kurz(d, tr, alt), "danach": kurz(d, tr, neu)}
+        d, tr = depot(x, f, 0, T, .0035)
+        f1[f"{f}_gebuehr"] = {"paperzeit": kurz(d, tr, alt), "danach": kurz(d, tr, neu)}
+    aus["frage1"] = f1
+    d, tr = depot(x, "sauber", 5, T)
+    d0, tr0 = depot(x, "sauber", 0, T)
+    aus["frage1_jahre_5bp"], aus["frage1_jahre_0bp"] = jahre(np.where(np.arange(T) >= start, d, np.nan), tage, 10), jahre(np.where(np.arange(T) >= start, d0, np.nan), tage, 10)
+    aus["frage1_R_jahre"] = {str(y): [float(z["R"].mean()), float(z["Rn"].mean()), float(z["R"].median()), int(len(z))] for y, z in tr.groupby("jahr")}
+    aus["frage1_seiten"] = {k: {z: [float(q["R"].mean()), float(q["Rn"].mean()), int(len(q))] for z, q in (("paperzeit", h[alt[h["t"]]]), ("danach", h[neu[h["t"]]]))} for k, h in (("kauf", tr[tr["s"] > 0]), ("leer", tr[tr["s"] < 0]))}
+    # Ohne die extremsten Trades und ohne Kerzen mit unmöglichem Docht
+    ex: dict = {}
+    for name, ma in (("paperzeit", alt), ("danach", neu)):
+        q = tr0[ma[tr0["t"].to_numpy()]].merge(tr[["t", "sym", "Rn", "r"]], on=["t", "sym"], suffixes=("", "_5"))
+        weg = q["R"].abs() >= q["R"].abs().quantile(.999)
+        doc = q["docht"] > 1
+        k = q[~weg]
+        tagw = lambda z: nw(np.bincount(z["t"], weights=z["r_5"], minlength=T)[ma], 10)
+        ex[name] = {"R_alle": float(q["R"].mean()), "R_median": float(q["R"].median()), "R_ohne_01": float(k["R"].mean()), "Rn_ohne_01": float(k["Rn_5"].mean()), "tag_bp_t_ohne_01": [tagw(k)[0] * 1e4, tagw(k)[1]], "R_ohne_docht": float(q["R"][~doc].mean()), "Rn_ohne_docht": float(q["Rn_5"][~doc].mean()), "docht_trades": int(doc.sum()),
+                    "R_groesste": [[r.sym, str(tage[r.t].date()), round(float(r.R), 1)] for r in q.reindex(q["R"].abs().sort_values(ascending=False).index).head(12).itertuples()], "ohne_beste_10_tage_bp": float(np.sort(d[ma])[:-10].mean() * 1e4)}
+    aus["frage1_extrem"] = ex
+    # Eichung an echten Kerzen mit gewürfelten Vorzeichen
+    aus["eichung_echt"] = {f: {z: [float(x[f"wurf_{f}"][ma[x["t"]]].mean()), float(x[f"wurf_{f}"][ma[x["t"]]].std() / np.sqrt(x[f"wurf_{f}"][ma[x["t"]]].notna().sum()))] for z, ma in (("paperzeit", alt), ("danach", neu))} for f in FASSUNGEN}
+    aus["eichung_jahre"] = {str(y): float(z.mean()) for y, z in x.groupby("jahr")["wurf_sauber"]}
+    # Nach relativem Umsatz, alle zugelassenen
+    q = b[zul]
+    _, tq = depot(q, "sauber", 5, T)
+    tq["rv"] = q.loc[q["sauber_ein"].notna(), "rv"].to_numpy()
+    aus["nach_rv"] = {str(k): [float(z["R"].mean()), float(z["Rn"].mean()), int(len(z))] for k, z in tq.groupby(pd.cut(tq["rv"], [0, .5, 1, 1.5, 2, 3, 5, 10, 20, 1e9]), observed=True)}
+    aus["ohne_stopp"] = {z: [float(tr0["ohne_stopp"][ma[tr0["t"]]].mean() * 1e4), nw(np.where(np.bincount(tr0["t"], minlength=T) > 0, np.bincount(tr0["t"], weights=tr0["ohne_stopp"], minlength=T) / np.maximum(np.bincount(tr0["t"], minlength=T), 1), np.nan)[ma], 10)[1]] for z, ma in (("paperzeit", alt), ("danach", neu))}
+    # --- Frage 2
+    r = ausgaenge(b, m)
+    markt = spy(m)
+    reihen = rettung(b, zul, oben, r, T)
+    v40 = beide_zeiten(reihen, such, pruef)
+    s = sieger(v40)
+    aus["varianten"], aus["sieger"], aus["sieger_werte"] = v40, s, v40[s]
+    zaehl = lambda v: {"pruef_t2": int(sum(z["pruef_bp"] > 0 and z["pruef_t"] >= 2 for z in v.values())), "pruef_plus": int(sum(z["pruef_bp"] > 0 for z in v.values())), "such_t2": int(sum(z["such_bp"] > 0 and z["such_t"] >= 2 for z in v.values())), "pruef_minus_t2": int(sum(z["pruef_t"] <= -2 for z in v.values()))}
+    aus["zaehlung"] = zaehl(v40)
+    aus["rangliste"] = [[k, round(v40[k]["such_t"], 2), round(v40[k]["pruef_bp"], 1), round(v40[k]["pruef_t"], 2)] for k in sorted(v40, key=lambda k: -v40[k]["such_t"])[:10]]
+    h = s.split("_")[2]
+    gz = r[h]
+    L = lags(s)
+    z = reihen[s]
+    si: dict = {"jahre": jahre(np.where(np.arange(T) >= start, z, np.nan), tage, L), "n_tage": [int(np.isfinite(z[such]).sum()), int(np.isfinite(z[pruef]).sum())]}
+    si["t_lags"] = {str(l): [nw(z[such], l)[1], nw(z[pruef], l)[1]] for l in (0, 5, 10, 20, 40, 60, 80)}
+    bl = max(2 * HALTEN[h], 10)
+    si["block_anteil_ueber_null"] = [blockwurf(z[such], bl), blockwurf(z[pruef], bl)]
+    if HALTEN[h] > 1:
+        si["ohne_ueberlappung"] = {n_: [float(np.mean([nw(z[ma][k::HALTEN[h]], 0)[1] for k in range(HALTEN[h])])), float(np.min([nw(z[ma][k::HALTEN[h]], 0)[1] for k in range(HALTEN[h])])), float(np.max([nw(z[ma][k::HALTEN[h]], 0)[1] for k in range(HALTEN[h])]))] for n_, ma in (("such", such), ("pruef", pruef))}
+    if h != "eroeffnung":
+        kz = kalenderzeit(b, m, zul, oben, s)
+        si["kalenderzeit"] = {n_: [nw(kz[ma], 10)[0] * 1e4, nw(kz[ma], 10)[1], nw(kz[ma], 10)[0] * 252] for n_, ma in (("such", such), ("pruef", pruef))}
+    # Andere Lesarten und Vergleiche
+    ander = lambda rr, name=s: [nw(rr[name][such], L)[0] * 1e4, nw(rr[name][such], L)[1], nw(rr[name][pruef], L)[0] * 1e4, nw(rr[name][pruef], L)[1]]
+    si["gegen_spy"] = ander(rettung(b, zul, oben, r, T, markt=markt))
+    si["ohne_vergleich"] = ander(rettung(b, zul, oben, r, T, markt={k: np.zeros(T) for k in r}))
+    for l_ in ("minus_schnitt",):
+        w2 = beide_zeiten(rettung(b, zul, oben, r, T, lesart=l_), such, pruef)
+        si["lesart_minus_schnitt"] = {"sieger": sieger(w2), "werte": w2[sieger(w2)], "gleicher": w2[s], "zaehlung": zaehl(w2)}
+    r_leer = ausgaenge(b, m, fuellen=False)
+    si["ohne_auffuellen"] = ander(rettung(b, zul, oben, r_leer, T))
+    si["ohne_kosten"] = ander(rettung(b, zul, oben, r, T, kosten=0))
+    # Extreme Trades, kleine Aktien, Preis, Ausfälle
+    ri = (b["s"].to_numpy(float) if s.startswith("fuenf") else np.sign(b["o5"].to_numpy(float) - b["vortag"].to_numpy(float))) * (1 if "_mit_" in s else -1)
+    nimmt = oben & np.isfinite(gz) & (ri > 0 if s.endswith("kauf") else ri != 0)
+    grenze = np.quantile(np.abs(gz[nimmt]), .999)
+    si["ohne_01_extrem"] = ander(rettung(b, zul, oben & ~(np.abs(gz) >= grenze), r, T))
+    si["gekappt_01"] = ander(rettung(b, zul, oben, {h: np.clip(gz, -grenze, grenze)} | {k: v for k, v in r.items() if k != h}, T))
+    si["extreme"] = [[b["sym"].iat[i], str(b["tag"].iat[i].date()), round(float(gz[i]), 2), int(ri[i])] for i in np.flatnonzero(nimmt)[np.argsort(-np.abs(gz[nimmt]))[:15]]]
+    wert = b["wert"].to_numpy(float)
+    si["boersenwert"] = {n_: ander(rettung(b, zul, oben & (wert >= u) & (wert < o_), r, T)) + [int((nimmt & (wert >= u) & (wert < o_)).sum())] for n_, u, o_ in (("unter_1_mrd", 0, 1e9), ("1_bis_5", 1e9, 5e9), ("5_bis_20", 5e9, 2e10), ("ueber_20", 2e10, 1e15))}
+    preis = (b["o5"] * b["F"]).to_numpy(float)
+    si["preis"] = {n_: ander(rettung(b, zul, oben & (preis >= u) & (preis < o_), r, T)) for n_, u, o_ in (("5_bis_10", 0, 10), ("10_bis_50", 10, 50), ("ueber_50", 50, 1e9))}
+    y = (ri * gz)[nimmt]
+    tp = pruef[b["t"].to_numpy()[nimmt]]
+    ueber = v40[s]["pruef_bp"] / 1e4
+    si["trades"] = [int((~tp).sum()), int(tp.sum())]
+    si["trade_mittel_median"] = [float(np.mean(y[tp])), float(np.median(y[tp]))]
+    si["ausfall_noetig"] = {"bei_minus_50": ueber / (.5 + ueber) if ueber > 0 else None, "bei_minus_90": ueber / (.9 + ueber) if ueber > 0 else None}
+    letzter = np.where(m["ok"].any(axis=0), T - 1 - m["ok"][::-1].argmax(axis=0), 0)
+    si["verschwunden"] = {"aktien": int((letzter < T - 25).sum()), "trades": int((letzter[b["j"].to_numpy()[nimmt]] < T - 25).sum())}
+    aus["sieger_gegenproben"] = si
+    # --- Splits und Umsatzart
+    aus["splits"] = splitprobe(b, m, zul, oben, r, such, pruef, alt, neu, s)
+    # Weg der 20 nach dem Einstieg
+    xx = x[x["e576"].notna()]
+    weg = {str(k): (xx[f"w{k}"] / xx["e576"] - 1) for k in MARKEN} | {"960": xx["c"] / xx["e576"] - 1}
+    aus["weg"] = {n_: {k: [float(z[ma[xx["t"]]].mean() * 1e4), float((z * xx["s"])[ma[xx["t"]]].mean() * 1e4)] for k, z in weg.items()} for n_, ma in (("such", such), ("pruef", pruef))}
+    return aus
+
+
+def splitprobe(b, m, zul, oben, r, such, pruef, alt, neu, s) -> dict:
+    """Stehen Aktien nach einem Split zu Unrecht unter den 20? Und was ändert es, den Umsatz richtig umzurechnen?"""
+    T = len(m["tage"])
+    aus: dict = {}
+    nah = (b["seit_split"] <= 13).to_numpy()
+    aus["anteil_top20_nach_split"] = float(nah[oben].mean())
+    aus["anteil_zugelassen_nach_split"] = float(nah[zul].mean())
+    vorw, rueck = nah & (b["splitgroesse"] < 0).to_numpy(), nah & (b["splitgroesse"] > 0).to_numpy()
+    aus["top20_nach_vorwaerts"], aus["top20_nach_rueckwaerts"] = int((vorw & oben).sum()), int((rueck & oben).sum())
+    aus["zugelassen_nach_vorwaerts"], aus["zugelassen_nach_rueckwaerts"] = int((vorw & zul).sum()), int((rueck & zul).sum())
+    tag = b["seit_split"].to_numpy()
+    aus["rv_median_nach_rueckwaerts"] = {str(k): [round(float(b["rv"][zul & rueck_ & (tag >= u) & (tag <= o)].median()), 2), round(float(b["rv_ohne"][zul & rueck_ & (tag >= u) & (tag <= o)].median()), 2)] for rueck_ in [(b["splitgroesse"] > 0).to_numpy()] for k, u, o in (("0", 0, 0), ("1-5", 1, 5), ("6-13", 6, 13), ("14-30", 14, 30))}
+    aus["rv_median_nach_vorwaerts"] = {str(k): [round(float(b["rv"][zul & v_ & (tag >= u) & (tag <= o)].median()), 2), round(float(b["rv_ohne"][zul & v_ & (tag >= u) & (tag <= o)].median()), 2)] for v_ in [(b["splitgroesse"] < 0).to_numpy()] for k, u, o in (("0", 0, 0), ("1-5", 1, 5), ("6-13", 6, 13), ("14-30", 14, 30))}
+    art, bericht = umsatzart(m)
+    v = pd.DataFrame(bericht["verlauf"])
+    v["jahr"] = v["tag"].str[:4]
+    aus["umsatz_gegen_finra"] = {j: {k: round(float(z[k].mean()), 3) for k in ("ohne_split", "anteil_hoch", "bereinigt_vor", "bereinigt_rueck", "n_vor", "n_rueck")} for j, z in v.groupby("jahr")}
+    # Umrechnung je Tag: bekannt aus dem Vergleich, sonst nächster bekannter Tag derselben Aktie, vor dem ersten FINRA-Stichtag bereinigt
+    a = pd.DataFrame(art)
+    a = a.ffill().bfill().fillna(1.0).to_numpy()
+    F = np.exp(m["g"].astype(float))
+    einheit = np.where(a > .5, 1.0, F)
+    b = b.copy()
+    b["vm_k"], b["rv_k"] = fenster14(m, einheit, b)
+    b["vm_r"], b["rv_r"] = fenster14(m, F, b)
+    aus["selbsttest_roh"] = [float(np.nanmax(np.abs(b["rv_r"] / b["rv"] - 1))), float(np.nanmax(np.abs(b["vm_r"] / b["vm"] - 1)))]
+    zk, ok = auswahl(b, "vm_k", "rv_k")
+    aus["zugelassen_anders"] = {"nur_regel": int((zul & ~zk).sum()), "nur_richtig": int((zk & ~zul).sum()), "beide": int((zul & zk).sum())}
+    aus["top20_gleich"] = {str(j): float((oben & ok & (b["jahr"] == j)).sum() / max((oben & (b["jahr"] == j)).sum(), 1)) for j in sorted(b["jahr"].unique())}
+    erg: dict = {}
+    for n_, z_, o_ in (("umsatz_richtig", zk, ok), ("ohne_split_tage", zul & ~nah, None)):
+        if o_ is None:
+            c = b.copy()
+            c.loc[nah, "vm"] = 0
+            z_, o_ = auswahl(c)
+        q = b[o_]
+        zeile = {}
+        for bp in (0, 5):
+            d, tr = depot(q, "sauber", bp, T)
+            zeile[f"sauber_{bp}"] = {"paperzeit": kurz(d, tr, alt), "danach": kurz(d, tr, neu)}
+        w40 = beide_zeiten(rettung(b, z_, o_, r, T), such, pruef)
+        zeile |= {"sieger": sieger(w40), "sieger_werte": w40[sieger(w40)], "alter_sieger": w40[s], "pruef_t2": [k for k, z in w40.items() if z["pruef_bp"] > 0 and z["pruef_t"] >= 2]}
+        erg[n_] = zeile
+    aus["ergebnis"] = erg
+    return aus
+
+
+def rechnen() -> dict:
+    stufe1()
     try:
-        print(rechnen())
-    except Exception:  # noqa: BLE001
+        return auswerten()
+    except Exception as e:  # noqa: BLE001 - Ablage soll auch dann gespeichert werden
         traceback.print_exc()
+        return {"fehler": f"{type(e).__name__}: {e}"}
