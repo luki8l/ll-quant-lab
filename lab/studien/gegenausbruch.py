@@ -98,7 +98,7 @@ def erste(b: np.ndarray) -> np.ndarray:
     return np.where(b.any(axis=1), b.argmax(axis=1), 999)
 
 
-def handel(O, H, L, C, s, marke_h, marke_l, atr, beruehrt: bool = False) -> dict[str, np.ndarray]:
+def handel(O, H, L, C, s, marke_h, marke_l, atr, beruehrt: bool = False, tol=0.0) -> dict[str, np.ndarray]:
     """Ausbruch nach den ersten fünf Minuten in drei Fassungen. Leerverkäufe werden gespiegelt und als Käufe gerechnet."""
     n = len(s)
     v = s[:, None]
@@ -111,7 +111,7 @@ def handel(O, H, L, C, s, marke_h, marke_l, atr, beruehrt: bool = False) -> dict
     letzter = np.where(da.any(axis=1), 389 - da[:, ::-1].argmax(axis=1), 0)
     ende = c[zeile, letzter]
     with np.errstate(invalid="ignore"):
-        aus_j = erste(((h >= marke[:, None]) if beruehrt else (h > marke[:, None])) & (j >= 5))
+        aus_j = erste(((h >= (marke - tol)[:, None]) if beruehrt else (h > marke[:, None])) & (j >= 5))
     ok = (s != 0) & (aus_j < 999) & np.isfinite(atr) & (atr > 0)
     ja = np.where(ok, aus_j, 0)
     aus = {"ausbruch_m": np.where(ok, ja + 570, np.nan)}
