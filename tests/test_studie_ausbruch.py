@@ -126,12 +126,21 @@ def test_sauber_steigt_eine_minute_spaeter_ein():
     assert x[4:] == (99.5, 98.5)
 
 
-def test_gespiegelt_behaelt_kerzen():
+def test_zufallstag_hat_echte_schwankung_und_keinen_vorteil():
     d = minuten(1, 3)
-    o, h, l, c = (d[x].to_numpy() for x in ("open", "high", "low", "close"))
-    alle_kopf = type("G", (), {"random": lambda self, n: np.zeros(n)})()
-    for a_, b_ in zip(a.gespiegelt(o[5:], h[5:], l[5:], c[5:], c[4], alle_kopf), (o[5:], h[5:], l[5:], c[5:])):
-        assert np.allclose(a_, b_)
-    O, H, L, C = a.gespiegelt(o[5:], h[5:], l[5:], c[5:], c[4], np.random.default_rng(1))
-    assert (H >= np.maximum(O, C) - 1e-9).all() and (L <= np.minimum(O, C) + 1e-9).all()
-    assert np.allclose(np.log(H / L), np.log(h[5:] / l[5:]))
+    h, l = d["high"].to_numpy()[5:], d["low"].to_numpy()[5:]
+    g, weit, ende = np.random.default_rng(0), [], []
+    for _ in range(400):
+        p, (o, H, L, c) = a.zufallstag(h, l, 100.0, g)
+        assert (H >= np.maximum(o, c)).all() and (L <= np.minimum(o, c)).all() and p.shape == (385, 60)
+        weit.append(np.mean(np.log(H / L) ** 2)), ende.append(p[-1, -1])
+    assert abs(np.mean(weit) / np.mean(np.log(h / l) ** 2) - 1) < .03
+    assert abs(np.mean(ende) - 100) < 4 * np.std(ende) / 20
+
+
+def test_wahrheit_nimmt_den_echten_kurs():
+    p = np.array([[99.0, 99.5, 100.2], [100.5, 99.1, 98.0]])
+    assert a.wahrheit(p, 1, 100, 10) == (100.2, 99.1)
+    e, r = a.wahrheit(p, 1, 200, 10)
+    assert e != e and r != r
+    assert a.wahrheit(p, -1, 99.2, 10) == (99.0, 100.2)
