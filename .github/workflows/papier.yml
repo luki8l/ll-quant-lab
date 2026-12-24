@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["lab/papier.py", ".github/workflows/papier.yml"]
+    paths: ["lab/papier.py", "lab/spruenge.py", ".github/workflows/papier.yml"]
 
 permissions:
   contents: write
@@ -50,4 +50,30 @@ jobs:
           git add app/public/papier.json
           git diff --cached --quiet && exit 0
           git -c user.name="lab-bot" -c user.email="lab-bot@users.noreply.github.com" commit -m "Papierdepot, Stand $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 10; done; exit 1
+      # Teil 3, kleine Aktien nach einem Sprung. Läuft auch dann, wenn oben etwas fehlschlug, und kann Teil 1 und 2 nicht mehr stören.
+      - name: Teil 3, Eintrag schreiben
+        if: ${{ !cancelled() }}
+        run: |
+          git pull -q --rebase --autostash || true
+          python -m pytest -q tests/test_spruenge.py
+          python -m lab.spruenge ${{ github.event.schedule == '40 3 * * 1-6' && '--ersatz' || '' }}
+      - name: Teil 3, Eintrag sichern
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "lab-bot"
+          git config user.email "lab-bot@users.noreply.github.com"
+          git add papier/spruenge
+          git diff --cached --quiet && exit 0
+          [ -z "$(git diff --cached --diff-filter=MD --name-only -- papier)" ] || { echo "Einträge würden verändert, Abbruch"; exit 1; }
+          git commit -m "Papierdepot Teil 3, Eintrag $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 10; done; exit 1
+      - name: Teil 3, rechnen und sichern
+        if: ${{ !cancelled() }}
+        run: |
+          python -m lab.spruenge --rechnen
+          git add papier/spruenge app/public/spruenge.json
+          git diff --cached --quiet && exit 0
+          [ -z "$(git diff --cached --diff-filter=MD --name-only -- papier)" ] || { echo "Einträge würden verändert, Abbruch"; exit 1; }
+          git -c user.name="lab-bot" -c user.email="lab-bot@users.noreply.github.com" commit -m "Papierdepot Teil 3, Stand $(date -u +%F)"
           for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 10; done; exit 1

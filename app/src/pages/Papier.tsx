@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { day, num, pct } from '../lib/fmt'
 import { BLAU, GELB, Glaeser, GRUEN, Wahl, Zahlen } from '../parts/Bilder'
+import { Spruenge } from '../parts/Spruenge'
 
 /** Papierdepot: zwei kleine Vorteile laufen vorwärts mit. Alles kommt aus papier.json, das der tägliche Lauf schreibt. */
 type Teil = 'ibs' | 'monatsende' | 'zusammen'
@@ -41,7 +42,7 @@ function Inhalt({ d }: { d: Daten }) {
         <div className="two">
           <div>
             <h1>Hält die Edge auch morgen?</h1>
-            <p className="lead">Zwei kleine Vorteile haben unsere Tests überlebt: Aktien-ETFs kaufen, die kurz vor Schluss ganz unten stehen, und US-Staatsanleihen nur in den letzten drei Tagen des Monats halten. Ausgesucht haben wir sie, nachdem wir ihre Zahlen kannten. Deshalb laufen sie jetzt mit Spielgeld weiter, und jede Entscheidung wird eingefroren, bevor das Ergebnis bekannt ist.</p>
+            <p className="lead">Zwei kleine Vorteile haben unsere Tests überlebt: Aktien-ETFs kaufen, die kurz vor Schluss ganz unten stehen, und US-Staatsanleihen nur in den letzten drei Tagen des Monats halten. Ausgesucht haben wir sie, nachdem wir ihre Zahlen kannten. Deshalb laufen sie jetzt mit Spielgeld weiter, und jede Entscheidung wird eingefroren, bevor das Ergebnis bekannt ist. Ab Januar kommt <a href="#papierdepot" onClick={(e) => { e.preventDefault(); document.getElementById('spruenge')?.scrollIntoView({ behavior: 'smooth' }) }}>ein dritter Teil</a> dazu, der bisher nur eine Vermutung ist.</p>
             <Zahlen liste={[['Eingefrorene Tage', num(d.eintraege, 0)], ['Zusammen, über dem Zins', d.tage.length ? vz(d.teile.zusammen.summe) : 'Startet gerade'], ['Läuft seit', d.start ? day(d.start) : 'Heute']]} />
           </div>
           <div>
@@ -103,6 +104,8 @@ function Inhalt({ d }: { d: Daten }) {
           </div>
         </div>
       </section>
+
+      <Spruenge />
     </>
   )
 }

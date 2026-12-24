@@ -57,6 +57,13 @@ Das Projekt wächst wie ein Blog: Lukas bringt ein Paper oder eine Idee, wir tes
 - Ergebnisse kommen nur aus den Einträgen, nie aus nachträglich berechneten Signalen. Fehlt ein Tag, bleibt er leer.
 - Mit den eingefrorenen Fonds hat das Papierdepot nichts zu tun. Kandidat für eine neue Fondsversion frühestens nach dem 31.12.2027 und nur mit vollem Glas.
 
+## Papierdepot, Teil 3 (kleine Aktien nach einem Sprung)
+
+- Auf Wunsch von Lukas seit 24.12.2026, erster Signaltag 4. Januar 2027. Regeln in `REGELN.md`, Abschnitt „Papierdepot, Teil 3“. Rechenkern `lab/spruenge.py`, Rückblick `lab/sprungbasis.py`, Test `tests/test_spruenge.py`, Lauf in `papier.yml`, Anzeige `app/src/parts/Spruenge.tsx`.
+- `papier/spruenge/` samt `basis.json` und `ende/` nie ändern oder löschen. Bis das Glas voll oder leer ist, nur Fehler beheben und sie unter Nachträge schreiben.
+- Leihgebühren kommen täglich aus der offenen Liste von Interactive Brokers (`ftp2.interactivebrokers.com`). Ins Repo kommen nur Gebühr und freie Stücke der eigenen Signale.
+- Es bleibt eine Vermutung, im Nachhinein gefunden. Texte versprechen nichts anderes.
+
 ## Aktien-Memos
 
 - Seit 21.12.2026: Costco (Lukas hat gewählt). Text `app/src/content/memos/cost.tsx`, Route `#memo-cost`, Link auf der Aktienseite. Regeln in `REGELN.md`, Abschnitt Aktien-Memo.
