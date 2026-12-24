@@ -15,6 +15,7 @@ Das Projekt wächst wie ein Blog: Lukas bringt ein Paper oder eine Idee, wir tes
 - Auf einem Zweig legt der Lauf das Ergebnis direkt in den Zweig (danach `git pull`). Kommt das JSON im selben Push auf `main`, rechnet `main` nicht noch einmal. Für lange Studien wie `chartbild` (rund zwei Stunden) ist das der Weg, die GitHub-Minuten sind begrenzt.
 - Regeln mit engem Stopp oder Einstieg mitten in einer Kerze zuerst auf Zufallskursen rechnen. Kommt dort nicht null heraus, misst der Test sich selbst (`zufallstag` in `lab/studien/ausbruch.py`, Nr. 49).
 - Nach jedem Regel-Commit mit `git show --stat` prüfen, dass der Text wirklich auf `main` steht, erst dann rechnen.
+- Kurse aus `mito0o852/OHLCV-1m` (auch verschwundene Firmen, bis März 2026) sind roh: keine Dividenden, keine Splits, Kürzel werden wiederverwendet. Vor jedem Urteil die zwölf besten und schlechtesten Fälle einzeln ansehen (Nr. 50 bis 52). Die PUT-Datei der Cboe ist erst ab 2007 täglich.
 - torch steht nicht in `requirements.txt`. Der Workflow installiert es nur, wenn der Name der Studie „bild“ enthält.
 
 ## Eine Methode in einen Fonds übernehmen

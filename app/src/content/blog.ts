@@ -13,8 +13,11 @@ export interface Artikel {
 
 const ALT: Record<string, [string, Art]> = { endversion: ['Renaissance, Jim Simons', 'Handwerk'], umbau: ['Bridgewater (2012)', 'Depot'], faber: ['Faber (2007)', 'Depot'], tsmom: ['Moskowitz, Ooi, Pedersen (2012)', 'Depot'], volmanaged: ['Moreira, Muir (2017)', 'Depot'], hrp: ['López de Prado (2016)', 'Handwerk'] }
 /** Datum, an dem eine Frage gerechnet wurde, wenn nicht der 20.12.2026. */
-const AM: Record<string, string> = { ausbruch: '2026-12-24', leitplanken: '2026-12-21', risikoplanken: '2026-12-21', ratsche: '2026-12-21', komplex: '2026-12-21', ibs: '2026-12-21', sektorzyklus: '2026-12-21', korrelation: '2026-12-21', quartal: '2026-12-21', faktormomentum: '2026-12-21', ibsschluss: '2026-12-22', monatsende: '2026-12-22', kleinvorrang: '2026-12-22', zwillinge: '2026-12-24', steuerfonds: '2026-12-24', wmtrade: '2026-12-24', indikatoren: '2026-12-24', vwap: '2026-12-24' }
+const AM: Record<string, string> = { rauswurf: '2026-12-24', geplatzt: '2026-12-24', uebernahme: '2026-12-24', ausbruch: '2026-12-24', leitplanken: '2026-12-21', risikoplanken: '2026-12-21', ratsche: '2026-12-21', komplex: '2026-12-21', ibs: '2026-12-21', sektorzyklus: '2026-12-21', korrelation: '2026-12-21', quartal: '2026-12-21', faktormomentum: '2026-12-21', ibsschluss: '2026-12-22', monatsende: '2026-12-22', kleinvorrang: '2026-12-22', zwillinge: '2026-12-24', steuerfonds: '2026-12-24', wmtrade: '2026-12-24', indikatoren: '2026-12-24', vwap: '2026-12-24' }
 const NEU: Eintrag[] = ([
+  ['rauswurf', 'Lohnt es sich, zu kaufen, was aus dem S&P 500 fliegt?', 'Arnott und andere (2023) gegen Greenwood, Sammon (2025)', 'Aktien'],
+  ['geplatzt', 'Wird man bezahlt, wenn man nach einer geplatzten Übernahme kauft?', 'Mitchell, Pedersen, Pulvino (2007)', 'Aktien'],
+  ['uebernahme', 'Wird man dafür bezahlt, die letzten Prozent einer Übernahme abzuwarten?', 'Mitchell, Pulvino (2001)', 'Aktien'],
   ['ausbruch', 'Machen Ausbrüche am Morgen wirklich 1.637 Prozent?', 'Zarattini, Barbon, Aziz (2024)', 'Handwerk'],
   ['vwap', 'Macht eine einzige Linie im Chart reich?', 'Zarattini, Aziz (2023)', 'Handwerk'],
   ['indikatoren', 'RSI, MACD, Bollinger: Sind das 24 Meinungen, und verdient eine davon Geld?', 'Bajgrowicz, Scaillet (2012); Neely und andere (2014)', 'Handwerk'],

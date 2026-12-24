@@ -1462,6 +1462,13 @@ Festgeschrieben am 24.12.2026, bevor ein einziger Kurs geladen war. Lukas wollte
 - **Was schon bekannt war:** die Zahlen oben. Aus einem Blog (Alpha Architect, 2023) auch, dass echte Fonds von Ende 2009 bis Anfang 2023 nur 2 bis 4 % im Jahr brachten. Vor dem Festschreiben haben wir die Verträge geladen, um das Lesen zu prüfen: 8.339 Dokumente, davon 3.096 mit eindeutigem Barpreis, Kürzel und Börsenkurs (1.952 Abstimmungen, 1.144 direkte Angebote). Dabei fielen zwei eigene Lesefehler auf (falsch ausgeschnittene Kürzel, reine Bargeld-Deals als Aktientausch gezählt), beide behoben. Kurse und Renditen haben wir nicht angesehen.
 - **Vorwärts:** Fällt das Urteil nicht auf „kippt“, kommt die Liste der gerade offenen Deals mit Abstand ins Repo, bevor ihr Ausgang bekannt ist.
 
+**Nachträge zu Nr. 50**
+- Erster Lauf am 24.12.2026: **kippt.** Alpha seit 2002 0,07 % im Jahr (t = 0,09), seit 2016 1,04 % (t = 1,10), mit Put-Verkauf 0,09 % (t = 0,10).
+- **Nachtrag 1, eigener Lesefehler:** Einige Angebote galten nur für einen Teil der Aktien (ImClone 2001, Ford 2008, Foundation Medicine 2015, Supervalu 2013), obwohl solche nach der Regel nicht zählen. Der Text sagt „purchase up to“ und dann eine Zahl. Sie fallen jetzt heraus.
+- **Nachtrag 2, Gegenrechnung durch einen zweiten Agenten** mit eigenem Leseprogramm, nur nach diesen Regeln: 447 Deals, 0,76 % (t = 1,63), seit 2016 0,44 % (t = 0,49), mit Put-Verkauf 0,80 % (t = 1,40). Dasselbe Urteil. 426 Deals sind gemeinsam, ihre Renditen gleich. Beide Listen zusammen: 0,42 % (t = 0,67). Seine Funde, behoben: Nicht gekaufte Verträge sperrten spätere derselben Aktie. Die PUT-Datei der Cboe hat vor 2007 nur einzelne Tage, Frage 3 beginnt deshalb erst 2007-02.
+- **Endstand: kippt.** 488 Deals, Alpha +0,41 % (t = 0,64), seit 2016 +0,77 % (t = 0,91), mit Put-Verkauf +0,26 % (t = 0,34).
+- **Nachtrag 3, der wunde Punkt:** Reine Kurse kennen keine Dividenden, und beim Abschluss fehlen die letzten Cent. Sigma Designs steht deshalb mit −96 % da, zahlte aber 6 Dollar je Aktie aus. Ohne Sigma +0,58 % (t = 0,95). Mit geschätzten 1,5 % Dividende im Jahr und vollem Barpreis beim Abschluss +1,20 % (t = 2,05), seit 2016 +1,87 % (t = 2,60). Damit wäre das Urteil „teils“. Weil die Schätzung nach dem ersten Lauf kam, bleibt es bei „kippt“. Klären kann das nur ein Test nach vorn mit echten Auszahlungen.
+
 ### 51. Geplatzter Deal: Wird man bezahlt, wenn man kauft, was Übernahme-Fonds loswerden müssen? (`geplatzt`)
 
 Festgeschrieben am 24.12.2026, nach dem ersten Lauf von Nr. 50 und bevor eine Rendite nach einem Kurssturz gerechnet war. Nr. 50 fragt, ob man fürs Warten auf den Abschluss bezahlt wird. Hier ist die andere Seite: Platzt ein Deal, sitzen die Aktien bei Fonds, die nur den Abschluss wollten. Sie müssen alle zugleich raus, egal zu welchem Preis.
@@ -1480,6 +1487,11 @@ Festgeschrieben am 24.12.2026, nach dem ersten Lauf von Nr. 50 und bevor eine Re
 - **Ohne Urteil gezeigt, alle Varianten gespeichert:** 1, 3, 5, 10, 40 und 60 Tage halten; Kauf am Tag des Sturzes, drei und fünf Tage danach; Sturz ab 7,5, 15 und 20 %; doppelte Kosten; ohne Vergleich; ohne die fünf besten Trades; Median; je Jahr; kleine gegen große; der mittlere Weg vom zehnten Tag vor bis zum 60. Tag nach dem Sturz.
 - **Was schon bekannt war:** aus Nr. 50 die Rendite geplatzter Deals über das ganze Jahr, dazu zwölf der schlimmsten und zwölf der besten Deals mit Namen. Darunter sind Rent-A-Center und Xcerra, die nach dem Platzen kräftig stiegen, und Sigma Designs, Take-Two und Akorn, die weiter fielen. Die Variante, die nach 10 % Tagesverlust verkauft, war vor 2016 besser und seit 2016 schlechter als Halten. Das spricht seit 2016 für eine Erholung und davor dagegen. Wege nach dem Sturz und Mittelwerte über 20 Tage kennen wir nicht.
 - **Vorwärts:** Fällt das Urteil nicht auf „kippt“, läuft die Regel ab Januar 2027 im Papierdepot mit.
+
+**Nachträge zu Nr. 51**
+- Erster Lauf am 24.12.2026: **kippt.** 50 Trades, im Schnitt +1,60 % (t = 0,51), seit 2016 18 Trades, +3,52 %, 44 % besser.
+- **Nachtrag 1, Gegenrechnung durch einen zweiten Agenten:** 45 Trades, +1,66 % (t = 0,66), dasselbe Urteil. Er fand acht falsche Ereignisse bei uns: Bei BV gehörte das Kürzel schon einer anderen Firma, CCE, FLA und KLXI waren Auszahlungen oder Abspaltungen beim Abschluss, PRGO, OPWV, CRN und FRGO Teil- oder Mischangebote oder längst erledigte Verträge. Deshalb endet die Suche jetzt, wenn die Aktie verschwindet, und am Vortag darf der Kurs höchstens 110 % des Barpreises betragen.
+- **Endstand: kippt.** 39 Trades, +2,48 % (t = 0,66), seit 2016 12 Trades, +5,84 %, 42 % besser. Lockerere Bedingungen (Vortag ab 70 %, Umsatz egal) ändern nach seiner Rechnung nichts.
 
 ### 52. Rausgeworfen: Lohnt es sich, zu kaufen, was aus dem S&P 500 fliegt? (`rauswurf`)
 
@@ -1500,6 +1512,13 @@ Festgeschrieben am 24.12.2026, nach den ersten Läufen von Nr. 50 und 51 und bev
 - **Ohne Urteil gezeigt, alle Varianten gespeichert:** 1, 3, 6, 24, 36 und 60 Monate halten; Kauf 20 und 60 Handelstage später; doppelte Kosten; nur „market cap“; Totalverlust-Regel aus; ohne die fünf besten Aktien; zusätzlich Momentum als Faktor; seit 2016; je Jahr; gegen IWN (ETF auf kleine, billige US-Aktien) und gegen SPY; dieselbe Rechnung für die Neuaufnahmen („replacement“) und der Unterschied; der mittlere Weg von 60 Tagen vor bis 252 Tage nach dem Rauswurf.
 - **Was schon bekannt war:** die Zahlen oben, dazu ein Zeitungsbeispiel (Apartment Investment and Management gegen Tesla, Dezember 2020). Von der Liste haben wir Aufbau, Zahl der Gründe und die letzten 25 Einträge angesehen. Eigene Renditen kennen wir nicht. Während des Laufs von Nr. 50 lag die Datenquelle schon vor, deren Aussagen betreffen aber andere Aktien.
 - **Vorwärts:** Fällt das Urteil nicht auf „kippt“, kommen alle künftigen Rauswürfe ins Papierdepot, angefangen mit Mosaic und Alexandria Real Estate vom 21.12.2026.
+
+**Nachträge zu Nr. 52**
+- Erster Lauf am 24.12.2026: **kippt**, aber mit falschen Kursen. Zusammengelegte Aktien zählten als Gewinn (Unisys +4.122 %) oder als Pleite (Palm, BroadVision, Cendant).
+- **Nachtrag 1, Splits:** Unser zweiter Versuch hielt dafür echte Kursstürze von 2008 für Splits. Jetzt gilt automatisch nur noch: Sprung auf mindestens das 2,6-Fache, nahe an einem ganzen Vielfachen ab drei, Umsatz in Dollar unter dem Zwölffachen des Medians. Kleinere Splits, genaue Verhältnisse und Abspaltungen stehen von Hand geprüft in `HAND` (`lab/studien/rauswurf.py`). Verschwindet ein Kürzel höchstens 25 Handelstage und kommt mit passendem Kurs zurück, ist es dieselbe Aktie, weil die Nasdaq nach Zusammenlegungen ein D anhängt. Cendant läuft als Avis Budget weiter (CAR, zehn zu eins).
+- **Nachtrag 2, Gegenrechnung durch einen zweiten Agenten:** seit 2002 −5,8 % (t = −0,86), seit 2010 −11,2 % (t = −2,56), dasselbe Urteil. Alle unsere Aktien sind auch bei ihm, 245 von 249 mit derselben Rendite. Sein Fund: Lehman, Delphi und Dana wurden am Kauftag zum letzten Mal gehandelt und fielen still aus der Rechnung. Sie zählen jetzt als Totalverlust. Bei Windstream (27.04.2015, Abspaltung und Zusammenlegung am selben Tag) zählt der Tag als null.
+- **Endstand: kippt.** 253 Aktien, Alpha seit 2002 −4,9 % (t = −0,80), seit 2010 −10,6 % (t = −2,60), bis 2009 +12,5 % (t = 0,78).
+- Grenzen: Bei dieser Schwankung bräuchte t = 3 rund 17 % Alpha im Jahr. Ein kleiner Vorteil wäre nicht nachweisbar, ein Minus seit 2010 aber schon. Der wahrscheinlichste Grund für den Unterschied zu Arnott ist der Zeitraum, das Plus kommt aus Käufen von September 2008 bis April 2009.
 
 ## Papierdepot (festgeschrieben am 22.12.2026, vor dem ersten Eintrag)
 
