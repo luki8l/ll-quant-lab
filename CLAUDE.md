@@ -30,6 +30,11 @@ Das Projekt wächst wie ein Blog: Lukas bringt ein Paper oder eine Idee, wir tes
 - Notiztexte in `app/src/content/aktien.ts` rechnen mit `aktien-notizen.json` (Stand vom 18.12.2026). Nur zusammen mit neuen Texten neu schreiben: `python -m lab.aktien --notizen`.
 - Bilanzen lädt nur GitHub Actions (`aktien.yml`). Die Kontaktadresse für die SEC steht nur im Secret, nie im Code.
 
+## Vorwärts-Prüfungen
+
+- `vorwaerts/` nie ändern oder löschen. Dort liegen Listen, die vor dem Kauf eingefroren wurden.
+- `steuerfonds-2026.json` (Nr. 45): Kauf 24.12.2026, Verkauf 29.01.2027. Abrechnen ab 30.01.2027 nach REGELN.md Nr. 45, egal wie es ausgeht, Ergebnis unter „Nachträge“ und in den Artikel.
+
 ## Zielzonen
 
 - Rechenkerne `lab/zone.py` (Wochen, Monate) und `lab/langfrist.py` (zehn Jahre), wöchentlicher Lauf `lab/zonen.py` über `zonen.yml`, Anzeige `app/src/parts/Zonen.tsx`.
