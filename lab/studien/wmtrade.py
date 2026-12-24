@@ -41,7 +41,8 @@ def spiele(r: pd.DataFrame, e: pd.DataFrame) -> pd.DataFrame:
 
 
 def abnormal(r: dict[str, dict[str, pd.Series]], land: str, tag: pd.Timestamp, gegner: str) -> tuple[pd.Timestamp, float] | None:
-    """Rendite des Landes am ersten Handelstag nach dem Spiel minus Mittel der unbeteiligten Länder derselben Weltgegend am selben Tag."""
+    """Rendite des Landes am ersten Handelstag nach dem Spiel minus Mittel der unbeteiligten Länder derselben Weltgegend am selben Tag.
+    Länder zählen ab ihrem ersten Kurs. Mindestens zwei Vergleichsländer müssen an dem Tag gehandelt haben."""
     for gegend, l in r.items():
         if land in l:
             s = l[land]
@@ -90,11 +91,11 @@ def rechnen() -> dict:
     v, s, b = a["verlierer"], a["sieger"], a["beide"]
     papier = lambda x: x[~x["land"].isin(OHNE)]
     ko = papier(v[v["ko"]])
-    kz = {"verlierer": kenn(ko), "beide": kenn(b), "sieger": kenn(papier(s[s["ko"]])), "nur_wm": kenn(ko[ko["turnier"] == "FIFA World Cup"]), "ohne_wm": kenn(ko[ko["turnier"] != "FIFA World Cup"]), "elfmeter": kenn(ko[ko["elfmeter"]]), "hoechstens_ein_tor": kenn(ko[ko["abstand"] <= 1]), "gruppe_verlierer": kenn(papier(v[~v["ko"]])), "gruppe_sieger": kenn(papier(s[~s["ko"]])), "mit_usa_kanada": kenn(v[v["ko"]]), "europa": kenn(ko[ko["land"].isin(INDEX["Europa"])])}
+    kz = {"verlierer": kenn(ko), "beide": kenn(b), "sieger": kenn(papier(s[s["ko"]])), "nur_wm": kenn(ko[ko["turnier"] == "FIFA World Cup"]), "ohne_wm": kenn(ko[ko["turnier"] != "FIFA World Cup"]), "elfmeter": kenn(ko[ko["elfmeter"]]), "hoechstens_ein_tor": kenn(ko[ko["abstand"] <= 1]), "gruppe_verlierer": kenn(papier(v[~v["ko"]])), "gruppe_sieger": kenn(papier(s[~s["ko"]])), "mit_usa_kanada": kenn(v[v["ko"]]), "ohne_brexit": kenn(ko[ko["handelstag"] != pd.Timestamp("2016-06-27")]), "europa": kenn(ko[ko["land"].isin(INDEX["Europa"])])}
     kz["turniere"] = [{"turnier": t, "jahr": int(j), **kenn(g)} for (t, j), g in ko.groupby(["turnier", "jahr"])]
     spx, fenster = kurse("^GSPC")["Close"], []
     for j, g in sp[sp["turnier"] == "FIFA World Cup"].groupby("jahr"):
-        i0, i1 = int(spx.index.searchsorted(g["tag"].min(), "left")) - 1, int(spx.index.searchsorted(g["tag"].max(), "right"))
+        i0, i1 = int(spx.index.searchsorted(g["tag"].min(), "left")) - 1, int(spx.index.searchsorted(g["tag"].max(), "right")) - 1
         fenster.append({"jahr": int(j), "von": str(spx.index[i0].date()), "bis": str(spx.index[i1].date()), "rendite": float(spx.iloc[i1] / spx.iloc[i0] - 1)})
     kz["sp500_waehrend_wm"] = fenster
     for n, x in kz.items():

@@ -192,7 +192,7 @@ def rechnen() -> dict:
     kz["mit_fremden"] = kenn(lauf({t: f[t] for t in MUNI if t in f}, kal, mass, bar, range(AB, BIS + 1))["mehr"])
     kz["nur_verlierer"] = kenn(haupt["verlierer"] - 2 * KOSTEN - haupt["vergleich"])
     kz["nur_verlierer_roh"] = kenn(haupt["verlierer"])
-    kz["varianten"] = {"zehn_tage_frueher": var(versatz=-10), "fuenf_tage_frueher": var(versatz=-5), "vier_tage_spaeter": var(versatz=4), "nur_fuenf_tage_januar": var(ende=5), "bis_ende_februar": var(ende=-1), "doppelte_kosten": var(kosten=2 * KOSTEN), "vergleich_ohne_hebel": var(hebel=1), "umsatz_1_mio": var(umsatz=1e6)}
+    kz["varianten"] = {"zehn_tage_frueher": var(versatz=-10), "fuenf_tage_frueher": var(versatz=-5), "vier_tage_spaeter": var(versatz=4), "nur_fuenf_tage_januar": var(ende=5), "bis_ende_februar": var(ende=-1), "doppelte_kosten": var(kosten=2 * KOSTEN), "vergleich_ohne_hebel": var(hebel=1), "hebel_2": var(hebel=2), "umsatz_1_mio": var(umsatz=1e6)}
     monate = {m: lauf(muni, kal, mass, bar, j, monat=m)["mehr"] for m in range(1, 13)}
     kz["monate"] = {str(m): kenn(x) for m, x in monate.items()}
     ab = abschlag(muni, nav, kal, range(2002, BIS + 1))

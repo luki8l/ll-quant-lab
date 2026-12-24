@@ -1334,6 +1334,16 @@ Festgeschrieben am 24.12.2026, bevor eine Rendite gerechnet wurde. Zweite Idee n
 - **Ohne Urteil gezeigt:** die Jahre 1991–2000, die Rendite ohne Vergleich, der Teil, der aus dem schrumpfenden Abschlag zum Fondsvermögen kommt (Kurs gegen Nettoinventarwert, ab 2002), dieselbe Regel in allen anderen Monaten als Gegenprobe, andere Kauf- und Verkaufstage, doppelte Kosten, alle übrigen US-Fonds mit fester Anteilszahl (Aktien, Hochzins und so weiter) gegen ihr eigenes Fondsvermögen, Zusammenhang mit dem Kursverlust des Jahres.
 - **Vorwärts:** Fällt das Urteil nicht auf „kippt“, kommt die Fondsliste für Weihnachten 2026 heute vor Börsenschluss ins Repo und wird Ende Januar 2027 abgerechnet.
 
+**Nachträge**
+- Erster Lauf am 24.12.2026: **hält.** 1,41 % je Januar nach Kosten, t = 2,60. Verlierer minus Gewinner 1,71 %, t = 2,82. Seit 2020 im Schnitt 0,26 %, fünf von sieben im Plus.
+- Danach entfernt, weil Datenfehler: zwölf Kürzel aus der Liste, die heute anderen Firmen gehören (NIO ist der Autobauer, EVO Evotec, BNY die Bank). Yahoo führt unter ihnen keine Fondskurse mehr. Ohne sie: 1,45 %, t = 2,57. 1,57 %, t = 2,50. Seit 2020 0,16 %, fünf von sieben. Das Urteil bleibt.
+- Gegenrechnung durch einen zweiten Agenten mit eigenem Code, nur nach diesen Regeln: 1,45 %, t = 2,58. 1,57 %, t = 2,50. 0,16 %, fünf von sieben. Dasselbe Urteil, je Jahr höchstens 1,6 Basispunkte Abweichung.
+- **Frage 3 ist der wunde Punkt.** Das Mittel seit 2020 wird negativ bei Hebel 1,9 im Vergleich, bei doppelten Kosten, ohne 2023 oder ohne 2025.
+- Weitere Gegenproben: ohne 2009 1,06 % (t = 2,54), Hebel aus dem Beta der Fonds (im Schnitt 1,47) 1,70 % (t = 2,92), Kauf einen Tag später 1,40 % (t = 2,74), gegen den ETF MUB ab 2008 1,90 % (t = 1,90). Ab Hebel 2,0 fällt t knapp unter 2.
+- Fehlende Fonds: Kurse gibt es für 68 von 180 Kürzeln, alle 68 leben noch. Hätten die fehlenden gar keinen Vorteil gehabt, blieben 0,55 %. Gegen eine große Verzerrung spricht, dass unsere Januare nah an den Papers liegen (1990–2000 2,31 % gegen 2,21 %, 2007–2019 3,19 % gegen 3,32 %).
+- Handel: Der Umsatz liegt je Fonds im Median bei rund einer Million Dollar am Tag, die Spanne grob bei 0,28 %. Unsere Kosten passen nur für kleine Beträge.
+- Die Liste für Weihnachten 2026 (67 Fonds) liegt seit 24.12.2026, 07:26 Uhr, in `vorwaerts/steuerfonds-2026.json`. Verkauf ist am 29.01.2027.
+
 ### 46. WM-Trade: Fällt die Börse, wenn die Nationalmannschaft rausfliegt? (`wmtrade`)
 
 Festgeschrieben am 24.12.2026, bevor eine Rendite gerechnet wurde. Dritte Idee nach Nr. 44 und 45.
@@ -1346,6 +1356,13 @@ Festgeschrieben am 24.12.2026, bevor eine Rendite gerechnet wurde. Dritte Idee n
 - **Frage 2 (Kann man ihn handeln, ohne den Sieger zu kennen?):** In jedem K.-o.-Spiel verliert einer. Also vor dem Spiel gegen beide Länder wetten, je zur Hälfte, gegen die Weltgegend abgesichert, nur Spiele, bei denen beide Länder einen Index haben. Kosten 0,10 % je Spiel. Mittel über null mit t ≥ 2.
 - **Urteil:** Beide Ja = hält, eine = teils, keine = kippt.
 - **Ohne Urteil gezeigt:** Gewinner, nur WM, jedes Turnier einzeln, WM 2026 mit jedem Land, knappe Spiele und Elfmeterschießen, Gruppenspiele, die Rendite des S&P 500 während der fünf Weltmeisterschaften seit 2010.
+
+**Nachträge**
+- Erster Lauf am 24.12.2026: **kippt.** Verlierer −0,13 %, t = −1,40 (120 Fälle). Gegen beide wetten −0,01 % je Spiel, t = −0,09 (86 Spiele).
+- Gegenrechnung durch einen zweiten Agenten mit eigenem Code: dieselben Zahlen, alle 120 Fälle stimmen überein.
+- Lesarten, die in der Regel fehlten: Länder zählen ab ihrem ersten Kurs (Portugal, Dänemark, Schweden, Südafrika, Argentinien, Chile und Peru haben keinen Index über die ganze Zeit, ohne sie t = −0,90). Mindestens zwei Vergleichsländer müssen gehandelt haben.
+- Der größte Einzelfall ist Irland am 27.06.2016 (−6,7 %), der zweite Handelstag nach dem Brexit-Votum. Ohne diesen Tag schrumpft der Effekt weiter.
+- Behoben: Das S&P-Fenster endete einen Handelstag nach dem Finale.
 
 ## Papierdepot (festgeschrieben am 22.12.2026, vor dem ersten Eintrag)
 
