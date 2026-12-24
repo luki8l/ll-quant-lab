@@ -314,6 +314,8 @@ td em { font-style: normal; font-weight: 650 }
 .wolke { margin-top: 12px }
 .wolke svg { display: block; width: 100%; touch-action: pan-y; cursor: crosshair }
 .wolke .when { min-height: 1.5em }
+.roentgen svg { display: block; width: 100%; margin-top: 12px; touch-action: pan-y; cursor: pointer }
+.roentgen .when { min-height: 4.6em }
 .legende { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 0 0; font-size: 14px }
 .legende i { display: inline-block; width: 16px; height: 4px; border-radius: 2px; margin-right: 8px; vertical-align: middle }
 .zwilling svg { display: block; width: 100%; margin-top: 16px; touch-action: pan-y; cursor: crosshair }

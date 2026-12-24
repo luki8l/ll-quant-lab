@@ -1384,6 +1384,14 @@ Festgeschrieben am 24.12.2026, bevor eine Rendite gerechnet wurde.
 - **Urteil:** Alle drei Ja = hält. Fragen 2 und 3 beide Nein = kippt. Sonst teils.
 - **Ohne Urteil gezeigt:** die Tabelle aller 24 in Suche und Prüfung, dieselben Regeln andersherum, die Rangkorrelation jedes Paares, wie oft MACD und RSI sich widersprechen, die Rendite am nächsten Tag und in den nächsten 20 Tagen nach Fünfteln jedes Messwerts, was passiert, wenn viele Indikatoren gleichzeitig „kaufen“ sagen, die Ergebnisse je Marktgruppe, ohne Kosten und mit Handel zum selben Schluss.
 
+**Nachträge**
+- Erster Lauf am 24.12.2026: **Kippt.** Zwei Komponenten erklären 75,1 % (Frage 1 ja). Keiner der 24 besteht, auch nicht ohne Kosten oder andersherum (Frage 2 nein). Alle gemeinsam: +1,34 % im Jahr, t = 0,87 (Frage 3 nein).
+- Gegenrechnung durch einen zweiten Agenten mit eigenem Code, nur nach diesen Regeln: 75,4 %, 0 von 24, +1,29 % im Jahr mit t = 0,84. Dasselbe Urteil.
+- Dabei gefundener Fehler: Unser Stoch-RSI war über drei Tage geglättet, das steht nicht in der Regel. Ohne Glättung fällt er von +0,02 auf −1,12 % im Jahr. Neuer Lauf: 75,4 %, 0 von 24, +1,25 % mit t = 0,82. Das Urteil bleibt.
+- Nach dem ersten Lauf ergänzt, ohne Einfluss auf das Urteil: der Vergleich bei gleichem Marktrisiko statt gleicher Aktienquote. Pendel halten, wenn es wackelt, und schwanken deshalb stärker mit. Bei gleichem Risiko liegen Trendfolger und Pendel im Mittel beide bei −0,6 % im Jahr, alle gemeinsam bei −0,1 %.
+- Das Nein bei Frage 3 hängt an 2020 (−12,4 %). Ohne dieses Jahr wären es +2,3 % mit t = 2,13.
+- Die Fünftel des RSI im Artikel nutzen jetzt nur noch Ränge gegen die letzten 250 Tage. Mit Rängen über die ganze Prüfzeit, also mit Blick nach vorn, war das unterste Fünftel etwas besser (14,1 statt 12,8 %).
+
 ### 48. Der heilige Gral: Macht eine einzige Linie im Chart reich? (`vwap`)
 
 Festgeschrieben am 24.12.2026, bevor eine Rendite gerechnet wurde. Es gilt die Panne aus Nr. 47.
@@ -1397,6 +1405,12 @@ Festgeschrieben am 24.12.2026, bevor eine Rendite gerechnet wurde. Es gilt die P
 - **Frage 2 (Geht es auch woanders?):** SPY, IWM, DIA, EEM, GLD und TLT zu gleichen Teilen, ganze Zeit, dieselben Kosten, Mittel über null mit t ≥ 2.
 - **Urteil:** Beide Ja = hält, eine = teils, keine = kippt.
 - **Ohne Urteil gezeigt:** der Nachbau in der Zeit des Papers mit dessen Kosten, die Kostengrenze, jedes Jahr, dieselbe Regel mit dem einfachen Durchschnittspreis ohne Umsatz und mit dem Eröffnungskurs als Linie, nur Long, nur Short, Handel erst eine Minute später.
+
+**Nachträge**
+- Erster Lauf am 24.12.2026: **Kippt.** Nachbau in der Zeit des Papers mit dessen Kosten: aus 25.000 Dollar 188.130 (Paper 192.656), Sharpe-Verhältnis 2,07 (Paper 2,1). Frische Jahre nach Kosten: 10.243 Dollar, t = −3,10. Sechs andere ETFs: t = −14,4.
+- Gegenrechnung durch einen zweiten Agenten mit eigenem Code, nur nach diesen Regeln: Nachbau 188.572 Dollar, frische Jahre t = −3,13, sechs ETFs t = −14,5. Dasselbe Urteil.
+- Dabei gefundener Fehler: Der 29.09.2023 zählte zu den frischen Jahren, obwohl die Regel dort erst mit Oktober 2023 weitergeht. Neuer Lauf ohne diesen Tag: 10.214 Dollar, t = −3,11. Das Urteil bleibt.
+- Nach dem ersten Lauf ergänzt, ohne Einfluss auf das Urteil: der Vorteil der sechs ETFs vor Kosten nach Zeiträumen. In den Jahren des Papers 14,3 % im Jahr (t = 4,76), in den anderen Jahren 0,1 % (t = 0,04). Das erste Bild über die ganze Zeit (7,7 %, t = 3,78) hatte das verdeckt.
 
 ## Papierdepot (festgeschrieben am 22.12.2026, vor dem ersten Eintrag)
 
