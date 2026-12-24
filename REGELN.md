@@ -1481,6 +1481,26 @@ Festgeschrieben am 24.12.2026, nach dem ersten Lauf von Nr. 50 und bevor eine Re
 - **Was schon bekannt war:** aus Nr. 50 die Rendite geplatzter Deals über das ganze Jahr, dazu zwölf der schlimmsten und zwölf der besten Deals mit Namen. Darunter sind Rent-A-Center und Xcerra, die nach dem Platzen kräftig stiegen, und Sigma Designs, Take-Two und Akorn, die weiter fielen. Die Variante, die nach 10 % Tagesverlust verkauft, war vor 2016 besser und seit 2016 schlechter als Halten. Das spricht seit 2016 für eine Erholung und davor dagegen. Wege nach dem Sturz und Mittelwerte über 20 Tage kennen wir nicht.
 - **Vorwärts:** Fällt das Urteil nicht auf „kippt“, läuft die Regel ab Januar 2027 im Papierdepot mit.
 
+### 52. Rausgeworfen: Lohnt es sich, zu kaufen, was aus dem S&P 500 fliegt? (`rauswurf`)
+
+Festgeschrieben am 24.12.2026, nach den ersten Läufen von Nr. 50 und 51 und bevor eine Rendite dieser Studie gerechnet war. Dritte und letzte Idee zur Frage nach einem ökonomisch sinnvollen Vorteil. **Weil wir suchen, gilt wieder t ≥ 3 statt 2.** Wer das Ergebnis hervorhebt, sagt dazu, dass es drei Versuche waren.
+
+- **Wer bezahlt und warum:** Fliegt eine Firma aus dem S&P 500, müssen alle Indexfonds sie am selben Abend verkaufen. Ihnen ist der Preis egal, sie wollen nur dem Index folgen. Wer dann kauft, gibt ihnen Geld genau in dem Moment, in dem es sonst keiner tut.
+- **Vorbild:** Arnott, Brightman, Kalesnik, Wu (2023, Financial Analysts Journal, Zusammenfassung gelesen): Im Jahr nach der Änderung laufen Rauswürfe im Schnitt 22 % besser als Neuaufnahmen. Arnott und andere (2024, Auszüge gelesen): Rauswürfe schlagen den Markt fünf Jahre lang um mehr als 5 % im Jahr, der faire Vergleich seien aber kleine, billige Aktien.
+- **Gegenstimme:** Greenwood, Sammon (2025, Journal of Finance, Zusammenfassung und Auszüge gelesen): Der Kurssturz beim Rauswurf lag von 2000 bis 2009 bei rund −12 % und von 2010 bis 2020 bei fast null. Wo nichts gedrückt wird, kann sich auch nichts erholen.
+- **Liste:** `fja05680/sp500` auf GitHub (MIT-Lizenz), Datei `inputs/sp500_changes.csv`, Stand 23.12.2026. Sie nennt jede Änderung mit dem Tag, ab dem sie gilt, dem damaligen Kürzel und dem Grund. Es zählen alle Rauswürfe seit Januar 2001 mit Grund „market cap“, „domicile“ oder „bankruptcy“. Übernahmen und Umbenennungen zählen nicht.
+- **Kurse:** Minutenkurse aus `mito0o852/OHLCV-1m` wie in Nr. 50, auch von verschwundenen Firmen, Tagesschluss 16:00 Uhr, bis Ende März 2026. Gibt es dieselbe Aktie noch bei Yahoo und passen die Tagesrenditen zusammen (Gleichlauf mindestens 0,95 im Fenster), nehmen wir die Yahoo-Renditen mit Dividenden und Splits. Sonst gelten die Rohkurse ohne Dividenden, das macht uns eher schlechter. Ein Sprung um mehr als 30 % ohne auffälligen Umsatz (unter dem 2,5-Fachen des 20-Tage-Medians) und nahe an einem glatten Verhältnis zählt als Aktiensplit.
+- **Kauf:** zum Schluss des ersten Tages, an dem die Firma nicht mehr im Index ist, einen Handelstag nach den Indexfonds. Gibt es dann keinen Börsenkurs mehr (zum Beispiel nach einer Pleite), wird nicht gekauft und gezählt.
+- **Verkauf:** nach 252 Handelstagen. Verschwindet die Aktie vorher, gilt der letzte Kurs. Liegt er unter 2 Dollar, rechnen wir vorsichtshalber mit Totalverlust.
+- **Depot:** alle Rauswürfe der letzten zwölf Monate, jeder gleich viel, jeden Monat neu verteilt. Kosten 0,2 % beim Kauf und beim Verkauf.
+- **Messung:** Monatsrenditen. Alpha ist, was übrig bleibt, wenn man abzieht, was der Markt, kleine Firmen und billige Firmen erklären (die drei Faktoren von Fama und French). t-Wert nach Newey-West mit 6 Lags.
+- **Frage 1:** Alpha von Januar 2002 bis März 2026 über null mit t ≥ 3?
+- **Frage 2 (Auch seit der Effekt verschwunden sein soll?):** Alpha seit Januar 2010 über null mit t ≥ 2?
+- **Urteil:** Hält: beide Ja. Teils: Frage 1 mit t ≥ 2, ohne dass beide Ja sind. Kippt: sonst.
+- **Ohne Urteil gezeigt, alle Varianten gespeichert:** 1, 3, 6, 24, 36 und 60 Monate halten; Kauf 20 und 60 Handelstage später; doppelte Kosten; nur „market cap“; Totalverlust-Regel aus; ohne die fünf besten Aktien; zusätzlich Momentum als Faktor; seit 2016; je Jahr; gegen IWN (ETF auf kleine, billige US-Aktien) und gegen SPY; dieselbe Rechnung für die Neuaufnahmen („replacement“) und der Unterschied; der mittlere Weg von 60 Tagen vor bis 252 Tage nach dem Rauswurf.
+- **Was schon bekannt war:** die Zahlen oben, dazu ein Zeitungsbeispiel (Apartment Investment and Management gegen Tesla, Dezember 2020). Von der Liste haben wir Aufbau, Zahl der Gründe und die letzten 25 Einträge angesehen. Eigene Renditen kennen wir nicht. Während des Laufs von Nr. 50 lag die Datenquelle schon vor, deren Aussagen betreffen aber andere Aktien.
+- **Vorwärts:** Fällt das Urteil nicht auf „kippt“, kommen alle künftigen Rauswürfe ins Papierdepot, angefangen mit Mosaic und Alexandria Real Estate vom 21.12.2026.
+
 ## Papierdepot (festgeschrieben am 22.12.2026, vor dem ersten Eintrag)
 
 Nr. 41 und Nr. 42 sind die zwei kleinen Vorteile, die nach unseren Tests noch leben. Beide sind dünn, und beide haben wir ausgesucht, nachdem wir ihre Zahlen kannten. Ob sie echt sind, zeigen nur neue Daten. Deshalb laufen sie ab jetzt mit Spielgeld mit, getrennt von den eingefrorenen Fonds. Gerechnet wird in `lab/papier.py`.
