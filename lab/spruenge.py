@@ -25,7 +25,7 @@ HALTEN, PLAETZE, ANTEIL = 20, 20, 1 / 40  # je Trade ein Vierzigstel des Kapital
 NOTBREMSE = 2.0  # Schlusskurs beim Doppelten des Einstiegs: Rückkauf zur nächsten Eröffnung
 KOSTEN, KOSTEN_IWM = 25e-4, 1e-4  # je Weg
 MIN_FREI = 1000  # so viele Aktien müssen zu leihen sein
-MAX_GEBUEHR = 50.0  # Prozent im Jahr. Darüber frisst schon die Gebühr für 28 Tage fast den ganzen Vorteil auf
+MAX_GEBUEHR = 40.0  # Prozent im Jahr. Darüber frisst schon die Gebühr für 28 Kalendertage den ganzen Vorteil aus dem Rücktest auf
 
 
 # --- Quellen ----------------------------------------------------------------------------------------------------------
