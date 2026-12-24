@@ -211,12 +211,14 @@ def rechnen() -> dict:
     alt = kal[int(kal.searchsorted(pd.Timestamp(t.year, 1, 1), "left")) - 1]
     jetzt = []
     for n, d in muni.items():
-        if t not in d.index or d.loc[t, "alter"] < MIN_TAGE or not d.loc[t, "umsatz"] >= MIN_UMSATZ:
+        # Yahoo liefert manche Fonds einen Tag später, deshalb gilt der letzte Kurs, wenn er höchstens vier Tage alt ist.
+        x = d.iloc[-1]
+        if (t - d.index[-1]).days > 4 or x["alter"] < MIN_TAGE or not x["umsatz"] >= MIN_UMSATZ:
             continue
-        z = {"fonds": n, "jahr": float(d.loc[t, "ohne"] / d.loc[alt, "ohne"] - 1) if alt in d.index else None}
-        if n in nav and t in nav[n].index and alt in nav[n].index:
-            z["vermoegen_jahr"] = float(nav[n].loc[t, "ohne"] / nav[n].loc[alt, "ohne"] - 1)
-        if nav_roh.get(n) is not None and roh[n] is not None:
+        z = {"fonds": n, "jahr": float(x["ohne"] / d.loc[alt, "ohne"] - 1) if alt in d.index else None}
+        if n in nav and alt in nav[n].index and (t - nav[n].index[-1]).days <= 7:
+            z["vermoegen_jahr"] = float(nav[n]["ohne"].iloc[-1] / nav[n].loc[alt, "ohne"] - 1)
+        if nav_roh.get(n) is not None:
             q = (roh[n]["Close"] / nav_roh[n]["Close"].reindex(roh[n].index).ffill(limit=3)).dropna()
             if len(q) > 250:
                 z |= {"abschlag": float(q.iloc[-1] - 1), "abschlag_jahr": float(q.iloc[-250:].median() - 1)}
