@@ -76,3 +76,18 @@ def test_ganzer_lauf(monkeypatch):
     a = s.rechnen()
     assert a["kennzahlen"]["haupt"]["n"] == 26 and a["kennzahlen"]["frisch"]["n"] == 7 and abs(a["kennzahlen"]["haupt"]["t"]) < 4
     json.dumps(a, allow_nan=False)
+    w = {z["tag"]: z for z in a["bild"]["weg"]}
+    assert w[0]["alle"] == 0 and min(w) == -60 and max(w) == 45 and w[-60]["jetzt"] is not None and w[45]["jetzt"] is None
+
+
+def test_weg_misst_preis_gegen_vermoegen():
+    kal = pd.bdate_range("1998-01-02", "2003-12-31")
+    f, nav = {}, {}
+    for n in range(7):
+        r = np.zeros(len(kal))
+        for j in (2001, 2002):
+            k, v = s.termin(kal, j)
+            r[k - 10], r[k + 3] = -.02, .02
+        f[str(n)], nav[str(n)] = s.fonds(kurs(r), kal), s.fonds(kurs(np.zeros(len(kal))), kal)
+    x = s.weg(f, nav, kal, (2001, 2002))[2002]
+    assert abs(x[-11] - 1 / .98 + 1) < 1e-9 and x[0] == 0 and abs(x[3] - .02) < 1e-9

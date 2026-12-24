@@ -25,6 +25,8 @@ DFP LDP PSF RQI RNP RFI UTF FOF INB MCR MIN MMT MGF CIF MFV MCN MSD CAF TDF IFN 
 OXLC ECC KIO ISD GHY MPV MCI TSI WIA WIW WEA GDO DHF DHY KYN EMO CTR NTG TYG TPZ SRV FEN FIF FMO FPL FEI SZC DIAX SPXX BXMX QQQX JCE JTA JTD UTG DNP DPG DSE LGI LOR ZTR
 NBB GBAB BBN ASA ASG USA SPE NRO JOF KF SGF APB MSF RIT IRL ITF FTF INSI PAI BHY
 """.split()
+# Kürzel aus MUNI, die heute anderen Firmen gehören (NIO ist der Autobauer, EVO ist Evotec). Yahoo führt nur noch deren Kurse. Geprüft über die Namen.
+FREMD = "NIQ NVX NPT NIO NVC MCA BTA BNY BNJ EVO IQM PMN".split()
 KOSTEN, HEBEL, MIN_TAGE, MIN_UMSATZ = .0015, 1.6, 250, 1e5
 AB, BIS, FRISCH = 2001, 2026, 2020
 
@@ -155,6 +157,20 @@ def abschlag(f, nav, kal, jahre) -> pd.DataFrame:
     return pd.DataFrame(aus).T
 
 
+def weg(f, nav, kal, jahre, vor: int = 60, nach: int = 45) -> dict:
+    """Preis gemessen am Fondsvermögen, Tag für Tag um Weihnachten, Kauftag = 0. Mittel über die Fonds, dann über die Jahre. Das letzte Jahr läuft noch."""
+    v = {n: (d["ohne"] / nav[n]["ohne"].reindex(d.index)).dropna() for n, d in f.items() if n in nav}
+    linien = {}
+    for j in jahre:
+        k = min(termin(kal, j)[0], len(kal) - 1)
+        tage = kal[max(0, k - vor):min(len(kal), k + nach + 1)]
+        y = pd.DataFrame({n: q.reindex(tage) / q.get(kal[k], np.nan) - 1 for n, q in v.items()})
+        y = y.loc[:, y.notna().mean() > .9]
+        if y.shape[1] >= 6:
+            linien[j] = pd.Series(y.mean(axis=1).to_numpy(), [int(kal.get_loc(t)) - k for t in tage])
+    return linien
+
+
 def rechnen() -> dict:
     with ThreadPoolExecutor(8) as p:
         roh = dict(zip(MUNI + REST, p.map(kurse, MUNI + REST)))
@@ -163,7 +179,7 @@ def rechnen() -> dict:
     kal = spx.index
     f = {t: fonds(d, kal) for t, d in roh.items() if d is not None and len(d) > 300}
     nav = {t: fonds(d, kal) for t, d in nav_roh.items() if d is not None and len(d) > 300}
-    muni, rest = {t: f[t] for t in MUNI if t in f}, {t: f[t] for t in REST if t in f}
+    muni, rest = {t: f[t] for t in MUNI if t in f and t not in FREMD}, {t: f[t] for t in REST if t in f}
     mass, bar = (1 + putzen(mass_roh["Adj Close"].pct_change().fillna(0))).cumprod().reindex(kal).ffill(), geld(kal, irx)
     alle = range(1991, BIS + 1)
     h = lauf(muni, kal, mass, bar, alle)
@@ -171,6 +187,11 @@ def rechnen() -> dict:
     kz = {"haupt": kenn(haupt["mehr"]), "roh": kenn(haupt["brutto"]), "vergleich": kenn(haupt["vergleich"]), "verlierer": kenn(haupt["verlierer"] - haupt["gewinner"]), "frisch": kenn(h[h.index >= FRISCH]["mehr"]), "frisch_verlierer": kenn((h["verlierer"] - h["gewinner"])[h.index >= FRISCH]), "vor_2001": kenn(h[h.index < AB]["mehr"]), "vor_2001_roh": kenn(h[h.index < AB]["brutto"])}
     j = range(AB, BIS + 1)
     var = lambda **o: kenn(lauf(muni, kal, mass, bar, j, **o)["mehr"])
+    ohne = lambda n: kenn(haupt["mehr"].astype(float).sort_values().iloc[:-n])
+    kz["ohne_bestes"], kz["ohne_zwei_beste"] = ohne(1), ohne(2)
+    kz["mit_fremden"] = kenn(lauf({t: f[t] for t in MUNI if t in f}, kal, mass, bar, range(AB, BIS + 1))["mehr"])
+    kz["nur_verlierer"] = kenn(haupt["verlierer"] - 2 * KOSTEN - haupt["vergleich"])
+    kz["nur_verlierer_roh"] = kenn(haupt["verlierer"])
     kz["varianten"] = {"zehn_tage_frueher": var(versatz=-10), "fuenf_tage_frueher": var(versatz=-5), "vier_tage_spaeter": var(versatz=4), "nur_fuenf_tage_januar": var(ende=5), "bis_ende_februar": var(ende=-1), "doppelte_kosten": var(kosten=2 * KOSTEN), "vergleich_ohne_hebel": var(hebel=1), "umsatz_1_mio": var(umsatz=1e6)}
     monate = {m: lauf(muni, kal, mass, bar, j, monat=m)["mehr"] for m in range(1, 13)}
     kz["monate"] = {str(m): kenn(x) for m, x in monate.items()}
@@ -181,6 +202,10 @@ def rechnen() -> dict:
     kz["uebrige_frisch"] = kenn(ar["abschlag"][ar.index >= FRISCH])
     lin = np.polyfit(haupt["jahr"].astype(float), haupt["mehr"].astype(float), 1)
     kz["kursverlust"] = {"korrelation": float(np.corrcoef(haupt["jahr"].astype(float), haupt["mehr"].astype(float))[0, 1]), "steigung": float(lin[0]), "achse": float(lin[1]), "nach_minus": kenn(haupt["mehr"][haupt["jahr"] < 0]), "nach_plus": kenn(haupt["mehr"][haupt["jahr"] >= 0])}
+    lin_ = weg(muni, nav, kal, range(2002, BIS + 2))
+    fertig = pd.DataFrame({j: x for j, x in lin_.items() if j <= BIS})
+    schlimm = [j for j in fertig if j in haupt.index and haupt.loc[j, "jahr"] < 0]
+    pfad = [{"tag": int(t), "alle": float(z.mean()), "nach_minus": float(z[schlimm].mean()), "jetzt": float(lin_[BIS + 1][t]) if BIS + 1 in lin_ and t in lin_[BIS + 1].index and np.isfinite(lin_[BIS + 1][t]) else None} for t, z in fertig.iterrows()]
     # Stand heute: wer käme in den Korb? Nur Prozentwerte, keine Kurse.
     t = kal[-1]
     alt = kal[int(kal.searchsorted(pd.Timestamp(t.year, 1, 1), "left")) - 1]
@@ -189,6 +214,8 @@ def rechnen() -> dict:
         if t not in d.index or d.loc[t, "alter"] < MIN_TAGE or not d.loc[t, "umsatz"] >= MIN_UMSATZ:
             continue
         z = {"fonds": n, "jahr": float(d.loc[t, "ohne"] / d.loc[alt, "ohne"] - 1) if alt in d.index else None}
+        if n in nav and t in nav[n].index and alt in nav[n].index:
+            z["vermoegen_jahr"] = float(nav[n].loc[t, "ohne"] / nav[n].loc[alt, "ohne"] - 1)
         if nav_roh.get(n) is not None and roh[n] is not None:
             q = (roh[n]["Close"] / nav_roh[n]["Close"].reindex(roh[n].index).ffill(limit=3)).dropna()
             if len(q) > 250:
@@ -200,4 +227,4 @@ def rechnen() -> dict:
         print(n, v, flush=True)
     print(h.to_string(), ab.to_string(), ar.to_string(), sep="\n", flush=True)
     satz = lambda d: [{"jahr_nr": int(i), **{k: (v if not isinstance(v, float) or np.isfinite(v) else None) for k, v in z.items()}} for i, z in d.to_dict("index").items()]
-    return {"urteil": "haelt" if all(ja) else "kippt" if not ja[0] else "teils", "kriterien": [{"text": a, "wert": float(b), "grenze": c, "erfuellt": bool(e)} for a, b, c, e in fragen], "kennzahlen": kz, "bild": {"jahre": satz(h), "abschlag": satz(ab), "uebrige": satz(ar), "heute": {"stand": str(t.date()), "fonds": sorted(jetzt, key=lambda z: z["jahr"] if z["jahr"] is not None else 9)}}, "fonds": {"muni": len(muni), "uebrige": len(rest), "mit_vermoegen": sum(t in nav for t in muni)}}
+    return {"urteil": "haelt" if all(ja) else "kippt" if not ja[0] else "teils", "kriterien": [{"text": a, "wert": float(b), "grenze": c, "erfuellt": bool(e)} for a, b, c, e in fragen], "kennzahlen": kz, "bild": {"jahre": satz(h), "abschlag": satz(ab), "uebrige": satz(ar), "weg": pfad, "weg_jahre": len(fertig.columns), "weg_nach_minus": len(schlimm), "heute": {"stand": str(t.date()), "jahr_mittel": float(np.mean([z["jahr"] for z in jetzt if z["jahr"] is not None])), "im_minus": sum((z["jahr"] or 0) < 0 for z in jetzt), "vermoegen_mittel": float(np.mean([z["vermoegen_jahr"] for z in jetzt if "vermoegen_jahr" in z])), "abschlag": float(np.mean([z["abschlag"] for z in jetzt if "abschlag" in z])), "abschlag_jahr": float(np.mean([z["abschlag_jahr"] for z in jetzt if "abschlag" in z])), "vwltx_jahr": float(mass.loc[t] / mass.loc[alt] - 1), "schlimmere_jahre": [int(i) for i in haupt.index if haupt.loc[i, "jahr"] < np.mean([z["jahr"] for z in jetzt if z["jahr"] is not None])], "fonds": sorted(jetzt, key=lambda z: z["jahr"] if z["jahr"] is not None else 9)}}, "fonds": {"muni": len(muni), "uebrige": len(rest), "mit_vermoegen": sum(t in nav for t in muni)}}
