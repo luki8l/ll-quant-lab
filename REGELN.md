@@ -1457,6 +1457,24 @@ Nr. 41 und Nr. 42 sind die zwei kleinen Vorteile, die nach unseren Tests noch le
 - **Erwartung:** Das dauert Jahre. Wie viele, rechnen wir mit der Basis aus und zeigen es in der App.
 - **Was schon bekannt war:** alle Zahlen aus Nr. 41 und 42. Zusammen in einem Depot und über dem Zins haben wir beide noch nie gerechnet.
 
+## Papierdepot, Teil 3: Kleine Aktien nach einem Sprung (festgeschrieben am 24.12.2026, vor dem ersten Eintrag)
+
+In der Gegenrechnung zu Nr. 49 fiel auf: Kleine Aktien, die mit viel Umsatz über Nacht hochspringen, fallen in den 20 Tagen danach oft zurück. Das haben wir **im Nachhinein** gefunden, in Daten, die wir schon kannten. Es ist also eine Vermutung, kein Ergebnis. Ab Januar 2027 läuft sie mit Spielgeld mit, getrennt von Teil 1 und 2 und von den Fonds. Gerechnet wird in `lab/spruenge.py`.
+
+- **Was dagegen spricht:** Muravyev, Pearson, Pollet (2025, Journal of Finance): Vorteile, die am Leerverkauf hängen, verschwinden im Schnitt, sobald man die Leihgebühr bezahlt. Gelesen: die Zusammenfassung. Deshalb rechnen wir hier mit echten Gebühren.
+- **Signal am Tag t:** US-Aktie unter 1 Mrd. Dollar Börsenwert, Schluss über 5 Dollar, im Schnitt der letzten 14 Tage mindestens 500.000 Aktien Umsatz. Eröffnung mindestens 5 % über dem Schluss des Vortags, Umsatz des Tages mindestens das Dreifache dieses Schnitts, kein Split in dieser Zeit. Kurse, Umsatz und Börsenwert von Yahoo.
+- **Trade:** Leerverkauf zur Eröffnung am nächsten Handelstag. Dagegen für denselben Betrag der ETF IWM auf kleine US-Aktien, damit der Markt nicht zählt. Rückkauf zum Schluss des 20. Handelstags nach dem Signal. Die Stückzahl bleibt gleich.
+- **Größe:** je Trade ein Vierzigstel des Kapitals, höchstens 20 zugleich. Gibt es mehr Signale als Plätze, zählt der höchste Umsatz im Vergleich zum Schnitt. Eine Aktie, die schon läuft, wird nicht noch einmal verkauft.
+- **Notbremse:** Schließt eine Aktie beim Doppelten des Einstiegs oder höher, wird sie zur nächsten Eröffnung zurückgekauft. Festgelegt, nachdem der Rückblick gezeigt hatte, dass ein einzelner Trade 2021 das Achtfache des Einsatzes verlor, und bevor wir ihre Wirkung kannten. Sie kostet im Rückblick Rendite und bleibt trotzdem.
+- **Leihgebühr:** jeden Abend aus der offenen Liste von Interactive Brokers, in Prozent im Jahr, bezahlt für jeden Kalendertag auf 102 % des aktuellen Werts, durch 360. Verkauft wird nur, was dort steht, mit mindestens 1.000 freien Aktien und höchstens 40 % Gebühr im Jahr. Darüber frisst die Gebühr für 28 Kalendertage den ganzen Vorteil aus dem Rückblick auf. Fehlt eine laufende Aktie in der Liste, gilt die letzte Gebühr.
+- **Handelskosten:** 0,25 % je Weg für die Aktie, 0,01 % für den IWM.
+- **Eintrag:** jeden Börsentag eine Datei in `papier/spruenge/`, nach dem Schluss und vor der nächsten Eröffnung, mit neuen Trades, abgelehnten Signalen samt Grund, Gebühren und Notbremsen. Danach wird sie nie geändert oder gelöscht. Ist ein Trade zu Ende, kommt sein Verlauf im Verhältnis zum Einstieg in `papier/spruenge/ende/`, weil verschwundene Firmen bei Yahoo später fehlen. Erster Signaltag ist der 4. Januar 2027.
+- **Rückblick mit demselben Rechenkern, ohne Leihgebühr:** seit 2022 387 Trades, im Schnitt +3,3 % je Trade, 6,7 % im Jahr auf das ganze Kapital bei 8,7 % Schwankung, t = 1,77. Von 2016 bis 2021 525 Trades, im Schnitt −1,7 %. 2020 war mit −34 % auf das Kapital sehr schlecht, 2024 mit −7 % ebenfalls im Minus. Firmen, die es nicht mehr gibt, fehlen fast ganz. Werte in `papier/spruenge/basis.json`, eingefroren.
+- **Was wir vorher angesehen haben:** 14 Fassungen (Lücke ab 0, 5 oder 10 %, Umsatz ab dem Zwei-, Drei- oder Fünffachen, dazu das Original aus Nr. 49 und drei Vergleiche). Gewählt haben wir die mittlere, die vor dem Blick auf die Zahlen feststand, nicht die beste. Vor 2022 war keine davon verlässlich im Plus.
+- **Beweisglas:** derselbe Test von Wald wie bei Teil 1 und 2. „So gut wie im Rückblick seit 2022, und das noch nach Leihgebühr“ gegen „Da ist nichts“, mit Tageswerten, Grenzen bei 9 zu 1. Im Mittel dauert das nach dem Rückblick rund fünf Jahre. Früher sehen wir, was das Leihen wirklich kostet.
+- **Folgen:** Belegt heißt, der Vorteil ist wahrscheinlich echt. In einen Fonds kommt er dadurch nicht von selbst, weil ein Leerverkauf mehr verlieren kann als den Einsatz. Widerlegt heißt, er läuft nur noch zur Ansicht mit.
+- **Was daran nicht echt ist:** Niemand fordert die geliehenen Aktien zurück, in Wirklichkeit passiert das, meist zur schlechtesten Zeit. Alle bekommen den Eröffnungskurs. Die freien Stücke gelten für einen einzelnen Broker. Zinsen auf den Verkaufserlös zählen nicht.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.
