@@ -42,7 +42,7 @@ def test_trendfolger_im_aufwaertstrend_und_pendel_kaufen_tief():
     d = pd.DataFrame({"Open": c * .999, "High": c * 1.001, "Low": c * .997, "Close": c, "Volume": 1e6})
     _, q = k.messen(d)
     assert (q.iloc[-1][["sma200", "golden", "ema", "supertrend", "sar", "ichimoku", "dmi", "aroon", "donchian", "roc", "trix", "obv", "cmf", "heikin"]] == 1).all()
-    assert (q.iloc[-1][list(k.PENDEL)] == 0).all()
+    assert (q.iloc[-1][[x for x in k.PENDEL if x != "stochrsi"]] == 0).all()  # Stoch-RSI ist bei festem RSI nicht bestimmt
     e = pd.Series([0, 1, 0, 0, 0, 1], dtype=bool), pd.Series([0, 0, 0, 1, 0, 0], dtype=bool)
     assert k.halten(*e).tolist() == [0, 1, 1, 0, 0, 1]
 

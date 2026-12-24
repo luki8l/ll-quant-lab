@@ -86,6 +86,10 @@ def rechnen() -> dict:
     l = [linie(q, a) for a in ("vwap", "schnitt")]
     kz["gleiche_seite"] = float(np.mean((q["close"].to_numpy() > l[0]) == (q["close"].to_numpy() > l[1])))
     kz["jahre"] = {str(j): kenn(y) for j, y in x.groupby(x.index.year)}
+    kz["stufen"] = []
+    for cent in (0, .05, .1, .2, .3, .4, .55, .8, 1.05):
+        y = tage(q, kosten=cent / 100)
+        kz["stufen"].append({"cent": cent, **{n: {"aus_25000": float(25000 * (1 + y["r"][m]).prod()), "sharpe": float(y["r"][m].mean() / y["r"][m].std() * 252 ** .5)} for n, m in (("paperzeit", im), ("frisch", ~im))}})
     korb = {}
     for s in ANDERE:
         d = minuten(s)
@@ -106,4 +110,4 @@ def rechnen() -> dict:
     lv = linie(b.reset_index(drop=True))
     o0 = b["open"].iloc[0]
     return {"urteil": "haelt" if all(ja) else "teils" if any(ja) else "kippt", "kriterien": [{"text": "frisch", "wert": kz["frisch"]["t"], "grenze": 2, "erfuellt": ja[0]}, {"text": "korb", "wert": kz["korb"]["t"], "grenze": 2, "erfuellt": ja[1]}], "zeit": {"start": str(x.index[0].date()), "ende": str(x.index[-1].date())}, "kennzahlen": kz,
-            "bild": {"start": str(x.index[0].to_period("M") - 1), "vwap": [25000.0] + wege(x), "paperkosten": [25000.0] + wege(p), "beispiel": {"tag": str(tag.date()), "kurs": [round(float(v / o0 - 1), 6) for v in b["close"]][::2], "linie": [round(float(v / o0 - 1), 6) for v in lv][::2]}}}
+            "bild": {"start": str(x.index[0].to_period("M") - 1), "vwap": [25000.0] + wege(x), "paperkosten": [25000.0] + wege(p), "beispiel": {"tag": str(tag.date()), "kurs": [round(float(v / o0 - 1), 6) for v in b["close"]][::2], "linie": [round(float(v / o0 - 1), 6) for v in lv][::2], "wege": float(x.loc[tag, "wege"]), "brutto": float(x.loc[tag, "brutto"]), "netto": float(x.loc[tag, "r"])}}}
