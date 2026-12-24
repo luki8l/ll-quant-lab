@@ -13,6 +13,8 @@ Das Projekt wächst wie ein Blog: Lukas bringt ein Paper oder eine Idee, wir tes
 - Daten von Ken French und der Cboe nur als Kennzahlen zeigen, nie als Reihe. Open Source Asset Pricing ist CC BY 4.0.
 - Wer Varianten ausprobiert, speichert alle, nicht nur den Sieger (Studie `glueck`).
 - Auf einem Zweig legt der Lauf das Ergebnis direkt in den Zweig (danach `git pull`). Kommt das JSON im selben Push auf `main`, rechnet `main` nicht noch einmal. Für lange Studien wie `chartbild` (rund zwei Stunden) ist das der Weg, die GitHub-Minuten sind begrenzt.
+- Regeln mit engem Stopp oder Einstieg mitten in einer Kerze zuerst auf Zufallskursen rechnen. Kommt dort nicht null heraus, misst der Test sich selbst (`zufallstag` in `lab/studien/ausbruch.py`, Nr. 49).
+- Nach jedem Regel-Commit mit `git show --stat` prüfen, dass der Text wirklich auf `main` steht, erst dann rechnen.
 - torch steht nicht in `requirements.txt`. Der Workflow installiert es nur, wenn der Name der Studie „bild“ enthält.
 
 ## Eine Methode in einen Fonds übernehmen

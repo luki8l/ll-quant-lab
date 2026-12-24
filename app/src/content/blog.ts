@@ -13,8 +13,9 @@ export interface Artikel {
 
 const ALT: Record<string, [string, Art]> = { endversion: ['Renaissance, Jim Simons', 'Handwerk'], umbau: ['Bridgewater (2012)', 'Depot'], faber: ['Faber (2007)', 'Depot'], tsmom: ['Moskowitz, Ooi, Pedersen (2012)', 'Depot'], volmanaged: ['Moreira, Muir (2017)', 'Depot'], hrp: ['López de Prado (2016)', 'Handwerk'] }
 /** Datum, an dem eine Frage gerechnet wurde, wenn nicht der 20.12.2026. */
-const AM: Record<string, string> = { leitplanken: '2026-12-21', risikoplanken: '2026-12-21', ratsche: '2026-12-21', komplex: '2026-12-21', ibs: '2026-12-21', sektorzyklus: '2026-12-21', korrelation: '2026-12-21', quartal: '2026-12-21', faktormomentum: '2026-12-21', ibsschluss: '2026-12-22', monatsende: '2026-12-22', kleinvorrang: '2026-12-22', zwillinge: '2026-12-24', steuerfonds: '2026-12-24', wmtrade: '2026-12-24', indikatoren: '2026-12-24', vwap: '2026-12-24' }
+const AM: Record<string, string> = { ausbruch: '2026-12-24', leitplanken: '2026-12-21', risikoplanken: '2026-12-21', ratsche: '2026-12-21', komplex: '2026-12-21', ibs: '2026-12-21', sektorzyklus: '2026-12-21', korrelation: '2026-12-21', quartal: '2026-12-21', faktormomentum: '2026-12-21', ibsschluss: '2026-12-22', monatsende: '2026-12-22', kleinvorrang: '2026-12-22', zwillinge: '2026-12-24', steuerfonds: '2026-12-24', wmtrade: '2026-12-24', indikatoren: '2026-12-24', vwap: '2026-12-24' }
 const NEU: Eintrag[] = ([
+  ['ausbruch', 'Machen Ausbrüche am Morgen wirklich 1.637 Prozent?', 'Zarattini, Barbon, Aziz (2024)', 'Handwerk'],
   ['vwap', 'Macht eine einzige Linie im Chart reich?', 'Zarattini, Aziz (2023)', 'Handwerk'],
   ['indikatoren', 'RSI, MACD, Bollinger: Sind das 24 Meinungen, und verdient eine davon Geld?', 'Bajgrowicz, Scaillet (2012); Neely und andere (2014)', 'Handwerk'],
   ['steuerfonds', 'Kaufen, was Amerikaner vor Silvester aus Steuergründen wegwerfen?', 'Starks, Yong, Zheng (2006); Carrion, Zhang (2024)', 'Depot'],
