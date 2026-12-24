@@ -330,6 +330,12 @@ def main(argv: list[str]) -> None:
     from .studien.werkzeug import rund
 
     jetzt = datetime.now(timezone.utc)
+    if "--rechnen" not in argv and (entscheidungstag(jetzt) or START - pd.Timedelta(days=1)) < START:  # bis zum Start nur zeigen, was heute herauskäme
+        tag = entscheidungstag(jetzt)
+        if tag is not None:
+            l, st = leihliste()
+            print("Probelauf, wird nicht gespeichert:", json.dumps(eintrag(tag, suchen(tag)[0], l, st, [], jetzt), indent=1, ensure_ascii=False))
+        return
     if "--rechnen" not in argv:
         print("Eintrag:", aufschreiben(jetzt, "--ersatz" in argv))
         return

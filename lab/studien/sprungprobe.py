@@ -1,6 +1,7 @@
-"""Hilfslauf: Vergleichswerte für das Papierdepot, Teil 3, mit Notbremse."""
-from lab.sprungbasis import basis_rechnen
+"""Hilfslauf: der Abendlauf von Teil 3 mit echten Quellen, ohne etwas zu speichern."""
+from lab import spruenge as s
 
 
 def rechnen() -> dict:
-    return {"urteil": "teils", "basis": basis_rechnen()}
+    s.main([])
+    return {"urteil": "teils"}
