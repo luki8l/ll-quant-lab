@@ -88,7 +88,7 @@ def test_kosten_und_groesse():
 def test_ganzer_lauf_mit_zufall(monkeypatch):
     teile, su, zz = [], None, None
     for k in range(25):
-        x = a.je_tag(minuten(60, k + 1, start="2021-11-15"), None)
+        x = a.je_tag(minuten(60, k + 1, start="2021-11-15"), None, k)
         ren = a.HALTEN + [f"m{z}" for z in a.MARKEN]
         y = x[x["zugelassen"] & (x["rel"] >= 1)][a.SPALTEN + ren].copy()
         y.insert(0, "sym", str(k))
@@ -124,3 +124,14 @@ def test_sauber_steigt_eine_minute_spaeter_ein():
     # Leerverkauf, kein Stopp: Ausstieg zum Schluss
     x = a.handel(F(100.5, 99.5, 99), F(100.6, 99.8, 99.2), F(99.8, 99, 98), F(99.9, 99.1, 98.5), -1, 100, 10)
     assert x[4:] == (99.5, 98.5)
+
+
+def test_gespiegelt_behaelt_kerzen():
+    d = minuten(1, 3)
+    o, h, l, c = (d[x].to_numpy() for x in ("open", "high", "low", "close"))
+    alle_kopf = type("G", (), {"random": lambda self, n: np.zeros(n)})()
+    for a_, b_ in zip(a.gespiegelt(o[5:], h[5:], l[5:], c[5:], c[4], alle_kopf), (o[5:], h[5:], l[5:], c[5:])):
+        assert np.allclose(a_, b_)
+    O, H, L, C = a.gespiegelt(o[5:], h[5:], l[5:], c[5:], c[4], np.random.default_rng(1))
+    assert (H >= np.maximum(O, C) - 1e-9).all() and (L <= np.minimum(O, C) + 1e-9).all()
+    assert np.allclose(np.log(H / L), np.log(h[5:] / l[5:]))

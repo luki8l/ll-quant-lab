@@ -26,6 +26,8 @@ HALTEN = ["schluss", "nacht", "tag1", "tag5", "tag20"]
 TAGE = {"schluss": 1, "nacht": 1, "tag1": 1, "tag5": 5, "tag20": 20}
 FASSUNGEN = ("sauber", "streng", "gnaedig")
 VARIANTEN = list(product(["kerze", "luecke"], HALTEN, [1, -1], ["beide", "kauf"]))
+WUERFE = 5
+NAMEN_HANDEL = ["e", "aus_streng", "aus_gnaedig", "minute", "e2", "aus_sauber"]
 name = lambda v: f"{v[0]}_{v[1]}_{'mit' if v[2] > 0 else 'gegen'}_{v[3]}"
 
 
@@ -60,7 +62,17 @@ def handel(o, h, l, c, seite: int, marke: float, atr: float) -> tuple[float, flo
     return float(e), streng, gnaedig, i, float(o[i + 1]), raus(1, o[i + 1] - seite * STOPP * atr)
 
 
-def je_tag(d: pd.DataFrame, roh: pd.Series | None) -> pd.DataFrame:
+def gespiegelt(o, h, l, c, vorher: float, g: np.random.Generator) -> tuple[np.ndarray, ...]:
+    """Dieselben Minuten, aber für jede entscheidet ein Münzwurf, ob sie nach oben oder unten läuft. Schwankung und Form der Kerzen bleiben, jedes Muster ist weg."""
+    vor = np.r_[vorher, c[:-1]]
+    ro, rh, rl, rc = (np.log(x / vor) for x in (o, h, l, c))
+    kopf = g.random(len(c)) < .5
+    ro, rc, rh, rl = np.where(kopf, ro, -ro), np.where(kopf, rc, -rc), np.where(kopf, rh, -rl), np.where(kopf, rl, -rh)
+    basis = vorher * np.exp(np.r_[0.0, np.cumsum(rc)[:-1]])
+    return tuple(basis * np.exp(x) for x in (ro, rh, rl, rc))
+
+
+def je_tag(d: pd.DataFrame, roh: pd.Series | None, wurf: int | None = None) -> pd.DataFrame:
     """d: tag, m, open, high, low, close, volume, nur 9:30 bis 16 Uhr, sortiert. roh: unbereinigte Schlusskurse. Je Tag Merkmale und Ergebnisse."""
     tag, m = d["tag"].to_numpy(), d["m"].to_numpy()
     o, h, l, c, v = (d[x].to_numpy(float) for x in ("open", "high", "low", "close", "volume"))
@@ -95,18 +107,26 @@ def je_tag(d: pd.DataFrame, roh: pd.Series | None) -> pd.DataFrame:
         t[k] = x / t["ein"] - 1
     for z in MARKEN:
         t[f"m{z}"] = c[a + zahl(z) - 1] / t["ein"] - 1
-    k = t[["atr", "kerze", "zugelassen", "rel", "h5", "l5"]].to_numpy()
+    k = t[["atr", "kerze", "zugelassen", "rel", "h5", "l5", "c5"]].to_numpy()
     erg = np.full((len(t), 6), np.nan)
+    muenzen = {} if wurf is None else {q: (np.random.default_rng([wurf, q]), np.full((len(t), 6), np.nan)) for q in range(WUERFE)}
     for j in np.flatnonzero(t["zugelassen"].to_numpy() & (t["rel"].to_numpy() >= 1) & (t["kerze"].to_numpy() != 0)):
         s = slice(a[j] + n5[j], b[j])
         x = handel(o[s], h[s], l[s], c[s], int(k[j, 1]), float(k[j, 4] if k[j, 1] > 0 else k[j, 5]), float(k[j, 0]))
         if x:
             erg[j] = x
-    t[["e", "aus_streng", "aus_gnaedig", "minute", "e2", "aus_sauber"]] = erg
+        for g, e in muenzen.values():
+            p = gespiegelt(o[s], h[s], l[s], c[s], float(k[j, 6]), g)
+            y = handel(*p, int(k[j, 1]), float(k[j, 4] if k[j, 1] > 0 else k[j, 5]), float(k[j, 0]))
+            if y:
+                e[j] = y
+    t[NAMEN_HANDEL] = erg
+    for q, (_, e) in muenzen.items():
+        t[[f"{n}_w{q}" for n in NAMEN_HANDEL if n != "minute"]] = e[:, [0, 1, 2, 4, 5]]
     return t
 
 
-SPALTEN = ["rel", "kerze", "luecke", "f", "atr", "ein", "schluss_kurs", "e", "aus_streng", "aus_gnaedig", "minute", "e2", "aus_sauber"]
+SPALTEN = ["rel", "kerze", "luecke", "f", "atr", "ein", "schluss_kurs"] + NAMEN_HANDEL + [f"{n}_w{q}" for q in range(WUERFE) for n in NAMEN_HANDEL if n != "minute"]
 
 
 def aktie(sym: str, pfad: str, roh: pd.Series | None) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
@@ -130,7 +150,7 @@ def aktie(sym: str, pfad: str, roh: pd.Series | None) -> tuple[pd.DataFrame, pd.
     if len(d) < 390 * 20:
         leer = pd.DataFrame()
         return leer, leer, leer
-    x = je_tag(d, roh)
+    x = je_tag(d, roh, int.from_bytes(sym.encode(), "big") % 2 ** 32)
     alle = x.loc[x["zugelassen"], renditen]
     z = x[x["zugelassen"] & (x["rel"] >= 1)][SPALTEN + renditen].astype(np.float32)
     z.insert(0, "sym", sym)
@@ -143,7 +163,7 @@ def _arbeit(x):
 
 def tafel() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, dict]:
     """Auffällige Aktientage, Schnitt aller zugelassenen Aktien je Tag, Zahl der zugelassenen, SPY."""
-    lager = [w.ORT / f"ausbruch_v1_{n}.parquet" for n in ("zeilen", "schnitt", "zahl", "spy")]
+    lager = [w.ORT / f"ausbruch_v2_{n}.parquet" for n in ("zeilen", "schnitt", "zahl", "spy")]
     if all(w.frisch(p, 20) for p in lager):
         z, u, n, spy = (pd.read_parquet(p) for p in lager)
         return z, u, n, spy, {}
@@ -213,13 +233,13 @@ def spitze(z: pd.DataFrame, plaetze: int = PLAETZE) -> pd.DataFrame:
     return z[z.groupby("tag")["rel"].rank(ascending=False, method="first") <= plaetze].reset_index(drop=True)
 
 
-def trades(x: pd.DataFrame, art: str, kosten: float, gebuehr: float = 0.0) -> pd.DataFrame:
+def trades(x: pd.DataFrame, art: str, kosten: float, gebuehr: float = 0.0, w: str = "") -> pd.DataFrame:
     """Je Ausbruch: Rendite nach Kosten, Ergebnis in Einheiten des Risikos (R) und Anteil am Depot wie im Paper."""
-    spalte = "e" if art in ("streng", "gnaedig") else "e2"
+    spalte = ("e" if art in ("streng", "gnaedig") else "e2") + w
     y = x[x[spalte].notna()]
     e = y[spalte].astype(float)
     risiko = STOPP * y["atr"].astype(float) / e
-    raus = y["schluss_kurs"] if art == "ohne_stopp" else y[f"aus_{art}"]
+    raus = y["schluss_kurs"] if art == "ohne_stopp" else y[f"aus_{art}{w}"]
     r = y["kerze"] * (raus.astype(float) / e - 1) - 2 * kosten - 2 * gebuehr / (e * y["f"])
     return pd.DataFrame({"tag": y["tag"], "seite": y["kerze"], "rendite": r, "R": r / risiko, "anteil": np.minimum(.01 / PLAETZE / risiko, 4 / PLAETZE), "risiko": risiko, "rel": y["rel"]})
 
@@ -280,6 +300,12 @@ def rechnen() -> dict:
     kz["seiten"] = {s: {zn: {a: float(b.loc[b["tag"].isin(zt) & (b["seite"] == v), "R"].mean()) for a, b in frei.items()} for zn, zt in zeiten.items()} for s, v in (("kauf", 1), ("leer", -1))}
     alle = trades(z, "sauber", 0.0)
     kz["nach_umsatz"] = [{"ab": a, "bis": b, "R": float(g["R"].mean()), "trades": int(len(g))} for a, b in ((1, 1.5), (1.5, 2), (2, 3), (3, 5), (5, 10), (10, 30), (30, 1e9)) for g in [alle[(alle["rel"] >= a) & (alle["rel"] < b)]] if len(g)]
+    # Gegenprobe nach dem ersten Lauf: dieselben Aktien und Tage, jede Minute per Münzwurf gespiegelt. Dort gibt es keinen Vorteil.
+    kz["muenze"] = {a: [{zn: kenn(depot(t, zt), t[t["tag"].isin(zt)]) for zn, zt in zeiten.items()} for q in range(WUERFE) for t in [trades(x, a, 0.0, GEBUEHR, f"_w{q}")]] for a in FASSUNGEN}
+    kz["muenze_frei"] = {a: [float(trades(x, a, 0.0, 0.0, f"_w{q}")["R"].mean()) for q in range(WUERFE)] for a in FASSUNGEN}
+    un = frei["streng"]["rendite"].to_numpy() != frei["gnaedig"]["rendite"].to_numpy()
+    kz["unklare_trades"] = {"anteil": float(un.mean()), "zahl": int(un.sum()), "R_gnaedig": float(frei["gnaedig"]["R"][un].mean()), "R_streng": float(frei["streng"]["R"][un].mean()), "R_uebrige": float(frei["gnaedig"]["R"][~un].mean())}
+    kz["erste_minute"] = float((x["minute"].dropna() == 0).mean())
     kz["eichung"] = {str(q): eichung(q) for q in (1, 2, 3)}
     kz["spanne"] = float(((x[[f"m{q}" for q in MARKEN] + ["schluss"]].max(axis=1) - x[[f"m{q}" for q in MARKEN] + ["schluss"]].min(axis=1)) * x["ein"] / x["atr"]).median())
     kz["rel_median"] = float(x["rel"].median())
@@ -312,7 +338,7 @@ def rechnen() -> dict:
     urteil = "haelt" if ja1 and ja2 else "teils" if ja1 or ja2 else "kippt"
     import json
     print(json.dumps(w.rund(kz, 4), ensure_ascii=False), "\n", weg, "\n", urteil, ja1, ja2, flush=True)
-    kurve = lambda art, k, g=0.0: [25000.0] + [float(q) for q in (25000 * (1 + depot(trades(x, art, k, g), tage)).cumprod()).resample("ME").last()]
+    kurve = lambda art, k, g=0.0, w="": [25000.0] + [float(q) for q in (25000 * (1 + depot(trades(x, art, k, g, w), tage)).cumprod()).resample("ME").last()]
     return {"urteil": urteil, "kriterien": [{"text": "original", "wert": a["t"], "grenze": 2, "erfuellt": ja1}, {"text": "umbau", "wert": p["t"], "grenze": 2, "erfuellt": ja2}],
             "zeit": {"start": str(tage[0].date()), "ende": str(tage[-1].date())}, "zugelassen": {str(j): float(q) for j, q in n["schluss"].groupby(n.index.year).mean().items()}, "kennzahlen": kz,
-            "bild": {"start": str(tage[0].to_period("M") - 1), "marken": MARKEN, "halten": HALTEN, "weg": weg, **{f"paper_{a}": kurve(a, 0.0, GEBUEHR) for a in FASSUNGEN}, **{f"echt_{a}": kurve(a, KOSTEN) for a in FASSUNGEN}}}
+            "bild": {"start": str(tage[0].to_period("M") - 1), "marken": MARKEN, "halten": HALTEN, "weg": weg, **{f"paper_{a}": kurve(a, 0.0, GEBUEHR) for a in FASSUNGEN}, **{f"echt_{a}": kurve(a, KOSTEN) for a in FASSUNGEN}, "muenze_gnaedig": [kurve("gnaedig", 0.0, GEBUEHR, f"_w{q}") for q in range(WUERFE)]}}
