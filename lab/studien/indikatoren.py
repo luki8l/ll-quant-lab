@@ -176,7 +176,7 @@ def messen(d: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     pendel("bollinger", (c - s20 + 2 * sd) / (4 * sd.where(sd > 0)), 0, 1)
     pendel("mfi", (100 * plus / (plus + minus)).where(plus + minus > 0), 20, 80)
     rl, rh = r14.rolling(14).min(), r14.rolling(14).max()
-    pendel("stochrsi", (100 * (r14 - rl) / (rh - rl).where(rh > rl)).rolling(3).mean(), 20, 80)
+    pendel("stochrsi", 100 * (r14 - rl) / (rh - rl).where(rh > rl), 20, 80)
     pendel("ultimate", 100 * (4 * u(7) + 2 * u(14) + u(28)) / 7, 30, 70)
     pendel("rsi2", rsi(c, 2), 10, 90)
     M = pd.DataFrame(m)[list(NAMEN)].replace([np.inf, -np.inf], np.nan)
@@ -212,6 +212,16 @@ def kenn(x: pd.DataFrame) -> dict:
     mb, tb = newey(x["brutto"])
     e = x["ertrag"]
     return {"koennen": m * 252, "t": t, "brutto": mb * 252, "t_brutto": tb, "quote": float(x["quote"].mean()), "ertrag": float(e.mean() * 252), "sharpe": float(e.mean() / e.std() * 252 ** .5), "handel_pro_jahr": float(x["wechsel"].mean() * 252)}
+
+
+def gleiches_risiko(q: pd.DataFrame, r: pd.DataFrame, kosten: float) -> dict:
+    """Vergleich mit einem Mix aus allen ETFs und Geldmarkt, der gleich stark mit dem Markt schwankt. Nach der Nachrechnung ergänzt."""
+    da = q.notna() & r.notna()
+    e, markt = koennen(q, r, kosten)["ertrag"], r.where(da).mean(axis=1)
+    x = pd.concat([e, markt], axis=1, keys=["e", "m"]).dropna()
+    beta = float(x["e"].cov(x["m"]) / x["m"].var())
+    m, t = newey(x["e"] - beta * x["m"])
+    return {"beta": beta, "jahr": m * 252, "t": t}
 
 
 def benjamini(t: dict[str, float], alpha: float = .10) -> list[str]:
@@ -267,6 +277,7 @@ def rechnen() -> dict:
             z[n] = kenn(koennen(q, r, KOSTEN))
             z[n]["andersherum"] = kenn(koennen(1 - q, r, KOSTEN))["koennen"]
             z[n]["schluss"] = kenn(koennen(q, RS.loc[a:b], KOSTEN))["koennen"]
+        z["gleiches_risiko"] = gleiches_risiko(Q[i].loc[SCHNITT:], R.loc[SCHNITT:], KOSTEN)
         z["gruppen"] = {g: newey(koennen_klein(Q[i][l].loc[SCHNITT:], R[l].loc[SCHNITT:]))[0] * 252 for g, l in MARKT.items()}
         tab[i] = z
         print(f"{NAMEN[i]:15s} Suche {z['suche']['koennen']*100:6.2f} % t {z['suche']['t']:5.2f}   Prüfung {z['pruefung']['koennen']*100:6.2f} % t {z['pruefung']['t']:5.2f}   ohne Kosten {z['pruefung']['brutto']*100:6.2f} % t {z['pruefung']['t_brutto']:5.2f}", flush=True)
@@ -304,6 +315,10 @@ def rechnen() -> dict:
     zus["pruefung_schluss"] = kenn(koennen(G.loc[SCHNITT:], RS.loc[SCHNITT:], KOSTEN))
     zus["gruppen"] = {g: newey(koennen_klein(G[l].loc[SCHNITT:], R[l].loc[SCHNITT:]))[0] * 252 for g, l in MARKT.items()}
     halte = koennen(G.loc[SCHNITT:], R.loc[SCHNITT:], KOSTEN)
+    zus["gleiches_risiko"] = gleiches_risiko(G.loc[SCHNITT:], R.loc[SCHNITT:], KOSTEN)
+    ohne = halte["netto"][halte.index.year != 2020]
+    zus["ohne_2020"] = dict(zip(("koennen", "t"), (newey(ohne)[0] * 252, newey(ohne)[1])))
+    zus["jahr_2020"] = float(halte["netto"][halte.index.year == 2020].sum())
 
     # Beschreibung: Fünftel je Messwert, Stimmen, Widerspruch von MACD und RSI
     def tief(i):
@@ -311,6 +326,12 @@ def rechnen() -> dict:
         for name, r in (("tag", R), ("monat", R20)):
             f = pd.concat([fuenftel(teile[t][0][i].loc[SCHNITT:], r[t].loc[SCHNITT:]) for t in ETFS], axis=1).mean(axis=1)
             aus[name] = [float(x) * (252 if name == "tag" else 252 / 20) for x in f]
+        # Ohne Blick nach vorn: Rang nur gegen die letzten 250 Tage desselben ETFs. Nach der Nachrechnung ergänzt.
+        f = []
+        for t in ETFS:
+            x = pd.concat([teile[t][0][i].rolling(250, min_periods=250).rank(pct=True).loc[SCHNITT:], R20[t].loc[SCHNITT:]], axis=1).dropna()
+            f.append(x.iloc[:, 1].groupby(np.minimum((x.iloc[:, 0] * 5).astype(int), 4)).mean())
+        aus["monat_ehrlich"] = [float(x) * 252 / 20 for x in pd.concat(f, axis=1).mean(axis=1)]
         return aus
     stimmen = sum(Q[i] for i in NAMEN).loc[SCHNITT:].where(zahl.loc[SCHNITT:] >= 0)
     st, rr, r2 = stimmen.stack(), R.loc[SCHNITT:].stack(), R20.loc[SCHNITT:].stack()

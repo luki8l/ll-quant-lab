@@ -13,6 +13,7 @@ from .schlussdruck import KURZ, MINUTEN
 HALB = set(KURZ) | {pd.Timestamp("2026-11-27"), pd.Timestamp("2026-12-24")}
 ANDERE = ["SPY", "IWM", "DIA", "EEM", "GLD", "TLT"]
 PAPER = (pd.Timestamp("2018-01-02"), pd.Timestamp("2023-09-28"))
+DANACH = pd.Timestamp("2023-10-01")  # der 29.09.2023 zählt weder zum Paper noch zu den frischen Jahren
 KOSTEN, KOSTEN_PAPER = .0055, .0005  # Dollar je Aktie und Weg: halber Cent Spanne plus 0,05 Cent Gebühr, im Paper nur die Gebühr
 MIN_KERZEN = 300
 
@@ -77,19 +78,20 @@ def rechnen() -> dict:
     q = minuten("QQQ")
     x = tage(q)
     im = (x.index >= PAPER[0]) & (x.index <= PAPER[1])
+    fr = (x.index < PAPER[0]) | (x.index >= DANACH)
     p = tage(q, kosten=KOSTEN_PAPER)
     halte = q.groupby("tag")["close"].last()
-    kz = {"nachbau": kenn(p[im]), "paperzeit": kenn(x[im]), "frisch": kenn(x[~im]), "frisch_paperkosten": kenn(p[~im]), "davor": kenn(x[x.index < PAPER[0]]), "danach": kenn(x[x.index > PAPER[1]]), "alles": kenn(x)}
-    kz["halten"] = {n: float(halte[m].iloc[-1] / halte[m].iloc[0] - 1) for n, m in (("paperzeit", im), ("danach", halte.index > PAPER[1]))}
+    kz = {"nachbau": kenn(p[im]), "paperzeit": kenn(x[im]), "frisch": kenn(x[fr]), "frisch_paperkosten": kenn(p[fr]), "davor": kenn(x[x.index < PAPER[0]]), "danach": kenn(x[x.index >= DANACH]), "alles": kenn(x)}
+    kz["halten"] = {n: float(halte[m].iloc[-1] / halte[m].iloc[0] - 1) for n, m in (("paperzeit", im), ("danach", halte.index >= DANACH))}
     art = {"vwap": x, "schnitt": tage(q, "schnitt"), "eroeffnung": tage(q, "eroeffnung"), "nur_long": tage(q, seite=1), "nur_short": tage(q, seite=-1), "eine_minute_spaeter": tage(q, spaeter=2)}
-    kz["varianten"] = {n: {"alles": kenn(y), "frisch": kenn(y[~im])} for n, y in art.items()}
+    kz["varianten"] = {n: {"alles": kenn(y), "frisch": kenn(y[fr])} for n, y in art.items()}
     l = [linie(q, a) for a in ("vwap", "schnitt")]
     kz["gleiche_seite"] = float(np.mean((q["close"].to_numpy() > l[0]) == (q["close"].to_numpy() > l[1])))
     kz["jahre"] = {str(j): kenn(y) for j, y in x.groupby(x.index.year)}
     kz["stufen"] = []
     for cent in (0, .05, .1, .2, .3, .4, .55, .8, 1.05):
         y = tage(q, kosten=cent / 100)
-        kz["stufen"].append({"cent": cent, **{n: {"aus_25000": float(25000 * (1 + y["r"][m]).prod()), "sharpe": float(y["r"][m].mean() / y["r"][m].std() * 252 ** .5)} for n, m in (("paperzeit", im), ("frisch", ~im))}})
+        kz["stufen"].append({"cent": cent, **{n: {"aus_25000": float(25000 * (1 + y["r"][m]).prod()), "sharpe": float(y["r"][m].mean() / y["r"][m].std() * 252 ** .5)} for n, m in (("paperzeit", im), ("frisch", fr))}})
     korb = {}
     for s in ANDERE:
         d = minuten(s)
@@ -99,7 +101,11 @@ def rechnen() -> dict:
     brutto = pd.DataFrame({s: y["brutto"] for s, y in korb.items()}).mean(axis=1)
     m, t = newey(alle)
     mb, tb = newey(brutto)
-    kz["korb"] = {"mittel": m * 252, "t": t, "sharpe": float(alle.mean() / alle.std() * 252 ** .5), "brutto": mb * 252, "t_brutto": tb, "tage": int(len(alle))}
+    ki = (brutto.index >= PAPER[0]) & (brutto.index <= PAPER[1])
+    kf = (brutto.index < PAPER[0]) | (brutto.index >= DANACH)
+    teil = {n: dict(zip(("brutto", "t_brutto"), (newey(brutto[z])[0] * 252, newey(brutto[z])[1]))) for n, z in (("paperzeit", ki), ("frisch", kf))}
+    kz["jahre_paperkosten"] = {str(j): float((1 + y["r"]).prod() - 1) for j, y in p.groupby(p.index.year)}
+    kz["korb"] = {**teil, "mittel": m * 252, "t": t, "sharpe": float(alle.mean() / alle.std() * 252 ** .5), "brutto": mb * 252, "t_brutto": tb, "tage": int(len(alle))}
     for n, v in kz.items():
         print(n, v, flush=True)
     wege = lambda y: [float(z) for z in (25000 * (1 + y["r"]).cumprod()).resample("ME").last()]
