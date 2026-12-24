@@ -1318,6 +1318,35 @@ Festgeschrieben am 23.12.2026, vor der ersten Renditerechnung. Es ist die erste 
 - Nach dem ersten Lauf ergänzt, rein beschreibend: jeder einzelne Wechsel, der Zufallstest, die Jahre ab 2022, aus 100 Franken bei Lindt, Schindler und Swatch. Lindt als Beispiel ist nachträglich ausgesucht.
 - Aus der Gegenrechnung: Ohne die zehn besten Firmen-Monate bleiben 0,47 %, t = 2,64. Bei 0,2 % Kosten je Handel sind es 0,42 %, t = 2,17, bei 0,3 % noch 0,19 %, t = 1,01. Die grob geschätzte halbe Spanne liegt im Median bei 0,17 %, der Vorteil hängt also stark an günstigem Handeln. Petrobras in New York zählt zur Hauptgruppe, ohne sie wären es 0,75 %.
 
+### 45. Steuer-Ausverkauf: Erholen sich Anleihen-Fonds im Januar, die im Dezember aus Steuergründen rausfliegen? (`steuerfonds`)
+
+Festgeschrieben am 24.12.2026, bevor eine Rendite gerechnet wurde. Zweite Idee nach Nr. 44, zusammen mit Nr. 46 auf den Weg gebracht. Wer eines der drei Ergebnisse hervorhebt, sagt dazu, dass es drei Versuche waren.
+
+- **Vorbild:** Starks, Yong, Zheng (2006), Kommunalanleihen-Fonds mit fester Anteilszahl (Closed-End Funds) 1990–2000: Januar 2,21 %, andere Monate −0,19 %. Carrion, Zhang (2024, gelesen in der Fassung von 2021): 1990–2019, der Effekt wurde stärker, 2007–2019 im Januar 3,32 %. Beide testen keine Handelsregel. Das wissen wir vorher, die eigene Regel und die Jahre ab Januar 2020 kennen wir nicht.
+- **Fonds:** US-Fonds für Kommunalanleihen mit fester Anteilszahl, Liste in `lab/studien/steuerfonds.py`, aus dem Gedächtnis vor der Rechnung aufgeschrieben. Gezählt wird ein Fonds, wenn er vor dem Kauf mindestens 250 Handelstage Kurse hat und sein mittlerer Umsatz (Median, 60 Tage) mindestens 100.000 Dollar am Tag beträgt. Aufgelöste und verschmolzene Fonds fehlen bei Yahoo.
+- **Regel:** Kauf zum Schluss des letzten US-Handelstags vor dem 25. Dezember, alle Fonds gleich viel. Verkauf zum Schluss des letzten Handelstags im Januar. Dazwischen nichts. Mit Ausschüttungen. Kosten 0,15 % je Kauf und je Verkauf, zusammen 0,30 %.
+- **Vergleich:** Diese Fonds arbeiten meist mit rund 38 % Kredit. Damit der Hebel nicht als Vorteil zählt, ist der Vergleich 1,6-mal der offene Kommunalanleihen-Fonds VWLTX minus 0,6-mal Geldmarkt (^IRX), dieselben Tage.
+- **Datenfehler:** Tagesrenditen über 25 % oder unter −25 %, die am nächsten Tag zu mindestens 80 % zurückgehen, werden auf null gesetzt, beide Tage.
+- **Frage 1 (Gibt es den Vorteil?):** Mittel der Jahre Januar 2001 bis Januar 2026 (26 Werte), nach Kosten, minus Vergleich, über null mit t ≥ 2.
+- **Frage 2 (Sind es die Verlierer?):** Drittel mit der schlechtesten Kursveränderung ohne Ausschüttungen seit Jahresbeginn (Stand am Tag vor dem Kauf) minus bestes Drittel, dieselben 26 Januare, vor Kosten, über null mit t ≥ 2.
+- **Frage 3 (Lebt es noch?):** Die sieben Januare 2020 bis 2026 nach dem Datenende des neueren Papers: Mittel nach Kosten minus Vergleich über null und mindestens fünf von sieben über null.
+- **Urteil:** Alle drei Ja = hält. Frage 1 Nein = kippt. Sonst teils.
+- **Ohne Urteil gezeigt:** die Jahre 1991–2000, die Rendite ohne Vergleich, der Teil, der aus dem schrumpfenden Abschlag zum Fondsvermögen kommt (Kurs gegen Nettoinventarwert, ab 2002), dieselbe Regel in allen anderen Monaten als Gegenprobe, andere Kauf- und Verkaufstage, doppelte Kosten, alle übrigen US-Fonds mit fester Anteilszahl (Aktien, Hochzins und so weiter) gegen ihr eigenes Fondsvermögen, Zusammenhang mit dem Kursverlust des Jahres.
+- **Vorwärts:** Fällt das Urteil nicht auf „kippt“, kommt die Fondsliste für Weihnachten 2026 heute vor Börsenschluss ins Repo und wird Ende Januar 2027 abgerechnet.
+
+### 46. WM-Trade: Fällt die Börse, wenn die Nationalmannschaft rausfliegt? (`wmtrade`)
+
+Festgeschrieben am 24.12.2026, bevor eine Rendite gerechnet wurde. Dritte Idee nach Nr. 44 und 45.
+
+- **Vorbild:** Edmans, García, Norli (2007), 1973–2004: Nach einem K.-o.-Aus bei der WM lag die Börse des Landes am nächsten Tag 0,49 % niedriger als normal, nach dem Aus in einem großen Turnier 0,38 %. Siege brachten nichts. Gegenstimmen: eine Arbeit der Erasmus-Universität (2015), nach der der Effekt von einzelnen Turnieren stammt, und eine Arbeit zur WM 2014, nach der der verwandte US-Effekt von Kaplanski und Levy (2010) verschwand. Beides nur als Zusammenfassung gelesen.
+- **Spiele:** alle K.-o.-Spiele der WM, der EM und der Copa América von 2006 bis 2026 aus der offenen Liste `martj42/international_results`, Elfmeterschießen aus derselben Quelle. K.-o.-Spiele sind die letzten Spiele jedes Turniers: WM bis 2022 16, WM 2026 32, EM 2008 und 2012 7, EM ab 2016 15, Copa 8. Das Spiel um Platz drei zählt nicht.
+- **Börsen:** ein Index je Land, Liste in `lab/studien/wmtrade.py`, wo Yahoo die ganze Zeit Kurse hat. Argentinien, Chile und Peru über ihren US-ETF. Länder ohne Kurse fehlen. USA und Kanada zählen wie im Paper nicht mit, dienen aber als Vergleich.
+- **Rendite:** erster Handelstag nach dem Spieltag, Schluss zu Schluss, minus Mittel der anderen Länder derselben Weltgegend (Europa mit Südafrika und Türkei, Amerika, Asien mit Australien), die an dem Spiel nicht beteiligt sind.
+- **Frage 1 (Gibt es den Kater noch?):** Mittel der Verlierer unter null mit t ≤ −2, Fehler nach Handelstag gebündelt.
+- **Frage 2 (Kann man ihn handeln, ohne den Sieger zu kennen?):** In jedem K.-o.-Spiel verliert einer. Also vor dem Spiel gegen beide Länder wetten, je zur Hälfte, gegen die Weltgegend abgesichert, nur Spiele, bei denen beide Länder einen Index haben. Kosten 0,10 % je Spiel. Mittel über null mit t ≥ 2.
+- **Urteil:** Beide Ja = hält, eine = teils, keine = kippt.
+- **Ohne Urteil gezeigt:** Gewinner, nur WM, jedes Turnier einzeln, WM 2026 mit jedem Land, knappe Spiele und Elfmeterschießen, Gruppenspiele, die Rendite des S&P 500 während der fünf Weltmeisterschaften seit 2010.
+
 ## Papierdepot (festgeschrieben am 22.12.2026, vor dem ersten Eintrag)
 
 Nr. 41 und Nr. 42 sind die zwei kleinen Vorteile, die nach unseren Tests noch leben. Beide sind dünn, und beide haben wir ausgesucht, nachdem wir ihre Zahlen kannten. Ob sie echt sind, zeigen nur neue Daten. Deshalb laufen sie ab jetzt mit Spielgeld mit, getrennt von den eingefrorenen Fonds. Gerechnet wird in `lab/papier.py`.
