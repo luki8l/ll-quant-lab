@@ -1364,6 +1364,40 @@ Festgeschrieben am 24.12.2026, bevor eine Rendite gerechnet wurde. Dritte Idee n
 - Der größte Einzelfall ist Irland am 27.06.2016 (−6,7 %), der zweite Handelstag nach dem Brexit-Votum. Ohne diesen Tag schrumpft der Effekt weiter.
 - Behoben: Das S&P-Fenster endete einen Handelstag nach dem Finale.
 
+### 47. Indikatoren-Röntgen: Sind RSI, MACD und Co. alle dasselbe, und verdient einer davon Geld? (`indikatoren`)
+
+Festgeschrieben am 24.12.2026, bevor eine Rendite gerechnet wurde.
+
+> **Panne beim Festschreiben von Nr. 47 und 48:** Der Commit 890a244 von 08:06 Uhr sollte diesen Text enthalten, war aber leer, weil ein Befehl davor fehlgeschlagen war. Der erste Lauf startete um 08:09 Uhr und war um 08:11 Uhr fertig, also bevor dieser Text im Repo stand. Aufgefallen ist es dem zweiten Agenten. Der Text unten ist derselbe, der vor dem Lauf geschrieben wurde, und die Ergebnisse hatte bei diesem Nachtrag noch niemand geöffnet. Aus dem Repo allein lässt sich das nicht beweisen, deshalb steht es hier.
+
+- **Vorbild:** Bajgrowicz, Scaillet (2012, JFE): 7.846 Chartregeln auf den Dow, nach Kosten bleibt nichts, und niemand hätte die besten vorher erkannt. Dagegen Neely, Rapach, Tu, Zhou (2014): Aus 14 technischen Indikatoren gemeinsam lässt sich die Aktienrendite etwas vorhersagen. Neu: arXiv 2612.02302 (Dezember 2026), 18 vorab festgelegte Chart-Behauptungen auf 12 Werten ab 2019, keine hält. Gelesen: Zusammenfassungen, beim dritten die ersten zwei Drittel.
+- **Was wir schon wissen:** Aus Nr. 36 und 41, dass Länder-ETFs nach einem Schluss nahe am Tagestief eher steigen. Aus dem Fonds-Teil, dass der Zehn-Monats-Trend Verluste begrenzt. Zahlen zu den 24 Indikatoren kennen wir nicht.
+- **Märkte:** 42 ETFs, Liste in `lab/studien/indikatoren.py` (USA, Sektoren, Länder, Anleihen, Gold, Rohstoffe, Immobilien), bereinigte Tageskurse mit Umsatz von Yahoo. Ein ETF zählt ab 260 Handelstagen Vorlauf. Start am ersten Tag mit mindestens zehn ETFs.
+- **Indikatoren:** 24 bekannte, jeder mit seiner üblichen Einstellung. 15 Trendfolger: Kurs über 200-Tage-Linie, Golden Cross 50/200, EMA 9/21, MACD 12/26/9, Supertrend 10/3, Parabolic SAR, Ichimoku 9/26/52, DMI 14, Aroon 25, Donchian 20/10, ROC 12, TRIX 15, OBV gegen seinen 20-Tage-Schnitt, CMF 20, Heikin-Ashi. 9 Pendel (Oszillatoren): RSI 14 (30/70), Stochastik 14/3 (20/80), Williams %R 14 (−80/−20), CCI 20 (±100), Bollinger 20/2, MFI 14 (20/80), Stoch-RSI 14 (20/80), Ultimate 7/14/28 (30/70), RSI 2 (10/90).
+- **Messwert:** Jeder Indikator hat zusätzlich einen stufenlosen Messwert, bei dem hoch immer „Kurs zuletzt stark“ heißt. Je ETF in Ränge umgerechnet.
+- **Lehrbuch-Regel:** Trendfolger sind investiert, solange sie „kaufen“ sagen. Pendel kaufen bei „überverkauft“ und halten bis „überkauft“. Sonst Geldmarkt. Signal zum Schluss, Handel zur Eröffnung am nächsten Tag. Kosten 0,05 % je Weg. Alle ETFs zählen gleich.
+- **Können:** Verglichen wird mit derselben mittleren Aktienquote ohne Timing. Also Summe aus (Quote minus eigene Durchschnittsquote je ETF im Zeitraum) mal (Rendite minus Geldmarkt), minus Kosten. So zählt nur, ob der Zeitpunkt stimmt. t-Wert nach Newey und West mit zehn Tagen.
+- **Zeit:** Suche bis Ende 2012, Prüfung ab Januar 2013. Alle Indikatoren sind lange vor 2013 veröffentlicht.
+- **Frage 1 (Ist alles dasselbe?):** Hauptkomponenten der 24 Messwerte, Prüfzeit, alle ETFs. Ja, wenn die ersten zwei mindestens zwei Drittel der Unterschiede erklären.
+- **Frage 2 (Verdient einer Geld?):** Ja, wenn in der Prüfzeit mindestens einer der 24 nach Lehrbuch und Kosten ein positives Können hat, das die Korrektur für 24 Versuche übersteht (Benjamini-Hochberg, 10 %, einseitig).
+- **Frage 3 (Verdienen sie gemeinsam Geld, wenn man die Richtung lernt?):** In der Suchzeit bekommt jeder Messwert die Richtung, die dort den nächsten Tag besser vorhersagte (Vorzeichen der mittleren Rangkorrelation mit der Rendite von Eröffnung zu Eröffnung). Das Mittel der 24 so gedrehten Ränge ist der Gesamtwert. Kaufen, wenn er im obersten Fünftel seiner letzten 250 Tage liegt, halten, bis er unter deren Mitte fällt. Ja, wenn das Können in der Prüfzeit nach Kosten über null liegt, t ≥ 2.
+- **Urteil:** Alle drei Ja = hält. Fragen 2 und 3 beide Nein = kippt. Sonst teils.
+- **Ohne Urteil gezeigt:** die Tabelle aller 24 in Suche und Prüfung, dieselben Regeln andersherum, die Rangkorrelation jedes Paares, wie oft MACD und RSI sich widersprechen, die Rendite am nächsten Tag und in den nächsten 20 Tagen nach Fünfteln jedes Messwerts, was passiert, wenn viele Indikatoren gleichzeitig „kaufen“ sagen, die Ergebnisse je Marktgruppe, ohne Kosten und mit Handel zum selben Schluss.
+
+### 48. Der heilige Gral: Macht eine einzige Linie im Chart reich? (`vwap`)
+
+Festgeschrieben am 24.12.2026, bevor eine Rendite gerechnet wurde. Es gilt die Panne aus Nr. 47.
+
+- **Vorbild:** Zarattini, Aziz (2023), „Volume Weighted Average Price (VWAP): The Holy Grail for Day Trading Systems“. QQQ, Januar 2018 bis September 2023: aus 25.000 Dollar 192.656, Sharpe-Verhältnis 2,1, mit dem dreifach gehebelten TQQQ über 2 Millionen. Gelesen: die Zusammenfassung der Autoren. Die genauen Regeln stammen aus einem offenen Nachbau bei QuantConnect.
+- **Nicht blind:** Dieser Nachbau nennt für die Zeit nach September 2023 ein Sharpe-Verhältnis um 0,7 und eine Kostengrenze von knapp einem Hundertstelprozent je Runde. Die Jahre 2016 und 2017 und andere ETFs haben wir nirgends gesehen.
+- **Regel:** Der VWAP ist der Durchschnittspreis des Tages, gewichtet nach Umsatz, ab 9:30 Uhr New York, aus (Hoch + Tief + Schluss) / 3 je Minute. Schließt eine Minute über der Linie: Long. Darunter: Short. Gehandelt wird zur Eröffnung der nächsten Minute, voller Einsatz, kein Hebel. Um 16 Uhr ist alles verkauft.
+- **Daten:** Minutenkurse wie in Nr. 41 (syncster-data), Januar 2016 bis Oktober 2026. Halbe Handelstage und Tage mit weniger als 300 Minuten fallen weg.
+- **Kosten:** halber Cent Spanne und 0,05 Cent Gebühr je Aktie und Weg. Ein Wechsel von Long auf Short sind zwei Wege.
+- **Frage 1 (Hält es bei frischen Daten?):** QQQ in den Jahren, die das Paper nicht hatte (2016, 2017 und Oktober 2023 bis Oktober 2026). Mittel der Tagesrendite nach Kosten über null mit t ≥ 2.
+- **Frage 2 (Geht es auch woanders?):** SPY, IWM, DIA, EEM, GLD und TLT zu gleichen Teilen, ganze Zeit, dieselben Kosten, Mittel über null mit t ≥ 2.
+- **Urteil:** Beide Ja = hält, eine = teils, keine = kippt.
+- **Ohne Urteil gezeigt:** der Nachbau in der Zeit des Papers mit dessen Kosten, die Kostengrenze, jedes Jahr, dieselbe Regel mit dem einfachen Durchschnittspreis ohne Umsatz und mit dem Eröffnungskurs als Linie, nur Long, nur Short, Handel erst eine Minute später.
+
 ## Papierdepot (festgeschrieben am 22.12.2026, vor dem ersten Eintrag)
 
 Nr. 41 und Nr. 42 sind die zwei kleinen Vorteile, die nach unseren Tests noch leben. Beide sind dünn, und beide haben wir ausgesucht, nachdem wir ihre Zahlen kannten. Ob sie echt sind, zeigen nur neue Daten. Deshalb laufen sie ab jetzt mit Spielgeld mit, getrennt von den eingefrorenen Fonds. Gerechnet wird in `lab/papier.py`.
