@@ -118,7 +118,7 @@ def renditen(c: np.ndarray, roh: np.ndarray) -> tuple[np.ndarray, np.ndarray, np
     return np.where(fehler, b, a), split, fehler
 
 
-def signale(m: dict, umsatz: str = "v", halbe: bool = True, punkt: bool = False, luecke: float = .05, vielfach: float = 3, streng: bool = True) -> pd.DataFrame:
+def signale(m: dict, umsatz: str = "v", halbe: bool = True, punkt: bool = False, luecke: float = .05, vielfach: float = 3, streng: bool = True, mindest: float = 5e5) -> pd.DataFrame:
     """Alle Zeilen (Tag, Aktie), die die Regel erfüllen, mit Umsatz im Vergleich zum Schnitt."""
     lr, split, fehler = m["lr"], m["split"], m["fehler"]
     v = m[umsatz]
@@ -130,7 +130,7 @@ def signale(m: dict, umsatz: str = "v", halbe: bool = True, punkt: bool = False,
     with np.errstate(all="ignore"):
         lue = m["o"] / m["c"] * np.exp(lr) - 1
         rel = v / schnitt
-        ok = da & ruhig & (m["wert"] > 0) & (m["wert"] < 1e9) & (m["roh"] > 5) & (schnitt >= 5e5) & (lue >= luecke) & (rel >= vielfach)
+        ok = da & ruhig & (m["wert"] > 0) & (m["wert"] < 1e9) & (m["roh"] > 5) & (schnitt >= mindest) & (lue >= luecke) & (rel >= vielfach)
     if not halbe:
         ok &= ~m["tage"].isin(HALB)[:, None]
     if punkt:
@@ -258,6 +258,8 @@ def auswerten(m: dict) -> dict:
     lesarten = {
         "haupt": ({}, {}), "festes_kapital": ({}, {"wachsen": False}), "ohne_bremse": ({}, {"bremse": False}), "ohne_halbe_tage": ({"halbe": False}, {}), "eroeffnung_930": ({"punkt": True}, {}),
         "umsatz_ganzer_tag": ({"umsatz": "v_alle"}, {}), "nur_split_sperrt": ({"streng": False}, {}), "ohne_platzgrenze": ({}, {"plaetze": 10**6}), "gebuehr_10": ({}, {"gebuehr": .10}), "gebuehr_20": ({}, {"gebuehr": .20}), "gebuehr_40": ({}, {"gebuehr": .40}),
+        # Nach dem ersten Lauf ergänzt: Der Umsatz dieser Quelle liegt seit 2022 bei rund 70 % des Umsatzes aller Börsen (Gegenrechnung Nr. 49). Yahoo zählt alles.
+        "mindestumsatz_350": ({"mindest": 3.5e5}, {}),
     }
     aus = {"lesarten": {}}
     for n, (a, b) in lesarten.items():
@@ -291,6 +293,60 @@ def auswerten(m: dict) -> dict:
     return aus
 
 
+def vergleich(m: dict, meine: list) -> dict:
+    """Erst nach dem ersten Lauf geschrieben: die Trades der Studie mit ihrem eigenen Code nachholen und Trade für Trade abgleichen.
+    Dazu dieselbe Rechnung, ohne die Trades wegzulassen, in deren Laufzeit die Studie einen Datenfehler vermutet."""
+    from lab import spruenge as sp
+    from lab import sprungbasis as sb
+
+    d, iwm = sb.alle()
+
+    def lauf(d: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
+        liste, wege = sb.rueckblick(d, iwm)
+        x, trades = sp.depot(liste, wege, iwm.index[-1])
+        return {(t["sym"], t["signal"]): t for t in trades if t["stand"] == "fertig"}, x[x.index <= iwm.index[-1]]
+
+    a, xa = lauf(d)
+    b, xb = lauf(d.assign(fehler=0.0))
+    werte = lambda t, x: {n: {"trades": len(e), "je_trade": float(np.mean(e)), "schlimmster": float(np.min(e)), "tag_bp": float(q.mean() * 1e4), "schwankung_bp": float(q.std(ddof=1) * 1e4), "jahr": float(q.mean() * 252), "t": float(q.mean() / q.std(ddof=1) * len(q) ** .5), "bremsen": sum("bremse" in z for k, z in t.items() if (k[1] >= "2022") == (n == "seit2022"))}
+                          for n, e, q in (("seit2022", [z["netto"] for k, z in t.items() if k[1] >= "2022"], x["netto"][x.index >= "2022-01-01"]), ("bis2021", [z["netto"] for k, z in t.items() if k[1] < "2022"], x["netto"][x.index < "2022-01-01"]))}
+    aus = {"studie": werte(a, xa), "studie_ohne_weglassen": werte(b, xb), "jahre_ohne_weglassen": {str(j): float(q.sum()) for j, q in xb["netto"].groupby(xb.index.year)}}
+    ich = {(t[0], t[1]): t[2] for t in meine}
+    # Warum weggelassen: unbereinigter Kurs fehlt, zwei Kursniveaus, oder Kurs in einer Minute verdoppelt oder halbiert
+    ti, ji = {str(x.date()): i for i, x in enumerate(m["tage"])}, {x: i for i, x in enumerate(m["syms"])}
+    zeilen = {k: g.set_index("tag") for k, g in d[d["sym"].isin({k[0] for k in b} | {k[0] for k in ich})].groupby("sym", observed=True)}
+
+    def grund(sym: str, tag: str) -> str:
+        i, j = ti[tag], ji[sym]
+        q = zeilen[sym].loc[m["tage"][i]:m["tage"][min(i + TAGE, len(m["tage"]) - 1)]]
+        art = set()
+        for t in q.index[1:][np.diff(q["fehler"].to_numpy()) > 0]:
+            z = ti[str(t.date())]
+            fehlt = ~np.isfinite(m["roh"][max(z - 1, 0):z + 1, j]).all()
+            sprung = abs(np.log(q["f"][t] / q["f"].shift(1)[t]))
+            art.add("minute" if not sprung > .03 else "roh_fehlt" if fehlt else "niveau")
+        return "+".join(sorted(art)) or "keiner"
+
+    weg = [(k, z["netto"], ich.get(k), grund(*k)) for k, z in b.items() if grund(*k) != "keiner"]
+    aus["weggelassen"] = [[*k, round(x, 4), None if y is None else round(y, 4), g] for k, x, y, g in weg]
+    beide = sorted(set(a) & set(ich))
+    ab = np.array([a[k]["netto"] - ich[k] for k in beide])
+    aus["abgleich"] = {"beide": len(beide), "nur_studie": len(set(a) - set(ich)), "nur_ich": len(set(ich) - set(a)), "abstand_mittel": float(ab.mean()), "abstand_median": float(np.median(np.abs(ab))), "ueber_2_prozent": int((np.abs(ab) > .02).sum()),
+                       "groesste": [[*beide[i], round(a[beide[i]]["netto"], 4), round(ich[beide[i]], 4)] for i in np.argsort(-np.abs(ab))[:15]]}
+    aus["nur_studie"] = [[*k, round(a[k]["netto"], 4)] for k in sorted(set(a) - set(ich), key=lambda k: k[1])]
+    aus["nur_ich"] = [[*k, round(ich[k], 4), grund(*k)] for k in sorted(set(ich) - set(a), key=lambda k: k[1])]
+    # Schlimmste Trades: Bestätigt der unbereinigte Kurs den Weg?
+    aus["probe_wege"] = []
+    for k in sorted(ich, key=lambda k: ich[k])[:14] + [x[0] for x in weg if x[2] is None][:6]:
+        if k[0] not in ji:
+            continue
+        i, j = ti[k[1]], ji[k[0]]
+        e = m["c"][i, j]
+        s = slice(i, min(i + TAGE + 1, len(m["tage"])))
+        aus["probe_wege"].append({"sym": k[0], "signal": k[1], "minuten": [round(float(v), 2) for v in m["c"][s, j] / e], "unbereinigt": [None if not np.isfinite(v) else round(float(v), 2) for v in m["roh"][s, j] / m["roh"][i, j]]})
+    return aus
+
+
 def rechnen() -> dict:
     m = matrizen(stufe1())
     print("Tage", m["tage"][0].date(), m["tage"][-1].date(), len(m["tage"]), "Aktien", len(m["syms"]), flush=True)
@@ -303,5 +359,6 @@ def rechnen() -> dict:
     with np.errstate(all="ignore"):
         print("Kurs ohne unbereinigten Schluss", float((np.isfinite(m["c"]) & ~np.isfinite(m["roh"])).sum() / np.isfinite(m["c"]).sum()), "letzter Tag mit Börsenwert", m["tage"][np.isfinite(m["wert"]).sum(axis=1) > 500][-1].date(), flush=True)
     aus = auswerten(m)
+    aus["vergleich"] = vergleich(m, aus["trades"])
     print(json.dumps(w.rund({k: v for k, v in aus.items() if k not in ("trades", "signale")}, 6), ensure_ascii=False), flush=True)
     return {"urteil": None, "von": str(m["tage"][0].date()), "bis": str(m["tage"][-1].date()), "kriterien": [], "kennzahlen": aus, "bild": {}, "hinweise": ["Gegenrechnung, kein Urteil."]}
