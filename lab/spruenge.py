@@ -23,6 +23,9 @@ START = pd.Timestamp("2027-01-04")  # erster Signaltag
 LUECKE, UMSATZ, UMSATZ14, KURS, WERT = .05, 3.0, 5e5, 5.0, 1e9
 HALTEN, PLAETZE, ANTEIL = 20, 20, 1 / 40  # je Trade ein Vierzigstel des Kapitals
 NOTBREMSE = 2.0  # Schlusskurs beim Doppelten des Einstiegs: Rückkauf zur nächsten Eröffnung
+SPRUNG_PRUEFEN = .5  # ab dieser Tagesbewegung muss Yahoo sie an zweiter Stelle bestätigen, bevor die Notbremse greift
+QUOTE = .8  # so viele der gesuchten Aktien müssen Kurse haben
+WARTEN, ARCHIV = 20, 3  # so viele Handelstage warten wir auf einen fehlenden letzten Kurs, und so lange nach dem Ende bleibt ein Verlauf noch offen
 KOSTEN, KOSTEN_IWM = 25e-4, 1e-4  # je Weg
 MIN_FREI = 1000  # so viele Aktien müssen zu leihen sein
 MAX_GEBUEHR = 40.0  # Prozent im Jahr. Darüber frisst schon die Gebühr für 28 Kalendertage den ganzen Vorteil aus dem Rücktest auf
@@ -129,14 +132,20 @@ def bremse(liste: list[dict], sym: str, signal: str) -> str | None:
 
 def offen_nach(liste: list[dict], tag: pd.Timestamp) -> dict[str, str]:
     """Positionen, die nach dem Schluss von `tag` weiterlaufen: Kürzel und Signaltag. Nur aus den Einträgen vor diesem Tag."""
-    return {n["sym"]: e["tag"] for e in liste if pd.Timestamp(e["tag"]) < tag for n in e["neu"] if letzter_tag(pd.Timestamp(e["tag"])) > tag and not bremse(liste, n["sym"], e["tag"])}
+    return {n["sym"]: e["tag"] for e in liste if pd.Timestamp(e["tag"]) < tag for n in e["neu"] if letzter_tag(pd.Timestamp(e["tag"])) > tag and not bremse(liste, n["sym"], e["tag"]) and not ausgefallen(liste, n["sym"], e["tag"])}
 
 
-def eintrag(tag: pd.Timestamp, funde: list[dict], leihe: pd.DataFrame, stand_liste: str, liste: list[dict], jetzt: datetime | None = None, hinweis: str | None = None, raus: list[str] = ()) -> dict:
-    """funde: sym, luecke, umsatz, wert. raus: Positionen, bei denen heute die Notbremse greift. Die Liste der offenen Positionen kommt nur aus früheren Einträgen."""
+def ausgefallen(liste: list[dict], sym: str, signal: str) -> bool:
+    """Die Aktie hat am Einstiegstag nicht eröffnet. Das steht in einem Eintrag danach."""
+    letzter = str(letzter_tag(pd.Timestamp(signal)).date())
+    return any(sym in e.get("ausgefallen", []) for e in liste if signal < e["tag"] <= letzter)
+
+
+def eintrag(tag: pd.Timestamp, funde: list[dict], leihe: pd.DataFrame, stand_liste: str, liste: list[dict], jetzt: datetime | None = None, hinweis: str | None = None, lage: dict | None = None) -> dict:
+    """funde: sym, luecke, umsatz, wert. lage: was heute mit den offenen Positionen los ist, siehe `pruefen`. Die Liste der offenen Positionen kommt nur aus früheren Einträgen."""
     offen = offen_nach(liste, tag)
-    raus = sorted(x for x in raus if x in offen)
-    bleibt = {x: t for x, t in offen.items() if x not in raus}
+    lage = {k: sorted(x for x in (lage or {}).get(k, []) if x in offen) for k in ("raus", "ausgefallen", "ohne_kurs", "unklar")}
+    bleibt = {x: t for x, t in offen.items() if x not in lage["raus"] + lage["ausgefallen"]}
     neu, nicht = [], []
     for f in sorted(funde, key=lambda x: (-x["umsatz"], x["sym"])):
         s = f["sym"]
@@ -149,12 +158,12 @@ def eintrag(tag: pd.Timestamp, funde: list[dict], leihe: pd.DataFrame, stand_lis
             nicht.append(z | {"grund": grund})
         else:
             neu.append(z)
-    d = {"tag": str(tag.date()), "geschrieben": jetzt.astimezone(timezone.utc).isoformat(timespec="seconds") if jetzt else None, "leihliste": stand_liste, "neu": neu, "nicht": nicht, "raus": raus,
+    d = {"tag": str(tag.date()), "geschrieben": jetzt.astimezone(timezone.utc).isoformat(timespec="seconds") if jetzt else None, "leihliste": stand_liste, "neu": neu, "nicht": nicht, **lage,
          "offen": {s: {"seit": t, "gebuehr": round(float(leihe.at[s, "gebuehr"]), 2) if s in leihe.index else None} for s, t in sorted(offen.items())}}
     return d | ({"hinweis": hinweis} if hinweis else {})
 
 
-def suchen(tag: pd.Timestamp) -> tuple[list[dict], int]:
+def suchen(tag: pd.Timestamp) -> tuple[list[dict], int, int]:
     k = kleine()
     d = tageskurse(sorted(k), str((tag - pd.Timedelta(days=50)).date()))
     funde, da = [], 0
@@ -167,69 +176,95 @@ def suchen(tag: pd.Timestamp) -> tuple[list[dict], int]:
             z = m.loc[tag]
             funde.append({"sym": s, "luecke": float(z["luecke"]), "umsatz": float(z["umsatz"]), "wert": k[s]})
     print(f"{tag.date()}: {len(k)} kleine Aktien mit genug Umsatz, {da} mit Kursen, {len(funde)} Signale", flush=True)
-    return funde, da
+    return funde, da, len(k)
 
 
-def verdoppelt(liste: list[dict], tag: pd.Timestamp) -> list[str]:
-    """Offene Positionen, deren Schlusskurs heute beim Doppelten des Einstiegs oder darüber liegt."""
-    offen = {x: t for x, t in offen_nach(liste, tag).items() if letzter_tag(pd.Timestamp(t)) > naechster(tag)}  # am letzten Tag wird ohnehin zurückgekauft
+def tagesplus(sym: str) -> float | None:
+    """Tagesbewegung laut Yahoo-Kurszeile. Dort ist eine Aktienzusammenlegung sofort eingerechnet, in den alten Tageskursen manchmal erst später."""
+    import yfinance as yf
+
+    try:
+        x = yf.Ticker(sym).info.get("regularMarketChangePercent")
+        return None if x is None else float(x) / 100
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def pruefen(liste: list[dict], tag: pd.Timestamp, zweite=None) -> dict[str, list[str]]:
+    """Was heute mit den offenen Positionen los ist. raus: Schluss beim Doppelten des Einstiegs oder höher. ausgefallen: Am Einstiegstag gab es keine Eröffnung.
+    ohne_kurs: heute keine Tageskerze. unklar: extremer Tagessprung, den die zweite Angabe nicht bestätigt, also keine Notbremse."""
+    aus: dict[str, list[str]] = {k: [] for k in ("raus", "ausgefallen", "ohne_kurs", "unklar")}
+    offen = offen_nach(liste, tag)
     if not offen:
-        return []
+        return aus
     d = tageskurse(sorted(offen), str((pd.Timestamp(min(offen.values())) - pd.Timedelta(days=5)).date()))
-    aus = []
     for x, t in offen.items():
-        if x not in d or tag not in d[x].index:
-            print(f"{x}: heute kein Kurs")
+        k = d[x][d[x].index > pd.Timestamp(t)] if x in d else pd.DataFrame()
+        einstieg = naechster(pd.Timestamp(t))
+        if len(k) == 0 or einstieg not in k.index:
+            aus["ausgefallen" if tag > einstieg and (x in d) else "ohne_kurs"].append(x)
             continue
-        k = d[x][d[x].index > pd.Timestamp(t)]
-        if k["close"][tag] / k["open"].iloc[0] >= NOTBREMSE:
-            aus.append(x)
+        if tag not in k.index:
+            aus["ohne_kurs"].append(x)
+            continue
+        if k["close"][tag] / k["open"][einstieg] >= NOTBREMSE:
+            c = d[x]["close"][:tag]
+            heute = float(c.iloc[-1] / c.iloc[-2] - 1) if len(c) > 1 else 0.0
+            if heute >= SPRUNG_PRUEFEN:
+                b = (zweite or tagesplus)(x)
+                if b is None or abs(b - heute) > .2 * (1 + heute):
+                    aus["unklar"].append(x)
+                    continue
+            aus["raus"].append(x)
     return aus
 
 
-def aufschreiben(jetzt: datetime, ersatz: bool, suche=suchen, leihe=leihliste, pruefe=verdoppelt) -> str | None:
+def aufschreiben(jetzt: datetime, ersatz: bool, suche=suchen, leihe=leihliste, pruefe=pruefen) -> str | None:
     tag = entscheidungstag(jetzt)
     if tag is None or tag < START or (ORT / f"{tag.date()}.json").exists():
         print("Börse offen, zu spät" if tag is None else "Noch nicht gestartet" if tag < START else "Kein neuer Eintrag nötig")
         return None
     hinweis = None
     try:
-        funde, da = suche(tag)
-        if da < 20:
-            raise RuntimeError(f"Nur {da} Aktien mit Kursen")
+        funde, da, gesucht = suche(tag)
+        if da < max(20, QUOTE * gesucht):
+            raise RuntimeError(f"Nur {da} von {gesucht} Aktien mit Kursen")
     except Exception as x:  # noqa: BLE001
         if not ersatz:
             raise
         funde, hinweis = [], f"Keine Signale möglich: {str(x)[:120]}"
     l, s = leihe()
     liste = eintraege()
-    raus = pruefe(liste, tag)
+    lage = pruefe(liste, tag)
     ORT.mkdir(parents=True, exist_ok=True)
     p = ORT / f"{tag.date()}.json"
     with p.open("x") as f:  # nie überschreiben
-        f.write(json.dumps(eintrag(tag, funde, l, s, liste, jetzt, hinweis, raus), indent=1, ensure_ascii=False) + "\n")
+        f.write(json.dumps(eintrag(tag, funde, l, s, liste, jetzt, hinweis, lage), indent=1, ensure_ascii=False) + "\n")
     return p.name
 
 
 # --- Rechnen ----------------------------------------------------------------------------------------------------------
 
-def verlauf(x: pd.DataFrame, iwm: pd.DataFrame, ab: pd.Timestamp, bis: pd.Timestamp, morgens: bool = False) -> pd.DataFrame | None:
-    """Kurs der Aktie und des IWM im Vergleich zum Einstieg (Eröffnung des Tages nach dem Signal), je Handelstag zum Schluss.
-    morgens: Am letzten Tag wird schon zur Eröffnung zurückgekauft (Notbremse)."""
-    tage = iwm.index[(iwm.index > ab) & (iwm.index <= bis)]
+def verlauf(x: pd.DataFrame, iwm: pd.DataFrame, signal: pd.Timestamp, bis: pd.Timestamp, morgens: bool, heute: pd.Timestamp) -> tuple[pd.DataFrame | None, bool]:
+    """Kurs der Aktie und des IWM im Vergleich zum Einstieg (Eröffnung des Tages nach dem Signal), je Handelstag zum Schluss. Dazu, ob der Trade zu Ende ist.
+    Zurückgekauft wird am Tag `bis` zum Schluss, bei der Notbremse zur Eröffnung (morgens). Gibt es dann keinen Kurs, zählt der erste danach, spätestens nach 20 Handelstagen der letzte bekannte."""
+    tage = iwm.index[(iwm.index > signal) & (iwm.index <= heute)]
     if not len(tage) or tage[0] not in x.index:
-        return None
-    p = x["close"].reindex(tage).ffill()  # ausgesetzt oder verschwunden: letzter Kurs
-    q = iwm["close"][tage].copy()
-    if morgens and tage[-1] == bis:
-        q.iloc[-1] = iwm.at[bis, "open"]
-        if bis in x.index:
-            p.iloc[-1] = x.at[bis, "open"]
-    return pd.DataFrame({"aktie": p / x.at[tage[0], "open"], "iwm": q / iwm.at[tage[0], "open"]})
+        return None, False
+    ziel = next((t for t in tage if t >= bis and t in x.index), None)
+    spaet = [t for t in tage if t >= bis]
+    fertig = ziel is not None or len(spaet) > WARTEN
+    tage = tage[tage <= (ziel if ziel is not None else spaet[WARTEN] if fertig else heute)]
+    p, q = x["close"].reindex(tage).ffill(), iwm["close"][tage].copy()
+    if ziel is not None and morgens:
+        p.iloc[-1], q.iloc[-1] = x.at[ziel, "open"], iwm.at[ziel, "open"]
+    v = pd.DataFrame({"aktie": p / x.at[tage[0], "open"], "iwm": q / iwm.at[tage[0], "open"]})
+    v.attrs["echt"] = int(np.flatnonzero(tage.isin(x.index))[-1]) + 1  # so viele Tage bis zum letzten echten Kurs
+    return v, fertig
 
 
 def ende(liste: list[dict], sym: str, signal: str) -> tuple[pd.Timestamp, bool]:
-    """Letzter Tag des Trades und ob er schon zur Eröffnung endet."""
+    """Geplanter letzter Tag des Trades und ob er schon zur Eröffnung endet."""
     b = bremse(liste, sym, signal)
     return (naechster(pd.Timestamp(b)), True) if b else (letzter_tag(pd.Timestamp(signal)), False)
 
@@ -249,7 +284,7 @@ def trade(v: pd.DataFrame, gebuehren: dict[str, float], start_gebuehr: float, fe
     return pd.DataFrame({"kurs": kurs + gegen - k, "leihe": leihe, "netto": kurs + gegen - k - leihe}, index=v.index)
 
 
-def depot(liste: list[dict], wege: dict[tuple[str, str], pd.DataFrame], heute: pd.Timestamp) -> tuple[pd.DataFrame, list[dict]]:
+def depot(liste: list[dict], wege: dict[tuple[str, str], tuple[pd.DataFrame, bool]], heute: pd.Timestamp) -> tuple[pd.DataFrame, list[dict]]:
     """Gewinn je Tag im Verhältnis zum ganzen Kapital (jeder Trade ein Vierzigstel) und die Liste der Trades."""
     summe, trades = {}, []
     geb: dict[str, dict[str, float]] = {}
@@ -261,67 +296,83 @@ def depot(liste: list[dict], wege: dict[tuple[str, str], pd.DataFrame], heute: p
         for n in e["neu"]:
             bis, gebremst = ende(liste, n["sym"], e["tag"])
             z = {"sym": n["sym"], "signal": e["tag"], "bis": str(bis.date()), "luecke": n["luecke"], "gebuehr": n["gebuehr"]} | ({"bremse": True} if gebremst else {})
-            v = wege.get((e["tag"], n["sym"]))
-            if v is None or not len(v):
-                trades.append(z | {"stand": "wartet"})
+            v, fertig = wege.get((e["tag"], n["sym"]), (None, False))
+            if ausgefallen(liste, n["sym"], e["tag"]) or v is None or not len(v):
+                trades.append(z | {"stand": "ausgefallen" if ausgefallen(liste, n["sym"], e["tag"]) else "wartet"})
                 continue
-            fertig = v.index[-1] >= bis
+            z["bis"] = str(v.index[-1].date()) if fertig else z["bis"]
             x = trade(v, geb.get(n["sym"], {}), n["gebuehr"], fertig)
             for tag, r in x.iterrows():
                 q = summe.setdefault(tag, np.zeros(3))
                 q += r[["kurs", "leihe", "netto"]].to_numpy() * ANTEIL
-            trades.append(z | {"stand": "fertig" if fertig else "läuft", "tage": int(len(x)), "kurs": float(x["kurs"].sum()), "leihe": float(x["leihe"].sum()), "netto": float(x["netto"].sum()), "weg": [round(float(q), 4) for q in v["aktie"]]})
+            trades.append(z | {"stand": "fertig" if fertig else "läuft", "tage": int(len(x)), "kurs": float(x["kurs"].sum()), "leihe": float(x["leihe"].sum()), "netto": float(x["netto"].sum()), "weg": [round(float(q), 4) for q in v["aktie"]], "echt": v.attrs.get("echt", len(v))})
     if not liste:
         return pd.DataFrame(columns=["kurs", "leihe", "netto"]), trades
     tage = boersentage(naechster(pd.Timestamp(liste[0]["tag"])), heute)
     return pd.DataFrame([summe.get(t, np.zeros(3)) for t in tage], index=tage, columns=["kurs", "leihe", "netto"]), trades
 
 
-def wege_laden(liste: list[dict], heute: pd.Timestamp) -> dict:
-    """Fertige Trades aus dem Archiv, laufende von Yahoo. Fehlt eine Aktie dort plötzlich, gilt der zuletzt gespeicherte Weg."""
+def wege_laden(liste: list[dict], heute: pd.Timestamp) -> dict[tuple[str, str], tuple[pd.DataFrame, bool]]:
+    """Fertige Trades aus dem Archiv, laufende von Yahoo. Fehlt eine Aktie dort plötzlich, gilt der zuletzt gespeicherte Weg.
+    Ins Archiv kommt ein Verlauf erst drei Handelstage nach dem Ende, damit verspätete Kurse und Splits noch ankommen."""
     aus, live = {}, []
     for e in liste:
         for n in e["neu"]:
             p = ORT / "ende" / f"{e['tag']}-{n['sym']}.json"
             if p.exists():
                 z = json.loads(p.read_text())
-                aus[e["tag"], n["sym"]] = pd.DataFrame({"aktie": z["aktie"], "iwm": z["iwm"]}, index=pd.DatetimeIndex(z["tage"]))
-            elif pd.Timestamp(e["tag"]) < heute:
+                aus[e["tag"], n["sym"]] = pd.DataFrame({"aktie": z["aktie"], "iwm": z["iwm"]}, index=pd.DatetimeIndex(z["tage"])), True
+            elif pd.Timestamp(e["tag"]) < heute and not ausgefallen(liste, n["sym"], e["tag"]):
                 live.append((e["tag"], n["sym"]))
     if not live:
         return aus
-    d = tageskurse(sorted({s for _, s in live} | {"IWM"}), str((pd.Timestamp(min(t for t, _ in live)) - pd.Timedelta(days=5)).date()))
+    d = tageskurse(sorted({x for _, x in live} | {"IWM"}), str((pd.Timestamp(min(t for t, _ in live)) - pd.Timedelta(days=5)).date()))
     iwm = d["IWM"][d["IWM"].index <= heute]
-    alt = {(t["signal"], t["sym"]): t.get("weg") for t in json.loads(APP.read_text()).get("trades", [])} if APP.exists() else {}
-    for t, s in live:
-        ab, (schluss, morgens) = pd.Timestamp(t), ende(liste, s, t)
-        bis = min(heute, schluss)
-        v = verlauf(d[s][d[s].index <= heute], iwm, ab, bis, morgens and bis == schluss) if s in d else None
-        if v is None and alt.get((t, s)):
-            tage = iwm.index[(iwm.index > ab) & (iwm.index <= bis)]
-            w = alt[t, s] + [alt[t, s][-1]] * (len(tage) - len(alt[t, s]))
-            v = pd.DataFrame({"aktie": w[:len(tage)], "iwm": iwm["close"][tage] / iwm.at[tage[0], "open"]}, index=tage)
+    alt = {(t["signal"], t["sym"]): t for t in json.loads(APP.read_text()).get("trades", [])} if APP.exists() else {}
+    for t, x in live:
+        ab, (bis, morgens) = pd.Timestamp(t), ende(liste, x, t)
+        v, fertig = verlauf(d[x][d[x].index <= heute], iwm, ab, bis, morgens, heute) if x in d else (None, False)
+        a = alt.get((t, x), {})
+        if v is None and a.get("weg"):  # bei Yahoo verschwunden: mit dem letzten bekannten Kurs weiter
+            tage = iwm.index[(iwm.index > ab) & (iwm.index <= heute)][:a.get("echt", len(a["weg"]))]
+            k = pd.DataFrame({"open": a["weg"][:len(tage)], "close": a["weg"][:len(tage)]}, index=tage)
+            k.iloc[0, 0] = 1.0
+            v, fertig = verlauf(k, iwm, ab, tage[-1] if a["stand"] == "fertig" and a["echt"] == len(a["weg"]) else bis, morgens and a["stand"] != "fertig", heute)
         if v is None:
-            print(f"{s}: kein Kurs seit {t}")
+            print(f"{x}: kein Kurs seit {t}")
             continue
-        aus[t, s] = v
-        if v.index[-1] >= schluss:
+        aus[t, x] = v, fertig
+        if fertig and len(boersentage(v.index[-1], heute)) > ARCHIV:
             (ORT / "ende").mkdir(parents=True, exist_ok=True)
-            with (ORT / "ende" / f"{t}-{s}.json").open("x") as f:
-                f.write(json.dumps({"signal": t, "sym": s, "tage": [str(i.date()) for i in v.index], "aktie": [round(float(q), 5) for q in v["aktie"]], "iwm": [round(float(q), 5) for q in v["iwm"]]}, ensure_ascii=False) + "\n")
+            with (ORT / "ende" / f"{t}-{x}.json").open("x") as f:
+                f.write(json.dumps({"signal": t, "sym": x, "tage": [str(i.date()) for i in v.index], "aktie": [round(float(q), 5) for q in v["aktie"]], "iwm": [round(float(q), 5) for q in v["iwm"]]}, ensure_ascii=False) + "\n")
+    return aus
+
+
+def urteil(x: pd.DataFrame, basis: dict) -> dict:
+    """Stand des Beweisglases. Ist eine Grenze erreicht, steht das Urteil in entscheidung.json und ändert sich nicht mehr, auch wenn Kurse später berichtigt werden."""
+    p = ORT / "entscheidung.json"
+    if p.exists():
+        return json.loads(p.read_text())
+    s = beweis(x["netto"].to_numpy(), basis["mu"], basis["sigma"]) if len(x) else np.array([])
+    llr = float(s[-1]) if len(s) else 0.0
+    aus = {"llr": llr, "fuellung": (llr / GRENZE + 1) / 2, "stand": stand(llr), "n": int(len(x))}
+    if aus["stand"] != "offen":
+        i = int(np.flatnonzero(np.abs(s) >= GRENZE - 1e-12)[0])
+        aus |= {"am": str(x.index[i].date()), "n": i + 1}
+        with p.open("x") as f:
+            f.write(json.dumps(aus, ensure_ascii=False) + "\n")
     return aus
 
 
 def bericht(liste: list[dict], x: pd.DataFrame, trades: list[dict], basis: dict, jetzt: datetime) -> dict:
-    s = beweis(x["netto"].to_numpy(), basis["mu"], basis["sigma"]) if len(x) else np.array([])
-    llr = float(s[-1]) if len(s) else 0.0
     fertig = [t for t in trades if t["stand"] == "fertig"]
     mitte = lambda k, l: float(np.mean([t[k] for t in l])) if l else None
     alle = [n for e in liste for n in e["neu"]]
     weg = [n for e in liste for n in e["nicht"]]
     return {"stand": jetzt.astimezone(timezone.utc).isoformat(timespec="seconds"), "beginn": str(START.date()), "eintraege": len(liste), "letzter": liste[-1]["tag"] if liste else None, "hinweis": liste[-1].get("hinweis") if liste else None,
             "tage": [str(i.date()) for i in x.index], **{f"nav_{k}": [round(float(v), 4) for v in 100 * (1 + x[k].cumsum())] for k in ("kurs", "netto")}, "leihe_summe": float(x["leihe"].sum()) if len(x) else 0.0,
-            "beweis": {"llr": llr, "fuellung": (llr / GRENZE + 1) / 2, "stand": stand(llr), "n": int(len(x))}, "trades": trades[::-1],
+            "beweis": urteil(x, basis), "trades": trades[::-1],
             "fertig": {"n": len(fertig), "kurs": mitte("kurs", fertig), "leihe": mitte("leihe", fertig), "netto": mitte("netto", fertig), "gewonnen": sum(t["netto"] > 0 for t in fertig)},
             "gebuehr_median": float(np.median([n["gebuehr"] for n in alle])) if alle else None, "nicht": {g: sum(n["grund"] == g for n in weg) for g in ("nicht zu leihen", "zu teuer", "kein Platz", "läuft schon")}, "basis": basis, "grenze": GRENZE}
 

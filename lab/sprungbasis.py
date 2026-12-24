@@ -148,16 +148,18 @@ def beschreiben() -> dict:
     return {"urteil": "teils", "fassungen": aus}
 
 
-def rueckblick(d: pd.DataFrame, iwm: pd.DataFrame) -> tuple[list[dict], dict]:
-    """Dieselben Einträge, wie sie das Papierdepot geschrieben hätte, nur ohne Leihgebühr. Dazu die Wege der Aktien."""
+def rueckblick(d: pd.DataFrame, iwm: pd.DataFrame, umsatz14: float) -> tuple[list[dict], dict]:
+    """Dieselben Einträge, wie sie das Papierdepot geschrieben hätte, nur ohne Leihgebühr. Dazu die Wege der Aktien.
+    Kein Trade wird weggelassen, weil später etwas mit den Kursen nicht stimmt: Das hätte man vorher nicht gewusst."""
     from . import spruenge as s
 
     d = d.sort_values(["sym", "tag"])
-    m = d["gut"] & (d["luecke"] >= s.LUECKE) & (d["reltag"] >= s.UMSATZ) & (d["umsatz14"] >= s.UMSATZ14) & (d["c"] * d["f"] > s.KURS) & (d["wert"] < s.WERT)
+    m = d["gut"] & (d["luecke"] >= s.LUECKE) & (d["reltag"] >= s.UMSATZ) & (d["umsatz14"] >= umsatz14) & (d["c"] * d["f"] > s.KURS) & (d["wert"] < s.WERT)
     x = d[m].sort_values(["tag", "reltag"], ascending=[True, False])
-    je = {k: g.set_index("tag") for k, g in d[d["sym"].isin(set(x["sym"]))].groupby("sym", observed=True)}
+    je = {k: g.set_index("tag").rename(columns={"o": "open", "c": "close"})[["open", "close"]] for k, g in d[d["sym"].isin(set(x["sym"]))].groupby("sym", observed=True)}
     kurse = pd.DataFrame({"open": iwm["o"], "close": iwm["c"]})
-    liste, wege, offen, fehlt, bremsen = [], {}, {}, 0, {}
+    letzter = kurse.index[-1]
+    liste, wege, offen, bremsen, ohne = [], {}, {}, {}, 0
     for t, g in x.groupby("tag"):
         offen = {k: b for k, b in offen.items() if b > t}
         neu = []
@@ -165,29 +167,59 @@ def rueckblick(d: pd.DataFrame, iwm: pd.DataFrame) -> tuple[list[dict], dict]:
             if z.sym in offen or len(offen) >= s.PLAETZE:
                 continue
             q, bis = je[z.sym], s.letzter_tag(t)
-            v = s.verlauf(q.rename(columns={"o": "open", "c": "close"})[["open", "close"]], kurse, t, bis)
-            teil = q.loc[t:bis, "fehler"]
-            if v is None or teil.iloc[-1] != teil.iloc[0]:
-                fehlt += 1
+            v, fertig = s.verlauf(q, kurse, t, bis, False, letzter)
+            if v is None:
+                ohne += 1
                 continue
-            # Notbremse: erster Schluss beim Doppelten, außer es ist ohnehin der vorletzte Tag oder später
-            hoch = [i for i in v.index[v["aktie"] >= s.NOTBREMSE] if s.naechster(i) < bis]
+            hoch = [i for i in v.index[v["aktie"] >= s.NOTBREMSE] if i < bis]
             if hoch:
-                bis = s.naechster(hoch[0])
-                v = s.verlauf(q.rename(columns={"o": "open", "c": "close"})[["open", "close"]], kurse, t, bis, True)
+                v, fertig = s.verlauf(q, kurse, t, s.naechster(hoch[0]), True, letzter)
                 bremsen.setdefault(str(hoch[0].date()), []).append(z.sym)
-            offen[z.sym] = bis
+            offen[z.sym] = v.index[-1] if fertig else bis
             neu.append({"sym": z.sym, "luecke": float(z.luecke), "umsatz": float(z.reltag), "gebuehr": 0.0})
-            wege[str(t.date()), z.sym] = v
+            wege[str(t.date()), z.sym] = v, fertig
         if neu:
             liste.append({"tag": str(t.date()), "neu": neu, "nicht": [], "offen": {}, "raus": []})
     da = {e["tag"]: e for e in liste}
     for t, k in bremsen.items():
         da.setdefault(t, {"tag": t, "neu": [], "nicht": [], "offen": {}, "raus": []})["raus"] += k
     liste = sorted(da.values(), key=lambda e: e["tag"])
-    print("Notbremsen", sum(len(k) for k in bremsen.values()), flush=True)
-    print("Einträge", len(liste), "Trades", len(wege), "wegen Datenfehlern ausgelassen", fehlt, flush=True)
+    print("Mindestumsatz", round(umsatz14), "Einträge", len(liste), "Trades", len(wege), "Notbremsen", sum(len(k) for k in bremsen.values()), "ohne Eröffnung", ohne, flush=True)
     return liste, wege
+
+
+def yahoo_anteil(d: pd.DataFrame, zahl: int = 120) -> dict:
+    """Welchen Teil des Umsatzes von Yahoo sieht die Sammlung? Gemessen an zufälligen kleinen Aktien mit genug Umsatz, je Jahr seit 2022, ohne Aktien mit Splits."""
+    import yfinance as yf
+
+    k = d[(d["tag"] >= "2022-01-01") & (d["wert"] < 1e9) & (d["umsatz14"] >= 3e5) & (d["roh"] > 5)]
+    sym = sorted(np.random.default_rng(49).choice(sorted(k["sym"].astype(str).unique()), zahl, replace=False))
+    y = yf.download(sym, start="2022-01-01", auto_adjust=False, actions=True, progress=False, threads=4, group_by="ticker")
+    teile = []
+    for q in sym:
+        if q not in y.columns.get_level_values(0):
+            continue
+        x = y[q].dropna(subset=["Volume"])
+        if not len(x) or (x["Stock Splits"].fillna(0) != 0).any():
+            continue
+        x.index = pd.DatetimeIndex(x.index).tz_localize(None).normalize()
+        a = d[d["sym"] == q].set_index("tag")["v"].reindex(x.index)
+        teile.append((a / x["Volume"].where(x["Volume"] >= 3e5)).dropna())
+    z = pd.concat(teile)
+    return {"aktien": len(teile), "tage": int(len(z)), "median": float(z.median()), "jahre": {str(j): round(float(g.median()), 3) for j, g in z.groupby(z.index.year)}}
+
+
+def halb(v: np.ndarray, mu: float) -> dict:
+    """Wie entscheidet das Glas, wenn der Vorteil nur halb so groß ist wie im Rückblick?"""
+    from .papier import GRENZE, bloecke_lang
+
+    y, sigma, rng = v - v.mean() / 2, v.std(ddof=1), np.random.default_rng(20261224)
+    i = bloecke_lang(len(v), 20, 1000, 40 * 252, rng)
+    z = np.cumsum(mu / sigma**2 * (y[i] - mu / 2), axis=1)
+    drin = np.abs(z) >= GRENZE
+    e = np.where(drin.any(axis=1), drin.argmax(axis=1), z.shape[1] - 1)
+    u = np.where(drin.any(axis=1), np.sign(z[np.arange(len(z)), e]), 0)
+    return {"belegt": float((u > 0).mean()), "widerlegt": float((u < 0).mean()), "jahre_median": float(np.median(e + 1) / 252)}
 
 
 def basis_rechnen() -> dict:
@@ -198,7 +230,10 @@ def basis_rechnen() -> dict:
     from .papier import probe
 
     d, iwm = alle()
-    liste, wege = rueckblick(d, iwm)
+    anteil = yahoo_anteil(d)
+    print("Umsatz der Sammlung im Vergleich zu Yahoo", anteil, flush=True)
+    schwelle = s.UMSATZ14 * round(anteil["median"], 2)  # so entspricht die Grenze der, die live mit Yahoo gilt
+    liste, wege = rueckblick(d, iwm, schwelle)
     x, trades = s.depot(liste, wege, iwm.index[-1])
     x = x[x.index <= iwm.index[-1]]
     tr = pd.DataFrame([{**t, "jahr": int(t["signal"][:4])} for t in trades if t["stand"] == "fertig"])
@@ -209,10 +244,10 @@ def basis_rechnen() -> dict:
     offen = pd.Series(0, x.index)
     for t in trades:
         offen[(offen.index > t["signal"]) & (offen.index <= t["bis"])] += 1
-    aus = {"gerechnet": datetime.now(timezone.utc).isoformat(timespec="seconds"), "mu": mu, "sigma": sigma, "von": "2022-01-01", "bis": str(x.index[-1].date()), "je_jahr": 252,
+    aus = {"gerechnet": datetime.now(timezone.utc).isoformat(timespec="seconds"), "mu": mu, "sigma": sigma, "von": "2022-01-01", "bis": str(x.index[-1].date()), "je_jahr": 252, "umsatz_gegen_yahoo": anteil, "mindestumsatz": schwelle,
            "vor_leihe": {"seit_2022": kn(x["netto"][x.index >= "2022-01-01"]) | tn(tr[tr["jahr"] >= 2022]), "bis_2021": kn(x["netto"][x.index < "2022-01-01"]) | tn(tr[tr["jahr"] < 2022])},
            "jahre": {str(j): tn(g) | {"depot": float(x["netto"][x.index.year == j].sum())} for j, g in tr.groupby("jahr")}, "offen_im_schnitt": float(offen[offen.index >= "2022-01-01"].mean()), "voll": float((offen[offen.index >= "2022-01-01"] >= s.PLAETZE).mean()),
-           "probe": probe(seit, 252, 20), "notbremsen": int(sum("bremse" in t for t in trades)), "schlimmste": tr.nsmallest(8, "netto")[["sym", "signal", "netto"]].to_dict("records")}
+           "probe": probe(seit, 252, 20), "probe_halb": halb(seit, mu), "notbremsen": int(sum("bremse" in t for t in trades)), "schlimmste": tr.nsmallest(8, "netto")[["sym", "signal", "netto"]].to_dict("records")}
     import json
     print(json.dumps(aus, indent=1, ensure_ascii=False), flush=True)
     return aus
