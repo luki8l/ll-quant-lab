@@ -166,26 +166,21 @@ def ichimoku(d: pd.DataFrame, a: int = 9, b: int = 26, c: int = 52, versatz: int
     return {"tenkan": t, "kijun": k, "a": ((t + k) / 2).shift(versatz), "b": mitte(c).shift(versatz)}
 
 
-def supertrend(d: pd.DataFrame, n: int = 10, k: float = 3) -> pd.Series:
-    """+1 im Aufwärtstrend, -1 im Abwärtstrend, Bänder nachgezogen."""
+def supertrend(d: pd.DataFrame, n: int = 10, k: float = 3) -> tuple[pd.Series, pd.Series]:
+    """Richtung (+1 auf, -1 ab) und die gerade gültige Linie, Bänder nachgezogen."""
     a, mitte = atr(d, n).to_numpy(), ((d.h + d.l) / 2).to_numpy()
-    c, aus = d.c.to_numpy(), np.full(len(d), np.nan)
+    c, aus, linie = d.c.to_numpy(), np.full(len(d), np.nan), np.full(len(d), np.nan)
     start = np.flatnonzero(~np.isnan(a))
-    if not len(start):
-        return pd.Series(aus, d.index)
-    s = start[0]
-    oben, unten, r = mitte[s] + k * a[s], mitte[s] - k * a[s], 1.0 if c[s] > mitte[s] else -1.0
-    aus[s] = r
-    for i in range(s + 1, len(c)):
-        o, u = mitte[i] + k * a[i], mitte[i] - k * a[i]
-        o_neu = o if o < oben or c[i - 1] > oben else oben
-        u_neu = u if u > unten or c[i - 1] < unten else unten
-        if r > 0:
-            r = -1.0 if c[i] < u_neu else 1.0
-        else:
-            r = 1.0 if c[i] > o_neu else -1.0
-        oben, unten, aus[i] = o_neu, u_neu, r
-    return pd.Series(aus, d.index)
+    if len(start):
+        s = start[0]
+        oben, unten, r = mitte[s] + k * a[s], mitte[s] - k * a[s], 1.0 if c[s] > mitte[s] else -1.0
+        aus[s], linie[s] = r, unten if r > 0 else oben
+        for i in range(s + 1, len(c)):
+            o, u = mitte[i] + k * a[i], mitte[i] - k * a[i]
+            oben, unten = o if o < oben or c[i - 1] > oben else oben, u if u > unten or c[i - 1] < unten else unten
+            r = (-1.0 if c[i] < unten else 1.0) if r > 0 else (1.0 if c[i] > oben else -1.0)
+            aus[i], linie[i] = r, unten if r > 0 else oben
+    return pd.Series(aus, d.index), pd.Series(linie, d.index)
 
 
 def parabolic(d: pd.DataFrame, schritt: float = .02, grenze: float = .2) -> tuple[pd.Series, pd.Series]:
@@ -209,6 +204,34 @@ def parabolic(d: pd.DataFrame, schritt: float = .02, grenze: float = .2) -> tupl
             ep, af = l[i], min(af + schritt, grenze)
         stopp[i], r[i] = sar, 1 if lang else -1
     return pd.Series(stopp, d.index), pd.Series(r, d.index)
+
+
+def heikin(d: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
+    """Heikin-Ashi: Eröffnung und Schluss der geglätteten Kerze."""
+    hc = ((d.o + d.h + d.l + d.c) / 4).to_numpy()
+    ho = np.empty(len(d))
+    ho[0] = (d.o.iloc[0] + d.c.iloc[0]) / 2
+    for i in range(1, len(d)):
+        ho[i] = (ho[i - 1] + hc[i - 1]) / 2
+    return pd.Series(ho, d.index), pd.Series(hc, d.index)
+
+
+def trix(c: pd.Series, n: int = 15) -> pd.Series:
+    return 100 * ema(ema(ema(c, n), n), n).pct_change(fill_method=None)
+
+
+def ultimate(d: pd.DataFrame, a: int = 7, b: int = 14, c: int = 28) -> pd.Series:
+    v = d.c.shift()
+    tief, hoch = np.minimum(d.l, v), np.maximum(d.h, v)
+    bp, tr = d.c - tief, hoch - tief
+    x = [bp.rolling(n).sum() / tr.rolling(n).sum().replace(0, np.nan) for n in (a, b, c)]
+    return 100 * (4 * x[0] + 2 * x[1] + x[2]) / 7
+
+
+def stochrsi(c: pd.Series, n: int = 14) -> pd.Series:
+    r = rsi(c, n)
+    lo, hi = r.rolling(n).min(), r.rolling(n).max()
+    return 100 * (r - lo) / (hi - lo).where(hi > lo)
 
 
 # --- Statistik --------------------------------------------------------------------------------------------------------
