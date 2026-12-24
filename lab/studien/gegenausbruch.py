@@ -19,13 +19,15 @@ from lab.studien.eindeckung import KUERZEL, teile
 from lab.studien.endspurt import DATEN, dateien
 from lab.studien.schlussdruck import KURZ
 
-STAND = "gegen49_v1"
+STAND = "gegen49_v2"
 ABLAGE = w.ORT / STAND
 AB, BIS = "2016-01-04", "2026-10-21"
 KURZTAGE = np.unique(np.r_[KURZ.to_numpy().astype("datetime64[D]"), np.array(["2026-11-27"], "datetime64[D]")])
 MARKEN = (580, 585, 600, 630, 660, 720, 780, 840, 900, 930)
 TAG_NS, MIN_NS = 86_400_000_000_000, 60_000_000_000
 FASSUNGEN = ("streng", "gnaedig", "sauber")
+# Fonds, die der Liste der Studie fehlen (Abgleich nach meinem ersten Lauf). Hier nur gerechnet, um zu zählen, was sie anrichten.
+STUDIE_FONDS = set("ULE GLL UVXY SVXY VIXY VXX BOIL KOLD UCO SCO USO USL UNG UNL AGQ ZSL UGL BNO UGA DBC DBA DBB DBO DBP GLD SLV IAU SGOL SIVR PPLT PALL GLDM GBTC ETHE BITO IBIT FBTC ARKB BITB HODL ETHA UUP UDN FXE FXY FXB FXA FXC FXF CORN WEAT SOYB CANE YCS EUO YCL ULE CROC GSG CPER TAGS".split())
 
 # Rohstoffe, Währungen, Krypto-Körbe, Schwankungs- und Hebelprodukte, die bei der SEC wie Firmen melden. Eigene Liste.
 FONDS = set("""
@@ -96,7 +98,7 @@ def erste(b: np.ndarray) -> np.ndarray:
     return np.where(b.any(axis=1), b.argmax(axis=1), 999)
 
 
-def handel(O, H, L, C, s, marke_h, marke_l, atr) -> dict[str, np.ndarray]:
+def handel(O, H, L, C, s, marke_h, marke_l, atr, beruehrt: bool = False) -> dict[str, np.ndarray]:
     """Ausbruch nach den ersten fünf Minuten in drei Fassungen. Leerverkäufe werden gespiegelt und als Käufe gerechnet."""
     n = len(s)
     v = s[:, None]
@@ -109,7 +111,7 @@ def handel(O, H, L, C, s, marke_h, marke_l, atr) -> dict[str, np.ndarray]:
     letzter = np.where(da.any(axis=1), 389 - da[:, ::-1].argmax(axis=1), 0)
     ende = c[zeile, letzter]
     with np.errstate(invalid="ignore"):
-        aus_j = erste((h > marke[:, None]) & (j >= 5))
+        aus_j = erste(((h >= marke[:, None]) if beruehrt else (h > marke[:, None])) & (j >= 5))
     ok = (s != 0) & (aus_j < 999) & np.isfinite(atr) & (atr > 0)
     ja = np.where(ok, aus_j, 0)
     aus = {"ausbruch_m": np.where(ok, ja + 570, np.nan)}
@@ -157,7 +159,7 @@ def gewuerfelt(O, H, L, C, rng) -> tuple[np.ndarray, ...]:
     return tuple(neu)
 
 
-def aktie(sym: str, d: pd.DataFrame, roh: pd.Series, boerse: pd.Series) -> tuple[pd.DataFrame, pd.DataFrame]:
+def aktie(sym: str, d: pd.DataFrame, roh: pd.Series, boerse: pd.Series, fuellen: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Tafel a: jeder Tag. Tafel b: Tage, an denen die Aktie zugelassen sein könnte, mit allen Handelsergebnissen."""
     k = kerzen(d)
     tage, O, H, L, C, V = (k[x] for x in ("tage", "O", "H", "L", "C", "V"))
@@ -182,6 +184,8 @@ def aktie(sym: str, d: pd.DataFrame, roh: pd.Series, boerse: pd.Series) -> tuple
         a["roh"], a["wert"] = roh.reindex(i).to_numpy(), boerse.reindex(i).to_numpy()
         a["kurz"] = np.isin(tage, KURZTAGE)
         lr = np.log(a["roh"].to_numpy() / c)
+        if fuellen:  # Fehlt der unbereinigte Kurs, gilt der Faktor vom nächsten Tag, an dem es ihn gibt
+            lr = pd.Series(lr).ffill().bfill().to_numpy()
         hat = np.isfinite(lr)
         g = np.full(len(a), np.nan)
         g[hat] = faktor(lr[hat])
@@ -228,6 +232,8 @@ def aktie(sym: str, d: pd.DataFrame, roh: pd.Series, boerse: pd.Series) -> tuple
             z[f"e{m0}_m"] = np.where(gut, e + 570, np.nan)
         z["c576"] = np.nanmedian(C[:, 5:11], axis=1)
         voll = pd.DataFrame(C).ffill(axis=1).to_numpy()
+        mitte = np.abs(np.log(np.c_[O[:, 1:] / voll[:, :-1], C[:, 1:] / voll[:, :-1]]))
+        z["minsprung"] = np.nanmax(mitte, axis=1)  # größter Sprung von einer Minute zur nächsten
         for m in MARKEN:
             z[f"w{m}"] = voll[:, m - 570 - 1]
         att = z["atr"].to_numpy()
@@ -237,6 +243,9 @@ def aktie(sym: str, d: pd.DataFrame, roh: pd.Series, boerse: pd.Series) -> tuple
         z["s"] = s
         for k_, x_ in handel(O, H, L, C, s, z["h5"].to_numpy(), z["l5"].to_numpy(), att).items():
             z[k_] = x_
+        for k_, x_ in handel(O, H, L, C, s, z["h5"].to_numpy(), z["l5"].to_numpy(), att, True).items():
+            if k_.endswith(("_ein", "_aus")):
+                z["b_" + k_] = x_
         rng = np.random.default_rng(zlib.crc32(sym.encode()))
         w_ = handel(*gewuerfelt(O, H, L, C, rng), s, z["h5"].to_numpy(), z["l5"].to_numpy(), att)
         for f in FASSUNGEN:
@@ -268,19 +277,23 @@ def klein(d: pd.DataFrame) -> pd.DataFrame:
 
 def paket(nr: int, liste: list, lader=laden) -> str:
     """Ein Bündel Aktien rechnen und ablegen."""
-    ta, tb, fehler = [], [], []
+    ta, tb, tc, td, fehler = [], [], [], [], []
     for sym, pfad, roh, wert in liste:
         try:
-            a, b = aktie(sym, lader(pfad), roh, wert)
+            d = lader(pfad)
+            a, b = (pd.DataFrame(), pd.DataFrame()) if sym in FONDS else aktie(sym, d, roh, wert)
+            a2 = b2 = pd.DataFrame()
+            if sym in FONDS or (len(a) and (a["roh"].isna() & ~a["kurz"]).sum() > 5):
+                a2, b2 = aktie(sym, d, roh, wert, True)
         except Exception as e:  # noqa: BLE001
             fehler.append(f"{sym}: {type(e).__name__} {str(e)[:80]}")
             continue
-        for x, l in ((a, ta), (b, tb)):
+        for x, l in ((a, ta), (b, tb), (a2, tc), (b2, td)):
             if len(x):
                 x.insert(0, "sym", sym)
                 l.append(klein(x))
     ABLAGE.mkdir(parents=True, exist_ok=True)
-    for art, l in (("b", tb), ("a", ta)):
+    for art, l in (("d", td), ("c", tc), ("b", tb), ("a", ta)):
         x = pd.concat(l, ignore_index=True) if l else pd.DataFrame({"sym": []})
         x["sym"] = x["sym"].astype("category")
         x.to_parquet(ABLAGE / f"{art}_{nr:04d}.parquet", compression="zstd")
@@ -296,7 +309,7 @@ def boersenwerte() -> pd.DataFrame:
 def stufe1(nur: list[str] | None = None) -> None:
     da = dateien()
     mc = boersenwerte()
-    syms = sorted((set(mc["symbol"].unique()) & set(da)) - FONDS)
+    syms = sorted((set(mc["symbol"].unique()) & set(da)) - STUDIE_FONDS)
     if nur is None:
         print("Aktien", len(syms), "Fonds gestrichen", sorted((set(mc["symbol"].unique()) & set(da)) & FONDS), flush=True)
     else:
@@ -330,13 +343,17 @@ def nw(x: np.ndarray, lags: int) -> tuple[float, float]:
     return float(x.mean()), float(x.mean() / np.sqrt(s / n)) if s > 0 else float("nan")
 
 
-def tafeln() -> tuple[pd.DataFrame, dict]:
-    """b als lange Tafel mit Zeilennummern t (Tag) und j (Aktie), dazu Matrizen Tage mal Aktien aus a."""
+def tafeln(weit: bool = False) -> tuple[pd.DataFrame, dict]:
+    """b als lange Tafel mit Zeilennummern t (Tag) und j (Aktie), dazu Matrizen Tage mal Aktien aus a.
+    weit: Aktien mit fehlenden unbereinigten Kursen mit aufgefülltem Faktor, dazu die Fonds, die der Studie durchgerutscht sind."""
     nr = sorted(int(p.stem[2:]) for p in ABLAGE.glob("a_*.parquet"))
     spalten = ["sym", "tag", "o5", "c", "v", "v5", "g", "ok", "kurz", "aussen", "gerade", "bruch"]
-    a = [pd.read_parquet(ABLAGE / f"a_{i:04d}.parquet") for i in nr]
-    a = pd.concat([x[spalten].astype({"sym": str}) for x in a if len(x)], ignore_index=True)
-    a = a[~a["sym"].isin(FONDS)]
+    lies = lambda art, sp=None: pd.concat([(x[sp] if sp else x).astype({"sym": str}) for i in nr if len(x := pd.read_parquet(ABLAGE / f"{art}_{i:04d}.parquet"))], ignore_index=True)
+    a = lies("a", spalten)
+    if weit:
+        c_ = lies("c", spalten)
+        ersetzt = set(c_["sym"])
+        a = pd.concat([a[~a["sym"].isin(ersetzt)], c_], ignore_index=True)
     syms = np.array(sorted(a["sym"].unique()))
     z = a.groupby("tag").size()
     alle = z.index[(z >= min(500, len(syms) / 4)) & (z.index <= BIS)]
@@ -353,8 +370,10 @@ def tafeln() -> tuple[pd.DataFrame, dict]:
     m["ok"] = ok
     m["da"] = np.isfinite(m["c"])
     del a
-    b = pd.concat([x.astype({"sym": str}) for i in nr if len(x := pd.read_parquet(ABLAGE / f"b_{i:04d}.parquet"))], ignore_index=True)
-    b = b[~b["sym"].isin(FONDS) & b["tag"].isin(tage)].reset_index(drop=True)
+    b = lies("b")
+    if weit:
+        b = pd.concat([b[~b["sym"].isin(ersetzt)], lies("d")], ignore_index=True)
+    b = b[b["tag"].isin(tage)].reset_index(drop=True)
     b["t"], b["j"] = tage.get_indexer(b["tag"]), np.searchsorted(syms, b["sym"].to_numpy(str))
     b["jahr"] = b["tag"].dt.year
     return b, m
@@ -730,10 +749,111 @@ def splitprobe(b, m, zul, oben, r, such, pruef, alt, neu, s) -> dict:
     return aus
 
 
+def zusatz() -> dict:
+    """Nach dem Vergleich mit der Studie: Woher kommen die Unterschiede, und welche Kurse sind falsch?"""
+    aus: dict = {}
+    b, m = tafeln()
+    tage, T = m["tage"], len(m["tage"])
+    alt, neu = tage < "2024-01-01", tage >= "2024-01-01"
+    such, pruef = tage < "2022-01-01", tage >= "2022-01-01"
+    zul, oben = auswahl(b)
+    x = b[oben]
+
+    def beide(q: pd.DataFrame) -> dict:
+        e = {}
+        for f in FASSUNGEN:
+            for n_, kw in (("frei", dict(bp=0)), ("gebuehr", dict(bp=0, gebuehr=.0035)), ("5bp", dict(bp=5))):
+                d, tr = depot(q, f, kw["bp"], T, kw.get("gebuehr", 0))
+                e[f"{f}_{n_}"] = {z: {k: v for k, v in kurz(d, tr, ma).items() if k in ("tag_bp", "t", "gesamt", "R_vor", "R_nach", "trades")} for z, ma in (("paperzeit", alt), ("danach", neu))}
+        return e
+
+    # 1. Berührung des Hochs reicht als Ausbruch
+    y = x.copy()
+    for f in FASSUNGEN:
+        y[f"{f}_ein"], y[f"{f}_aus"] = y[f"b_{f}_ein"], y[f"b_{f}_aus"]
+    aus["beruehrung"] = beide(y)
+    # 2. Falsche Kurse: Sprünge von Minute zu Minute über 25 %, Tagessprünge wie ein Split ohne Änderung des Faktors
+    gross = (b["minsprung"] > np.log(1.25)).to_numpy()
+    aus["minutensprung"] = {"zugelassen": int((gross & zul).sum()), "top20": int((gross & oben).sum()), "liste": [[r.sym, str(r.tag.date()), round(float(np.exp(r.minsprung)), 2), round(float(r.docht_o), 1), round(float(r.docht_u), 1), round(float(r.s * (r.sauber_aus - r.sauber_ein) / (.1 * r.atr)), 1), round(float(r.c / r.vortag), 3)] for r in b[gross & oben].sort_values("minsprung", ascending=False).head(40).itertuples()]}
+    aus["ohne_minutensprung"] = beide(b[oben & ~gross])
+    c = np.where(m["ok"], m["c"], np.nan).astype(float)
+    with np.errstate(all="ignore"):
+        q = np.log(c[1:] / c[:-1])
+        teiler = np.log(np.array([1.5, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 40, 50]))
+        nah = (np.abs(q) > np.log(1.45)) & (np.min(np.abs(np.abs(q)[:, :, None] - teiler[None, None, :]), axis=2) < .02) & (np.abs(m["g"][1:] - m["g"][:-1]) < .05)
+    zt, zj = np.nonzero(nah)
+    verdacht = np.zeros((T, len(m["syms"])), bool)
+    for a_, j_ in zip(zt, zj):
+        verdacht[max(a_ - 20, 0):a_ + 1, j_] = True  # Haltedauern bis 20 Tage, die über den Sprung laufen
+    v = verdacht[b["t"].to_numpy(), b["j"].to_numpy()]
+    aus["tagessprung_wie_split"] = {"tage": int(len(zt)), "top20_fenster": int((v & oben).sum()), "liste": [[str(m["syms"][j_]), str(tage[a_ + 1].date()), round(float(np.exp(q[a_, j_])), 3)] for a_, j_ in zip(zt, zj) if verdacht[a_, j_] and (oben & (b["j"].to_numpy() == j_) & (b["t"].to_numpy() <= a_) & (b["t"].to_numpy() >= a_ - 20)).any()][:60]}
+    r = ausgaenge(b, m)
+    w40 = beide_zeiten(rettung(b, zul & ~v & ~gross, oben & ~v & ~gross, r, T), such, pruef)
+    aus["frage2_ohne_verdacht"] = {"sieger": sieger(w40), "werte": w40[sieger(w40)], "luecke_gegen_tag5_beide": w40["luecke_gegen_tag5_beide"], "luecke_gegen_tag20_beide": w40["luecke_gegen_tag20_beide"], "pruef_t2": [k for k, z in w40.items() if z["pruef_t"] >= 2]}
+    # CRWD: nur Verhältnisse, keine Kurse
+    for s_ in ("CRWD", "MRNA"):
+        j_ = int(np.searchsorted(m["syms"], s_))
+        z_ = np.flatnonzero(tage >= "2026-04-15")
+        aus[f"probe_{s_}"] = [[str(tage[k].date()), round(float(np.exp(m["g"][k, j_])), 3), round(float(m["c"][k, j_] / m["c"][k - 1, j_]), 3), round(float(m["o5"][k, j_] / m["c"][k - 1, j_]), 3), bool(m["ok"][k, j_])] for k in z_ if abs(np.log(m["c"][k, j_] / m["c"][k - 1, j_])) > .1 or not m["ok"][k, j_] or abs(np.log(m["o5"][k, j_] / m["c"][k - 1, j_])) > .1][:40]
+        h = b[(b["sym"] == s_) & (b["tag"] >= "2026-04-15") & ((b["minsprung"] > .1) | (b["docht_o"] > 1) | (b["docht_u"] > 1))]
+        aus[f"kerzen_{s_}"] = [[str(q_.tag.date()), round(float(np.exp(q_.minsprung)), 3), round(float(q_.docht_o), 2), round(float(q_.docht_u), 2), round(float(q_.h / q_.l), 3)] for q_ in h.itertuples()][:40]
+    # 3. Kleine Aktien nach Seite und Jahr, Variante des Siegers
+    e = r["tag20"]
+    lu = -np.sign(b["o5"].to_numpy(float) - b["vortag"].to_numpy(float))
+    klein_ = oben & (b["wert"].to_numpy(float) < 1e9) & np.isfinite(e) & (lu != 0)
+    aus["klein"] = {"kauf": rand(b, zul, klein_ & (lu > 0), r, T, such, pruef), "leer": rand(b, zul, klein_ & (lu < 0), r, T, such, pruef), "jahre": {str(y_): int(n_) for y_, n_ in b["jahr"][klein_].value_counts().sort_index().items()}, "aktien": int(b["sym"][klein_].nunique()),
+                    "mittel_je_jahr": jahre(rettung(b, zul, klein_, r, T)["luecke_gegen_tag20_beide"], tage, 40)}
+    # Einzelne Trades, an denen der Sieger hängt
+    k_ = oben & np.isfinite(e) & (lu != 0)
+    reihe = rettung(b, zul, oben, r, T)
+    def beitrag(name: str, h_: int) -> float:
+        q_ = reihe[name][such]
+        q_ = q_[np.isfinite(q_)]
+        return float(q_[np.argsort(-np.abs(q_))[:h_]].sum() / len(q_) * 1e4)  # was die zehn größten Tage zum Mittel beitragen
+    aus["groesste_10_tage_bp"] = {n_: beitrag(n_, 10) for n_ in ("luecke_gegen_tag20_beide", "luecke_gegen_tag5_beide")}
+    # Rausfiltern nach dem Schluss: Zeilen, die nur wegen des heutigen Schlusskurses fehlen
+    aus["heute_verworfen"] = int(((np.isfinite(m["g"])) & ~m["ok"] & np.vstack([np.zeros((1, len(m["syms"])), bool), m["ok"][:-1]])).sum())
+    del b, x, y
+    # 4. Wie die Studie: Faktor aufgefüllt, übersehene Fonds dabei
+    b, m = tafeln(weit=True)
+    zul, oben = auswahl(b)
+    f_ = b["sym"].isin(FONDS).to_numpy()
+    T2 = len(m["tage"])
+    aus["uebersehene_fonds"] = {"zeilen_zugelassen": int((f_ & zul).sum()), "top20": int((f_ & oben).sum()), "anteil_top20": float((f_ & oben).sum() / oben.sum()), "je_jahr": {str(k): int(n_) for k, n_ in b["jahr"][f_ & oben].value_counts().sort_index().items()}, "wer": {k: int(n_) for k, n_ in b["sym"][f_ & oben].value_counts().head(15).items()}}
+    c2 = pd.read_parquet(ABLAGE / "a_0000.parquet", columns=["sym"])
+    aus["aufgefuellt"] = {"top20": int((b["wert"].isna().to_numpy() & ~f_ & oben).sum()), "wer": {k: int(n_) for k, n_ in b["sym"][b["wert"].isna().to_numpy() & ~f_ & oben].value_counts().head(20).items()}}
+    del c2
+    if T2 == T:
+        r = ausgaenge(b, m)
+        for n_, z_ in (("wie_studie", np.ones(len(b), bool)), ("nur_aufgefuellt", ~f_)):
+            zz, oo = auswahl(b[z_].reset_index(drop=True))
+            bb = b[z_].reset_index(drop=True)
+            rr = {k: v_[z_] for k, v_ in r.items()}
+            w40 = beide_zeiten(rettung(bb, zz, oo, rr, T), such, pruef)
+            d, tr = depot(bb[oo], "sauber", 5, T)
+            aus[n_] = {"sauber_5": {z: kurz(d, tr, ma) for z, ma in (("paperzeit", alt), ("danach", neu))}, "sieger": sieger(w40), "werte": w40[sieger(w40)], "varianten": w40, "pruef_t2": [k for k, z in w40.items() if z["pruef_t"] >= 2]}
+        r2 = ausgaenge(b, m, fuellen=False)
+        w40 = beide_zeiten(rettung(b, zul, oben, r2, T), such, pruef)
+        aus["wie_studie_ohne_auffuellen"] = {"sieger": sieger(w40), "werte": w40[sieger(w40)], "luecke_gegen_tag20_beide": w40["luecke_gegen_tag20_beide"], "luecke_gegen_tag5_beide": w40["luecke_gegen_tag5_beide"]}
+        lu = -np.sign(b["o5"].to_numpy(float) - b["vortag"].to_numpy(float))
+        neu_ = oben & b["wert"].isna().to_numpy() & ~f_ & np.isfinite(r["tag20"])
+        o_ = np.flatnonzero(neu_)[np.argsort(-np.abs(r["tag20"][neu_]))[:12]]
+        aus["groesste_neue"] = [[b["sym"].iat[i], str(b["tag"].iat[i].date()), round(float(r["tag20"][i]), 2), int(lu[i])] for i in o_]
+    return aus
+
+
+def rand(b, zul, maske, r, T, such, pruef) -> list:
+    x = rettung(b, zul, maske, r, T)["luecke_gegen_tag20_beide"]
+    return [nw(x[such], 40)[0] * 1e4, nw(x[such], 40)[1], nw(x[pruef], 40)[0] * 1e4, nw(x[pruef], 40)[1], int(maske.sum())]
+
+
 def rechnen() -> dict:
+    import shutil
+
+    shutil.rmtree(w.ORT / "gegen49_v1", ignore_errors=True)
     stufe1()
     try:
-        return auswerten()
+        return auswerten() | {"zusatz": zusatz()}
     except Exception as e:  # noqa: BLE001 - Ablage soll auch dann gespeichert werden
         traceback.print_exc()
         return {"fehler": f"{type(e).__name__}: {e}"}
