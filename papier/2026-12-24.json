@@ -1,0 +1,26 @@
+{
+ "tag": "2026-12-24",
+ "geschrieben": "2026-12-25T02:39:55+00:00",
+ "stelle": 5,
+ "spanne": {
+  "QQQ": null,
+  "IWM": null,
+  "EWJ": null,
+  "EWH": null,
+  "FXI": null,
+  "EWU": null,
+  "EWG": null,
+  "EWQ": null,
+  "EWP": null,
+  "EWA": null,
+  "EPI": null,
+  "EWD": null,
+  "EWS": null,
+  "EWI": null,
+  "EWY": null
+ },
+ "ibs": {},
+ "monatsende": {},
+ "zusammen": {},
+ "hinweis": "Halber Handelstag, kein IBS-Signal"
+}
