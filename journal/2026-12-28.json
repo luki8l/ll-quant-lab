@@ -1,0 +1,30 @@
+{
+ "fonds": [
+  {
+   "fonds": "digital",
+   "version": "1.0",
+   "signal": "2026-12-27",
+   "geschrieben": "2026-12-28T09:49:54+00:00",
+   "start": false,
+   "bremse": false,
+   "gewichte": {
+    "BTC-USD": 0.0,
+    "ETH-USD": 0.0,
+    "CASH": 1.0
+   }
+  },
+  {
+   "fonds": "digital",
+   "version": "3.0",
+   "signal": "2026-12-27",
+   "geschrieben": "2026-12-28T09:49:54+00:00",
+   "start": false,
+   "bremse": false,
+   "gewichte": {
+    "BTC-USD": 0.027112,
+    "ETH-USD": 0.018821,
+    "CASH": 0.954067
+   }
+  }
+ ]
+}
