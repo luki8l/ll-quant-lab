@@ -186,30 +186,36 @@ def waehlen(folge: np.ndarray, n: int, alt: set, band: bool, deckel: bool, bra: 
     return aus
 
 
+def schritt(W: Welt, f: tuple, j: int, alt: list[set]) -> tuple[np.ndarray, list[set]]:
+    """Zielgewichte eines Fonds am Umbautag j und was jede Strategie danach hält. alt: was sie bisher hielt."""
+    m, n, note, (bremse, band, deckel, ruhig) = f
+    reihen = [(W.gesamt(m, j), n * len(m), ANTEIL)] if note else [(W.folge[s][j], n, ANTEIL / len(m)) for s in m]
+    z, neu = np.zeros(len(W.namen)), []
+    for (folge, plaetze, anteil), bisher in zip(reihen, alt or [set()] * len(reihen)):
+        wahl = waehlen(folge, plaetze, bisher, bool(band), bool(deckel), W.bra)
+        if not wahl:
+            neu.append(set())
+            continue
+        if ruhig:
+            v = W.vol[j, wahl]
+            g = 1 / np.where(np.isfinite(v) & (v > 0), v, np.nanmedian(W.vol[j]))
+            g = g / g.sum() * len(wahl) / plaetze
+        else:
+            g = np.full(len(wahl), 1 / plaetze)
+        if bremse and W.unten[j]:
+            bleibt = np.array([i in bisher for i in wahl])
+            wahl, g = [i for i, b in zip(wahl, bleibt) if b], g[bleibt]
+        z[wahl] += anteil * g
+        neu.append(set(wahl))
+    return np.minimum(z, DECKEL), neu
+
+
 def ziele(W: Welt, f: tuple) -> np.ndarray:
     """Zielgewichte je Monat für einen Fonds: Mischung, Aktien je Strategie, Gesamtnote ja oder nein, vier Tricks."""
-    m, n, note, (bremse, band, deckel, ruhig) = f
-    reihen = [(lambda j: W.gesamt(m, j), n * len(m), ANTEIL)] if note else [(lambda j, s=s: W.folge[s][j], n, ANTEIL / len(m)) for s in m]
-    Z = np.zeros((len(W.monate), len(W.namen)))
-    alt: list[set] = [set() for _ in reihen]
+    Z, alt = np.zeros((len(W.monate), len(W.namen))), []
     for j in range(len(W.monate)):
-        for k, (folge, plaetze, anteil) in enumerate(reihen):
-            wahl = waehlen(folge(j), plaetze, alt[k], bool(band), bool(deckel), W.bra)
-            if not wahl:
-                alt[k] = set()
-                continue
-            if ruhig:
-                v = W.vol[j, wahl]
-                g = 1 / np.where(np.isfinite(v) & (v > 0), v, np.nanmedian(W.vol[j]))
-                g = g / g.sum() * len(wahl) / plaetze
-            else:
-                g = np.full(len(wahl), 1 / plaetze)
-            if bremse and W.unten[j]:
-                bleibt = np.array([i in alt[k] for i in wahl])
-                wahl, g = [i for i, b in zip(wahl, bleibt) if b], g[bleibt]
-            Z[j, wahl] += anteil * g
-            alt[k] = set(wahl)
-    return np.minimum(Z, DECKEL)
+        Z[j], alt = schritt(W, f, j, alt)
+    return Z
 
 
 def gleich(W: Welt) -> np.ndarray:
@@ -397,7 +403,12 @@ def rechnen() -> dict:
         a, b = laufen(U, ziele(U, FONDS[ORIGINAL]))["netto"], laufen(U, gleich(U))["netto"]
         return {"original": kenn(a, v, W.cash), "vergleich": kenn(b, v, W.cash), "gegen_eigenen": kenn(a, b, W.cash), "aktien": float(U.drin.sum(1).mean()), "kurve": np.cumprod(1 + a).tolist(), "kurve_vergleich": np.cumprod(1 + b).tolist()}
 
-    fallen = {"heute": falle(welt(D, AB, bis, fest=ENDE)), "hellsehen": falle(welt(D, AB, bis, hellsehen=True))}
+    H = welt(D, AB, bis, fest=ENDE)
+    fallen = {"heute": falle(H), "hellsehen": falle(welt(D, AB, bis, hellsehen=True))}
+    HZ = ziele(H, FONDS[ORIGINAL])
+    damals = np.array([[n in W.namen and W.drin[j, W.namen.index(n)] for n in H.namen] for j in range(len(monate))])
+    fremd = np.where(damals, 0, HZ)
+    fallen["heute"] |= {"fremd_anteil": float((fremd > 0).sum() / (HZ > 0).sum()), "beitrag_fremd": float((fremd * H.r).sum() / (HZ * H.r).sum()), "fremde": sorted(kaeufe(H, fremd, monate), key=lambda x: -x["beitrag"])[:12]}
 
     # Der Trick aus dem Forum, ab Januar 2010
     G = welt(D, FORUM_AB, bis, nur_kurse=True)
@@ -413,7 +424,11 @@ def rechnen() -> dict:
         k = np.cumprod(1 + y)
         fo[name] = {"pro_jahr": float(k[-1] ** (12 / len(y)) - 1), "rueckgang": float((k / np.maximum.accumulate(np.r_[1.0, k])[1:] - 1).min()), "kurve": k.tolist(), "aktien_2010": int((G.drin[0] & np.isfinite(x[0])).sum()),
                     "jahre": {str(j): float(np.prod(1 + y[G.monate.year == j]) - 1) for j in sorted(set(G.monate.year))}}
-    fo |= {"spy": float(np.prod(1 + G.spy) ** (12 / len(G.spy)) - 1), "behauptet": .299, "behauptet_rueckgang": -.465, "monate": len(G.monate)}
+    for name in ("alle", "nur_yahoo"):
+        y = np.diff(np.r_[1.0, fo[name]["kurve"]]) / np.r_[1.0, fo[name]["kurve"]][:-1]
+        o = G.monate.year < 2026
+        fo[name] |= {"t_gegen_spy": w.t_wert(y - G.spy), "ohne_2026": float(np.prod(1 + y[o]) ** (12 / o.sum()) - 1), "spy_ohne_2026": float(np.prod(1 + G.spy[o]) ** (12 / o.sum()) - 1), "t_ohne_2026": w.t_wert((y - G.spy)[o]), "schwankung": float(y.std(ddof=1) * 12 ** .5)}
+    fo |= {"spy_kurve": np.cumprod(1 + G.spy).tolist(), "spy": float(np.prod(1 + G.spy) ** (12 / len(G.spy)) - 1), "behauptet": .299, "behauptet_rueckgang": -.465, "monate": len(G.monate)}
 
     kf = sorted(kaeufe(W, ZO, monate), key=lambda x: x["rendite"])
     einzel = []
