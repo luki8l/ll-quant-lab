@@ -1520,6 +1520,40 @@ Festgeschrieben am 24.12.2026, nach den ersten Läufen von Nr. 50 und 51 und bev
 - **Endstand: kippt.** 253 Aktien, Alpha seit 2002 −4,9 % (t = −0,80), seit 2010 −10,6 % (t = −2,60), bis 2009 +12,5 % (t = 0,78).
 - Grenzen: Bei dieser Schwankung bräuchte t = 3 rund 17 % Alpha im Jahr. Ein kleiner Vorteil wäre nicht nachweisbar, ein Minus seit 2010 aber schon. Der wahrscheinlichste Grund für den Unterschied zu Arnott ist der Zeitraum, das Plus kommt aus Käufen von September 2008 bis April 2009.
 
+### 53. Mini-Hedgefonds: Taugt das Rezept aus dem Instagram-Post? (`minifonds`)
+
+Festgeschrieben am 30.12.2026, bevor eine Rendite dieser Studie gerechnet war. Angesehen hatten wir bis dahin nur den Post, die Quellen unten und die Mitgliederliste des S&P 500.
+
+- **Vorbild:** Der Post „How to Create Your Own Mini Hedge Fund“ von quantscience_ (Instagram, 30.12.2026, acht Bildseiten, gelesen). Drei Strategien bekommen je 30 % des Kontos und kaufen jeden Monat je zwei Aktien: die mit dem größten Kursgewinn von vor zwölf bis vor einem Monat (Momentum), die mit dem höchsten Gewinn je Dollar Aktienkurs (Value) und die mit dem höchsten Rohgewinn je Dollar Bilanzsumme (Quality). Wählen mehrere dieselbe Aktie, zählt das zusammen, höchstens aber 30 % je Aktie. Mindestens 10 % bleiben Cash. Der Post rechnet mit sechs erfundenen Aktien und zeigt kein Ergebnis. Er endet mit einem Link zu einem Workshop.
+- **Paper dahinter:** Novy-Marx, „Quality Investing“ (Auszüge gelesen): Bei großen US-Firmen brachten billige und zugleich profitable Aktien von 1963 bis 2013 9,2 % im Jahr über dem Zins, 3,7 % davon erklärt der Markt nicht. Gekauft wurden dort aber rund 30 % aller großen Firmen und nicht zwei.
+- **Gegenstimmen:** Leippold, Rueegg (2018, European Financial Management, Zusammenfassung gelesen): Dass eine Gesamtnote besser ist als getrennte Strategien, war ein statistischer Zufall. Tickerguard (2026, gelesen): Die Magic Formula, also billig und profitabel, brachte von 2000 bis 2009 21,4 % im Jahr, von 2010 bis Juli 2026 aber nur 10,5 % gegen 14,3 % beim S&P 500.
+- **Kaninchenbau:** Reddit können wir von hier aus nicht lesen, die Seite ist für uns gesperrt. Die Tricks kommen deshalb aus offenen Foren und Blogs: ein Faden im Forum von Portfolio123 vom 30.12.2026 (die fünf Aktien des S&P 500, deren 21-Tage-Schnitt am weitesten über dem 200-Tage-Schnitt liegt, angeblich 29,9 % im Jahr seit 2010) und The Part Time Trader, Teil 8 (Substack, November 2026).
+- **Aktien:** alle Mitglieder des S&P 500 am jeweiligen Tag nach `fja05680/sp500` (MIT-Lizenz), also auch Firmen, die später übernommen wurden oder pleitegingen.
+- **Kurse:** Yahoo mit Dividenden und Splits, unter dem heutigen Kürzel der Firma. Zur Kontrolle müssen die Tagesrenditen zu den Minutenkursen aus `mito0o852/OHLCV-1m` unter dem damaligen Kürzel passen (Gleichlauf mindestens 0,95). Gibt es die Firma bei Yahoo nicht mehr, gelten diese Minutenkurse (bis März 2026). Splits rechnen wir dort heraus, wenn auch die Aktienzahl in den Berichten passt, alle übrigen Sprünge über 25 % sehen wir einzeln an. Dividenden schätzen wir dort aus den gezahlten Dividenden im Bericht. Endet der Kurs, liegt das Geld bis zum nächsten Umbau in Cash. Bei einer Pleite im Index (Liste, Grund „bankruptcy“) zählt der Rest als verloren.
+- **Bilanzen:** jede Zahl aus jedem Quartals- und Jahresbericht bei der SEC, nutzbar ab dem Tag nach der Einreichung. Zwölf Monate heißt: letztes Geschäftsjahr plus laufendes Jahr minus dieselben Monate im Vorjahr. Bilanzen, deren Stichtag länger als 200 Tage her ist, zählen nicht. **Value:** Gewinn der letzten zwölf Monate geteilt durch Börsenwert, das ist dasselbe wie Gewinn je Aktie durch Kurs. **Quality:** Rohgewinn, sonst Umsatz minus Herstellungskosten, geteilt durch die letzte Bilanzsumme. Banken, Versicherer und Immobilienfirmen haben keinen Rohgewinn und bekommen dort keinen Rang, wie bei Novy-Marx. Passt der Gewinn je Aktie aus dem Bericht nicht zu unserer Rechnung (Faktor zwei), gibt es keinen Rang.
+- **Zeit:** Rang am letzten Handelstag eines Monats, Handel zur nächsten Eröffnung, erster Handel 1. Juli 2011 (seitdem müssen alle Firmen ihre Zahlen maschinenlesbar einreichen), letzter Monat November 2026. **Offen** sind Juli 2011 bis Dezember 2020. **Verschlossen** sind Januar 2021 bis November 2026. Alles, was man auswählt, wählt man nur mit den offenen Jahren.
+- **Kosten:** 0,10 % je gehandeltem Dollar, wie im Post, auch für den Vergleich. Cash bekommt den Zins dreimonatiger US-Staatspapiere.
+- **Vergleich aus dem Post:** alle Aktien gleich viel, zusammen 90 %, dazu 10 % Cash, jeden Monat neu verteilt. Zur Ansicht auch der S&P 500 (SPY).
+- **Alle Fonds, die man hätte bauen können, 880 Stück:** sieben Mischungen der drei Strategien, 2, 5, 10, 20 oder 40 Aktien je Strategie, getrennt gewählt wie im Post oder nach einer Gesamtnote (Mittel der Ränge, gleich viele Plätze), und vier Tricks, jeder an oder aus. Die Strategien teilen sich immer 90 %, höchstens 30 % je Aktie.
+  1. **Bremse:** Liegt der SPY am Monatsende unter seinem 200-Tage-Schnitt, wird nichts Neues gekauft. Was noch im Rang steht, bleibt.
+  2. **Halteband:** Eine Aktie fliegt erst raus, wenn sie nicht mehr unter den doppelt so vielen Besten ist.
+  3. **Branchen-Deckel:** höchstens ein Drittel der Plätze aus einer Branche (aufgerundet), zwölf Branchen nach Fama und French.
+  4. **Ruhig wiegt mehr:** Gewicht nach dem Kehrwert der Schwankung der letzten 252 Tage statt gleich viel.
+- **Frage 1 (Taugt das Rezept?):** das Original aus dem Post minus Vergleich, nach Kosten, Juli 2011 bis November 2026. Ja, wenn der mittlere Monatsvorsprung über null liegt mit t ≥ 2 (Newey und West, sechs Monate).
+- **Frage 2 (Kann man den besten Fonds vorher erkennen?):** Der Fonds mit dem größten mittleren Vorsprung in den offenen Jahren wird einmal in den verschlossenen geprüft. Ja, wenn er dort über dem Vergleich liegt **und** in der besseren Hälfte aller 880.
+- **Urteil:** Beide Ja = hält, eine = teils, keine = kippt.
+- **Ohne Urteil gezeigt, alles gespeichert:**
+  - Zusammenhang der Ränge aller 880 vorher und nachher und ein Test, ob der beste mehr ist als Glück (Reality Check nach White).
+  - Jeder Trick im Paarvergleich: derselbe Fonds mit und ohne, 440 Paare, offene und verschlossene Jahre getrennt.
+  - **Affen:** 5.000 Fonds, die jeden Monat statt der besten zwei je Strategie zwei zufällige kaufen, vor Kosten gegen das Original vor Kosten.
+  - **Glück mit dem Kalender:** das Original, aber gehandelt am 1. bis 20. Handelstag des Monats.
+  - **Falle 1, heutige Liste:** dasselbe Rezept nur mit den Mitgliedern von heute, wie in fast jedem Lehrvideo. **Falle 2, Hellsehen:** Bilanzen gelten ab ihrem Stichtag statt ab der Einreichung.
+  - Der Trick aus dem Forum mit dessen Regeln, Januar 2010 bis November 2026, einmal mit allen Mitgliedern und einmal nur mit denen, die Yahoo heute noch kennt.
+  - Kosten null und doppelt, jedes Jahr, größter Rückgang aus Monatswerten, jeder Kauf des Originals mit seinem Ergebnis.
+- **Was schon bekannt war:** die Zahlen oben, dazu aus eigenen Studien, dass bekannte Aktien-Effekte nach der Veröffentlichung rund die Hälfte verlieren (`verfall`) und dass unter vielen Varianten immer eine glänzt (`glueck`). Allgemein bekannt ist, dass billige Aktien in den 2010ern zurücklagen und große Tech-Aktien vorn. Eigene Zahlen zu diesen Fonds kennen wir nicht.
+- **Folge:** Die Fonds bleiben eingefroren. Das Original und der Sieger der offenen Jahre laufen ab dem 31.12.2026 live mit, egal wie das Urteil ausgeht.
+
+
 ## Papierdepot (festgeschrieben am 22.12.2026, vor dem ersten Eintrag)
 
 Nr. 41 und Nr. 42 sind die zwei kleinen Vorteile, die nach unseren Tests noch leben. Beide sind dünn, und beide haben wir ausgesucht, nachdem wir ihre Zahlen kannten. Ob sie echt sind, zeigen nur neue Daten. Deshalb laufen sie ab jetzt mit Spielgeld mit, getrennt von den eingefrorenen Fonds. Gerechnet wird in `lab/papier.py`.
