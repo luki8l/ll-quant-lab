@@ -409,6 +409,8 @@ def rechnen() -> dict:
     damals = np.array([[n in W.namen and W.drin[j, W.namen.index(n)] for n in H.namen] for j in range(len(monate))])
     fremd = np.where(damals, 0, HZ)
     fallen["heute"] |= {"fremd_anteil": float((fremd > 0).sum() / (HZ > 0).sum()), "beitrag_fremd": float((fremd * H.r).sum() / (HZ * H.r).sum()), "fremde": sorted(kaeufe(H, fremd, monate), key=lambda x: -x["beitrag"])[:12]}
+    for x in fallen["heute"]["fremde"]:  # ab wann die Aktie wirklich im Index war
+        x["index_ab"] = str(min((s["von"] for s in D["stuecke"] if s["name"] == x["reihe"] and s["von"] >= pd.Period(x["von"]).start_time), default=pd.NaT))[:7]
 
     # Der Trick aus dem Forum, ab Januar 2010
     G = welt(D, FORUM_AB, bis, nur_kurse=True)
@@ -448,7 +450,7 @@ def rechnen() -> dict:
            "vergleich": {k: kenn(v[m], v[m], W.cash[m], V["dreh"][m]) | {"t": None} for k, m in teil.items()}, "spy": fuer, "sieger": {"nr": sieger, "fonds": _fonds(sieger), "rang_zu": int(rang["zu"][sieger]), **sg},
            "alle": {"n": len(FONDS), "ueber_vergleich": {k: float((vor[k] > 0).mean()) for k in teil}, "ueber_spy": {k: float((np.prod(1 + alle[:, m], 1) > np.prod(1 + W.spy[m])).mean()) for k, m in teil.items()}, "spearman": spearman(vor["offen"], vor["zu"]), "reality_check": {k: reality_check(X[:, m]) for k, m in teil.items()},
                     "top20_spaeter": float(vor["zu"][np.argsort(-vor["offen"])[:20]].mean()), "rest_spaeter": float(np.delete(vor["zu"], np.argsort(-vor["offen"])[:20]).mean()), "groesse": groesse, "mischung": mischung},
-           "tricks": tricks, "affen": affe, "kalender": kalender, "fallen": fallen, "forum": fo, "jahre": {str(j): {"original": float(np.prod(1 + O["netto"][W.monate.year == j]) - 1), "vergleich": float(np.prod(1 + v[W.monate.year == j]) - 1), "spy": float(np.prod(1 + W.spy[W.monate.year == j]) - 1), "sieger": float(np.prod(1 + alle[sieger][W.monate.year == j]) - 1)} for j in sorted(set(W.monate.year))},
+           "tricks": tricks, "affen": affe, "kalender": kalender, "fallen": fallen, "forum": fo, "kurve": {"original": np.cumprod(1 + O["netto"]).tolist(), "spy": np.cumprod(1 + W.spy).tolist()}, "jahre": {str(j): {"original": float(np.prod(1 + O["netto"][W.monate.year == j]) - 1), "vergleich": float(np.prod(1 + v[W.monate.year == j]) - 1), "spy": float(np.prod(1 + W.spy[W.monate.year == j]) - 1), "sieger": float(np.prod(1 + alle[sieger][W.monate.year == j]) - 1)} for j in sorted(set(W.monate.year))},
            "kaeufe": {"n": len(kf), "gewonnen": float(np.mean([x["rendite"] > 0 for x in kf])), "schlechteste": kf[:12], "beste": kf[::-1][:12]}, "daten": ber}
     schreib = {"monate": monate, "offen": int(offen.sum()), "fonds": [[list(f[0]), f[1], f[2], list(f[3])] for f in FONDS], "netto": als_text(alle), "vergleich": als_text(v), "spy": als_text(W.spy), "cash": als_text(W.cash), "original_dreh": [round(float(x), 3) for x in O["dreh"]], "umschlag": [round(float(x), 1) for x in dreh],
                "raenge": einzel, "namen": namen}
