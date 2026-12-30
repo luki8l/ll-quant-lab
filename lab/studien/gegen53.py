@@ -24,6 +24,9 @@ KOSTEN = .001
 # Tage, an denen ein Kürzel an eine andere Firma ging, ohne dass die Mitgliederliste das zeigt (NWSA und FOXA teilt schon der Lader)
 WECHSEL = {"JCI": "2016-09-06", "CB": "2016-01-15", "IR": "2020-03-03", "FOX": "2019-03-19", "UA": "2016-12-07"}  # UA: bis dahin die Aktie A, danach die Aktie C
 SPLIT_HAND = {"RAI": {"2015-09-01": .5}}  # zwei für eins, im selben Quartal kamen neue Aktien für Lorillard dazu, deshalb passt die Aktienzahl nicht
+# Nur für die Nebenrechnung „sauber“: Abspaltungen unter 25 Prozent in Minutenkursen und Tage, an denen Yahoo eine Abspaltung falsch herausrechnet. An diesen Tagen zählt die Rendite null.
+KLEIN_ROH = {"SWY": "2014-04-15", "CTXS": "2017-02-01", "COV": "2013-07-01", "GCI": "2015-06-29", "HOT": "2016-05-13", "K": "2023-10-02", "NE": "2014-08-04", "SUN": "2012-01-18", "WRK": "2016-05-16"}
+FALSCH_YAHOO = {"DHR": "2016-07-05", "XRX": "2017-01-03", "EXPE": "2011-12-21", "VTR": "2015-08-18"}
 GEWINN = ["NetIncomeLoss", "NetIncomeLossAvailableToCommonStockholdersBasic", "ProfitLoss"]
 UMSATZ = ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueNet"]
 AUFWAND = ["CostOfRevenue", "CostOfGoodsAndServicesSold"]
@@ -295,6 +298,9 @@ def staende(z: list[tuple], hellsehen: bool = False) -> list[dict]:
         x = zwoelf_monate(misch(DIVIDENDE))
         if x:
             letzt["div"] = x
+        x = zwoelf_monate(misch(JE_AKTIE))
+        if x:
+            letzt["je"] = (x[0], x[1], tag_)
         if punkt.get("Assets"):
             e = max(punkt["Assets"])
             letzt["assets"] = (e, punkt["Assets"][e])
@@ -410,20 +416,21 @@ def merkmale(mk: Markt, monate: list[pd.Period], st: list[list[dict]], sic: list
             s = st[j][x]
             px = mk.px[i, j]
             sp = lambda ab_: math.prod(k for d, k in splits[j] if ab_ < d <= t)
-            stk = None
             verd = s["verd"][1] * sp(s["verd"][2]) if "verd" in s and t - s["verd"][0] <= 420 else None
             deck = s["deck"][1] * sp(s["deck"][0]) if "deck" in s and t - s["deck"][0] <= 420 else None
-            if deck and (verd is None or 1 / 1.5 < deck / verd < 1.5):
-                stk = deck
-            elif verd:
-                stk = verd
-            if "selbst" in s and t - s["selbst"][0] <= 420:
-                passt = bool(stk) and any(.5 < n_ * sp(s["selbst"][2]) / stk < 2 for n_ in s["selbst"][1])
-            else:
-                passt = bool(deck and verd and 1 / 1.5 < deck / verd < 1.5)
+
+            def passt(x):
+                """Kommt mit dieser Aktienzahl ungefähr der Gewinn je Aktie aus dem Bericht heraus?"""
+                if "je" in s and "gewinn" in s and abs(s["je"][0] - s["gewinn"][0]) <= 5 and abs(s["je"][1]) >= .03:
+                    return .5 < s["gewinn"][1] / x / (s["je"][1] / sp(s["je"][2])) < 2
+                if "selbst" in s and t - s["selbst"][0] <= 420:
+                    return any(.5 < n_ * sp(s["selbst"][2]) / x < 2 for n_ in s["selbst"][1])
+                return bool(deck and verd and 1 / 1.5 < deck / verd < 1.5)
+
+            stk = next((x for x in (deck, verd) if x and passt(x)), None)
             if mk.ab[j]["k"] == "BRK.B" and stk and stk < 1e7:
                 stk *= 1500
-            if "gewinn" in s and stk and passt and t - s["gewinn"][0] <= md.FRISTEN:
+            if "gewinn" in s and stk and t - s["gewinn"][0] <= md.FRISTEN:
                 val[j] = s["gewinn"][1] / (stk * px)
             if stk and "div" in s and t - s["div"][0] <= 420:
                 div[j] = max(0.0, min(.15, abs(s["div"][1]) / (stk * px)))
@@ -562,11 +569,23 @@ def bauen() -> dict:
     return {"liste": liste, "ab": ab, "f": f, "sics": sics, "ya": ya, "roh": roh, "heute": heute}
 
 
-def verbinden(d: dict) -> dict:
+def verbinden(d: dict, sauber: bool = False) -> dict:
     ab, notiz = d["ab"], []
     f = {c: x for c, x in d["f"].groupby("cik")}
     yr = {k: yahoo_reihe(x) for k, x in d["ya"].groupby("symbol")}
+    hand = {k: dict(x) for k, x in md.HAND.items()}
+    if sauber:
+        for k, t in KLEIN_ROH.items():
+            hand.setdefault(k, {})[t] = 0
+        for k, t in FALSCH_YAHOO.items():
+            if k in yr and T(t) in yr[k].index:
+                x, i = yr[k].copy(), yr[k].index.get_loc(T(t))
+                f = x["ac"].iloc[i] / x["ac"].iloc[i - 1]
+                for sp in ("ao", "ac", "sc"):
+                    x.iloc[:i, x.columns.get_loc(sp)] *= f
+                yr[k] = x
     for s in ab:
+        s.pop("quelle", None), s.pop("reihe", None)
         r = d["roh"].get(s["k"])
         r = None if r is None else r[(r.index >= s["a"]) & (r.index < s["b"])]["c"]
         proben = []
@@ -618,7 +637,7 @@ def verbinden(d: dict) -> dict:
         sic.append(next((d["sics"].get(c) for c in reversed(s["folge"]) if d["sics"].get(c)), 0))
         if not s.get("quelle"):
             stk = sorted({x["verd"][2]: x["verd"][1] for x in a if "verd" in x}.items())
-            s["reihe"] = roh_reihe(s, d["roh"], stk, md.HAND, notiz)
+            s["reihe"] = roh_reihe(s, d["roh"], stk, hand, notiz)
         r = s.get("reihe")
         sp = [] if r is None else [(tag(t), float(k)) for t, k in r["split"][r["split"] != 1].items()]
         splits.append([(t, k) for t, k in sp if min(abs(math.log(k / g)) for x in GLATT for g in (x, 1 / x)) < .006])
@@ -634,6 +653,9 @@ def rechnen() -> dict:
     try:
         v = verbinden(d)
         aus = auswerten(d, v)
+        v = verbinden(d, True)
+        x = auswerten(d, v)
+        aus["sauber"] = {k: x[k] for k in ("original", "vergleich", "sieger", "frage1", "frage2", "urteil", "median_zu", "falle2", "m_original", "m_vergleich")} | {"falle1": x["falle1"]["fonds"], "forum": {k: y for k, y in x["forum"].items() if "monat" not in k}, "wahl": {m: {k: [z[0] for z in y[k]] for k in "MVQ"} for m, y in x["kaeufe"].items()}}
     except Exception:  # Fehler sehen, ohne die geladenen Daten zu verlieren
         aus["fehler"] = traceback.format_exc()
         print(aus["fehler"], flush=True)
