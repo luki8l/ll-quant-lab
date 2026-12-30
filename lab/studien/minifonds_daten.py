@@ -1,7 +1,7 @@
 """Daten für Nr. 53 (minifonds): Mitglieder des S&P 500, Kurse auch verschwundener Firmen, Bilanzen mit Einreichdatum.
 
 Liste: fja05680/sp500 (MIT), Auszug in minifonds_liste.json. Kürzel zu SEC-Nummer: Insider-Meldungen der SEC, sie nennen beides zum damaligen Zeitpunkt.
-Kurse: Yahoo mit Dividenden, geprüft gegen Minutenkurse aus mito0o852/OHLCV-1m. Wo Yahoo die Firma nicht mehr hat, gelten die Minutenkurse, ab April 2026 die Schlusskurse aus syncster-data.
+Kurse: Yahoo mit Dividenden, geprüft gegen Minutenkurse aus einer offenen Kopie von mito0o852/OHLCV-1m (Herkunft laut Beschreibung: Finnhub). Wo Yahoo die Firma nicht mehr hat, gelten die Minutenkurse, ab April 2026 die Schlusskurse aus syncster-data.
 Rohdaten bleiben im Zwischenspeicher von GitHub und kommen nie ins Repo."""
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ import pandas as pd
 from . import werkzeug as w
 
 LISTE = Path(__file__).with_name("minifonds_liste.json")
-MINUTEN = "https://huggingface.co/datasets/mito0o852/OHLCV-1m/resolve/main/data/ohlcv_{}.parquet"
+MINUTEN = "https://huggingface.co/datasets/DissidentAI/OHLCV-1m-PARQUET_1992_2026_MARKET_DATA/resolve/main/ohlcv_{}.parquet"  # offene Kopie von mito0o852/OHLCV-1m, das Original ist seit Ende Dezember 2026 nicht mehr öffentlich
 FORM345 = "https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets/{}_form345.zip"
 KURS_AB, ENDE, MITO_BIS = pd.Timestamp("2008-10-01"), pd.Timestamp("2026-11-30"), pd.Timestamp("2026-03-31")
 FRISTEN = 200  # so alt darf der Stichtag einer Bilanz höchstens sein, in Tagen
