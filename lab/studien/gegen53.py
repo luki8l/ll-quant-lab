@@ -22,7 +22,8 @@ T = pd.Timestamp
 FERN = T("2100-01-01")
 KOSTEN = .001
 # Tage, an denen ein Kürzel an eine andere Firma ging, ohne dass die Mitgliederliste das zeigt (NWSA und FOXA teilt schon der Lader)
-WECHSEL = {"JCI": "2016-09-06", "CB": "2016-01-15", "IR": "2020-03-03", "FOX": "2019-03-19"}
+WECHSEL = {"JCI": "2016-09-06", "CB": "2016-01-15", "IR": "2020-03-03", "FOX": "2019-03-19", "UA": "2016-12-07"}  # UA: bis dahin die Aktie A, danach die Aktie C
+SPLIT_HAND = {"RAI": {"2015-09-01": .5}}  # zwei für eins, im selben Quartal kamen neue Aktien für Lorillard dazu, deshalb passt die Aktienzahl nicht
 GEWINN = ["NetIncomeLoss", "NetIncomeLossAvailableToCommonStockholdersBasic", "ProfitLoss"]
 UMSATZ = ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueNet"]
 AUFWAND = ["CostOfRevenue", "CostOfGoodsAndServicesSold"]
@@ -47,7 +48,7 @@ def abschnitte(liste: dict) -> list[dict]:
     for s in aus:
         s["vor"] = vor.get((s["k"], s["a"]))
         s["nach"] = nach.get((s["k"], s["b"]))
-        s["fremd"] = any(t["k"] == s["k"] and t["a"] == s["b"] for t in aus)  # danach gehört das Kürzel einer anderen Firma
+        s["schluss"] = min([s["b"] + pd.Timedelta(days=70)] + [t["a"] for t in aus if t["k"] == s["k"] and t["a"] >= s["b"]])  # ab dann gehört das Kürzel einer anderen Firma
     return aus
 
 
@@ -150,7 +151,7 @@ def roh_reihe(s: dict, roh: dict, stueck: list[tuple[int, float]], hand: dict, n
     x = roh.get(s["k"])
     if x is None:
         return None
-    x = x[x.index < s["b"] + pd.Timedelta(days=0 if s["fremd"] else 70)]
+    x = x[x.index < s["schluss"]]
     if s["nach"]:  # umbenannt: das alte Kürzel endet hier, das neue läuft weiter
         n = roh.get(s["nach"])
         x = x[x.index < s["b"]]
@@ -166,7 +167,7 @@ def roh_reihe(s: dict, roh: dict, stueck: list[tuple[int, float]], hand: dict, n
     q = (c / c.shift()).fillna(1.0)
     faktor = pd.Series(1.0, x.index)  # Kurs danach durch Kurs davor, soweit niemand gewonnen oder verloren hat
     echt = pd.Series(1.0, x.index)
-    hd = {T(d): v for k in {s["k"], s["vor"], s["nach"]} - {None} for d, v in hand.get(k, {}).items()}
+    hd = {T(d): v for k in {s["k"], s["vor"], s["nach"]} - {None} for d, v in (hand.get(k, {}) | SPLIT_HAND.get(k, {})).items()}
     for d in x.index[1:]:
         v = q[d]
         if d in hd:
@@ -227,15 +228,17 @@ def zwoelf_monate(d: dict[tuple[int, int], float]) -> tuple[int, float] | None:
     return ende, d[(a, b)] + d[(s, ende)] - d[v]
 
 
-def berichte(f: pd.DataFrame, ciks: list[int]) -> list[tuple]:
-    """Posten einer Firma nach Einreichdatum. Hat die Firma eine neue SEC-Nummer, zählt die alte nur bis zum ersten Bericht der neuen."""
+def berichte(f: pd.DataFrame, ciks: list[int], seit: dict[int, pd.Timestamp]) -> list[tuple]:
+    """Posten einer Firma nach Einreichdatum. Hat die Firma eine neue SEC-Nummer, zählt die alte nur bis zum ersten Bericht der neuen nach dem Wechsel."""
     teile, grenze = [], None
-    for c in reversed(ciks):
+    for i, c in reversed(list(enumerate(ciks))):
         x = f.get(c)
         if x is None or not len(x):
             continue
         if grenze is not None:
             x = x[x["eingereicht"] < grenze]
+        if i and c in seit and any(f.get(d) is not None for d in ciks[:i]):
+            x = x[x["eingereicht"] >= seit[c] - pd.Timedelta(days=10)]
         if len(x):
             teile.append(x)
             grenze = x["eingereicht"].min() if grenze is None else min(grenze, x["eingereicht"].min())
@@ -306,13 +309,14 @@ def staende(z: list[tuple], hellsehen: bool = False) -> list[dict]:
                 n = dauer[p][(s, e)]
                 if n > 0:
                     letzt["verd"] = (e, n, tag_)
-                    # passt der Gewinn je Aktie aus dem Bericht?
-                    ge = next((dauer[q][(s, e)] for q in GEWINN if (s, e) in dauer.get(q, {})), None)
-                    je_ = next((dauer[q][(s, e)] for q in JE_AKTIE if (s, e) in dauer.get(q, {})), None)
-                    if ge is not None and je_ is not None and abs(je_) >= .03:
-                        v = ge / n / je_
-                        letzt["pruef"] = (e, v)
                 break
+        # Gewinn durch Gewinn je Aktie gibt die Aktienzahl, mit der die Firma selbst rechnet
+        paare = [(z[1], abs(v), z) for q in JE_AKTIE for z, v in dauer.get(q, {}).items() if abs(v) >= .03 and any(z in dauer.get(g_, {}) for g_ in GEWINN)]
+        if paare:
+            e = max(p[0] for p in paare)
+            z = max(p for p in paare if p[0] == e)[2]
+            v = next(dauer[q][z] for q in JE_AKTIE if z in dauer.get(q, {}) and abs(dauer[q][z]) >= .03)
+            letzt["selbst"] = (e, [dauer[q][z] / v for q in GEWINN if z in dauer.get(q, {})], tag_)
         st |= {k: v for k, v in letzt.items()}
         st["stichtag"] = max([x[0] for k, x in letzt.items() if k in ("gewinn", "assets")] or [0])
         aus.append(st)
@@ -413,9 +417,12 @@ def merkmale(mk: Markt, monate: list[pd.Period], st: list[list[dict]], sic: list
                 stk = deck
             elif verd:
                 stk = verd
+            if "selbst" in s and t - s["selbst"][0] <= 420:
+                passt = bool(stk) and any(.5 < n_ * sp(s["selbst"][2]) / stk < 2 for n_ in s["selbst"][1])
+            else:
+                passt = bool(deck and verd and 1 / 1.5 < deck / verd < 1.5)
             if mk.ab[j]["k"] == "BRK.B" and stk and stk < 1e7:
                 stk *= 1500
-            passt = "pruef" not in s or .5 < s["pruef"][1] < 2
             if "gewinn" in s and stk and passt and t - s["gewinn"][0] <= md.FRISTEN:
                 val[j] = s["gewinn"][1] / (stk * px)
             if stk and "div" in s and t - s["div"][0] <= 420:
@@ -598,7 +605,12 @@ def verbinden(d: dict) -> dict:
     for s in ab:
         key = tuple(s["folge"])
         if key not in merkst:
-            z = berichte(f, s["folge"])
+            seit = {}
+            for t in je[s["quelle"]] if s.get("quelle") else [s]:
+                for z in t["lauf"]:
+                    a = pd.Period(ordinal=z[1], freq="Q").start_time
+                    seit[z[0]] = min(seit.get(z[0], a), a)
+            z = berichte(f, s["folge"], seit)
             merkst[key] = (staende(z), staende(z, True), z)
         a, b, z = merkst[key]
         st.append(a)
@@ -627,6 +639,31 @@ def rechnen() -> dict:
         print(aus["fehler"], flush=True)
     print(f"fertig nach {time.time() - uhr:.0f} s", flush=True)
     return aus
+
+
+def diagnose(d: dict, ab: list[dict]) -> dict:
+    """Nur zur Kontrolle: große Tagessprünge in Yahoo-Reihen, Gleichlauf je Jahr, kleine Abspaltungen in den Minutenkursen."""
+    sprung, schwach, weit, klein = [], [], [], []
+    for s in ab:
+        r = s.get("reihe")
+        if r is None:
+            continue
+        x = r["ac"][(r.index >= s["a"] - pd.Timedelta(days=5)) & (r.index < s["b"] + pd.Timedelta(days=35))]
+        q = x / x.shift() - 1
+        if s.get("quelle"):
+            sprung += [[s["k"], str(t.date()), round(float(y), 3)] for t, y in q.items() if y < -.2 or y > .35]
+            m = d["roh"].get(s["k"])
+            if m is not None:
+                m = m["c"][(m.index >= s["a"]) & (m.index < s["b"])]
+                for jahr, y in m.groupby(m.index.year):
+                    co, n, w_ = vergleichen(r["sc"][(r.index >= s["a"]) & (r.index < s["b"]) & (r.index.year == jahr)], y)
+                    if n > 40 and (co < .95 or w_ > .02):
+                        schwach.append([s["k"], jahr, round(co, 3), n, round(w_, 3)])
+                z = pd.concat([np.log(r["ac"]).diff(), np.log(m).diff()], axis=1, keys=["y", "r"]).dropna()
+                weit += [[s["k"], str(t.date()), round(float(np.exp(e["y"]) - 1), 3), round(float(np.exp(e["r"]) - 1), 3)] for t, e in z[(z["y"] - z["r"]).abs() > .08].iterrows()]
+        else:
+            klein += [[s["k"], str(t.date()), round(float(y), 3)] for t, y in q.items() if -.25 < y < -.06 and not (T("2020-02-20") < t < T("2020-06-30"))]
+    return {"yahoo_spruenge": sprung, "schwacher_gleichlauf": schwach, "yahoo_gegen_roh": weit, "roh_minus": klein}
 
 
 def auswerten(d: dict, v: dict) -> dict:
@@ -738,4 +775,4 @@ def auswerten(d: dict, v: dict) -> dict:
             "kaeufe": kaeufe, "top": top,
             "zahl": {str(m["p"]): [int(m["mitglied"].sum())] + [int(np.isfinite(m[k]).sum()) for k in "MVQ"] for m in mh}, "ohne_kurs": dict(Counter(ab[j]["k"] for m in mh for j in m["ohne"])), "ohne_rendite": fehlt,
             "abschnitte": [[s_["k"], str(s_["a"].date()), str(s_["b"].date()), s_.get("quelle") or ("roh" if s_.get("reihe") is not None else "nichts"), s_["folge"], c, s_["proben"]] for s_, c in zip(ab, v["sic"])],
-            "spruenge": v["notiz"], "pseudo": {s_["k"]: [[str(np.datetime64(t, "D")), k] for t, k in s_["pseudo"]] for s_ in ab if s_.get("pseudo") and s_.get("quelle")}}
+            "diagnose": diagnose(d, ab), "spruenge": v["notiz"], "pseudo": {s_["k"]: [[str(np.datetime64(t, "D")), k] for t, k in s_["pseudo"]] for s_ in ab if s_.get("pseudo") and s_.get("quelle")}}
