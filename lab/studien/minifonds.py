@@ -133,9 +133,10 @@ def welt(D: dict, von: pd.Period, bis: pd.Period, tag: int = 1, fest: pd.Timesta
                     cap = z["aktien"] * K.stueckzahl(x["name"], z["eingereicht"], heute) * RK[t, i]
                     if 5e8 <= cap <= 2e13:
                         werte[1, j, i] = z["gewinn"] / cap
-                if not np.isfinite(werte[2, j, i]) and np.isfinite(z["roh"]) and z["vermoegen"] > 0 and tage - z["stichtag_roh"] <= FRISTEN and not 6000 <= D["sic"].get(x["cik"], 0) <= 6999:
+                sic = D["sic"].get(x["cik"], 0)
+                if not np.isfinite(werte[2, j, i]) and np.isfinite(z["roh"]) and z["vermoegen"] > 0 and tage - z["stichtag_roh"] <= FRISTEN and not 6000 <= sic <= 6999 and (z["selbst"] or not (4000 <= sic <= 4799 or 5810 <= sic <= 5812)):
                     q_ = z["roh"] / z["vermoegen"]
-                    if abs(q_) <= 5:
+                    if abs(q_) <= 1.5:
                         werte[2, j, i] = q_
     spy_o, spy_c = K.o["SPY"], pd.Series(K.c["SPY"])
     lang = spy_c.rolling(200).mean().to_numpy()

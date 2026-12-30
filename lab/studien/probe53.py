@@ -35,8 +35,18 @@ def rechnen() -> dict:
     for j in range(len(W.monate)):
         for i in W.folge[1][j][-3:]:
             fuss.setdefault(W.namen[i], []).append((str(W.monate[j]), round(float(W.werte[1, j, i]), 3)))
+    quali = {}
+    for j in (6, 60, 120, 180):
+        z: dict = {}
+        for i in np.flatnonzero(W.drin[j]):
+            z.setdefault(W.bra[i], [0, 0, []])
+            z[W.bra[i]][0] += 1
+            z[W.bra[i]][1] += bool(np.isfinite(W.werte[2, j, i]))
+            if not np.isfinite(W.werte[2, j, i]) and W.bra[i] != "Finanzen":
+                z[W.bra[i]][2].append(W.kuerzel[j, i])
+        quali[str(W.monate[j])] = z
     # auffällige Tagessprünge bei Yahoo-Kursen, nur Zahl der Aktien
     vor = {x["name"]: x for x in D["stuecke"] if x["name"]}
     ohne = sorted({(x["kuerzel"], x["cik"], str(x["von"].date()), str(x["bis"].date())) for x in D["stuecke"] if x["name"] is None})
     zuordnung = sorted({(x["kuerzel"], x["cik"], x["name"], str(x["von"].date()), str(x["bis"].date()), x["vorher"]) for x in D["stuecke"] if x["name"] and (x["name"].startswith("~") or x["vorher"] or x["name"] != x["kuerzel"].replace(".", "-"))})
-    return {"bericht": D["bericht"], "je_halbjahr": je, "spitze": spitze, "value_ganz_unten": {k: v[:2] + v[-1:] for k, v in fuss.items()}, "stuecke_ohne_kurs": ohne, "zuordnung": zuordnung, "aktien": len(vor)}
+    return {"bericht": D["bericht"], "je_halbjahr": je, "spitze": spitze, "value_ganz_unten": {k: v[:2] + v[-1:] for k, v in fuss.items()}, "stuecke_ohne_kurs": ohne, "zuordnung": zuordnung, "aktien": len(vor), "quality_branchen": quali}

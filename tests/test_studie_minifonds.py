@@ -100,7 +100,7 @@ def D(monkeypatch):
         K.dazu(f"S{i}", o.where(c.notna()), c, c, [], "yahoo" if i % 7 else "minuten")
         st.append({"kuerzel": f"S{i}", "cik": i + 1, "von": T("2009-12-31"), "bis": T("2100-01-01") if i != 5 else T("2019-05-16"), "vorher": None, "name": f"S{i}"})
         tage = lambda s: (T(s) - T("1970-01-01")).days
-        stand[i + 1] = [{"eingereicht": T(f"{j}-{ein}"), "gewinn": 1e8 * (1 + i % 9), "stichtag": tage(st_), "roh": 1e8 * (1 + i % 11), "stichtag_roh": tage(st_), "vermoegen": 1e9, "stichtag_verm": 1, "aktien": 1e8, "dividende": 0.0, "passt": True}
+        stand[i + 1] = [{"eingereicht": T(f"{j}-{ein}"), "gewinn": 1e8 * (1 + i % 9), "stichtag": tage(st_), "roh": 1e8 * (1 + i % 11), "stichtag_roh": tage(st_), "vermoegen": 1e9, "stichtag_verm": 1, "aktien": 1e8, "dividende": 0.0, "passt": True, "selbst": True}
                         for j in range(2016, 2021) for ein, st_ in (("02-15", f"{j - 1}-12-31"), ("05-05", f"{j}-03-31"), ("08-05", f"{j}-06-30"), ("11-05", f"{j}-09-30"))]
     spy = pd.Series(100 * np.exp(np.cumsum(rng.normal(.0003, .01, len(kal)))), kal)
     K.dazu("SPY", spy.shift(1).fillna(100), spy, spy, [], "yahoo")

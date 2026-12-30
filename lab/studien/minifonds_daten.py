@@ -29,7 +29,7 @@ FRISTEN = 200  # so alt darf der Stichtag einer Bilanz höchstens sein, in Tagen
 GEWINN = ["NetIncomeLoss", "NetIncomeLossAvailableToCommonStockholdersBasic", "ProfitLoss"]
 UMSATZ = ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueNet"]
 WAREN = "SalesRevenueGoodsNet"
-KOSTEN = ["CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold", "CostOfGoodsAndServiceExcludingDepreciationDepletionAndAmortization", "CostOfGoodsSoldExcludingDepreciationDepletionAndAmortization"]
+KOSTEN = ["CostOfRevenue", "CostOfGoodsAndServicesSold"]  # nur Gesamtposten: CostOfGoodsSold deckt oft nur einen Teil ab (C.H. Robinson)
 DIVIDENDE = ["PaymentsOfDividendsCommonStock", "PaymentsOfDividends"]
 JE_AKTIE = ["EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted", "EarningsPerShareBasic"]
 AKTIEN = ["WeightedAverageNumberOfDilutedSharesOutstanding", "WeightedAverageNumberOfShareOutstandingBasicAndDiluted", "WeightedAverageNumberOfSharesOutstandingBasic"]
@@ -37,7 +37,11 @@ STUECK = ["EntityCommonStockSharesOutstanding", "CommonStockSharesOutstanding"]
 POSTEN = [*GEWINN, *UMSATZ, WAREN, "GrossProfit", *KOSTEN, *DIVIDENDE, *JE_AKTIE, *AKTIEN, *STUECK, "Assets"]
 
 # Von Hand geprüfte Abspaltungen bei Firmen, die Yahoo nicht mehr hat: Der Kurs fällt, ohne dass jemand etwas verliert. Kürzel -> Tag -> Kurs danach durch Kurs davor, 0 heißt: Tag zählt als null.
-HAND: dict[str, dict[str, float]] = {}
+HAND: dict[str, dict[str, float]] = {
+    "CCE": {"2010-10-04": 0}, "STR": {"2010-07-01": 0}, "CVC": {"2011-07-01": 0}, "MRO": {"2011-07-01": 0}, "BEAM": {"2011-10-04": 0}, "DF": {"2013-05-24": 0}, "WRK": {"2015-07-02": 0}, "CSC": {"2015-11-30": 0}, "TGNA": {"2017-06-01": 0}, "WIN": {"2015-04-27": 0},
+    "TWX": {"2009-03-30": 0}, "TWC": {"2009-03-09": 0, "2009-03-13": 0}, "CZR": {"2020-07-21": 0}, "ETFC": {"2010-06-30": 10.0}, "EVHC": {"2016-12-02": 2.994}}  # E-Trade legte zehn Aktien zu einer zusammen, Envision knapp drei
+# Kürzel, die an einem Tag an eine andere Firma gingen, ohne dass die Mitgliederliste das zeigt. Kürzel -> Tag, SEC-Nummer davor
+TEILEN = {"NWSA": ("2013-07-01", 1308161), "FOXA": ("2019-03-19", 1308161)}
 
 
 # --- Mitglieder ---------------------------------------------------------------------------------------------------------
@@ -52,7 +56,9 @@ def zeitraeume(l: dict) -> list[tuple[str, pd.Timestamp, pd.Timestamp]]:
             aus.append((k, offen.pop(k), t))
         for k in neu:
             offen[k] = t
-    return sorted(aus + [(k, v, pd.Timestamp("2100-01-01")) for k, v in offen.items()])
+    aus = sorted(aus + [(k, v, pd.Timestamp("2100-01-01")) for k, v in offen.items()])
+    schnitt = {k: pd.Timestamp(t) for k, (t, _) in TEILEN.items()}
+    return [z for k, a, b in aus for z in ([(k, a, schnitt[k]), (k, schnitt[k], b)] if k in schnitt and a < schnitt[k] < b else [(k, a, b)])]
 
 
 glatt = lambda s: s.upper().replace("/", "").replace("-", "").replace(".", "").replace(" ", "")
@@ -101,6 +107,9 @@ def stuecke(zeit: list[tuple], s: pd.DataFrame, heute: dict[int, list[str]]) -> 
     rueck = {glatt(t): c for c, ts in heute.items() for t in ts}
     aus = []
     for k, von, bis in zeit:
+        if k in TEILEN and bis == pd.Timestamp(TEILEN[k][0]):
+            aus.append({"kuerzel": k, "cik": TEILEN[k][1], "von": von, "bis": bis, "vorher": None})
+            continue
         g = je.get(glatt(k))
         q = pd.period_range(von, min(bis - pd.Timedelta(days=1), ENDE + pd.Timedelta(days=31)), freq="Q")
         reihe = pd.Series(np.nan, q)
@@ -118,6 +127,11 @@ def stuecke(zeit: list[tuple], s: pd.DataFrame, heute: dict[int, list[str]]) -> 
             if r.iloc[i] != r.iloc[i - 1] and r.iloc[i - 1] == r.iloc[i + 1]:
                 r.iloc[i] = r.iloc[i - 1]
         r = r.reindex(q).ffill().bfill()
+        # Ein angebrochenes Quartal am Rand gehört zum Nachbarn: Nummern wechseln mitten im Quartal, unsere Zuordnung nicht
+        if len(r) > 1 and r.iloc[0] != r.iloc[1] and (q[1].start_time - von).days < 85:
+            r.iloc[0] = r.iloc[1]
+        if len(r) > 1 and r.iloc[-1] != r.iloc[-2] and bis < ENDE and (bis - q[-1].start_time).days < 85:
+            r.iloc[-1] = r.iloc[-2]
         anfang = [i for i in range(len(r)) if i == 0 or r.iloc[i] != r.iloc[i - 1]]
         for a, b in zip(anfang, anfang[1:] + [None]):
             aus.append({"kuerzel": k, "cik": int(r.iloc[a]), "von": von if a == 0 else q[a].start_time.normalize(), "bis": bis if b is None else q[b].start_time.normalize(), "vorher": None if a == 0 else int(r.iloc[a - 1])})
@@ -249,7 +263,8 @@ def staende(f: pd.DataFrame) -> list[dict]:
                     gesamt[k] = max(v, gesamt.get(k, v))
         umsatz = _erste(t, [WAREN], seit) | gesamt
         kosten = _erste(t, KOSTEN, seit)
-        roh = {k: umsatz[k] - v for k, v in kosten.items() if k in umsatz} | _erste(t, ["GrossProfit"], seit)
+        gemeldet = _erste(t, ["GrossProfit"], seit)
+        roh = {k: umsatz[k] - v for k, v in kosten.items() if k in umsatz} | gemeldet
         g, r, dv = zwoelf(_erste(t, GEWINN, seit)), zwoelf(roh), zwoelf(_erste(t, DIVIDENDE, seit))
         verm = {k: v for k, v in t.get("Assets", {}).items() if k[1] >= seit}
         ak = _erste(t, AKTIEN, seit)
@@ -267,7 +282,7 @@ def staende(f: pd.DataFrame) -> list[dict]:
             k = max(gemeinsam, key=lambda k: (k[1], k[0]))
             passt = .5 < ge[k] / ak[k] / je[k] < 2 if ak[k] else False
         aus.append({"eingereicht": pd.Timestamp(heute), "gewinn": g[0] if g else np.nan, "stichtag": g[1] if g else -1, "roh": r[0] if r else np.nan, "stichtag_roh": r[1] if r else -1,
-                    "vermoegen": verm[max(verm, key=lambda k: k[1])] if verm else np.nan, "stichtag_verm": max(k[1] for k in verm) if verm else -1, "aktien": aktien, "dividende": dv[0] if dv else 0.0, "passt": bool(passt)})
+                    "vermoegen": verm[max(verm, key=lambda k: k[1])] if verm else np.nan, "stichtag_verm": max(k[1] for k in verm) if verm else -1, "aktien": aktien, "dividende": dv[0] if dv else 0.0, "passt": bool(passt), "selbst": bool(r and any(k[1] == r[1] for k in gemeldet))})
     return aus
 
 
@@ -374,7 +389,7 @@ def rohkurse(zeit: list[tuple]) -> dict[str, pd.DataFrame]:
     return {k: x.drop_duplicates("tag").set_index("tag")[["o", "c", "dollar"]].sort_index() for k, x in a.groupby("kuerzel")}
 
 
-VERHAELTNIS = np.array([1.5, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 4 / 3, 1.25])
+VERHAELTNIS = np.array([1.5, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20])
 
 
 def splits_roh(c: pd.Series, st: list[dict], hand: dict[str, float]) -> tuple[pd.Series, list, list]:
@@ -390,10 +405,10 @@ def splits_roh(c: pd.Series, st: list[dict], hand: dict[str, float]) -> tuple[pd
         vor = [z["aktien"] for z in st if z["eingereicht"] < tag and z["aktien"] > 0]
         nach = [z["aktien"] for z in st if z["eingereicht"] >= tag and z["aktien"] > 0][:3]
         k = min(np.r_[VERHAELTNIS, 1 / VERHAELTNIS], key=lambda k: abs(np.log(k * x)))
-        if vor and nach and abs(np.log(k * x)) <= np.log(1.15) and any(abs(np.log(n / vor[-1] / k)) <= np.log(1.15) for n in nach):
+        if vor and nach and abs(np.log(k * x)) <= np.log(1.08 if max(k, 1 / k) < 2 else 1.15) and any(abs(np.log(n / vor[-1] / k)) <= np.log(1.15) for n in nach):
             f[tag] = 1 / k
             funde.append((s, round(float(1 / k), 4), "Split"))
-        elif abs(x - 1) > .25:
+        elif abs(x - 1) > .2:
             offen.append((s, round(float(x - 1), 3)))
     return f, funde, offen
 
@@ -426,10 +441,14 @@ class Kurse:
 
 
 def passt_zusammen(y: pd.Series, r: pd.Series, von: pd.Timestamp, bis: pd.Timestamp) -> tuple[float, int]:
-    a, b = y.pct_change(fill_method=None), r.pct_change(fill_method=None)
-    x = pd.concat([a, b], axis=1).loc[von - pd.Timedelta(days=400): min(bis, MITO_BIS)].dropna()
-    x = x[(x.abs() < .3).all(axis=1)]
-    return (float(x.corr().iloc[0, 1]), len(x)) if len(x) >= 40 else (np.nan, len(x))
+    """Gleichlauf der Tagesrenditen in der Zeit im Index. Einzelne Tage mit großem Abstand sind Splits und Abspaltungen, die nur Yahoo herausrechnet. Sie dürfen höchstens zwei Prozent der Tage sein."""
+    x = pd.concat([y.pct_change(fill_method=None), r.pct_change(fill_method=None)], axis=1).loc[: min(bis, MITO_BIS)].dropna()
+    drin = x.loc[von:]
+    x = drin if len(drin) >= 40 else x.loc[von - pd.Timedelta(days=400):]
+    gut = (x.iloc[:, 0] - x.iloc[:, 1]).abs() < .08
+    if len(x) < 40 or gut.mean() < .98:
+        return (np.nan if len(x) < 40 else 0.0), len(x)
+    return float(x[gut].corr().iloc[0, 1]), len(x)
 
 
 def laden() -> dict:
@@ -467,7 +486,7 @@ def laden() -> dict:
         return sym
 
     rein_yahoo("SPY")
-    fremd, geprueft, ungeprueft = [], 0, []
+    fremd, geprueft, ungeprueft, abgelehnt = [], 0, [], []
     for i, x in enumerate(st):
         r, best = roh.get(x["kuerzel"]), None
         for sym in kandidaten[i]:
@@ -478,6 +497,8 @@ def laden() -> dict:
             soll = kal[(kal >= x["von"]) & (kal < min(x["bis"], ENDE + pd.Timedelta(days=1)))]
             if len(soll) and len(hier) < .95 * len(soll):
                 continue
+            if np.isfinite(c) and c < .95:
+                abgelehnt.append((x["kuerzel"], sym, round(c, 3), n))
             if np.isfinite(c) and c >= .95 and (best is None or c > best[1]):
                 best = (sym, c)
             elif not np.isfinite(c) and best is None and x["cik"] and sym in heute.get(x["cik"], []):
@@ -490,6 +511,15 @@ def laden() -> dict:
         else:
             fremd.append(i)
 
+    # Umbenannt nach dem Ende der Minutenkurse: Was der Vorgänger unter demselben Namen schon bestanden hat, gilt weiter
+    for tag, alt, n_ in l["umbenannt"]:
+        t = pd.Timestamp(tag)
+        a = [x for x in st if x["kuerzel"] == alt and x["bis"] == t and x.get("name")]
+        b = [i for i in fremd if st[i]["kuerzel"] == n_ and st[i]["von"] == t and st[i]["kuerzel"] not in roh]
+        if a and b and len(yj[a[0]["name"]]["a"].loc[t: min(st[b[0]]["bis"], ENDE)]) > 0:
+            st[b[0]]["name"] = a[0]["name"]
+            fremd.remove(b[0])
+
     # Was Yahoo nicht hat: Minutenkurse, über Umbenennungen hinweg aneinandergehängt
     gruppe: dict[int, int] = {i: i for i in fremd}
 
@@ -498,11 +528,14 @@ def laden() -> dict:
             i = gruppe[i]
         return i
 
-    for a in fremd:
-        for b in fremd:
+    vergeben: set[int] = set()
+    for b in fremd:
+        for a in fremd:  # jeder Vorgänger und jeder Nachfolger nur einmal, sonst liefen zwei Aktiengattungen (DISCA, DISCK) in eine Reihe
             xa, xb = st[a], st[b]
-            if a != b and xa["bis"] == xb["von"] and ((xa["cik"] == xb["cik"] and xa["cik"]) or [str(xa["bis"].date()), xa["kuerzel"], xb["kuerzel"]] in l["umbenannt"] or (xa["kuerzel"] == xb["kuerzel"] and xb["vorher"] == xa["cik"])):
+            if a != b and a not in vergeben and xa["bis"] == xb["von"] and ((xa["cik"] == xb["cik"] and xa["cik"]) or [str(xa["bis"].date()), xa["kuerzel"], xb["kuerzel"]] in l["umbenannt"] or (xa["kuerzel"] == xb["kuerzel"] and xb["vorher"] == xa["cik"])):
                 gruppe[wurzel(b)] = wurzel(a)
+                vergeben.add(a)
+                break
     spruenge, splits, leer = {}, {}, []
     for w0 in sorted({wurzel(i) for i in fremd}):
         glieder = sorted((st[i] for i in fremd if wurzel(i) == w0), key=lambda x: x["von"])
@@ -555,7 +588,7 @@ def laden() -> dict:
             spruenge[name] = offen
     for x in st:
         x.setdefault("name", None)
-    bericht |= {"yahoo_geprueft": int(geprueft), "yahoo_ungeprueft": sorted(set(ungeprueft)), "minuten": sorted(k for k, q in K.quelle.items() if q == "minuten"), "ohne_kurs": sorted(set(leer)), "splits": splits, "spruenge": spruenge}
+    bericht |= {"yahoo_geprueft": int(geprueft), "yahoo_ungeprueft": sorted(set(ungeprueft)), "minuten": sorted(k for k, q in K.quelle.items() if q == "minuten"), "ohne_kurs": sorted(set(leer)), "splits": splits, "spruenge": spruenge, "abgelehnt": abgelehnt}
     return {"liste": l, "zeit": zeit, "stuecke": st, "kurse": K, "stand": stand, "sic": sic, "kal": kal, "bericht": bericht, "roh": roh}
 
 
