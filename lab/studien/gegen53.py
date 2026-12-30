@@ -580,9 +580,9 @@ def verbinden(d: dict, sauber: bool = False) -> dict:
         for k, t in FALSCH_YAHOO.items():
             if k in yr and T(t) in yr[k].index:
                 x, i = yr[k].copy(), yr[k].index.get_loc(T(t))
-                f = x["ac"].iloc[i] / x["ac"].iloc[i - 1]
+                null_ = x["ac"].iloc[i] / x["ac"].iloc[i - 1]
                 for sp in ("ao", "ac", "sc"):
-                    x.iloc[:i, x.columns.get_loc(sp)] *= f
+                    x.iloc[:i, x.columns.get_loc(sp)] *= null_
                 yr[k] = x
     for s in ab:
         s.pop("quelle", None), s.pop("reihe", None)
