@@ -1553,6 +1553,15 @@ Festgeschrieben am 30.12.2026, bevor eine Rendite dieser Studie gerechnet war. A
 - **Was schon bekannt war:** die Zahlen oben, dazu aus eigenen Studien, dass bekannte Aktien-Effekte nach der Veröffentlichung rund die Hälfte verlieren (`verfall`) und dass unter vielen Varianten immer eine glänzt (`glueck`). Allgemein bekannt ist, dass billige Aktien in den 2010ern zurücklagen und große Tech-Aktien vorn. Eigene Zahlen zu diesen Fonds kennen wir nicht.
 - **Folge:** Die Fonds bleiben eingefroren. Das Original und der Sieger der offenen Jahre laufen ab dem 31.12.2026 live mit, egal wie das Urteil ausgeht.
 
+**Nachträge zu Nr. 53** (30.12.2026, nach drei Datenproben ohne Renditen und vor der ersten Rechnung)
+- **Kursquelle:** Die Sammlung `mito0o852/OHLCV-1m` ist seit Ende Dezember nicht mehr öffentlich. Wir nehmen eine offene Kopie mit denselben Dateien (`DissidentAI/OHLCV-1m-PARQUET_1992_2026_MARKET_DATA`). Deren Beschreibung nennt Finnhub als Herkunft und verweist auf dessen Bedingungen. Ins Repo kommen wie immer nur Ergebnisse. Für Firmen, die ab April 2026 verschwunden sind, gelten die Schlusskurse aus `syncster-data`.
+- **Abdeckung:** Von rund 500 Mitgliedern haben je Monat 498 bis 503 einen Kurs. Es fehlen vor allem die zwei Aktien von Discovery bis 2020. 224 Aktien kommen aus den Minutenkursen, alle übrigen von Yahoo. Einen Rang bei Value haben je Monat 446 bis 490 Aktien, bei Quality 233 bis 296.
+- **Rohgewinn:** Meldet eine Firma keinen, zählt Umsatz minus Herstellungskosten nur mit einem Gesamtposten (`CostOfRevenue`, `CostOfGoodsAndServicesSold`). Bei Transport und Restaurants (SIC 4000 bis 4799 und 5810 bis 5812) deckt dieser Posten nur einen Teil der Kosten ab, dort zählt nur ein selbst gemeldeter Rohgewinn. Werte über 1,5 gelten als Fehler. Anlass waren C.H. Robinson (3,9) und HP nach der Aufspaltung (2,0), aufgefallen an den Ranglisten, nicht an Renditen.
+- **Gleichlauf:** gemessen in der Zeit im Index, ohne einzelne Tage mit mehr als acht Punkten Abstand (Splits und Abspaltungen, die nur Yahoo herausrechnet), höchstens zwei Prozent der Tage.
+- **Von Hand geprüft:** 17 Abspaltungen und Zusammenlegungen bei verschwundenen Firmen, Liste `HAND` in `lab/studien/minifonds_daten.py`. An solchen Tagen zählt die Rendite null.
+- **Zwei Aktiengattungen:** Hat eine Firma mehrere Aktien im Index (Alphabet), bekommt nur eine davon einen Rang. Im Vergleich sind beide.
+- **Forum:** Für den Nachbau rechnen wir mit 0,05 % je Weg, so viel nennt der Faden, seine Broker-Gebühr fehlt.
+
 
 ## Papierdepot (festgeschrieben am 22.12.2026, vor dem ersten Eintrag)
 
