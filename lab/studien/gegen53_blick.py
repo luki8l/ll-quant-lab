@@ -85,6 +85,7 @@ def bauen(probe: bool = False, nummern: bool = False, fox: bool = False, hell: b
                     i = K.kal.get_loc(t)
                     f = K.c[n][i] / K.c[n][i - 1]
                     if np.isfinite(f):
+                        K.o[n], K.c[n] = K.o[n].copy(), K.c[n].copy()
                         K.o[n][:i] *= f
                         K.c[n][:i] *= f
         return D
