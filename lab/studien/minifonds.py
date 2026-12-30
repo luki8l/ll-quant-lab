@@ -85,7 +85,7 @@ def welt(D: dict, von: pd.Period, bis: pd.Period, tag: int = 1, fest: pd.Timesta
     pleite = {(k, pd.Timestamp(t)) for t, k in D["liste"]["pleite"]}
     O, C = np.array([K.o[n] for n in namen]).T, np.array([K.c[n] for n in namen]).T
     RK = np.array([K.rk[n] for n in namen]).T
-    F = pd.DataFrame(C).ffill(limit=5).to_numpy()
+    F, FF = pd.DataFrame(C).ffill(limit=5).to_numpy(), pd.DataFrame(C).ffill().to_numpy()  # FF: War eine Aktie am Verkaufstag ausgesetzt, zählt ihr letzter Kurs
     lr = np.full_like(C, np.nan)
     with np.errstate(invalid="ignore", divide="ignore"):
         lr[1:] = C[1:] / F[:-1] - 1
@@ -113,7 +113,7 @@ def welt(D: dict, von: pd.Period, bis: pd.Period, tag: int = 1, fest: pd.Timesta
                 if any(k == x["kuerzel"] and abs((d - kal[ende[i]]).days) <= 40 for k, d in pleite):
                     r[j, i] = -1.0
             else:
-                raus = O[h2, i] if np.isfinite(O[h2, i]) else F[h2, i]
+                raus = O[h2, i] if np.isfinite(O[h2, i]) else FF[h2 - 1, i]
                 r[j, i] = raus / auf - 1
             # Momentum: Kurs vor einem Monat durch Kurs vor zwölf Monaten
             a, b = F[vor[j + 11], i], F[vor[j], i]
@@ -138,6 +138,7 @@ def welt(D: dict, von: pd.Period, bis: pd.Period, tag: int = 1, fest: pd.Timesta
                     q_ = z["roh"] / z["vermoegen"]
                     if abs(q_) <= 1.5:
                         werte[2, j, i] = q_
+    assert np.isfinite(r).all(), [(namen[i], str(kal[handel[j]].date())) for j, i in np.argwhere(~np.isfinite(r))[:20]]
     spy_o, spy_c = K.o["SPY"], pd.Series(K.c["SPY"])
     lang = spy_c.rolling(200).mean().to_numpy()
     rf = w.geldmarkt(kal).to_numpy()
