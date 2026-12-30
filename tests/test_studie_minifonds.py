@@ -157,3 +157,38 @@ def test_alles_zusammen(D, monkeypatch, tmp_path):
     assert x.shape[1] == len(alle["monate"])
     v = np.frombuffer(base64.b64decode(alle["vergleich"]), "<i2") / 1e4
     assert (x[m.ORIGINAL] - v).mean() * 12 == pytest.approx(a["original"]["alles"]["vorsprung"], abs=2e-3)
+
+
+def test_laden_ohne_netz(monkeypatch, tmp_path):
+    """Eine lebende Firma, eine umbenannte, eine übernommene, ein wiederverwendetes Kürzel und eine ohne jeden Kurs."""
+    kal = pd.bdate_range("2008-10-01", "2026-12-29")
+    rng = np.random.default_rng(3)
+    weg = lambda: pd.Series(40 * np.exp(np.cumsum(rng.normal(0, .015, len(kal)))), kal)
+    a, b, tot, neu, spy = weg(), weg(), weg(), weg(), weg()
+    l = {"start": ["AAA", "ALT", "TOT", "NIX"], "wechsel": [["2015-06-01", ["NEU"], ["ALT"]], ["2016-03-10", ["ZZZ"], ["TOT"]], ["2017-01-10", [], ["NIX"]]], "umbenannt": [["2015-06-01", "ALT", "NEU"]], "pleite": []}
+    (tmp_path / "l.json").write_text(__import__("json").dumps(l))
+    monkeypatch.setattr(d, "LISTE", tmp_path / "l.json")
+    q = [f"{j}q{k}" for j in range(2009, 2027) for k in range(1, 5)]
+    monkeypatch.setattr(d, "symbole", lambda: pd.DataFrame([("AAA", 1, 2, x) for x in q] + [("ALT", 2, 2, x) for x in q if x < "2015q3"] + [("NEU", 2, 2, x) for x in q if x > "2015q2"] + [("TOT", 3, 2, x) for x in q if x < "2016q2"] + [("ZZZ", 4, 2, x) for x in q], columns=["kuerzel", "cik", "n", "quartal"]))
+    monkeypatch.setattr(d, "heute_kuerzel", lambda: {1: ["AAA"], 2: ["NEU"], 4: ["ZZZ"], 9: ["TOT"]})
+    akt = [zeile("WeightedAverageNumberOfDilutedSharesOutstanding", f"{j}-01-01", f"{j}-12-31", f"{j + 1}-02-20", 1e8 * (2 if j > 2012 else 1), 3) for j in range(2008, 2016)] + [zeile("PaymentsOfDividends", f"{j}-01-01", f"{j}-12-31", f"{j + 1}-02-20", 1e8, 3) for j in range(2008, 2016)]
+    monkeypatch.setattr(d, "fakten", lambda c: (pd.DataFrame(akt + [zeile("NetIncomeLoss", "2015-01-01", "2015-12-31", "2016-02-20", 5.0, x) for x in (1, 2, 4)]), {x: 3000 for x in c}))
+    roh = lambda c: pd.DataFrame({"o": c * 1.001, "c": c, "dollar": 1e7})
+    split = tot.copy()
+    split[split.index < "2013-03-01"] *= 2
+    nachher = split[split.index < "2016-03-10"]
+    monkeypatch.setattr(d, "rohkurse", lambda z: {"AAA": roh(a[a.index < "2026-04-01"]), "ALT": roh(b[b.index < "2015-06-01"]), "NEU": roh(b[(b.index >= "2015-06-01") & (b.index < "2026-04-01")]), "TOT": pd.concat([roh(nachher), roh(neu[neu.index > "2017-06-01"])]), "ZZZ": roh(a)})
+    y = lambda n, c: pd.DataFrame({"tag": c.index, "symbol": n, "o": c.to_numpy() * 1.001, "c": c.to_numpy(), "a": c.to_numpy(), "split": 0.0})
+    monkeypatch.setattr(d, "yahoo", lambda s: pd.concat([y("AAA", a), y("NEU", b), y("SPY", spy), y("ZZZ", a), y("TOT", neu)]))
+    D = d.laden()
+    name = {(x["kuerzel"], str(x["von"].date())): x["name"] for x in D["stuecke"]}
+    assert name["AAA", "2009-12-31"] == "AAA" and name["ALT", "2009-12-31"] == name["NEU", "2015-06-01"] == "NEU"
+    assert name["TOT", "2009-12-31"] == "~TOT" and name["NIX", "2009-12-31"] is None and D["bericht"]["ohne_kurs"] == ["NIX"]
+    K = D["kurse"]
+    assert K.kal[K.ende["~TOT"]] == kal[kal < "2016-03-10"][-1]
+    assert D["bericht"]["splits"] == {"~TOT": [("2013-03-01", .5, "Split")]}
+    i, j = kal.get_loc(T("2013-02-28")), kal.get_loc(T("2013-03-01"))
+    assert K.rk["~TOT"][j] / K.rk["~TOT"][i] == pytest.approx(tot.iloc[j] / tot.iloc[i], rel=1e-6)
+    jahr = (K.c["~TOT"][j] / K.rk["~TOT"][j]) / (K.c["~TOT"][j - 252] / K.rk["~TOT"][j - 252]) - 1
+    assert .005 < jahr < .06  # rund ein Dollar Dividende auf 20 bis 60 Dollar Kurs
+    assert K.stueckzahl("~TOT", T("2012-06-01"), T("2012-07-01")) == 2 and K.stueckzahl("~TOT", T("2013-04-01"), T("2013-05-01")) == 1

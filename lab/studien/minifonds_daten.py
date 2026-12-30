@@ -295,7 +295,7 @@ def yahoo(symbole_: list[str]) -> pd.DataFrame:
         return da
 
     fehlt = set(symbole_)
-    for runde in range(3):
+    for runde in range(2):
         rest = sorted(fehlt)
         for i in range(0, len(rest), 60):
             fehlt -= hole(rest[i: i + 60])
@@ -387,8 +387,8 @@ def splits_roh(c: pd.Series, st: list[dict], hand: dict[str, float]) -> tuple[pd
             f[tag] = x if hand[s] == 0 else hand[s]
             funde.append((s, round(float(f[tag]), 4), "Hand"))
             continue
-        vor = [z["aktien"] for z in st if z["eingereicht"] < tag and np.isfinite(z["aktien"])]
-        nach = [z["aktien"] for z in st if z["eingereicht"] >= tag and np.isfinite(z["aktien"])][:3]
+        vor = [z["aktien"] for z in st if z["eingereicht"] < tag and z["aktien"] > 0]
+        nach = [z["aktien"] for z in st if z["eingereicht"] >= tag and z["aktien"] > 0][:3]
         k = min(np.r_[VERHAELTNIS, 1 / VERHAELTNIS], key=lambda k: abs(np.log(k * x)))
         if vor and nach and abs(np.log(k * x)) <= np.log(1.15) and any(abs(np.log(n / vor[-1] / k)) <= np.log(1.15) for n in nach):
             f[tag] = 1 / k
@@ -513,7 +513,7 @@ def laden() -> dict:
             a = pd.Timestamp("1900-01-01") if j == 0 else x["von"]
             b = glieder[j + 1]["von"] if j < len(glieder) - 1 else x["bis"] if any(z["kuerzel"] == x["kuerzel"] and z["von"] == x["bis"] for z in st) else pd.Timestamp("2100-01-01")  # danach gehört das Kürzel einer anderen Firma
             teile.append(r[(r.index >= a) & (r.index < b)])
-        d = pd.concat(teile) if teile else pd.DataFrame(columns=["o", "c", "dollar"])
+        d = pd.concat(teile) if teile else pd.DataFrame(columns=["o", "c", "dollar"], index=pd.DatetimeIndex([]), dtype=float)
         # nur das zusammenhängende Stück rund um die Zeit im Index, danach kann das Kürzel einer anderen Firma gehören
         da = d.index[d["c"].notna()]
         drin = da[(da >= glieder[0]["von"] - pd.Timedelta(days=7)) & (da < glieder[-1]["bis"])]
