@@ -24,6 +24,7 @@ START = pd.Timestamp("2026-12-31")
 LISTE = "https://raw.githubusercontent.com/fja05680/sp500/master/S%26P%20500%20Historical%20Components.csv"
 FONDS = {"original": m.FONDS[m.ORIGINAL], "sieger": ((0, 2), 2, 0, (0, 1, 0, 1))}  # Sieger der offenen Jahre aus Nr. 53
 FORUM_N, QUOTE = 5, .97
+VORHER = {"SYY": 96021, "XOM": 34088}  # neue SEC-Nummer nach einem Umbau der Firma, die alten Berichte liegen noch unter der früheren
 KOSTEN = m.KOSTEN
 
 
@@ -38,15 +39,15 @@ def mitglieder(tag: pd.Timestamp) -> list[str]:
     return k
 
 
-def kurse(symbole: list[str], ab: pd.Timestamp, bis: pd.Timestamp) -> dict[str, pd.DataFrame]:
-    """Eröffnung, Schluss, bereinigter Schluss und Splits von ab bis einschließlich bis."""
+def kurse(symbole: list[str], ab: pd.Timestamp) -> dict[str, pd.DataFrame]:
+    """Eröffnung, Schluss, bereinigter Schluss und Splits ab diesem Tag bis heute. Bis heute, weil Yahoo alte Kurse auch um spätere Splits bereinigt und wir die kennen müssen."""
     import yfinance as yf
 
     aus: dict[str, pd.DataFrame] = {}
     for runde in range(3):
         rest = [s for s in symbole if s not in aus]
         for i in range(0, len(rest), 60):
-            x = yf.download(rest[i: i + 60], start=str(ab.date()), end=str((bis + pd.Timedelta(days=1)).date()), auto_adjust=False, actions=True, progress=False, threads=4, group_by="ticker")
+            x = yf.download(rest[i: i + 60], start=str(ab.date()), auto_adjust=False, actions=True, progress=False, threads=4, group_by="ticker")
             for s in rest[i: i + 60]:
                 if s in x.columns.get_level_values(0):
                     y = x[s].dropna(subset=["Close"])
@@ -70,13 +71,17 @@ def aufbauen(kuerzel: list[str], k: dict[str, pd.DataFrame], tag: pd.Timestamp, 
         y = k.get(s.replace(".", "-"))
         if y is None or tag not in y.index:  # am Umbautag muss gehandelt worden sein
             continue
+        splits = [(t, float(v), d.echt(float(v))) for t, v in y["split"].items() if v not in (0, 1)]
         y = y[y.index <= tag]
         z = lambda r: pd.concat([r, pd.Series([r.iloc[-1]] * 2, [erster, zweiter])])
-        K.dazu(s.replace(".", "-"), z(y["o"] * y["a"] / y["c"]), z(y["a"]), z(y["c"]), [(t, float(v), d.echt(float(v))) for t, v in y["split"].items() if v not in (0, 1)], "yahoo")
+        K.dazu(s.replace(".", "-"), z(y["o"] * y["a"] / y["c"]), z(y["a"]), z(y["c"]), splits, "yahoo")
     je = {c: g for c, g in fakten.groupby("cik")}
     D = {"kurse": K, "kal": kal, "liste": {"pleite": []}, "sic": sic, "stand": {c: d.staende(g) for c, g in je.items() if c in set(cik.values())},
-         "stuecke": [{"kuerzel": s, "cik": cik.get(s), "von": pd.Timestamp("2000-01-01"), "bis": pd.Timestamp("2100-01-01"), "vorher": None, "name": s.replace(".", "-") if s.replace(".", "-") in K.c else None} for s in kuerzel]}
+         "stuecke": [{"kuerzel": s, "cik": cik.get(s), "von": pd.Timestamp("2000-01-01"), "bis": pd.Timestamp("2100-01-01"), "vorher": VORHER.get(s) if VORHER.get(s) != cik.get(s) else None, "name": s.replace(".", "-") if s.replace(".", "-") in K.c else None} for s in kuerzel]}
     m.staende_ordnen(D)
+    for s, alt in VORHER.items():
+        if s in cik and cik[s] != alt and (z := d.staende(fakten[fakten["cik"].isin([cik[s], alt])])):
+            D["stand_echt"][cik[s], alt] = ([q["eingereicht"] for q in z], z)
     p = erster.to_period("M")
     return m.welt(D, p, p), D
 
@@ -86,8 +91,8 @@ def signal(tag: pd.Timestamp, vorher: dict | None = None) -> dict:
     kuerzel = mitglieder(tag)
     heute = {d.glatt(t): c for c, ts in d.heute_kuerzel().items() for t in ts}
     cik = {s: heute[d.glatt(s)] for s in kuerzel if d.glatt(s) in heute}
-    k = kurse(["SPY", *[s.replace(".", "-") for s in kuerzel]], tag - pd.Timedelta(days=480), tag)
-    fakten, sic = d.fakten(sorted(set(cik.values())))
+    k = kurse(["SPY", *[s.replace(".", "-") for s in kuerzel]], tag - pd.Timedelta(days=480))
+    fakten, sic = d.fakten(sorted({*cik.values(), *VORHER.values()}))
     W, D = aufbauen(kuerzel, k, tag, cik, fakten, sic)
     if W.drin[0].sum() < QUOTE * len(kuerzel) or min(len(W.folge[1][0]), 2 * len(W.folge[2][0])) < 400:
         raise RuntimeError(f"Zu wenige Daten: {int(W.drin[0].sum())} Kurse, {len(W.folge[1][0])} mit Value, {len(W.folge[2][0])} mit Quality")
@@ -175,7 +180,7 @@ def halten(e: dict) -> set[str]:
 def renditen(e: dict, bis: pd.Timestamp, zur_eroeffnung: bool) -> tuple[dict[str, float], list[str], float]:
     """Von der Eröffnung am Kauftag bis zur Eröffnung (Abrechnung) oder zum Schluss (Zwischenstand) von bis."""
     kauf = pd.Timestamp(e["kauf"])
-    k = kurse(sorted(halten(e)), kauf - pd.Timedelta(days=7), bis)
+    k = {s: y[y.index <= bis] for s, y in kurse(sorted(halten(e)), kauf - pd.Timedelta(days=7)).items()}
     r, weg = {}, []
     for s in halten(e):
         y = k.get(s)

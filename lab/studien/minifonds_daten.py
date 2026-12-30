@@ -515,7 +515,7 @@ def laden() -> dict:
     for tag, alt, n_ in l["umbenannt"]:
         t = pd.Timestamp(tag)
         a = [x for x in st if x["kuerzel"] == alt and x["bis"] == t and x.get("name")]
-        b = [i for i in fremd if st[i]["kuerzel"] == n_ and st[i]["von"] == t and st[i]["kuerzel"] not in roh]
+        b = [i for i in fremd if st[i]["kuerzel"] == n_ and st[i]["von"] == t and t > MITO_BIS]
         if a and b and len(yj[a[0]["name"]]["a"].loc[t: min(st[b[0]]["bis"], ENDE)]) > 0:
             st[b[0]]["name"] = a[0]["name"]
             fremd.remove(b[0])
