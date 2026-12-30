@@ -92,7 +92,7 @@ def firmen(ab: list[dict], sym: pd.DataFrame, heute: dict[int, list[str]]) -> No
                         else:
                             neu.append(list(z))
                 lauf = neu
-        if not lauf and s["b"] == FERN and g in kik:
+        if not lauf and g in kik and s["k"] not in ("FOXA", "NWSA"):
             lauf = [[kik[g], a, b, 0, 0]]
         s["lauf"] = lauf
         folge = []
