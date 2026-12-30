@@ -328,7 +328,7 @@ def als_text(X: np.ndarray) -> str:
     return base64.b64encode(np.clip(np.round(X * 1e4), -32767, 32767).astype("<i2").tobytes()).decode()
 
 
-def spaeter_rechnen() -> dict:
+def rechnen() -> dict:
     D = laden()
     ber = D["bericht"]
     staende_ordnen(D)

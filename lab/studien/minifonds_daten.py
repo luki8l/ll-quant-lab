@@ -38,7 +38,7 @@ POSTEN = [*GEWINN, *UMSATZ, WAREN, "GrossProfit", *KOSTEN, *DIVIDENDE, *JE_AKTIE
 
 # Von Hand geprüfte Abspaltungen bei Firmen, die Yahoo nicht mehr hat: Der Kurs fällt, ohne dass jemand etwas verliert. Kürzel -> Tag -> Kurs danach durch Kurs davor, 0 heißt: Tag zählt als null.
 HAND: dict[str, dict[str, float]] = {
-    "CCE": {"2010-10-04": 0}, "STR": {"2010-07-01": 0}, "CVC": {"2011-07-01": 0}, "MRO": {"2011-07-01": 0}, "BEAM": {"2011-10-04": 0}, "DF": {"2013-05-24": 0}, "WRK": {"2015-07-02": 0}, "CSC": {"2015-11-30": 0}, "TGNA": {"2017-06-01": 0}, "WIN": {"2015-04-27": 0},
+    "CCE": {"2010-10-04": 0, "2016-05-31": 0}, "PLD": {"2011-06-03": 0}, "STR": {"2010-07-01": 0}, "CVC": {"2011-07-01": 0}, "MRO": {"2011-07-01": 0}, "BEAM": {"2011-10-04": 0}, "DF": {"2013-05-24": 0}, "WRK": {"2015-07-02": 0}, "CSC": {"2015-11-30": 0}, "TGNA": {"2017-06-01": 0}, "WIN": {"2015-04-27": 0},
     "TWX": {"2009-03-30": 0}, "TWC": {"2009-03-09": 0, "2009-03-13": 0}, "CZR": {"2020-07-21": 0}, "ETFC": {"2010-06-30": 10.0}, "EVHC": {"2016-12-02": 2.994}}  # E-Trade legte zehn Aktien zu einer zusammen, Envision knapp drei
 # Kürzel, die an einem Tag an eine andere Firma gingen, ohne dass die Mitgliederliste das zeigt. Kürzel -> Tag, SEC-Nummer davor
 TEILEN = {"NWSA": ("2013-07-01", 1308161), "FOXA": ("2019-03-19", 1308161)}
@@ -545,7 +545,7 @@ def laden() -> dict:
             if r is None:
                 continue
             a = pd.Timestamp("1900-01-01") if j == 0 else x["von"]
-            b = glieder[j + 1]["von"] if j < len(glieder) - 1 else x["bis"] if any(z["kuerzel"] == x["kuerzel"] and z["von"] == x["bis"] for z in st) else pd.Timestamp("2100-01-01")  # danach gehört das Kürzel einer anderen Firma
+            b = glieder[j + 1]["von"] if j < len(glieder) - 1 else min((z["von"] for z in st if z["kuerzel"] == x["kuerzel"] and z["cik"] != x["cik"] and 0 <= (z["von"] - x["bis"]).days <= 40), default=pd.Timestamp("2100-01-01"))  # danach gehört das Kürzel einer anderen Firma
             teile.append(r[(r.index >= a) & (r.index < b)])
         d = pd.concat(teile) if teile else pd.DataFrame(columns=["o", "c", "dollar"], index=pd.DatetimeIndex([]), dtype=float)
         # nur das zusammenhängende Stück rund um die Zeit im Index, danach kann das Kürzel einer anderen Firma gehören
