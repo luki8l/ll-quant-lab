@@ -466,6 +466,7 @@ def laden() -> dict:
             K.dazu(sym, d["o"] * d["a"] / d["c"], d["a"], d["c"], [(t, float(v), echt(float(v))) for t, v in d["split"].items() if v not in (0, 1)], "yahoo")
         return sym
 
+    rein_yahoo("SPY")
     fremd, geprueft, ungeprueft = [], 0, []
     for i, x in enumerate(st):
         r, best = roh.get(x["kuerzel"]), None

@@ -185,6 +185,7 @@ def test_laden_ohne_netz(monkeypatch, tmp_path):
     assert name["AAA", "2009-12-31"] == "AAA" and name["ALT", "2009-12-31"] == name["NEU", "2015-06-01"] == "NEU"
     assert name["TOT", "2009-12-31"] == "~TOT" and name["NIX", "2009-12-31"] is None and D["bericht"]["ohne_kurs"] == ["NIX"]
     K = D["kurse"]
+    assert "SPY" in K.c
     assert K.kal[K.ende["~TOT"]] == kal[kal < "2016-03-10"][-1]
     assert D["bericht"]["splits"] == {"~TOT": [("2013-03-01", .5, "Split")]}
     i, j = kal.get_loc(T("2013-02-28")), kal.get_loc(T("2013-03-01"))

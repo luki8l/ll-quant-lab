@@ -419,9 +419,10 @@ def spaeter_rechnen() -> dict:
         zeile = []
         for s in range(3):
             f = W.folge[s][j][:6]
-            zeile.append([[str(W.kuerzel[j, i]), round(float(W.werte[s, j, i]), 4), round(float(W.r[j, i]), 4)] for i in f])
+            zeile.append([[str(W.kuerzel[j, i]), round(float(W.werte[s, j, i]), 4), round(float(W.r[j, i]), 4), int(W.tot[j, i]), W.namen[i]] for i in f])
         einzel.append(zeile)
-    # wie nah unsere Ränge an der ganzen Liste sind
+    gezeigt = {x[0] for z in einzel for s in z for x in s}
+    namen = {k: v for k, v in D["liste"].get("namen", {}).items() if k in gezeigt}
     ber |= {"monate": len(monate), "mitglieder": float(np.mean([sum(x["von"] <= m.end_time < x["bis"] for x in D["stuecke"]) for m in W.monate - 1])), "mit_kurs": float(W.drin.sum(1).mean()), "mit_kurs_2011": int(W.drin[0].sum()), "raenge": {SORTEN[s]: float(np.mean([len(f) for f in W.folge[s]])) for s in range(3)},
             "yahoo": int(sum(q == "yahoo" for q in D["kurse"].quelle.values())), "aus_minuten": len(ber["minuten"]), "verschwunden_im_lauf": int(W.tot.sum())}
     fuer = {k: kenn(W.spy[m], v[m], W.cash[m]) for k, m in teil.items()}
@@ -433,7 +434,7 @@ def spaeter_rechnen() -> dict:
            "tricks": tricks, "affen": affe, "kalender": kalender, "fallen": fallen, "forum": fo, "jahre": {str(j): {"original": float(np.prod(1 + O["netto"][W.monate.year == j]) - 1), "vergleich": float(np.prod(1 + v[W.monate.year == j]) - 1), "spy": float(np.prod(1 + W.spy[W.monate.year == j]) - 1), "sieger": float(np.prod(1 + alle[sieger][W.monate.year == j]) - 1)} for j in sorted(set(W.monate.year))},
            "kaeufe": {"n": len(kf), "gewonnen": float(np.mean([x["rendite"] > 0 for x in kf])), "schlechteste": kf[:12], "beste": kf[::-1][:12]}, "daten": ber}
     schreib = {"monate": monate, "offen": int(offen.sum()), "fonds": [[list(f[0]), f[1], f[2], list(f[3])] for f in FONDS], "netto": als_text(alle), "vergleich": als_text(v), "spy": als_text(W.spy), "cash": als_text(W.cash), "original_dreh": [round(float(x), 3) for x in O["dreh"]], "umschlag": [round(float(x), 1) for x in dreh],
-               "raenge": einzel, "gewaehlt": [int(len(np.flatnonzero(z))) for z in ZO]}
+               "raenge": einzel, "namen": namen}
     (w.ROOT / "app/src/data/studien/minifonds_alle.json").write_text(json.dumps(schreib, ensure_ascii=False, separators=(",", ":")) + "\n")
     return aus
 
