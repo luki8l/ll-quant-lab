@@ -235,8 +235,8 @@ def laufen(W: Welt, Z: np.ndarray, kosten: float = KOSTEN) -> dict:
     return {"brutto": brutto, "netto": netto, "dreh": dreh}
 
 
-def forum(W: Welt, note: np.ndarray, kosten: float = .0005, n: int = 5) -> np.ndarray:
-    """Der Trick aus dem Forum: die fünf mit dem größten Abstand zum 200-Tage-Schnitt, je 20 %, raus erst beim Verlassen der Top 5, Gewinner werden nicht gekürzt, Cash bringt nichts."""
+def forum(W: Welt, note: np.ndarray, kosten: float = .0005, n: int = 5, buch: np.ndarray | None = None) -> np.ndarray:
+    """Der Trick aus dem Forum: die fünf mit dem größten Abstand zum 200-Tage-Schnitt, je 20 %, raus erst beim Verlassen der Top 5, Gewinner werden nicht gekürzt, Cash bringt nichts. buch: bekommt die Gewichte je Monat."""
     x, bar, aus = np.zeros(note.shape[1]), 1.0, np.zeros(len(note))
     for j in range(len(note)):
         davor = bar + x.sum()
@@ -250,6 +250,8 @@ def forum(W: Welt, note: np.ndarray, kosten: float = .0005, n: int = 5) -> np.nd
             je = min((bar + x.sum()) / n, bar / len(neu))
             x[neu] = je * (1 - kosten)
             bar -= je * len(neu)
+        if buch is not None:
+            buch[j] = x / davor
         x = x * (1 + W.r[j])
         bar += x[W.tot[j]].sum()
         x[W.tot[j]] = 0
@@ -422,10 +424,11 @@ def rechnen() -> dict:
     lebt = np.array([D["kurse"].quelle[n] == "yahoo" for n in G.namen])
     fo = {}
     for name, x in (("alle", note), ("nur_yahoo", np.where(lebt, note, np.nan))):
-        y = forum(G, x)
+        y = forum(G, x, buch=(Z := np.zeros_like(note)))
         k = np.cumprod(1 + y)
         fo[name] = {"pro_jahr": float(k[-1] ** (12 / len(y)) - 1), "rueckgang": float((k / np.maximum.accumulate(np.r_[1.0, k])[1:] - 1).min()), "kurve": k.tolist(), "aktien_2010": int((G.drin[0] & np.isfinite(x[0])).sum()),
-                    "jahre": {str(j): float(np.prod(1 + y[G.monate.year == j]) - 1) for j in sorted(set(G.monate.year))}}
+                    "jahre": {str(j): float(np.prod(1 + y[G.monate.year == j]) - 1) for j in sorted(set(G.monate.year))},
+                    "beste_seit_2025": sorted(({"aktie": str(G.kuerzel[-1, i] or G.namen[i]), "beitrag": float((Z[s_, i] * G.r[s_, i]).sum()), "monate": int((Z[s_, i] > 0).sum())} for s_ in [G.monate.year >= 2025] for i in np.flatnonzero(Z[s_].any(0))), key=lambda q: -q["beitrag"])[:8]}
     for name in ("alle", "nur_yahoo"):
         y = np.diff(np.r_[1.0, fo[name]["kurve"]]) / np.r_[1.0, fo[name]["kurve"]][:-1]
         o = G.monate.year < 2026
@@ -440,7 +443,7 @@ def rechnen() -> dict:
             f = W.folge[s][j][:6]
             zeile.append([[str(W.kuerzel[j, i]), round(float(W.werte[s, j, i]), 4), round(float(W.r[j, i]), 4), int(W.tot[j, i]), W.namen[i]] for i in f])
         einzel.append(zeile)
-    gezeigt = {x[0] for z in einzel for s in z for x in s}
+    gezeigt = {x[0] for z in einzel for s in z for x in s} | {x["aktie"] for x in fallen["heute"]["fremde"]} | {k for k, _, b in D["zeit"] if b > ENDE}
     namen = {k: v for k, v in D["liste"].get("namen", {}).items() if k in gezeigt}
     ber |= {"monate": len(monate), "mitglieder": float(np.mean([sum(x["von"] <= m.end_time < x["bis"] for x in D["stuecke"]) for m in W.monate - 1])), "mit_kurs": float(W.drin.sum(1).mean()), "mit_kurs_2011": int(W.drin[0].sum()), "raenge": {SORTEN[s]: float(np.mean([len(f) for f in W.folge[s]])) for s in range(3)},
             "yahoo": int(sum(q == "yahoo" for q in D["kurse"].quelle.values())), "aus_minuten": len(ber["minuten"]), "verschwunden_im_lauf": int(W.tot.sum())}
