@@ -331,6 +331,7 @@ def minuten(m: str, kuerzel: list[str]) -> pd.DataFrame:
                     if r.status_code == 404:
                         return pd.DataFrame(columns=["tag", "kuerzel", "o", "c", "dollar"])
                     if not r.ok:
+                        print(f"{m}: HTTP {r.status_code} {r.text[:120]!r}", flush=True)
                         continue
                     f.seek(0)
                     f.truncate()
