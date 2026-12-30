@@ -3,6 +3,7 @@
 Aufbau: Abschnitte (Kürzel, Zeit im Index, Firma) -> Kursreihe (Yahoo, geprüft gegen Minutenkurse, sonst Minutenkurse) -> Zwölf-Monats-Zahlen je Bericht -> Ränge -> Depots."""
 from __future__ import annotations
 
+import base64
 import json
 import math
 import re
@@ -208,9 +209,24 @@ def roh_reihe(s: dict, roh: dict, stueck: list[tuple[int, float]], hand: dict, n
 # --- Bilanzen -----------------------------------------------------------------------------------------------------------
 
 def zwoelf_monate(d: dict[tuple[int, int], float]) -> tuple[int, float] | None:
-    """Letztes Geschäftsjahr plus laufendes Jahr minus dieselben Monate im Vorjahr. Gibt Stichtag und Summe."""
+    """Letztes Geschäftsjahr plus laufendes Jahr minus dieselben Monate im Vorjahr, sonst vier Quartale hintereinander. Gibt Stichtag und Summe."""
     if not d:
         return None
+    x = _jahr(d)
+    if x:
+        return x
+    ende = max(e for _, e in d)
+    summe, e = 0.0, ende
+    for _ in range(4):
+        q = [(a, b) for a, b in d if abs(b - e) <= 4 and 80 <= b - a + 1 <= 100]
+        if not q:
+            return None
+        summe += d[q[0]]
+        e = q[0][0] - 1
+    return ende, summe
+
+
+def _jahr(d: dict[tuple[int, int], float]) -> tuple[int, float] | None:
     ende = max(e for _, e in d)
     jahr = [(s, e) for s, e in d if e == ende and 350 <= e - s + 1 <= 379]
     if jahr:
@@ -281,20 +297,18 @@ def staende(z: list[tuple], hellsehen: bool = False) -> list[dict]:
                 d.update(dauer.get(p, {}))
             return d
         st: dict = {"f": tag_}
-        g = [(zwoelf_monate(dauer.get(p, {})), i) for i, p in enumerate(GEWINN)]
+        g = [(zwoelf_monate(dauer.get(GEWINN[0], {})), 0), (zwoelf_monate(misch(GEWINN)), 1)] + [(zwoelf_monate(dauer.get(p, {})), i + 2) for i, p in enumerate(GEWINN[1:])]
         g = [(x, i) for x, i in g if x]
-        if not g and any(p in dauer for p in GEWINN):
-            x = zwoelf_monate(misch(GEWINN))
-            g = [(x, 9)] if x else []
         if g:
             x, i = max(g, key=lambda t: (t[0][0], -t[1]))
             letzt["gewinn"] = x
         x = zwoelf_monate(dauer.get("GrossProfit", {}))
         if x:
             letzt["roh1"] = x
-        um, ko = zwoelf_monate(misch(UMSATZ)), zwoelf_monate(misch(AUFWAND))
-        if um and ko and um[0] == ko[0]:
-            letzt["roh2"] = (um[0], um[1] - ko[1])
+        um, ko = misch(UMSATZ), misch(AUFWAND)
+        x = zwoelf_monate({z: um[z] - v for z, v in ko.items() if z in um})
+        if x:
+            letzt["roh2"] = x
         x = zwoelf_monate(misch(DIVIDENDE))
         if x:
             letzt["div"] = x
@@ -391,7 +405,7 @@ class Markt:
         return r, zu_ende
 
 
-def merkmale(mk: Markt, monate: list[pd.Period], st: list[list[dict]], sic: list[int], splits: list[list[tuple[int, float]]], nur: np.ndarray | None = None, merk: dict | None = None) -> list[dict]:
+def merkmale(mk: Markt, monate: list[pd.Period], st: list[list[dict]], sic: list[int], splits: list[list[tuple[int, float]]], nur: np.ndarray | None = None, zuerst: str = "deck") -> list[dict]:
     """Je Monat p (Handel zu dessen erster Eröffnung): Mitglieder, Momentum, Value, Quality am letzten Handelstag davor."""
     aus = []
     n = len(mk.ab)
@@ -403,7 +417,7 @@ def merkmale(mk: Markt, monate: list[pd.Period], st: list[list[dict]], sic: list
         t = mk.tagzahl[i]
         dabei = (A <= t) & (t < B) if nur is None else nur.copy()
         hat = np.isfinite(mk.ac[i]) & (mk.ende >= i)
-        mitglied = dabei & hat
+        mitglied = dabei & hat & (mk.ende >= mk.erste[p])  # wer zur Eröffnung nicht mehr gehandelt wird, ist nicht kaufbar
         z1, z12 = mk.letzte.get(p - 2), mk.letzte.get(p - 13)
         mom = mk.ac[z1] / mk.ac[z12] - 1
         val, qual, div = (np.full(n, np.nan) for _ in range(3))
@@ -427,7 +441,7 @@ def merkmale(mk: Markt, monate: list[pd.Period], st: list[list[dict]], sic: list
                     return any(.5 < n_ * sp(s["selbst"][2]) / x < 2 for n_ in s["selbst"][1])
                 return bool(deck and verd and 1 / 1.5 < deck / verd < 1.5)
 
-            stk = next((x for x in (deck, verd) if x and passt(x)), None)
+            stk = next((x for x in ((deck, verd) if zuerst == "deck" else (verd, deck)) if x and passt(x)), None)
             if mk.ab[j]["k"] == "BRK.B" and stk and stk < 1e7:
                 stk *= 1500
             if "gewinn" in s and stk and t - s["gewinn"][0] <= md.FRISTEN:
@@ -534,6 +548,27 @@ def gewichte(merk: list[dict], spy_unten: list[bool], br: list[int], teile: str,
         aus.append({j: min(.3, y) for j, y in z.items()})
         wahl.append(w_)
     return aus, wahl
+
+
+def forum_laufen(wahl: list[list[int]], ren: list, kosten: float = .0005) -> np.ndarray:
+    """Forum mit Laufenlassen: verkauft wird erst, wer nicht mehr unter den fünf Besten ist. Neue bekommen ein Fünftel des Kontos, soweit Bargeld da ist. Bargeld bringt nichts."""
+    halt: dict[int, float] = {}
+    bar, aus = 1.0, []
+    for top, (r, z) in zip(wahl, ren):
+        vorher = bar + sum(halt.values())
+        for j in [j for j in halt if j not in top]:
+            bar += halt.pop(j) * (1 - kosten)
+        neu = [j for j in top if j not in halt]
+        if neu:
+            je = min((bar + sum(halt.values())) / 5, bar / len(neu))
+            for j in neu:
+                halt[j] = je * (1 - kosten)
+                bar -= je
+        halt = {j: x * (1 + r[j]) for j, x in halt.items()}
+        for j in [j for j in halt if z[j]]:
+            bar += halt.pop(j)
+        aus.append((bar + sum(halt.values())) / vorher - 1)
+    return np.array(aus)
 
 
 def nw(x: np.ndarray, lags: int = 6) -> float:
@@ -653,7 +688,11 @@ def rechnen() -> dict:
     try:
         v = verbinden(d)
         aus = auswerten(d, v)
+        x = auswerten(d, v, "verd", True)
+        aus["verwaessert"] = {k: x[k] for k in ("original", "vergleich", "sieger", "frage1", "frage2", "urteil", "median_zu", "falle2", "m_original", "m_vergleich", "netto", "namen", "kaeufe", "top", "einzeln")} | {"falle1": x["falle1"]["fonds"]}
         v = verbinden(d, True)
+        x = auswerten(d, v, "verd")
+        aus["verwaessert_sauber"] = {k: x[k] for k in ("original", "vergleich", "sieger", "urteil", "falle2")}
         x = auswerten(d, v)
         aus["sauber"] = {k: x[k] for k in ("original", "vergleich", "sieger", "frage1", "frage2", "urteil", "median_zu", "falle2", "m_original", "m_vergleich")} | {"falle1": x["falle1"]["fonds"], "forum": {k: y for k, y in x["forum"].items() if "monat" not in k}, "wahl": {m: {k: [z[0] for z in y[k]] for k in "MVQ"} for m, y in x["kaeufe"].items()}}
     except Exception:  # Fehler sehen, ohne die geladenen Daten zu verlieren
@@ -688,7 +727,7 @@ def diagnose(d: dict, ab: list[dict]) -> dict:
     return {"yahoo_spruenge": sprung, "schwacher_gleichlauf": schwach, "yahoo_gegen_roh": weit, "roh_minus": klein}
 
 
-def auswerten(d: dict, v: dict) -> dict:
+def auswerten(d: dict, v: dict, zuerst: str = "deck", welt: bool = False) -> dict:
     ab = d["ab"]
     spy, irx = w.yahoo("SPY"), w.yahoo("^IRX", False)["Close"]
     kal = spy.index[(spy.index >= md.KURS_AB) & (spy.index <= T("2026-12-15"))]
@@ -702,7 +741,7 @@ def auswerten(d: dict, v: dict) -> dict:
     sc = spy["Close"].reindex(kal)
     unten = [bool(sc.iloc[mk.letzte[p - 1]] < sc.iloc[: mk.letzte[p - 1] + 1].tail(200).mean()) for p in monate]
     ren = [mk.monatsrendite(p, pleite) for p in monate]
-    me = merkmale(mk, monate, v["st"], v["sic"], v["splits"])
+    me = merkmale(mk, monate, v["st"], v["sic"], v["splits"], zuerst=zuerst)
     # geschätzte Dividenden für Reihen aus Minutenkursen, ein Zwölftel im Monat
     ohne_y = np.array([not s.get("quelle") for s in ab])
     for (r, _), m in zip(ren, me):
@@ -747,13 +786,13 @@ def auswerten(d: dict, v: dict) -> dict:
 
     # Falle 1: nur die Mitglieder vom 30.11.2026, in allen Monaten
     heute = np.array([s_["a"] <= T("2026-11-30") < s_["b"] and s_.get("quelle") is not None for s_ in ab])
-    me1 = merkmale(mk, ph, v["st"], v["sic"], v["splits"], nur=heute)
+    me1 = merkmale(mk, ph, v["st"], v["sic"], v["splits"], nur=heute, zuerst=zuerst)
     g1, wahl1 = gewichte(me1, uh, br, "MVQ", 2, False, cache={})
     r1 = [(np.nan_to_num(r), z) for r, z in rh]
     f1n, _, _ = lauf(g1, r1, ch, KOSTEN)
     f1v, _, _ = lauf(gleich(me1), r1, ch, KOSTEN)
     # Falle 2: Bilanzen ab Stichtag
-    me2 = merkmale(mk, ph, v["hell"], v["sic"], v["splits"])
+    me2 = merkmale(mk, ph, v["hell"], v["sic"], v["splits"], zuerst=zuerst)
     g2, _ = gewichte(me2, uh, br, "MVQ", 2, False, cache={})
     f2n, _, _ = lauf(g2, rh, ch, KOSTEN)
 
@@ -771,6 +810,8 @@ def auswerten(d: dict, v: dict) -> dict:
             o = reihenfolge(x)[:5]
             fwahl[art].append([[ab[j]["k"], x[j]] for j in o])
             gw.append({j: .2 for j in o})
+        x = forum_laufen([list(g) for g in gw], ren)
+        forum[art + "_laufen"] = {"rendite": float(np.prod(1 + x) ** (12 / len(x)) - 1), "ohne2026": float(np.prod(1 + x[:-11]) ** (12 / (len(x) - 11)) - 1)}
         x, _, _ = lauf(gw, ren, cash, .0005)
         for name, bis in (("", "2026-12"), ("_ohne2026", "2026-01")):
             t = np.array([p < pd.Period(bis) for p in monate])
@@ -787,7 +828,9 @@ def auswerten(d: dict, v: dict) -> dict:
         t = np.array([p.year == j for p in ph])
         jahr[j] = [float(np.prod(1 + x[t]) - 1) for x in (ori, ver, spm)]
     einzel = {k: drei(lauf(gewichte(mh, uh, br, k, 2, False, cache=cache)[0], rh, ch, KOSTEN)[0]) for k in "MVQ"}
-    return {"original": drei(ori), "original_vor_kosten": drei(orib, verb), "vergleich": drei(ver), "spy": drei(spm), "einzeln": einzel, "umsatz": [float(oriu.mean() * 12), float(veru.mean() * 12)],
+    if welt:  # für den Abgleich mit der anderen Rechnung, bleibt im Speicher
+        d["welt"] = {"p": ph, "k": [s_["k"] for s_ in ab], "q": [s_.get("quelle") or "roh" for s_ in ab], "m": mh, "r": rh, "ver": ver}
+    return {"netto": base64.b64encode(np.round(N * 1e4).astype("<i2").tobytes()).decode(), "namen": namen, "original": drei(ori), "original_vor_kosten": drei(orib, verb), "vergleich": drei(ver), "spy": drei(spm), "einzeln": einzel, "umsatz": [float(oriu.mean() * 12), float(veru.mean() * 12)],
             "frage1": ja1, "frage2": ja2, "urteil": ["Kippt", "Teils", "Hält"][ja1 + ja2],
             "sieger": {"name": namen[s], "offen": vo[s], "zu": vz[s], "rang": rang, "von": len(namen), "rho": rho, "bilder": drei(N[s])}, "median_zu": float(np.median(vz)), "ueber_null_zu": int((vz > 0).sum()), "ueber_null_offen": int((vo > 0).sum()),
             "fonds": {n: [a, b] for n, a, b in zip(namen, vo, vz)},
