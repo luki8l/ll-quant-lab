@@ -30,7 +30,7 @@ export function Wolke880({ mein, zeigMein, original, sieger }: { mein: number; z
           <text x={(L + R) / 2} y={H - 4} textAnchor="middle" fontSize="13" fill="var(--soft)">Vorsprung pro Jahr bis 2020</text>
           <text x={L + 4} y={T - 3} fontSize="13" fill="var(--soft)">Vorsprung pro Jahr ab 2021</text>
           {VORHER.map((v, i) => <circle key={i} cx={X(v)} cy={Y(NACHHER[i])} r={w < 520 ? 2.6 : 3.4} fill="var(--past)" opacity=".62" />)}
-          {marken.map(([i, n, f]) => { const x = X(VORHER[i]), y = Y(NACHHER[i]), rechts = x > R - 120; return <g key={n}><circle cx={x} cy={y} r="8" fill={f} stroke="var(--bg)" strokeWidth="2.5" /><text x={rechts ? x - 13 : x + 13} y={y + 5} textAnchor={rechts ? 'end' : 'start'} fontSize="15" fontWeight="700" fill="var(--ink)" stroke="var(--bg)" strokeWidth="5" paintOrder="stroke">{n}</text></g> })}
+          {marken.map(([i, n, f]) => { const x = X(VORHER[i]), y = Y(NACHHER[i]), rechts = x > R - 120, hoch = rechts && i === sieger; return <g key={n}><circle cx={x} cy={y} r="8" fill={f} stroke="var(--bg)" strokeWidth="2.5" /><text x={hoch ? Math.min(R, x + 24) : rechts ? x - 13 : x + 13} y={hoch ? y - 15 : y + 5} textAnchor={rechts ? 'end' : 'start'} fontSize="15" fontWeight="700" fill="var(--ink)" stroke="var(--bg)" strokeWidth="5" paintOrder="stroke">{n}</text></g> })}
           {an != null && <circle cx={X(VORHER[an])} cy={Y(NACHHER[an])} r="7" fill="none" stroke="var(--ink)" strokeWidth="2.5" />}
         </>}
       </svg>

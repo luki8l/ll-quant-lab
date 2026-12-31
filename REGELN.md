@@ -1562,6 +1562,21 @@ Festgeschrieben am 30.12.2026, bevor eine Rendite dieser Studie gerechnet war. A
 - **Zwei Aktiengattungen:** Hat eine Firma mehrere Aktien im Index (Alphabet), bekommt nur eine davon einen Rang. Im Vergleich sind beide.
 - **Forum:** Für den Nachbau rechnen wir mit 0,05 % je Weg, so viel nennt der Faden, seine Broker-Gebühr fehlt.
 
+**Zweiter Nachtrag zu Nr. 53** (31.12.2026, nach der Gegenrechnung)
+- **Ergebnis:** Urteil **Teils**. Frage 1 Nein: Das Original brachte 13,6 % im Jahr, der Vergleich 11,1 %, t = 1,22. Frage 2 Ja: Der Sieger der offenen Jahre lag danach 5,8 Punkte im Jahr vor dem Vergleich und auf Platz 100 von 880.
+- **Gegenrechnung:** Ein zweiter Agent hat alles nur nach diesen Regeln mit eigenem Code gebaut. Auch dort lautet das Urteil Teils. Mit derselben Aktienzahl waren 1.105 von 1.110 Käufen gleich, und das Original kam auf 13,7 % im Jahr (t = 1,25). Nimmt man die Aktienzahl vom Deckblatt der Berichte statt der aus dem Gewinn je Aktie, sind es 14,5 % (t = 1,39). Beides passt zum Wortlaut oben. Unsere Fassung ist näher an „Gewinn je Aktie durch Kurs“, deshalb bleibt sie.
+- **Fehler, die dabei auffielen, alle behoben, nachdem wir Ergebnisse kannten:**
+  1. AIG fehlte bei Value von März bis Mai 2012, weil die Gegenprobe an einem alten Jahr hängen blieb. Jetzt zählt nur der neueste Zeitraum.
+  2. ViacomCBS, CBS, Viacom und 21st Century Fox hatten keine SEC-Nummer.
+  3. Yahoo rechnet vier Abspaltungen falsch heraus (Expedia 21.12.2011, Ventas 18.08.2015, Danaher 05.07.2016, Xerox 03.01.2017). Diese Tage zählen als null.
+  4. Zehn kleinere Abspaltungen bei verschwundenen Firmen zählten als Verlust, und Tage aus der Liste `HAND` wirkten erst ab 20 % Kurssprung.
+  5. Geschätzte Dividenden waren bei einigen Firmen viel zu hoch, weil die Aktienzahl in Tausend gemeldet war.
+  6. Bei der neuen Fox mischten sich Berichte des Vorgängers.
+  7. Falle 2 zählte einen Stichtag am Monatsende erst einen Monat später, sie war dadurch zu klein (jetzt 18,3 % im Jahr statt 16,3 %).
+- **Der Sieger hat gewechselt:** Vor den Punkten 3 bis 6 lag Momentum und Quality mit Halteband und Ruhig vorn (danach Platz 75), jetzt derselbe Fonds mit Branchen-Deckel. Ein einziger Tag bei Expedia reicht dafür. Bei der Gegenrechnung bleibt der alte vorn (Platz 64). Es ist praktisch ein Gleichstand, und Frage 2 ist bei beiden Ja.
+- **Ohne Beleg:** Oben steht „wie in fast jedem Lehrvideo“. Das haben wir nie geprüft. In App und Artikel steht der Satz nicht.
+- **Dazugekommen:** Beim Trick aus dem Forum zeigen wir auch den Wert mit monatlicher Neuverteilung auf je 20 % (22,6 % statt 25,0 % im Jahr), weil der Faden das nicht klar sagt. Die Gegenrechnung kommt hier auf 22,9 %, sie nimmt die Schnitte ohne Dividenden.
+
 
 ## Papierdepot (festgeschrieben am 22.12.2026, vor dem ersten Eintrag)
 
@@ -1624,6 +1639,8 @@ Nr. 53 hat das Rezept aus dem Instagram-Post im Rückblick geprüft. Ab Januar 2
 - **Vergleich:** SPY, und als „alle gleich viel“ der ETF RSP mit 90 % und 10 % Cash. RSP hält alle Aktien des S&P 500 zu gleichen Teilen, verteilt aber nur alle drei Monate neu.
 - **Kein Urteil in Sicht:** Beim Vorsprung aus dem Rückblick bräuchte das Original rund 45 Jahre bis zu einem t-Wert von 2. Der Live-Test zeigt also vor allem, ob die Ausführung stimmt und ob der Vorsprung sofort verschwindet. Texte versprechen nichts anderes.
 - **Probe vor dem Start:** An den Umbautagen 30.9. und 30.10.2026 kam der tägliche Rechenkern bei Kursen und Bilanzen auf dieselben Ränge wie die Studie. Abweichungen gab es nur bei einer Aktie, die danach geteilt wurde (Sandisk), und bei zwei Firmen mit neuer SEC-Nummer (Sysco, Exxon Mobil). Beides ist behoben.
+
+**Nachtrag zu Teil 4** (31.12.2026, vor dem ersten Eintrag). Die Gegenrechnung zu Nr. 53 fand Datenfehler, dadurch hat der Sieger der offenen Jahre gewechselt. Live läuft deshalb: je zwei Aktien aus Momentum und Quality, getrennt gewählt, mit Halteband, **mit Branchen-Deckel** (die zwei Aktien einer Strategie kommen aus verschiedenen Branchen), ruhige Aktien höher gewichtet. Alles andere bleibt.
 
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 

@@ -118,7 +118,7 @@ export function Bauen() {
         <h2>Was die Tricks aus den Foren bringen</h2>
         <p className="lead">Jeden Trick 440-mal getestet: derselbe Fonds einmal ohne und einmal mit. Die gemeinsame Note 320-mal.</p>
         <Paarvergleich />
-        <p className="gap">Die Bremse ist der beliebteste Trick und der teuerste: Sie kostete {punkte(t.bremse.vorsprung_offen.mittel)} Punkte im Jahr bis 2020 und {punkte(t.bremse.vorsprung_zu.mittel)} danach, und der größte Verlust war kaum kleiner. Wer ruhige Aktien höher gewichtet, verlor im schlimmsten Moment rund einen Punkt weniger, ohne Rendite zu opfern. Halteband und Branchen-Deckel ändern fast nichts. Die gemeinsame Note, die ein bekanntes Paper empfiehlt, schadete hier eher.</p>
+        <p className="gap">Die Bremse klingt vernünftig und kostet am verlässlichsten. In {num(100 - t.bremse.vorsprung_offen.besser * 100, 0)} von 100 Paaren bis 2020 und in {num(100 - t.bremse.vorsprung_zu.besser * 100, 0)} von 100 danach war der Fonds ohne sie besser. Sie nahm {punkte(t.bremse.vorsprung_offen.mittel)} Punkte im Jahr bis 2020 und {punkte(t.bremse.vorsprung_zu.mittel)} danach, und der größte Rückgang war kaum kleiner. Wer ruhige Aktien höher gewichtet, verlor im schlimmsten Moment rund einen Punkt weniger, fast ohne Rendite zu opfern. Halteband und Branchen-Deckel ändern wenig. Die gemeinsame Note schadete hier eher.</p>
       </section>
 
       <section className="pad">

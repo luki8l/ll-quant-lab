@@ -61,7 +61,7 @@ def test_ein_umbautag_wie_in_der_studie(monkeypatch):
         g = 1e8 * (1 + c % 7)
         for p, a, wert in (("NetIncomeLoss", "2025-10-01", g), ("GrossProfit", "2025-10-01", 3 * g), ("Assets", None, 1e10), ("WeightedAverageNumberOfDilutedSharesOutstanding", "2025-10-01", 1e8)):
             f.append({"cik": c, "posten": p, "start": pd.NaT if a is None else T(a), "ende": T("2026-09-30"), "eingereicht": T("2026-11-05"), "wert": wert})
-    W, D = mini.aufbauen(kuerzel, k, tag, cik, pd.DataFrame(f), {c: 3000 for c in cik.values()})
+    W, D = mini.aufbauen(kuerzel, k, tag, cik, pd.DataFrame(f), {c: [100, 2500, 3000, 1300, 2800, 3570, 4800, 4900, 5000, 3840][c % 10] for c in cik.values()})  # verschiedene Branchen, sonst lässt der Branchen-Deckel nur eine Aktie zu
     assert W.drin[0].all() and len(W.namen) == 31 and (W.r[0] == 0).all()
     x = mini.eintrag(W, D, tag, None)
     assert x["kauf"] == "2027-01-04" and x["monat"] == "2027-01"
