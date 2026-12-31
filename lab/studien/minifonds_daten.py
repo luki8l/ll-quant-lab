@@ -406,7 +406,7 @@ def splits_roh(c: pd.Series, st: list[dict], hand: dict[str, float]) -> tuple[pd
     """Faktoren je Tag, mit denen der Kurs von gestern auf die Stückzahl von heute kommt. Ein Sprung ist nur dann ein Split, wenn die Aktienzahl in den Berichten mitgeht."""
     f, funde, offen = pd.Series(1.0, c.index), [], []
     q = c / c.shift(1)
-    for tag, x in q[((q - 1).abs() > .2) | (q.notna() & [str(t.date()) in hand for t in q.index])].items():
+    for tag, x in q[((q - 1).abs() > .2) | (q.notna() & q.index.isin(pd.DatetimeIndex(list(hand))))].items():
         s = str(tag.date())
         if s in hand:
             f[tag] = x if hand[s] == 0 else hand[s]
