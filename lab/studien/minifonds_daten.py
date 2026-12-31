@@ -41,6 +41,8 @@ HAND: dict[str, dict[str, float]] = {
     "CCE": {"2010-10-04": 0, "2016-05-31": 0}, "PLD": {"2011-06-03": 0}, "STR": {"2010-07-01": 0}, "CVC": {"2011-07-01": 0}, "MRO": {"2011-07-01": 0}, "BEAM": {"2011-10-04": 0}, "DF": {"2013-05-24": 0}, "WRK": {"2015-07-02": 0}, "CSC": {"2015-11-30": 0}, "TGNA": {"2017-06-01": 0}, "WIN": {"2015-04-27": 0},
     "TWX": {"2009-03-30": 0}, "TWC": {"2009-03-09": 0, "2009-03-13": 0}, "CZR": {"2020-07-21": 0}, "ETFC": {"2010-06-30": 10.0}, "EVHC": {"2016-12-02": 2.994}}  # E-Trade legte zehn Aktien zu einer zusammen, Envision knapp drei
 # Kürzel, die an einem Tag an eine andere Firma gingen, ohne dass die Mitgliederliste das zeigt. Kürzel -> Tag, SEC-Nummer davor
+# Firmen, deren Insider unter einem anderen Kürzel melden. Signature Bank und First Republic berichten nicht an die SEC, sie bleiben ohne Bilanz
+NUMMERN = {"CBS": 813828, "VIAC": 813828, "VIA.B": 1339947, "VIAB": 1339947, "TFCF": 1308161, "TFCFA": 1308161}
 TEILEN = {"NWSA": ("2013-07-01", 1308161), "FOXA": ("2019-03-19", 1308161)}
 
 
@@ -118,7 +120,7 @@ def stuecke(zeit: list[tuple], s: pd.DataFrame, heute: dict[int, list[str]]) -> 
             m.index = pd.PeriodIndex([x.upper() for x in m.index], freq="Q")
             reihe = m.reindex(q).astype(float)
         if reihe.isna().all():
-            c = rueck.get(glatt(k))
+            c = NUMMERN.get(k) or rueck.get(glatt(k))
             aus.append({"kuerzel": k, "cik": c, "von": von, "bis": bis, "vorher": None})
             continue
         # Ausreißer von einem einzelnen Quartal zählen nicht, wenn davor und danach dieselbe andere Nummer steht
@@ -276,7 +278,7 @@ def staende(f: pd.DataFrame) -> list[dict]:
             aktien = st[max(st, key=lambda k: k[1])] if st else np.nan
         # Gegenprobe: Gewinn je Aktie im Bericht gegen Gewinn durch Aktienzahl, beides im selben Zeitraum
         ge, je = _erste(t, GEWINN, seit), _erste(t, JE_AKTIE, seit)
-        gemeinsam = [k for k in je if k in ge and k in ak and abs(je[k]) >= .05]
+        gemeinsam = [k for k in je if g and k[1] == g[1] and k in ge and k in ak and abs(je[k]) >= .05]  # nur der neueste Zeitraum: bei AIG passte ein altes Jahr nicht und sperrte die Aktie zwei Jahre lang
         passt = True
         if gemeinsam:
             k = max(gemeinsam, key=lambda k: (k[1], k[0]))

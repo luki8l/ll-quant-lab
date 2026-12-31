@@ -433,6 +433,12 @@ def rechnen() -> dict:
         y = np.diff(np.r_[1.0, fo[name]["kurve"]]) / np.r_[1.0, fo[name]["kurve"]][:-1]
         o = G.monate.year < 2026
         fo[name] |= {"t_gegen_spy": w.t_wert(y - G.spy), "ohne_2026": float(np.prod(1 + y[o]) ** (12 / o.sum()) - 1), "spy_ohne_2026": float(np.prod(1 + G.spy[o]) ** (12 / o.sum()) - 1), "t_ohne_2026": w.t_wert((y - G.spy)[o]), "schwankung": float(y.std(ddof=1) * 12 ** .5)}
+    for name, x in (("alle", note), ("nur_yahoo", np.where(lebt, note, np.nan))):  # zum Vergleich: jeden Monat zurück auf je 20 %, statt Gewinner laufen zu lassen
+        Z = np.zeros_like(x)
+        for j in range(len(Z)):
+            k = np.flatnonzero(G.drin[j] & np.isfinite(x[j]))
+            Z[j, k[np.argsort(-x[j, k], kind="stable")][:5]] = .2
+        fo[name]["gleich_verteilt"] = float(np.prod(1 + laufen(G, Z, .0005)["netto"]) ** (12 / len(Z)) - 1)
     fo |= {"spy_kurve": np.cumprod(1 + G.spy).tolist(), "spy": float(np.prod(1 + G.spy) ** (12 / len(G.spy)) - 1), "behauptet": .299, "behauptet_rueckgang": -.465, "monate": len(G.monate)}
 
     kf = sorted(kaeufe(W, ZO, monate), key=lambda x: x["rendite"])
