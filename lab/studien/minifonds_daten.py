@@ -39,10 +39,15 @@ POSTEN = [*GEWINN, *UMSATZ, WAREN, "GrossProfit", *KOSTEN, *DIVIDENDE, *JE_AKTIE
 # Von Hand geprüfte Abspaltungen bei Firmen, die Yahoo nicht mehr hat: Der Kurs fällt, ohne dass jemand etwas verliert. Kürzel -> Tag -> Kurs danach durch Kurs davor, 0 heißt: Tag zählt als null.
 HAND: dict[str, dict[str, float]] = {
     "CCE": {"2010-10-04": 0, "2016-05-31": 0}, "PLD": {"2011-06-03": 0}, "STR": {"2010-07-01": 0}, "CVC": {"2011-07-01": 0}, "MRO": {"2011-07-01": 0}, "BEAM": {"2011-10-04": 0}, "DF": {"2013-05-24": 0}, "WRK": {"2015-07-02": 0}, "CSC": {"2015-11-30": 0}, "TGNA": {"2017-06-01": 0}, "WIN": {"2015-04-27": 0},
-    "TWX": {"2009-03-30": 0}, "TWC": {"2009-03-09": 0, "2009-03-13": 0}, "CZR": {"2020-07-21": 0}, "ETFC": {"2010-06-30": 10.0}, "EVHC": {"2016-12-02": 2.994}}  # E-Trade legte zehn Aktien zu einer zusammen, Envision knapp drei
-# Kürzel, die an einem Tag an eine andere Firma gingen, ohne dass die Mitgliederliste das zeigt. Kürzel -> Tag, SEC-Nummer davor
+    "TWX": {"2009-03-30": 0}, "TWC": {"2009-03-09": 0, "2009-03-13": 0}, "CZR": {"2020-07-21": 0}, "ETFC": {"2010-06-30": 10.0}, "EVHC": {"2016-12-02": 2.994},  # E-Trade legte zehn Aktien zu einer zusammen, Envision knapp drei
+    # aus der Gegenrechnung, kleinere Abspaltungen
+    "SWY": {"2014-04-15": 0}, "CTXS": {"2017-02-01": 0}, "GCI": {"2015-06-29": 0}, "NE": {"2014-08-04": 0}, "SUN": {"2012-01-18": 0}, "K": {"2023-10-02": 0}, "COV": {"2013-07-01": 0}, "HOT": {"2016-05-13": 0}, "NWSA": {"2013-07-01": 0}}
+HAND["WRK"]["2016-05-16"] = 0
+# Tage, an denen Yahoo eine Abspaltung falsch herausrechnet: Rendite über 15 Prozent und mehr als 8 Punkte neben den Minutenkursen. Der Tag zählt als null.
+YAHOO_FALSCH = {"EXPE": "2011-12-21", "VTR": "2015-08-18", "DHR": "2016-07-05", "XRX": "2017-01-03"}
 # Firmen, deren Insider unter einem anderen Kürzel melden. Signature Bank und First Republic berichten nicht an die SEC, sie bleiben ohne Bilanz
 NUMMERN = {"CBS": 813828, "VIAC": 813828, "VIA.B": 1339947, "VIAB": 1339947, "TFCF": 1308161, "TFCFA": 1308161}
+# Kürzel, die an einem Tag an eine andere Firma gingen, ohne dass die Mitgliederliste das zeigt. Kürzel -> Tag, SEC-Nummer davor
 TEILEN = {"NWSA": ("2013-07-01", 1308161), "FOXA": ("2019-03-19", 1308161)}
 
 
@@ -148,6 +153,9 @@ def verbinden(st: list[dict], um: list[list[str]]) -> None:
         b = [x for x in st if x["kuerzel"] == neu and x["von"] <= t < x["bis"]]
         if a and b and a[0]["cik"] != b[0]["cik"] and b[0]["vorher"] is None:
             b[0]["vorher"] = a[0]["cik"]
+    for x in st:  # die neue Fox ist eine andere Firma als 21st Century Fox, ihre Berichte dürfen sich nicht mischen
+        if x["kuerzel"] in ("FOX", "FOXA") and x["vorher"] == TEILEN["FOXA"][1]:
+            x["vorher"] = None
 
 
 # --- Bilanzen -----------------------------------------------------------------------------------------------------------
@@ -398,7 +406,7 @@ def splits_roh(c: pd.Series, st: list[dict], hand: dict[str, float]) -> tuple[pd
     """Faktoren je Tag, mit denen der Kurs von gestern auf die Stückzahl von heute kommt. Ein Sprung ist nur dann ein Split, wenn die Aktienzahl in den Berichten mitgeht."""
     f, funde, offen = pd.Series(1.0, c.index), [], []
     q = c / c.shift(1)
-    for tag, x in q[(q - 1).abs() > .2].items():
+    for tag, x in q[((q - 1).abs() > .2) | (q.notna() & [str(t.date()) in hand for t in q.index])].items():
         s = str(tag.date())
         if s in hand:
             f[tag] = x if hand[s] == 0 else hand[s]
@@ -418,6 +426,14 @@ def splits_roh(c: pd.Series, st: list[dict], hand: dict[str, float]) -> tuple[pd
 def echt(v: float) -> bool:
     """Ein wirklicher Aktiensplit hat ein einfaches Verhältnis. Yahoo trägt auch Abspaltungen als Split ein, mit krummen Zahlen."""
     return any(abs(v * n - round(v * n)) < 1e-3 * n for n in (1, 2, 3, 4, 5, 10, 20)) or abs(1 / v - round(1 / v)) < 2e-3
+
+
+def null_am(d: pd.DataFrame, tag: pd.Timestamp) -> pd.DataFrame:
+    """Den bereinigten Kurs vor einem Tag so verschieben, dass dieser Tag null bringt."""
+    i = d.index.get_loc(tag)
+    a = d["a"].copy()
+    a.iloc[:i] *= a.iloc[i] / a.iloc[i - 1]
+    return d.assign(a=a)
 
 
 class Kurse:
@@ -484,6 +500,8 @@ def laden() -> dict:
     def rein_yahoo(sym: str) -> str:
         if sym not in K.c:
             d = yj[sym]
+            if sym in YAHOO_FALSCH:
+                d = null_am(d, pd.Timestamp(YAHOO_FALSCH[sym]))
             K.dazu(sym, d["o"] * d["a"] / d["c"], d["a"], d["c"], [(t, float(v), echt(float(v))) for t, v in d["split"].items() if v not in (0, 1)], "yahoo")
         return sym
 
@@ -577,9 +595,10 @@ def laden() -> dict:
         rendite = np.zeros(len(d))
         for n, t in enumerate(d.index):
             z = alle[bisect_right(gem, t) - 1] if gem and gem[0] <= t else None
-            if z and np.isfinite(z["aktien"]) and z["aktien"] > 0 and z["dividende"] > 0:
+            if z and z["passt"] and np.isfinite(z["aktien"]) and z["aktien"] > 0 and z["dividende"] > 0:
                 an = z["aktien"] * float(np.prod([v for u, v, wirklich in sp if u > z["eingereicht"] and (u > t or wirklich)]))
-                rendite[n] = min(.12, z["dividende"] / (an * rk.iloc[n])) / 252
+                if an * rk.iloc[n] >= 5e8:  # darunter ist die Aktienzahl meist in Tausend gemeldet
+                    rendite[n] = min(.12, z["dividende"] / (an * rk.iloc[n])) / 252
         zu = np.cumprod(1 + rendite)
         K.dazu(name, o * np.r_[1.0, zu[:-1]], rk * zu, rk, sp, "minuten")
         for x in glieder:

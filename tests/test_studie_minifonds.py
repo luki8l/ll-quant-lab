@@ -38,6 +38,7 @@ def test_bilanz_gilt_erst_ab_einreichung():
     assert m._stand(D["stand_echt"], 1, T("2020-02-20")) is None
     assert m._stand(D["stand_echt"], 1, T("2020-02-21"))["gewinn"] == 100.0
     assert m._stand(D["stand_hell"], 1, T("2020-01-15"))["gewinn"] == 100.0
+    assert m._stand(D["stand_hell"], 1, T("2019-12-31"))["gewinn"] == 100.0 and m._stand(D["stand_hell"], 1, T("2019-12-30")) is None
 
 
 def test_gewinn_je_aktie_passt_nicht():
@@ -63,6 +64,15 @@ def test_split_in_rohkursen():
     assert funde == [(str(kal[30].date()), .5, "Split")] and not offen
     f, funde, offen = d.splits_roh(c, [st[0], st[1] | {"aktien": 10.0}], {})
     assert not funde and offen == [(str(kal[30].date()), -.5)]
+    c = pd.Series(np.r_[np.full(30, 100.0), np.full(30, 90.0)], kal)
+    f, funde, _ = d.splits_roh(c, st, {str(kal[30].date()): 0, "1999-01-01": 0})
+    assert funde == [(str(kal[30].date()), .9, "Hand")]  # auch unter 20 Prozent, wenn der Tag von Hand geprüft ist
+
+
+def test_yahoo_tag_auf_null():
+    kal = pd.bdate_range("2020-01-01", periods=6)
+    y = d.null_am(pd.DataFrame({"a": [10.0, 11.0, 12.0, 18.0, 19.8, 19.8]}, kal), kal[3])["a"]
+    assert y.pct_change().iloc[3] == pytest.approx(0) and y.pct_change().iloc[2] == pytest.approx(12 / 11 - 1) and y.iloc[4] == 19.8
 
 
 def test_zeitraeume_und_stuecke():

@@ -157,7 +157,7 @@ def _stand(stand: dict, c, heute: pd.Timestamp) -> dict | None:
 
 
 def staende_ordnen(D: dict) -> None:
-    """stand_echt: gültig ab der Einreichung. stand_hell: gültig ab dem Stichtag, als hätte man die Zahlen sofort gekannt."""
+    """stand_echt: gültig ab der Einreichung. stand_hell: gültig am Abend des Stichtags, als hätte man die Zahlen sofort gekannt (der Tag Abzug hebt den in _stand auf)."""
     D["stand_echt"] = {c: ([z["eingereicht"] for z in v], v) for c, v in D["stand"].items() if v}
     hell = {}
     for c, v in D["stand"].items():
@@ -166,7 +166,7 @@ def staende_ordnen(D: dict) -> None:
             if z["stichtag"] > 0:
                 je.setdefault(z["stichtag"], z)
         k = sorted(je)
-        hell[c] = ([pd.Timestamp("1970-01-01") + pd.Timedelta(days=int(a)) for a in k], [je[a] for a in k])
+        hell[c] = ([pd.Timestamp("1970-01-01") + pd.Timedelta(days=int(a) - 1) for a in k], [je[a] for a in k])
     D["stand_hell"] = hell
 
 
