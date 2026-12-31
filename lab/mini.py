@@ -22,7 +22,7 @@ from .studien import werkzeug as w
 ORT, APP = ROOT / "papier/mini", ROOT / "app/public/mini.json"
 START = pd.Timestamp("2026-12-31")
 LISTE = "https://raw.githubusercontent.com/fja05680/sp500/master/S%26P%20500%20Historical%20Components.csv"
-FONDS = {"original": m.FONDS[m.ORIGINAL], "sieger": ((0, 2), 2, 0, (0, 1, 0, 1))}  # Sieger der offenen Jahre aus Nr. 53
+FONDS = {"original": m.FONDS[m.ORIGINAL], "sieger": ((0, 2), 2, 0, (0, 1, 1, 1))}  # Sieger der offenen Jahre aus Nr. 53, tests/test_mini.py vergleicht mit dem Ergebnis
 FORUM_N, QUOTE = 5, .97
 VORHER = {"SYY": 96021, "XOM": 34088}  # neue SEC-Nummer nach einem Umbau der Firma, die alten Berichte liegen noch unter der früheren
 KOSTEN = m.KOSTEN

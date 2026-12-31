@@ -65,6 +65,12 @@ Das Projekt wächst wie ein Blog: Lukas bringt ein Paper oder eine Idee, wir tes
 - Leihgebühren kommen täglich aus der offenen Liste von Interactive Brokers (`ftp2.interactivebrokers.com`). Ins Repo kommen nur Gebühr und freie Stücke der eigenen Signale.
 - Es bleibt eine Vermutung, im Nachhinein gefunden. Texte versprechen nichts anderes.
 
+## Bauen: Mini-Hedgefonds (Nr. 53) und Papierdepot, Teil 4
+
+- Auf Wunsch von Lukas seit 30.12.2026, Tab `#bauen`. Studie `lab/studien/minifonds.py`, Daten `lab/studien/minifonds_daten.py` (Mitglieder, Kurse auch verschwundener Firmen, Bilanzen mit Einreichdatum, gut wiederverwendbar), Test `tests/test_studie_minifonds.py`. Seite `app/src/pages/Bauen.tsx`, Rechenkern der Seite `app/src/lib/minifonds.ts` (liest alle 880 Fonds aus `minifonds_alle.json`), Bilder in `app/src/parts/{Vorhang,Kontobuch,Minibilder,MiniLive}.tsx`.
+- Die Kurssammlung `mito0o852/OHLCV-1m` ist seit Ende Dezember 2026 nicht mehr öffentlich. Nr. 53 nutzt eine offene Kopie. Ihre Herkunft ist unklar, für neue Studien besser eine saubere Quelle suchen.
+- Teil 4 live: `lab/mini.py`, Test `tests/test_mini.py`, Lauf in `papier.yml`, Daten `app/public/mini.json`. Regeln in `REGELN.md`, Abschnitt „Papierdepot, Teil 4“. `papier/mini/` samt `ende/` nie ändern oder löschen. Bekommt eine große Firma eine neue SEC-Nummer, in `VORHER` eintragen.
+
 ## Aktien-Memos
 
 - Seit 21.12.2026: Costco (Lukas hat gewählt). Text `app/src/content/memos/cost.tsx`, Route `#memo-cost`, Link auf der Aktienseite. Regeln in `REGELN.md`, Abschnitt Aktien-Memo.

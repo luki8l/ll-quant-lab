@@ -101,3 +101,10 @@ def mini_ny():
     from lab.papier import NY
 
     return NY
+
+
+def test_live_laeuft_der_sieger_der_studie():
+    f = json.loads((mini.ROOT / "app/src/data/studien/minifonds.json").read_text())["sieger"]["fonds"]
+    m_, n, note, tricks = mini.FONDS["sieger"]
+    assert [mini.m.SORTEN[s] for s in m_] == f["mischung"] and n == f["plaetze"] and bool(note) == f["gesamtnote"]
+    assert [x for x, a in zip(mini.m.TRICKS, tricks) if a] == f["tricks"]

@@ -561,3 +561,49 @@ svg text.halo { fill: var(--soft); stroke: var(--bg); stroke-width: 4px; paint-o
 .journal li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line) }
 .journal small { display: block; color: var(--soft); font-size: 14px; line-height: 1.35 } .journal em { font-style: normal; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums }
 .regeln li { padding: 10px 0; border-top: 1px solid var(--line); line-height: 1.45 }
+/* Mini-Hedgefonds */
+.werkbank { display: grid; gap: 30px clamp(28px, 5vw, 64px); margin-top: clamp(24px, 3vw, 40px) }
+@media (min-width: 900px) { .werkbank { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) } }
+.werkbank fieldset { border: 0; padding: 0; margin: 0; transition: opacity .3s } .werkbank fieldset:disabled { opacity: .45 }
+.werkbank legend, .unterzeile { padding: 0; font: 650 19px/1.25 'Gabarito Variable', sans-serif }
+.unterzeile { margin-top: 24px }
+.sorten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 14px }
+.sorten button { flex-direction: column; align-items: flex-start; justify-content: flex-start; text-align: left; gap: 3px; border-radius: 14px; padding: 12px; border-color: var(--line); line-height: 1.25 }
+.sorten button[aria-pressed='true'] { border-color: var(--ink) }
+.sorten b { font: 700 clamp(16px, 1.7vw, 19px)/1.1 'Gabarito Variable', sans-serif } .sorten span { font-weight: 400; font-size: 14px }
+.werkbank .chips button:disabled { opacity: .4; cursor: default }
+.tricks { margin-top: 6px }
+.tricks label { display: flex; gap: 13px; padding: 11px 0; border-top: 1px solid var(--line); cursor: pointer; line-height: 1.35; font-size: 15px; color: var(--soft) }
+.tricks label:first-child { border: 0 }
+.tricks b { display: block; color: var(--ink); font-size: 16px }
+.tricks input { appearance: none; -webkit-appearance: none; flex: none; width: 26px; height: 26px; margin: 1px 0 0; border: 1.5px solid var(--ink); border-radius: 7px; cursor: pointer; display: grid; place-items: center }
+.tricks input:checked { background: var(--ink) } .tricks input:checked::after { content: ''; width: 7px; height: 13px; border: solid var(--bg); border-width: 0 2.5px 2.5px 0; transform: translateY(-2px) rotate(42deg) }
+.vorhang svg { overflow: visible } .bauen .big { margin-top: 16px } .bauen .los { margin-top: 18px }
+.enthuellt { margin-top: 22px; display: grid; gap: 10px }
+.enthuellt .stamp { font-size: clamp(44px, 6vw, 68px) }
+.satz { font: 700 clamp(21px, 2.3vw, 27px)/1.2 'Gabarito Variable', sans-serif; margin-top: 6px }
+.wolke.gap svg { display: block; width: 100%; touch-action: pan-y }
+.konto { margin-top: 24px } .konto h3 { margin-top: 30px } .konto .two { margin-top: 0 }
+.kontokopf { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 24px; font-variant-numeric: tabular-nums } .kontokopf strong { font-size: clamp(27px, 4vw, 42px); line-height: 1.1 }
+.listen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px clamp(10px, 3vw, 40px); margin-top: 12px }
+.listen h4 { margin: 0; font: 700 clamp(16px, 1.8vw, 20px)/1.2 'Gabarito Variable', sans-serif; border-top: 5px solid var(--c); padding-top: 8px }
+.listen small { display: block; color: var(--soft); font-size: 13px; line-height: 1.3; min-height: 2.6em; margin-top: 2px }
+.listen ol { margin-top: 8px } .listen li { display: flex; justify-content: space-between; gap: 6px; padding: 5px 0; border-top: 1px solid var(--line); color: var(--soft); font-variant-numeric: tabular-nums; font-size: clamp(14px, 1.5vw, 16px) } .listen li b { font-weight: 400 }
+.listen .dabei { color: var(--ink) } .listen .dabei span, .listen .dabei b { font-weight: 700 }
+@media (max-width: 520px) { .listen small { min-height: 5.2em } }
+.stimmen { margin-top: 10px; display: grid; gap: 9px } .stimmen li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 44px; gap: 12px; align-items: center; font-size: 15px; line-height: 1.25 } .stimmen li > b { text-align: right; font-variant-numeric: tabular-nums }
+.stimmen div { position: relative; display: flex; gap: 2px; height: 22px; background: linear-gradient(var(--ink), var(--ink)) 66.67% 0 / 2px 100% no-repeat } .stimmen i { width: calc(33.33% - 1px); border-radius: 3px } .stimmen .bar i { background: repeating-linear-gradient(115deg, var(--ink) 0 2px, transparent 2px 7px); outline: 1.5px solid var(--ink); outline-offset: -1.5px; transition: width .3s }
+.konto td:nth-child(2) { text-align: left; color: var(--soft); width: 99% } .konto td { white-space: nowrap } .konto td:nth-child(2) { white-space: normal } .konto td:first-child { font-weight: 650; padding-right: 8px } .konto .summe td { border-top: 1.5px solid var(--ink); font-weight: 700; color: var(--ink) }
+.affen { margin-top: 18px } .affen svg { display: block; width: 100%; margin: 16px 0 10px }
+.paarbild { margin-top: 22px; max-width: 900px } .paarbild ul { margin-top: 14px } .paarbild li { padding: 13px 0; border-top: 1px solid var(--line); display: grid; gap: 7px }
+.paarbild li > div { display: grid; grid-template-columns: 58px minmax(0, 1fr) 42px 96px; gap: 10px; align-items: center } .paarbild small { font-size: 13px; color: var(--soft) } .paarbild strong { text-align: right; font: 650 15px/1 'Onest Variable', sans-serif; font-variant-numeric: tabular-nums }
+.paarbild span { position: relative; height: 20px; background: linear-gradient(var(--ink), var(--ink)) 50% 0 / 1.5px 100% no-repeat } .paarbild i { position: absolute; top: 6px; height: 8px; background: var(--line); border-radius: 4px } .paarbild em { position: absolute; top: 2px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; border: 2px solid var(--bg) }
+@media (max-width: 520px) { .paarbild li > div { grid-template-columns: 62px minmax(0, 1fr) 40px } .paarbild li > div small:last-child { display: none } }
+@media (min-width: 860px) { .paarbild li { grid-template-columns: 170px minmax(0, 1fr); column-gap: 24px } .paarbild li > b { grid-row: span 2; align-self: center } }
+.kalender > div { display: flex; align-items: flex-end; height: 150px; margin-top: 18px; border-bottom: 1.5px solid var(--ink) } .kalender button { flex: 1; height: 100%; min-height: 0; border: 0; border-radius: 0; padding: 0 1.5px; align-items: flex-end; background: none } .kalender button:active { transform: none } .kalender i { display: block; width: 100%; background: var(--past); border-radius: 3px 3px 0 0 } .kalender button[aria-pressed='true'] { background: none } .kalender button[aria-pressed='true'] i { background: var(--pink) } .kalender .when { display: flex; justify-content: space-between; max-width: none }
+@media (min-width: 900px) { .buehnenteil { order: 2 } }
+.fremde { margin-top: 14px } .fremde li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 16px; padding: 10px 0; border-top: 1px solid var(--line); align-items: center } .fremde b { font: 700 18px/1.2 'Gabarito Variable', sans-serif } .fremde span { grid-row: 2; color: var(--soft); font-size: 14px } .fremde strong { grid-row: 1 / 3; grid-column: 2; font-size: 22px; font-variant-numeric: tabular-nums }
+.two.gap { margin-top: 26px } .forumtext { display: grid; gap: 14px; align-content: start } @media (min-width: 860px) { .forumtext { padding-top: 10px } }
+.big.vier { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px } @media (min-width: 700px) { .big.vier { grid-template-columns: repeat(4, minmax(0, 1fr)) } }
+.liveliste { margin-top: 12px; max-width: 760px } .liveliste li { display: grid; grid-template-columns: 58px minmax(0, 1fr) minmax(0, .8fr) 44px 62px; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums } .liveliste span { color: var(--soft); font-size: 15px; line-height: 1.25 } .liveliste i { height: 12px; border-radius: 3px; background: var(--blue) } .liveliste i.cash { background: repeating-linear-gradient(115deg, currentColor 0 2px, transparent 2px 7px) } .liveliste em { font-style: normal; text-align: right } .liveliste strong { text-align: right }
+@media (max-width: 520px) { .liveliste li { grid-template-columns: 52px minmax(0, 1fr) 40px 60px } .liveliste i { display: none } }
