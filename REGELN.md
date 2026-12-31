@@ -1553,6 +1553,15 @@ Festgeschrieben am 30.12.2026, bevor eine Rendite dieser Studie gerechnet war. A
 - **Was schon bekannt war:** die Zahlen oben, dazu aus eigenen Studien, dass bekannte Aktien-Effekte nach der Veröffentlichung rund die Hälfte verlieren (`verfall`) und dass unter vielen Varianten immer eine glänzt (`glueck`). Allgemein bekannt ist, dass billige Aktien in den 2010ern zurücklagen und große Tech-Aktien vorn. Eigene Zahlen zu diesen Fonds kennen wir nicht.
 - **Folge:** Die Fonds bleiben eingefroren. Das Original und der Sieger der offenen Jahre laufen ab dem 31.12.2026 live mit, egal wie das Urteil ausgeht.
 
+**Nachträge zu Nr. 53** (30.12.2026, nach drei Datenproben ohne Renditen und vor der ersten Rechnung)
+- **Kursquelle:** Die Sammlung `mito0o852/OHLCV-1m` ist seit Ende Dezember nicht mehr öffentlich. Wir nehmen eine offene Kopie mit denselben Dateien (`DissidentAI/OHLCV-1m-PARQUET_1992_2026_MARKET_DATA`). Deren Beschreibung nennt Finnhub als Herkunft und verweist auf dessen Bedingungen. Ins Repo kommen wie immer nur Ergebnisse. Für Firmen, die ab April 2026 verschwunden sind, gelten die Schlusskurse aus `syncster-data`.
+- **Abdeckung:** Von rund 500 Mitgliedern haben je Monat 498 bis 503 einen Kurs. Es fehlen vor allem die zwei Aktien von Discovery bis 2020. 224 Aktien kommen aus den Minutenkursen, alle übrigen von Yahoo. Einen Rang bei Value haben je Monat 446 bis 490 Aktien, bei Quality 233 bis 296.
+- **Rohgewinn:** Meldet eine Firma keinen, zählt Umsatz minus Herstellungskosten nur mit einem Gesamtposten (`CostOfRevenue`, `CostOfGoodsAndServicesSold`). Bei Transport und Restaurants (SIC 4000 bis 4799 und 5810 bis 5812) deckt dieser Posten nur einen Teil der Kosten ab, dort zählt nur ein selbst gemeldeter Rohgewinn. Werte über 1,5 gelten als Fehler. Anlass waren C.H. Robinson (3,9) und HP nach der Aufspaltung (2,0), aufgefallen an den Ranglisten, nicht an Renditen.
+- **Gleichlauf:** gemessen in der Zeit im Index, ohne einzelne Tage mit mehr als acht Punkten Abstand (Splits und Abspaltungen, die nur Yahoo herausrechnet), höchstens zwei Prozent der Tage.
+- **Von Hand geprüft:** 17 Abspaltungen und Zusammenlegungen bei verschwundenen Firmen, Liste `HAND` in `lab/studien/minifonds_daten.py`. An solchen Tagen zählt die Rendite null.
+- **Zwei Aktiengattungen:** Hat eine Firma mehrere Aktien im Index (Alphabet), bekommt nur eine davon einen Rang. Im Vergleich sind beide.
+- **Forum:** Für den Nachbau rechnen wir mit 0,05 % je Weg, so viel nennt der Faden, seine Broker-Gebühr fehlt.
+
 
 ## Papierdepot (festgeschrieben am 22.12.2026, vor dem ersten Eintrag)
 
@@ -1600,6 +1609,21 @@ In der Gegenrechnung zu Nr. 49 fiel auf: Kleine Aktien, die mit viel Umsatz übe
 7. **Keine Eröffnung am Einstiegstag:** Der Trade fällt aus und macht seinen Platz frei.
 8. **Zu wenige Kurse:** Kommen für weniger als 80 % der gesuchten Aktien Kurse, entsteht kein normaler Eintrag. An einem Tag ohne Eintrag gibt es keine neuen Trades und keine Notbremse, laufende Trades gehen mit der letzten Gebühr weiter. Fehlt nur der Kurs einer laufenden Aktie, steht sie im Eintrag unter `ohne_kurs`.
 9. **Leihgebühr, Stand 24.12.2026:** Von 40 Signalen seit Ende Oktober standen 39 in der Liste. Die mittlere Gebühr lag bei 0,7 % im Jahr, bei 6 lag sie über 40 %. Das ist die Gebühr vom 24.12. und nicht die vom Tag des Signals.
+
+## Papierdepot, Teil 4: Mini-Hedgefonds live (festgeschrieben am 31.12.2026, vor dem ersten Eintrag)
+
+Nr. 53 hat das Rezept aus dem Instagram-Post im Rückblick geprüft. Ab Januar 2027 laufen drei Fonds daraus mit Spielgeld weiter, getrennt von den Teilen 1 bis 3 und von den eingefrorenen Fonds. Gerechnet wird in `lab/mini.py`, Ränge und Gewichte kommen aus demselben Rechenkern wie die Studie.
+
+- **Original:** je zwei Aktien aus Momentum, Value und Quality, wie im Post.
+- **Sieger bis 2020:** der Fonds mit dem größten Vorsprung in den offenen Jahren von Nr. 53, festgelegt durch deren Regel: je zwei Aktien aus Momentum und Quality, getrennt gewählt, mit Halteband, ruhige Aktien höher gewichtet.
+- **Fünf aus dem Forum:** die fünf Aktien des S&P 500, deren 21-Tage-Schnitt am weitesten über dem 200-Tage-Schnitt liegt, je 20 % beim Kauf. Verkauft wird erst, wenn eine Aktie die Top 5 verlässt, Gewinner werden nicht gekürzt, Cash bringt nichts. Diesen Fonds nehmen wir dazu, **nachdem** wir sein gutes Ergebnis im Rückblick kannten.
+- **Auswahl:** nach dem Schluss des letzten Handelstags im Monat, mit den Mitgliedern dieses Tages (`fja05680/sp500`), Kursen von Yahoo und den bis zum Vortag eingereichten Bilanzen. Die erste Auswahl fällt am 31.12.2026.
+- **Kauf:** zur nächsten Eröffnung, zuerst am 4. Januar 2027. Kosten 0,10 % je gehandeltem Dollar für alle drei.
+- **Eintrag:** eine Datei je Monat in `papier/mini/`, geschrieben vor dieser Eröffnung und danach nie geändert. Fehlen Kurse für mehr als 3 % der Mitglieder, entsteht kein Eintrag, dann bleibt das Depot, wie es ist.
+- **Abrechnung:** nach der ersten Eröffnung des Folgemonats kommen die Monatsrenditen aller gehaltenen Aktien nach `papier/mini/ende/`, damit verschwundene Firmen nicht verloren gehen. Verschwindet eine Aktie, zählt ihr letzter Kurs, das Geld liegt bis zum nächsten Umbau in Cash.
+- **Vergleich:** SPY, und als „alle gleich viel“ der ETF RSP mit 90 % und 10 % Cash. RSP hält alle Aktien des S&P 500 zu gleichen Teilen, verteilt aber nur alle drei Monate neu.
+- **Kein Urteil in Sicht:** Beim Vorsprung aus dem Rückblick bräuchte das Original rund 45 Jahre bis zu einem t-Wert von 2. Der Live-Test zeigt also vor allem, ob die Ausführung stimmt und ob der Vorsprung sofort verschwindet. Texte versprechen nichts anderes.
+- **Probe vor dem Start:** An den Umbautagen 30.9. und 30.10.2026 kam der tägliche Rechenkern bei Kursen und Bilanzen auf dieselben Ränge wie die Studie. Abweichungen gab es nur bei einer Aktie, die danach geteilt wurde (Sandisk), und bei zwei Firmen mit neuer SEC-Nummer (Sysco, Exxon Mobil). Beides ist behoben.
 
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
