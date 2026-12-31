@@ -94,38 +94,78 @@ def bauen(probe: bool = False, nummern: bool = False, fox: bool = False, hell: b
         fd.stuecke = alt_stk
 
 
+def sieger(D: dict) -> list:
+    W = fr.welt(D, fr.AB, fr.ENDE.to_period("M"))
+    offen = W.monate <= fr.OFFEN_BIS
+    v = fr.laufen(W, fr.gleich(W))["netto"]
+    f = [i for i, x in enumerate(fr.FONDS) if x[1] == 2 and x[0] in ((0, 1), (0, 2), (0, 1, 2)) and not x[2]]
+    X = {i: fr.laufen(W, fr.ziele(W, fr.FONDS[i]))["netto"] - v for i in f}
+    return [["".join("MVQ"[q] for q in fr.FONDS[i][0]) + "-" + "".join(map(str, fr.FONDS[i][3])), round(float(X[i][offen].mean() * 12), 5), round(float(X[i][~offen].mean() * 12), 5)] for i in sorted(f, key=lambda i: -X[i][offen].mean())[:6]]
+
+
+def tage_null(D: dict, was: dict) -> None:
+    K = D["kurse"]
+    for k, t in was.items():
+        t = pd.Timestamp(t)
+        for n in {x["name"] for x in D["stuecke"] if x["kuerzel"] == k and x["name"]}:
+            i = K.kal.get_loc(t)
+            f = K.c[n][i] / K.c[n][i - 1]
+            if np.isfinite(f):
+                K.o[n], K.c[n] = K.o[n].copy(), K.c[n].copy()
+                K.o[n][:i] *= f
+                K.c[n][:i] *= f
+
+
 def rechnen() -> dict:
     vereint()
+    aus: dict = {"sieger": {}}
+    D = bauen()
+    aus["sieger"]["unveraendert"] = sieger(D)
+    W = fr.welt(D, fr.AB, fr.ENDE.to_period("M"))
+    # geschätzte Dividenden: Firmen, bei denen die Schätzung an der Grenze von zwölf Prozent klebt
+    K = D["kurse"]
+    deckel = {}
+    for n, q in K.quelle.items():
+        if q != "minuten":
+            continue
+        with np.errstate(all="ignore"):
+            z = pd.Series(np.log(K.c[n] / K.rk[n]), K.kal).dropna()
+        for j, y in z.groupby(z.index.year):
+            if len(y) > 100 and (y.iloc[-1] - y.iloc[0]) / len(y) * 252 > .07:
+                deckel.setdefault(n, []).append([int(j), round(float((y.iloc[-1] - y.iloc[0]) / len(y) * 252), 3)])
+    aus["dividende_ueber_7"] = deckel
+    # wem fehlt der Rang bei Value, obwohl Gewinn und Aktienzahl da sind
+    P = bauen(probe=True)
+    WP = fr.welt(P, fr.AB, fr.ENDE.to_period("M"))
+    a, b = np.isfinite(W.werte[1]), np.isfinite(WP.werte[1])
+    aus["probe"] = {"raenge_vorher": int(a.sum()), "raenge_nachher": int(b.sum()), "neu": {W.namen[i]: [int((b & ~a)[:, i].sum()), str(W.monate[(b & ~a)[:, i].argmax()]), round(float(np.nanmax(np.where((b & ~a)[:, i], WP.werte[1][:, i], np.nan))), 3)] for i in np.flatnonzero((b & ~a).any(0))}, "weg": int((a & ~b).sum())}
+    aus["sieger"]["probe"] = sieger(P)
+    for k, t in list(g.FALSCH_YAHOO.items()) + [("BEAM", "2011-10-04"), ("CTXS", "2017-02-01"), ("SWY", "2014-04-15")]:
+        D = bauen()
+        tage_null(D, {k: t})
+        aus["sieger"][k] = sieger(D)
+    aus["hand_ohne_wirkung"] = {}
+    for k, v in fd.HAND.items():
+        for t in v:
+            f = [y for x in D["bericht"]["splits"].values() for y in x if y[0] == t and y[2] == "Hand"]
+            if not f:
+                aus["hand_ohne_wirkung"][k] = t
+    # Forum: die fünf Aktien je Monat in beiden Rechnungen
+    D = bauen()
     d = g.bauen()
     g.auswerten(d, g.verbinden(d), "verd", True)
-    M = d["welt"]
-    D = bauen()
-    W = fr.welt(D, fr.AB, fr.ENDE.to_period("M"))
-    # Aktie für Aktie: Schlüssel ist das damalige Kürzel
-    fehlt, ren, wert = {"nur_gegen": defaultdict(list), "nur_unser": defaultdict(list)}, [], {s: defaultdict(list) for s in "MVQ"}
-    for j, p in enumerate(W.monate):
-        a = {M["k"][i]: i for i in np.flatnonzero(M["m"][j]["mitglied"])}
-        b = {W.kuerzel[j, i]: i for i in np.flatnonzero(W.drin[j])}
-        for k in a.keys() - b.keys():
-            fehlt["nur_gegen"][k].append(str(p))
-        for k in b.keys() - a.keys():
-            fehlt["nur_unser"][k].append(str(p))
-        for k in a.keys() & b.keys():
-            x, y = M["r"][j][0][a[k]], W.r[j, b[k]]
-            if abs(x - y) > .004:
-                ren.append([k, str(p), round(float(x), 4), round(float(y), 4), M["q"][a[k]], W.namen[b[k]]])
-            for s, c in enumerate("MVQ"):
-                x, y = M["m"][j][c][a[k]], W.werte[s, j, b[k]]
-                x, y = float(x) if np.isfinite(x) else None, float(y) if np.isfinite(y) else None
-                if (x is None) != (y is None) or (x is not None and abs(x - y) > max(.02 if c == "M" else .003, .1 * abs(y))):
-                    wert[c][k].append([str(p), None if x is None else round(x, 4), None if y is None else round(y, 4)])
-    kurz = lambda q: {k: [len(v), v[0], v[len(v) // 2], v[-1]] for k, v in sorted(q.items(), key=lambda t: -len(t[1]))}
-    aus = {"fehlt": {k: {a: [len(b), b[0], b[-1]] for a, b in v.items()} for k, v in fehlt.items()}, "rendite": ren, "werte": {c: kurz(q) for c, q in wert.items()},
-           "hoch": {c: [[k, *z] for k, v in q.items() for z in v if max(z[1] or 0, z[2] or 0) > {"M": .8, "V": .13, "Q": .75}[c]] for c, q in wert.items()}}
-    aus["wie_eures"] = zahlen(D, True, True)
-    for n, k in (("probe", {"probe": True}), ("nummern", {"nummern": True}), ("fox", {"fox": True}), ("tage", {"tage": True}), ("alles", {"probe": True, "nummern": True, "fox": True, "hell": True, "tage": True})):
-        aus["mit_" + n] = zahlen(bauen(**k), n == "alles", n in ("alles",))
-        print(n, aus["mit_" + n]["original"]["alles"], flush=True)
-    H = bauen(hell=True)
-    aus["mit_hell"] = zahlen(H, False, True)
+    G = fr.welt(D, fr.FORUM_AB, fr.ENDE.to_period("M"), nur_kurse=True)
+    C = pd.DataFrame(np.array([D["kurse"].c[n] for n in G.namen]).T).ffill(limit=5)
+    ma = (C.rolling(21).mean() / C.rolling(200, min_periods=190).mean()).to_numpy()
+    rt, _ = fr.umbautage(D["kal"], fr.FORUM_AB, fr.ENDE.to_period("M"))
+    note = ma[rt[:-1]]
+    aus["forum"] = {}
+    for j, p in enumerate(G.monate):
+        k = np.flatnonzero(G.drin[j] & np.isfinite(note[j]))
+        k = k[np.argsort(-note[j, k])][:5]
+        aus["forum"][str(p)] = [[str(G.kuerzel[j, i]), round(float(note[j, i] - 1), 4), round(float(G.r[j, i]), 4)] for i in k]
+    lebt = np.array([D["kurse"].quelle[n] == "yahoo" for n in G.namen])
+    top = [[int(i) for i in (lambda k: k[np.argsort(-note[j, k])][:5])(np.flatnonzero(G.drin[j] & np.isfinite(note[j])))] for j in range(len(G.monate))]
+    x = g.forum_laufen(top, [(G.r[j], G.tot[j]) for j in range(len(G.monate))])
+    aus["forum_mechanik"] = float(np.prod(1 + x) ** (12 / len(x)) - 1)
     return aus
