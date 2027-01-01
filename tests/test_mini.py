@@ -108,3 +108,16 @@ def test_live_laeuft_der_sieger_der_studie():
     m_, n, note, tricks = mini.FONDS["sieger"]
     assert [mini.m.SORTEN[s] for s in m_] == f["mischung"] and n == f["plaetze"] and bool(note) == f["gesamtnote"]
     assert [x for x, a in zip(mini.m.TRICKS, tricks) if a] == f["tricks"]
+
+
+def test_vor_dem_kauf_kostet_die_auswahl_nichts():
+    f = lambda *a: {"gewichte": {x: .45 for x in a}, "halten": [list(a)]}
+    e = lambda monat, kauf, *a: {"monat": monat, "kauf": kauf, "fonds": {"original": f(*a), "sieger": f(*a), "forum": {"liste": list(a) + ["X", "Y", "Z"]}}}
+    eins, zwei = e("2027-01", "2027-01-04", "A", "B"), e("2027-02", "2027-02-01", "B", "C")
+    v = mini.zwischenstand([eins], {}, pd.Timestamp("2026-12-31"), None)
+    assert v["original"]["wert"] == 100 and v["forum"]["wert"] == 100 and {p["aktie"] for p in v["original"]["positionen"]} == {"A", "B"}
+    r = {"A": .2, "B": 0.0, "SPY": .1, "RSP": .1}
+    v = mini.zwischenstand([eins, zwei], {}, pd.Timestamp("2027-01-29"), lambda x: (r, [], 0.0))
+    alt = mini.zwischenstand([eins], {}, pd.Timestamp("2027-01-29"), lambda x: (r, [], 0.0))
+    assert v["original"]["wert"] == alt["original"]["wert"] > 108 and v["spy"]["wert"] == pytest.approx(110)
+    assert {p["aktie"] for p in v["original"]["positionen"]} == {"B", "C"} and {p["aktie"] for p in alt["original"]["positionen"]} == {"A", "B"}

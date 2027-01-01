@@ -167,6 +167,21 @@ def verlauf(eintraege: list[dict], enden: dict[str, dict], jetzt: dict[str, floa
     return aus | {"gleich": {"wert": gl}, "spy": {"wert": sp}}
 
 
+def zwischenstand(eintraege: list[dict], enden: dict[str, dict], tag: pd.Timestamp, messen) -> dict:
+    """Stand nach dem Schluss von tag. Ist die neueste Auswahl noch nicht gekauft, zählt der Wert des alten Depots, gezeigt wird schon die neue Auswahl."""
+    aktiv = [e for e in eintraege if pd.Timestamp(e["kauf"]) <= tag]
+    r, z = {}, 0.0
+    if aktiv and aktiv[-1]["monat"] not in enden:
+        r, _, z = messen(aktiv[-1])
+    aus = verlauf(aktiv, enden, r, z)
+    if len(aktiv) < len(eintraege):
+        offen = {aktiv[-1]["monat"]: {"renditen": r, "zins": z, "weg": []}} if aktiv and aktiv[-1]["monat"] not in enden else {}
+        neu = verlauf(eintraege, enden | offen, {}, 0.0)
+        for n in ("original", "sieger", "forum"):
+            aus[n] |= {"positionen": neu[n]["positionen"], "bar": neu[n]["bar"]}
+    return aus
+
+
 # --- Lauf ---------------------------------------------------------------------------------------------------------------
 
 def lesen() -> tuple[list[dict], dict[str, dict]]:
@@ -224,10 +239,7 @@ def rechnen(jetzt: datetime) -> None:
     if eintraege:
         e = eintraege[-1]
         tag = entscheidungstag(jetzt) or boersentage(pd.Timestamp(jetzt.date()) - pd.Timedelta(days=12), pd.Timestamp(jetzt.date()) - pd.Timedelta(days=1))[-1]
-        r, z = {}, 0.0
-        if tag >= pd.Timestamp(e["kauf"]) and e["monat"] not in enden:
-            r, _, z = renditen(e, tag, False)
-        aus |= {"bis": str(tag.date()), "fonds": verlauf(eintraege, enden, r, z)}
+        aus |= {"bis": str(tag.date()), "fonds": zwischenstand(eintraege, enden, tag, lambda x: renditen(x, tag, False))}
     APP.write_text(json.dumps(w.rund(aus, 6), ensure_ascii=False, separators=(",", ":")) + "\n")
 
 

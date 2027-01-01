@@ -1642,6 +1642,8 @@ Nr. 53 hat das Rezept aus dem Instagram-Post im Rückblick geprüft. Ab Januar 2
 
 **Nachtrag zu Teil 4** (31.12.2026, vor dem ersten Eintrag). Die Gegenrechnung zu Nr. 53 fand Datenfehler, dadurch hat der Sieger der offenen Jahre gewechselt. Live läuft deshalb: je zwei Aktien aus Momentum und Quality, getrennt gewählt, mit Halteband, **mit Branchen-Deckel** (die zwei Aktien einer Strategie kommen aus verschiedenen Branchen), ruhige Aktien höher gewichtet. Alles andere bleibt.
 
+**Zweiter Nachtrag zu Teil 4** (01.01.2027, nach der ersten Auswahl, vor dem ersten Kauf). Nur die Anzeige war falsch: Sie zog die Gebühr schon ab, bevor gekauft war, und hätte in der Nacht nach jedem Monatsende den laufenden Monat auf null gesetzt. Jetzt zählt bis zum Kauf der Wert des alten Depots. Auswahl, Regeln und Kosten sind unverändert.
+
 ## Krisen-Simulator (festgeschrieben am 20.12.2026)
 
 Ein Werkzeug zum Ausprobieren, kein Paper und kein Urteil. Fünf Anlagen mit Monatsrenditen seit 1926, in Dollar, ohne Kosten und Steuern. Der Mix wird jeden Monat auf die gewählten Anteile zurückgestellt.

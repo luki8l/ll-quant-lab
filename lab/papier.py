@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -214,7 +215,12 @@ def schluesse(ab: str) -> tuple[pd.DataFrame, pd.Series]:
     """Bereinigte Schlusskurse und Zins je Handelstag, bis zum letzten Tag, dessen Schluss vorbei ist."""
     import yfinance as yf
 
-    d = yf.download([*ETFS, ANLEIHE, "^IRX"], start=ab, auto_adjust=True, progress=False)["Close"]
+    alle = [*ETFS, ANLEIHE, "^IRX"]
+    for runde in range(4):  # yfinance lässt manchmal ein Kürzel aus („database is locked“), dann noch einmal einzeln nacheinander
+        d = yf.download(alle, start=ab, auto_adjust=True, progress=False, threads=runde == 0)["Close"]
+        if not d.reindex(columns=alle).isna().all().any():
+            break
+        time.sleep(10)
     d.index = pd.DatetimeIndex(d.index).tz_localize(None).normalize()
     ny = datetime.now(timezone.utc).astimezone(NY)
     heute = pd.Timestamp(ny.date())
